@@ -1,103 +1,104 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#075985">
 <title>Suara Menui Kepulauan | Polling Seismik 3D</title>
 <style>
-:root{--navy:#063b55;--blue:#087eaa;--teal:#0f766e;--ink:#163344;--muted:#587080;--bg:#eef5f7;--line:#d9e5e9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{background:linear-gradient(125deg,#063b55,#087eaa);color:white;padding:34px 18px 76px}
-.wrap{max-width:780px;margin:auto}.tag{display:inline-block;border:1px solid #ffffff66;border-radius:30px;padding:5px 12px;font-size:12px;letter-spacing:.08em;font-weight:700}
-h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:18px 0 10px}header p{max-width:650px;color:#e2f5fb;margin:0}
-main{max-width:780px;margin:-48px auto 40px;padding:0 14px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 12px 35px #12384a12;margin-bottom:16px}
-.hero{height:180px;border-radius:15px;background:linear-gradient(0deg,#063b55aa,#063b5522),url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1400&q=85') center 55%/cover;display:flex;align-items:end;padding:16px;color:white;font-weight:700}
-h2{font-size:21px;margin:0 0 8px}p{margin:8px 0}.muted{color:var(--muted);font-size:14px}
-.choice{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:15px;margin:10px 0;cursor:pointer;transition:.15s}
-.choice:has(input:checked){border-color:var(--teal);background:#effaf7}.choice input{width:19px;height:19px;accent-color:var(--teal)}
+:root{color-scheme:light;--navy:#073b55;--blue:#087eaa;--teal:#0f766e;--red:#b42335;--ink:#183746;--muted:#607784;--line:#dce7eb;--bg:#eff5f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(130deg,#063b55,#087eaa);color:white;padding:34px 18px 78px}.wrap{max-width:760px;margin:auto}
+.tag{display:inline-block;border:1px solid #ffffff70;border-radius:30px;padding:5px 12px;font-size:12px;font-weight:700;letter-spacing:.08em}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.06;margin:17px 0 10px}header p{color:#e1f3f8;margin:0}
+main{max-width:760px;margin:-48px auto 30px;padding:0 14px}.panel{background:white;border:1px solid var(--line);border-radius:19px;padding:21px;margin-bottom:15px;box-shadow:0 10px 30px #153c4b0d}
+.hero{height:165px;border-radius:14px;background:linear-gradient(0deg,#063b55aa,#063b5520),url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80') center/cover;display:flex;align-items:end;padding:15px;color:white;font-weight:700}
+h2{font-size:21px;margin:0 0 9px}p{margin:8px 0}.muted{color:var(--muted);font-size:14px}
+.choice{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:13px;padding:14px;margin:10px 0;cursor:pointer}
+.choice:has(input:checked){border-color:var(--teal);background:#effaf7}.choice input{width:19px;height:19px;margin-top:3px;accent-color:var(--teal)}
 .choice strong{display:block}.choice small{color:var(--muted)}
-label.reason{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #edf2f4;font-size:14px}
-.reason input{margin-top:4px;accent-color:var(--teal)}
-textarea{width:100%;min-height:86px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:vertical}
-button{border:0;border-radius:12px;padding:13px 17px;font:700 15px system-ui;cursor:pointer}
-.primary{background:var(--teal);color:white;width:100%;margin-top:14px}.secondary{background:#e7f1f5;color:var(--navy);width:100%;margin-top:9px}
-.notice{background:#f0f7fa;border-left:4px solid var(--blue);padding:12px 14px;border-radius:8px;font-size:13px;color:#345466}
-.result{display:none;margin-top:14px;padding:14px;background:#effaf7;border-radius:12px;color:#155e50}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 20px 35px}
-@media(min-width:600px){.panel{padding:28px}.hero{height:230px}}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+button{border:0;border-radius:12px;padding:14px 16px;font:700 15px system-ui;cursor:pointer}
+.primary{background:var(--teal);color:white;width:100%;margin-top:12px}.secondary{background:#e8f1f5;color:var(--navy);width:100%;margin-top:9px}
+button:disabled{opacity:.6;cursor:wait}.notice{background:#f0f7fa;border-left:4px solid var(--blue);padding:12px;border-radius:8px;font-size:13px;color:#345466}
+.status{display:none;padding:12px;border-radius:10px;margin-top:12px;background:#effaf7;color:#155e50;font-size:14px}.status.error{background:#fff1f1;color:#9b1c1c}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat{background:#f1f7f9;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:25px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+.bar{height:11px;background:#e8eef1;border-radius:20px;overflow:hidden;display:flex;margin:12px 0}.yes{background:#16856f}.no{background:#c43b4b}
+.reason-item{border-bottom:1px solid #edf1f3;padding:10px 0;font-size:14px;overflow-wrap:anywhere}.reason-item:last-child{border:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px 18px 30px}
+@media(min-width:600px){.panel{padding:27px}.hero{height:220px}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<span class="tag">ASPIRASI MASYARAKAT</span>
-<h1>Suara Menui<br>Kepulauan</h1>
-<p>Polling pendapat masyarakat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p>
-</div></header>
+<header><div class="wrap"><span class="tag">ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Polling pendapat masyarakat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p></div></header>
 <main>
 <section class="panel">
 <div class="hero">Laut Menui: peluang, kehidupan, dan tanggung jawab bersama</div>
-<h2 style="margin-top:20px">Bagaimana pendapat Anda?</h2>
-<p>Survei seismik 3D merupakan kegiatan pengumpulan data untuk memetakan struktur bawah permukaan bumi dan menilai potensi minyak dan gas bumi. Menurut Anda, apakah kegiatan survei ini sebaiknya dilaksanakan di perairan Menui Kepulauan?</p>
+<h2 style="margin-top:19px">Bagaimana pendapat Anda?</h2>
+<p>Survei seismik 3D adalah kegiatan pengumpulan data untuk memetakan struktur bawah permukaan bumi dan menilai potensi minyak dan gas bumi. Menurut Anda, apakah survei ini sebaiknya dilaksanakan di perairan Menui Kepulauan?</p>
 <form id="poll">
-<h2 style="margin-top:22px">Data responden</h2>
-<p class="muted">Data identitas digunakan untuk mencegah suara ganda. NIK tidak akan ditampilkan pada hasil publik.</p>
-<label class="muted" for="nik">NIK (16 digit)</label>
-<input id="nik" name="nik" type="text" inputmode="numeric" autocomplete="off" maxlength="16" pattern="[0-9]{16}" required placeholder="Masukkan 16 digit NIK" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;margin:5px 0 12px">
-<label class="muted" for="nama">Nama lengkap</label>
-<input id="nama" name="nama" type="text" autocomplete="name" required placeholder="Masukkan nama lengkap" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;margin:5px 0 12px">
-<label class="muted" for="desa">Nama desa</label>
-<input id="desa" name="desa" type="text" required placeholder="Contoh: Desa Wawongkolono" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;margin:5px 0 12px">
-<h2 style="margin-top:22px">1. Pilih pendapat Anda</h2>
-<label class="choice"><input type="radio" name="vote" value="Setuju" required><span><strong>SETUJU</strong><small>Mendukung dengan syarat keselamatan, keterbukaan informasi, dan perlindungan lingkungan.</small></span></label>
-<label class="choice"><input type="radio" name="vote" value="Tidak setuju"><span><strong>TIDAK SETUJU</strong><small>Tidak mendukung pelaksanaan survei saat ini.</small></span></label>
-<h2 style="margin-top:24px">2. Apa alasan utama Anda?</h2>
-<div id="reasons">
-<label class="reason"><input type="radio" name="reason" value="Mengetahui potensi sumber daya alam daerah">Mengetahui potensi sumber daya alam daerah.</label>
-<label class="reason"><input type="radio" name="reason" value="Peluang kerja dan usaha bagi warga lokal">Mendorong peluang kerja dan usaha bagi warga lokal.</label>
-<label class="reason"><input type="radio" name="reason" value="Mendorong pembangunan dan kesejahteraan masyarakat">Membuka peluang pembangunan dan peningkatan kesejahteraan masyarakat.</label>
-<label class="reason"><input type="radio" name="reason" value="Memperoleh data ilmiah untuk pengambilan keputusan">Memperoleh data ilmiah agar keputusan tentang potensi migas didasarkan pada informasi.</label>
-<label class="reason"><input type="radio" name="reason" value="Perlindungan laut dan mata pencaharian nelayan">Mengutamakan perlindungan laut, ikan, dan mata pencaharian nelayan.</label>
-<label class="reason"><input type="radio" name="reason" value="Belum ada jaminan dan informasi yang cukup">Belum ada jaminan dan informasi yang cukup mengenai dampak dan pengawasannya.</label>
-<label class="reason"><input type="radio" name="reason" value="Alasan lainnya">Alasan lainnya.</label>
-</div>
-<p class="muted" style="margin-top:18px">Pendapat tambahan (opsional)</p>
-<textarea id="extra" placeholder="Tuliskan saran, harapan, atau kekhawatiran Anda..."></textarea>
-<button class="primary" type="submit">Kirim pilihan</button>
-<button class="secondary" type="button" id="share">Bagikan polling ini</button>
-<div class="result" id="result" role="status"></div>
+<h2 style="margin-top:22px">1. Pilih pendapat</h2>
+<label class="choice"><input type="radio" name="choice" value="SETUJU" required><span><strong>SETUJU</strong><small>Mendukung dengan syarat keselamatan, keterbukaan informasi, dan perlindungan lingkungan.</small></span></label>
+<label class="choice"><input type="radio" name="choice" value="TIDAK SETUJU" required><span><strong>TIDAK SETUJU</strong><small>Tidak mendukung pelaksanaan survei saat ini.</small></span></label>
+<h2 style="margin-top:22px">2. Alasan atau pendapat Anda</h2>
+<textarea id="reason" maxlength="1000" required placeholder="Tuliskan alasan, saran, harapan, atau kekhawatiran Anda (maksimal 1.000 karakter)..."></textarea>
+<button class="primary" id="submit" type="submit">Kirim suara</button>
+<div class="status" id="status" role="status"></div>
 </form>
 </section>
 <section class="panel">
-<h2>Mari melihat peluang dengan bijak</h2>
-<p>Survei dapat menghasilkan data tentang kondisi bawah permukaan laut. Data tersebut belum berarti cadangan minyak atau gas telah terbukti ekonomis untuk diproduksi.</p>
-<p>Jika kegiatan dipertimbangkan, masyarakat perlu memperoleh penjelasan yang terbuka tentang metode, jadwal, wilayah kerja, kajian lingkungan, pengawasan, mekanisme pengaduan, serta perlindungan nelayan dan ekosistem laut.</p>
-<div class="notice"><strong>Catatan penting:</strong> Polling ini bertujuan menghimpun aspirasi, bukan menggantikan konsultasi resmi, kajian lingkungan, atau persetujuan/perizinan yang diwajibkan. Versi demo ini belum mengirim data ke server. Pada versi online, NIK dan nama harus disimpan secara terbatas dan aman, sedangkan hasil publik hanya menampilkan jumlah suara tanpa identitas pribadi.</div>
+<h2>Hasil polling langsung</h2><p class="muted">Jumlah suara akan diperbarui dari database saat halaman dibuka atau tombol segarkan ditekan.</p>
+<div class="stats"><div class="stat"><b id="total">—</b><span>Total suara</span></div><div class="stat"><b id="yesCount">—</b><span>Setuju</span></div><div class="stat"><b id="noCount">—</b><span>Tidak setuju</span></div></div>
+<div class="bar"><div class="yes" id="yesBar" style="width:0%"></div><div class="no" id="noBar" style="width:0%"></div></div>
+<p class="muted" id="percent">Memuat hasil...</p>
+<button class="secondary" id="refresh" type="button">Segarkan hasil</button>
+</section>
+<section class="panel"><h2>Alasan masyarakat</h2><p class="muted">Pendapat yang dikirim akan tampil di sini tanpa nama atau nomor identitas.</p><div id="reasons"><p class="muted">Memuat pendapat...</p></div></section>
+<section class="panel"><h2>Informasi penting</h2>
+<p>Data survei belum membuktikan bahwa cadangan minyak atau gas telah terbukti ekonomis untuk diproduksi. Masyarakat berhak meminta penjelasan terbuka mengenai metode, jadwal, wilayah kerja, kajian lingkungan, pengawasan, mekanisme pengaduan, serta perlindungan nelayan dan ekosistem laut.</p>
+<div class="notice"><b>Catatan:</b> Polling ini menghimpun aspirasi dan bukan pengganti konsultasi resmi, kajian lingkungan, atau proses perizinan. Jangan menuliskan NIK, nomor telepon, alamat rumah, atau data pribadi lainnya pada kolom pendapat.</div>
 </section>
 </main>
 <footer>Suara Menui Kepulauan • Sampaikan pendapat dengan santun dan saling menghormati.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const form=document.getElementById('poll'), result=document.getElementById('result');
-form.addEventListener('submit',e=>{
+const SUPABASE_URL = 'https://vunoxzeeigqlokdjmglb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showStatus(message,error=false){$('status').style.display='block';$('status').className='status'+(error?' error':'');$('status').textContent=message;}
+async function loadResults(){
+ $('refresh').disabled=true;
+ try{
+  const {data,error}=await db.from('menui_seismic_votes').select('choice,reason,created_at').order('created_at',{ascending:false}).limit(5000);
+  if(error) throw error;
+  const yes=data.filter(x=>x.choice==='SETUJU').length;
+  const no=data.filter(x=>x.choice==='TIDAK SETUJU').length;
+  const total=yes+no, yp=total?Math.round(yes/total*100):0, np=total?100-yp:0;
+  $('total').textContent=total;$('yesCount').textContent=yes;$('noCount').textContent=no;
+  $('yesBar').style.width=yp+'%';$('noBar').style.width=np+'%';
+  $('percent').textContent='Setuju '+yp+'% • Tidak setuju '+np+'%';
+  $('reasons').innerHTML=data.length?data.map(x=>'<div class="reason-item"><b>'+safe(x.choice)+'</b><br>'+safe(x.reason)+'</div>').join(''):'<p class="muted">Belum ada pendapat yang masuk.</p>';
+ }catch(e){$('percent').textContent='Hasil belum dapat dimuat. Periksa koneksi atau pengaturan akses database.';$('reasons').textContent='Pendapat belum dapat dimuat.';console.error(e);}
+ finally{$('refresh').disabled=false;}
+}
+$('poll').addEventListener('submit',async e=>{
  e.preventDefault();
- const nik=document.getElementById('nik').value.trim();
- const nama=document.getElementById('nama').value.trim();
- const desa=document.getElementById('desa').value.trim();
- const vote=form.querySelector('input[name="vote"]:checked');
- const reason=form.querySelector('input[name="reason"]:checked');
- if(!/^[0-9]{16}$/.test(nik)){alert('NIK harus terdiri dari 16 angka.');return;}
- if(!nama||!desa||!vote||!reason){alert('Lengkapi nama, desa, pilihan, dan alasan Anda.');return;}
- const extra=document.getElementById('extra').value.trim();
- const summary=`NIK: ${nik}\nNama: ${nama}\nDesa: ${desa}\nPilihan: ${vote.value}\nAlasan: ${reason.value}${extra?'\nPendapat tambahan: '+extra:''}`;
- result.style.display='block';
- result.innerHTML='<strong>Pilihan Anda sudah disiapkan.</strong><br>Ini masih demo lokal. Data belum dikirim atau disimpan ke server. Jangan gunakan untuk mengumpulkan NIK masyarakat sebelum website dipasang dengan penyimpanan aman.';
- const copy=document.createElement('button');copy.className='secondary';copy.textContent='Salin jawaban saya';copy.onclick=()=>{navigator.clipboard?.writeText(summary).then(()=>alert('Jawaban disalin.'));};
- result.appendChild(copy);
+ const choice=document.querySelector('input[name="choice"]:checked')?.value;
+ const reason=$('reason').value.trim();
+ if(!choice||!reason){showStatus('Pilih salah satu pendapat dan tuliskan alasan.',true);return;}
+ $('submit').disabled=true;$('submit').textContent='Mengirim...';
+ try{
+  const {error}=await db.from('menui_seismic_votes').insert({choice,reason});
+  if(error) throw error;
+  showStatus('Terima kasih. Suara Anda berhasil disimpan.');
+  $('poll').reset();await loadResults();
+ }catch(e){showStatus('Suara belum berhasil dikirim. Silakan coba lagi. ('+e.message+')',true);console.error(e);}
+ finally{$('submit').disabled=false;$('submit').textContent='Kirim suara';}
 });
-document.getElementById('share').addEventListener('click',()=>{
- const data={title:'Polling Survei Seismik 3D Menui Kepulauan',text:'Sampaikan pendapat Anda tentang rencana survei seismik 3D di perairan Menui Kepulauan.',url:location.href};
- if(navigator.share) navigator.share(data).catch(()=>{}); else navigator.clipboard?.writeText(location.href).then(()=>alert('Tautan halaman disalin.'));
-});
+$('refresh').addEventListener('click',loadResults);
+loadResults();
 </script>
 </body>
 </html>
