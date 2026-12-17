@@ -6,12 +6,11 @@
 <title>Suara Menui Kepulauan | Polling Seismik 3D</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef4f7;color:#173746;font:16px/1.55 system-ui,Arial,sans-serif}
-header{background:linear-gradient(135deg,#073b55,#087eaa);color:white;padding:34px 18px 76px}
-.wrap{max-width:720px;margin:auto}.tag{font-size:12px;border:1px solid #ffffff80;border-radius:30px;padding:5px 12px}
+header{background:linear-gradient(135deg,#073b55,#087eaa);color:white;padding:34px 18px 76px}.wrap{max-width:720px;margin:auto}.tag{font-size:12px;border:1px solid #ffffff80;border-radius:30px;padding:5px 12px}
 h1{font-size:clamp(34px,8vw,48px);line-height:1.08;margin:18px 0 8px}header p{color:#e2f2f7}
 main{max-width:720px;margin:-45px auto 25px;padding:0 13px}.card{background:white;border:1px solid #dce7eb;border-radius:17px;padding:21px;margin-bottom:14px;box-shadow:0 8px 24px #153c4b0b}
 h2{font-size:21px;margin:0 0 10px}.muted{font-size:13px;color:#637986}
-input[type=text],textarea{width:100%;padding:13px;border:1px solid #cbd9df;border-radius:11px;font:inherit;margin:7px 0 13px}
+input[type=text],input[type=password],textarea{width:100%;padding:13px;border:1px solid #cbd9df;border-radius:11px;font:inherit;margin:7px 0 13px}
 textarea{min-height:85px}.pick{display:flex;gap:11px;border:2px solid #dce7eb;border-radius:12px;padding:13px;margin:10px 0;cursor:pointer}.pick:has(input:checked){border-color:#0f766e;background:#effaf7}.pick input{margin-top:5px;accent-color:#0f766e}
 button{width:100%;padding:14px;border:0;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer}.send{background:#0f766e;color:white}.refresh{background:#e8f1f5;color:#073b55;margin-top:10px}button:disabled{opacity:.55}
 .notice{background:#eff7fa;border-left:4px solid #087eaa;padding:12px;border-radius:8px;font-size:13px}
@@ -27,8 +26,13 @@ footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
 <h2>Bagaimana pendapat Anda?</h2>
 <p>Menurut Anda, apakah survei seismik 3D sebaiknya dilaksanakan di perairan Menui Kepulauan?</p>
 <form id="poll">
-<label for="name"><b>Nama</b></label>
-<input id="name" type="text" maxlength="80" minlength="2" required autocomplete="name" placeholder="Masukkan nama Anda">
+<label for="name"><b>Nama lengkap</b></label>
+<input id="name" type="text" maxlength="80" minlength="2" required autocomplete="name" placeholder="Masukkan nama lengkap">
+<label for="nik"><b>NIK sesuai KTP</b></label>
+<input id="nik" type="password" inputmode="numeric" maxlength="16" minlength="16" pattern="[0-9]{16}" required autocomplete="off" placeholder="Masukkan 16 digit NIK">
+<p class="muted">NIK hanya digunakan untuk validasi wilayah dan mencegah suara ganda. NIK tidak ditampilkan di hasil polling dan tidak disimpan sebagai teks asli.</p>
+<label for="domicile"><b>Desa tempat tinggal / domisili</b></label>
+<input id="domicile" type="text" maxlength="100" minlength="2" required placeholder="Contoh: Desa Wawongkolono">
 <p><b>Pilih salah satu pendapat</b></p>
 <label class="pick"><input type="radio" name="choice" value="SETUJU" required><span><b>SETUJU</b><br><small class="muted">Mendukung dengan memperhatikan keselamatan, keterbukaan, dan perlindungan lingkungan.</small></span></label>
 <label class="pick"><input type="radio" name="choice" value="TIDAK SETUJU" required><span><b>TIDAK SETUJU</b><br><small class="muted">Tidak mendukung pelaksanaan survei saat ini.</small></span></label>
@@ -41,8 +45,8 @@ footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
 <div class="stats"><div class="stat"><b id="total">—</b><span>Total suara</span></div><div class="stat"><b id="yes">—</b><span>Setuju</span></div><div class="stat"><b id="no">—</b><span>Tidak setuju</span></div></div>
 <div class="bar"><div class="yes" id="yb" style="width:0%"></div><div class="no" id="nb" style="width:0%"></div></div><p class="muted" id="pct">Memuat hasil...</p><button class="refresh" id="refresh" type="button">Segarkan hasil</button>
 </section>
-<section class="card"><h2>Alasan masyarakat</h2><p class="muted">Nama tidak ditampilkan pada daftar pendapat.</p><div id="reasons" class="muted">Memuat pendapat...</div></section>
-<section class="card"><h2>Catatan penting</h2><p>Polling ini hanya menghimpun aspirasi dan bukan referendum resmi atau pengganti konsultasi publik, kajian lingkungan, maupun proses perizinan. Masyarakat berhak meminta informasi terbuka mengenai metode survei, wilayah kerja, pengawasan, perlindungan nelayan, dan ekosistem laut.</p><div class="notice"><b>Privasi dan batasan:</b> Nama digunakan untuk mencegah pengiriman berulang dengan nama yang sama (tidak membuktikan satu orang satu suara). Jangan tuliskan NIK, nomor telepon, atau alamat pribadi.</div></section>
+<section class="card"><h2>Alasan masyarakat</h2><p class="muted">Nama dan NIK tidak ditampilkan pada daftar pendapat.</p><div id="reasons" class="muted">Memuat pendapat...</div></section>
+<section class="card"><h2>Catatan penting</h2><p>Polling ini hanya menghimpun aspirasi dan bukan referendum resmi atau pengganti konsultasi publik, kajian lingkungan, maupun proses perizinan. Masyarakat berhak meminta informasi terbuka mengenai metode survei, wilayah kerja, pengawasan, perlindungan nelayan, dan ekosistem laut.</p><div class="notice"><b>Ketentuan wilayah:</b> Sistem memeriksa awalan NIK 720607 dan menolak awalan lain. Pemeriksaan awalan NIK bukan verifikasi resmi identitas atau bukti domisili; isian domisili merupakan pernyataan responden. Jangan gunakan NIK orang lain. Satu NIK hanya dapat mengirim satu suara.</div></section>
 </main><footer>Suara Menui Kepulauan • Sampaikan pendapat dengan santun dan saling menghormati.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -50,18 +54,40 @@ const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co'
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
-async function load(){ $('refresh').disabled=true;try{
-const {data,error}=await db.from('menui_seismic_votes').select('choice,reason,created_at').order('created_at',{ascending:false}).limit(5000);if(error)throw error;
-const y=data.filter(v=>v.choice==='SETUJU').length,n=data.filter(v=>v.choice==='TIDAK SETUJU').length,t=y+n,yp=t?Math.round(y/t*100):0,np=t?100-yp:0;
-$('total').textContent=t;$('yes').textContent=y;$('no').textContent=n;$('yb').style.width=yp+'%';$('nb').style.width=np+'%';$('pct').textContent='Setuju '+yp+'% • Tidak setuju '+np+'%';
-$('reasons').innerHTML=data.filter(v=>v.reason&&v.reason.trim()).map(v=>'<div class="reason"><b>'+safe(v.choice)+'</b><br>'+safe(v.reason)+'</div>').join('')||'Belum ada alasan yang dikirim.';
-}catch(e){$('pct').textContent='Hasil belum dapat dimuat. Periksa koneksi atau akses database.';$('reasons').textContent='Pendapat belum dapat dimuat.';console.error(e)}finally{$('refresh').disabled=false}}
-$('poll').addEventListener('submit',async e=>{e.preventDefault();const voter_name=$('name').value.trim().replace(/\s+/g,' '),choice=document.querySelector('input[name=choice]:checked')?.value,reason=$('reason').value.trim();
-if(voter_name.length<2||!choice){message('Masukkan nama dan pilih salah satu pendapat.',true);return}
-$('submit').disabled=true;$('submit').textContent='Mengirim...';
-try{const {error}=await db.from('menui_seismic_votes').insert({voter_name,choice,reason});if(error){if(error.code==='23505')throw new Error('Nama ini sudah pernah mengirim suara. Satu nama hanya dapat memilih satu kali.');throw error}
-message('Terima kasih. Suara Anda berhasil dicatat.');$('poll').reset();await load()
-}catch(err){message(err.message||'Suara belum berhasil dikirim. Silakan coba lagi.',true);console.error(err)}
-finally{$('submit').disabled=false;$('submit').textContent='Kirim suara'}});
+async function load(){
+ $('refresh').disabled=true;
+ try{
+ const {data,error}=await db.from('menui_seismic_votes').select('choice,reason,created_at').order('created_at',{ascending:false}).limit(5000);
+ if(error)throw error;
+ const y=data.filter(v=>v.choice==='SETUJU').length,n=data.filter(v=>v.choice==='TIDAK SETUJU').length,t=y+n,yp=t?Math.round(y/t*100):0,np=t?100-yp:0;
+ $('total').textContent=t;$('yes').textContent=y;$('no').textContent=n;$('yb').style.width=yp+'%';$('nb').style.width=np+'%';$('pct').textContent='Setuju '+yp+'% • Tidak setuju '+np+'%';
+ $('reasons').innerHTML=data.filter(v=>v.reason&&v.reason.trim()).map(v=>'<div class="reason"><b>'+safe(v.choice)+'</b><br>'+safe(v.reason)+'</div>').join('')||'Belum ada alasan yang dikirim.';
+ }catch(e){$('pct').textContent='Hasil belum dapat dimuat. Periksa koneksi atau akses database.';$('reasons').textContent='Pendapat belum dapat dimuat.';console.error(e)}
+ finally{$('refresh').disabled=false}
+}
+$('poll').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const voter_name=$('name').value.trim().replace(/\s+/g,' ');
+ const nik=$('nik').value.replace(/\s/g,'');
+ const domicile=$('domicile').value.trim();
+ const choice=document.querySelector('input[name=choice]:checked')?.value;
+ const reason=$('reason').value.trim();
+ if(!/^[0-9]{16}$/.test(nik)){message('NIK harus terdiri dari tepat 16 angka.',true);return}
+ if(!nik.startsWith('720607')){message('Maaf, polling ini hanya menerima NIK dengan awalan 720607.',true);return}
+ if(voter_name.length<2||domicile.length<2||!choice){message('Lengkapi nama, domisili, dan pilihan pendapat.',true);return}
+ $('submit').disabled=true;$('submit').textContent='Mengirim...';
+ try{
+ const {error}=await db.rpc('submit_menui_seismic_vote',{p_nik:nik,p_voter_name:voter_name,p_domicile:domicile,p_choice:choice,p_reason:reason});
+ if(error)throw error;
+ message('Terima kasih. Suara Anda berhasil dicatat. Satu NIK hanya dapat memilih satu kali.');
+ $('poll').reset();await load();
+ }catch(err){
+ const msg=String(err.message||'');
+ if(msg.includes('720607'))message('Maaf, NIK tidak memenuhi ketentuan wilayah 720607.',true);
+ else if(msg.toLowerCase().includes('sudah pernah')||msg.includes('duplicate'))message('NIK ini sudah pernah mengirim suara. Satu NIK hanya dapat memilih satu kali.',true);
+ else message(msg||'Suara belum berhasil dikirim. Silakan coba lagi.',true);
+ console.error(err);
+ }finally{$('submit').disabled=false;$('submit').textContent='Kirim suara'}
+});
 $('refresh').addEventListener('click',load);load();
 </script></body></html>
