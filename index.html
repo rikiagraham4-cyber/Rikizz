@@ -72,7 +72,8 @@ $('poll').addEventListener('submit',async e=>{
  const domicile=$('domicile').value.trim();
  const choice=document.querySelector('input[name=choice]:checked')?.value;
  const reason=$('reason').value.trim();
- if(!/^[0-9]{16}$/.test(nik)){message('NIK harus terdiri dari tepat 16 angka.',true);return}
+ if(!nik){message('NIK wajib diisi. Suara tidak dapat dikirim tanpa NIK.',true);$('nik').focus();return}
+ if(!/^[0-9]{16}$/.test(nik)){message('NIK harus terdiri dari tepat 16 angka. Periksa kembali angka yang dimasukkan.',true);$('nik').focus();return}
  if(!nik.startsWith('720607')){message('Maaf, polling ini hanya menerima NIK dengan awalan 720607.',true);return}
  if(voter_name.length<2||domicile.length<2||!choice){message('Lengkapi nama, domisili, dan pilihan pendapat.',true);return}
  $('submit').disabled=true;$('submit').textContent='Mengirim...';
