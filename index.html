@@ -155,6 +155,18 @@ footer{padding:12px 20px 34px;line-height:1.7}
 <section class="card"><h2>Partisipasi per desa</h2><p class="muted">Rekap desa ditampilkan jika jumlah responden pada kelompok tersebut mencapai minimal 5 orang. Kelompok kecil disembunyikan demi menjaga privasi.</p><div id="villages" class="muted">Memuat rekap desa...</div></section>
 <section class="card"><h2>Alasan masyarakat</h2><p class="muted">Nama dan NIK tidak ditampilkan pada daftar pendapat.</p><div id="reasons" class="muted">Memuat pendapat...</div></section>
 <section class="card"><h2>Grafik perbandingan pendapat</h2><p class="muted">Grafik menggunakan rekap agregat. Desa dengan kurang dari 5 responden tidak ditampilkan demi privasi.</p><div class="chart-wrap"><canvas id="comparisonChart" aria-label="Grafik perbandingan pilihan polling"></canvas></div><div class="export-actions"><button type="button" class="export-pdf" id="downloadPdf">Unduh laporan PDF</button><button type="button" class="export-ppt" id="downloadPpt">Buat PowerPoint</button></div><p class="muted" id="exportStatus" role="status">Laporan dan presentasi memuat rekap agregat, bukan data pribadi.</p></section>
+<section class="card"><h2>Metode dan keterbukaan polling</h2>
+<p><b>Metode:</b> polling terbuka dengan partisipasi sukarela (self-selected / voluntary response). Tidak ada pemilihan sampel atau kuota responden oleh penyelenggara.</p>
+<ul>
+<li>Warga yang memenuhi ketentuan formulir dapat berpartisipasi secara sukarela melalui website.</li>
+<li>Setiap NIK hanya dapat mengirim satu suara; pilihan yang tersedia adalah Setuju, Tidak Setuju, dan Netral.</li>
+<li>Domisili dicatat berdasarkan isian responden. Awalan NIK digunakan sebagai pemeriksaan awal, bukan verifikasi resmi identitas atau domisili.</li>
+<li>Hasil ditampilkan sebagai jumlah dan persentase dari suara sah yang berhasil tercatat, serta rekap partisipasi desa sesuai batas privasi.</li>
+<li>Partisipasi terbuka tidak menjamin semua kelompok masyarakat terwakili secara seimbang. Warga yang tidak mengakses internet atau tidak mengetahui tautan polling mungkin tidak ikut.</li>
+</ul>
+<div class="notice"><b>Cara membaca hasil:</b> angka polling menunjukkan pendapat orang-orang yang berpartisipasi, bukan estimasi statistik seluruh penduduk Menui Kepulauan. Jangan menyebut hasil sebagai survei representatif atau referendum resmi.</div>
+<p class="muted">Penyelenggara sebaiknya menyebarkan tautan secara terbuka dan merata ke seluruh desa, mencatat periode polling, serta tidak mengarahkan atau memberi imbalan untuk pilihan tertentu.</p>
+</section>
 <section class="card"><h2>Catatan penting</h2><p>Polling ini hanya menghimpun aspirasi dan bukan referendum resmi atau pengganti konsultasi publik, kajian lingkungan, maupun proses perizinan. Masyarakat berhak meminta informasi terbuka mengenai metode survei, wilayah kerja, pengawasan, perlindungan nelayan, dan ekosistem laut.</p><div class="notice"><b>Ketentuan wilayah:</b> Sistem memeriksa awalan NIK 720607 dan menolak awalan lain. Pemeriksaan awalan NIK bukan verifikasi resmi identitas atau bukti domisili; isian domisili merupakan pernyataan responden. Jangan gunakan NIK orang lain. Satu NIK hanya dapat mengirim satu suara.</div></section>
 </main><footer>Suara Menui Kepulauan • Sampaikan pendapat dengan santun dan saling menghormati.</footer>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -270,7 +282,7 @@ $('downloadPdf').addEventListener('click',()=>{
    const wrapped=doc.splitTextToSize(line,180);if(y+wrapped.length*6>275){doc.addPage();y=20}doc.text(wrapped,16,y);y+=wrapped.length*6+2;
   });
   y+=6;if(y>270){doc.addPage();y=20}
-  doc.setFontSize(9);doc.text(doc.splitTextToSize('Privasi: laporan ini tidak memuat nama, NIK, maupun komentar pribadi. Kelompok desa dengan jumlah di bawah 5 responden tidak ditampilkan. Polling ini merupakan penghimpunan aspirasi, bukan referendum resmi atau survei acak yang mewakili seluruh penduduk.',180),14,y);
+  doc.setFontSize(9);doc.text(doc.splitTextToSize('Privasi: laporan ini tidak memuat nama, NIK, maupun komentar pribadi. Kelompok desa dengan jumlah di bawah 5 responden tidak ditampilkan. Metode: polling terbuka dengan partisipasi sukarela (voluntary response), bukan sampel acak. Hasil hanya menggambarkan suara peserta polling dan tidak otomatis mewakili seluruh penduduk Menui Kepulauan; bukan referendum resmi.',180),14,y);
   doc.save('Laporan-Polling-Suara-Menui.pdf');$('exportStatus').textContent='Laporan PDF berhasil dibuat di perangkat Anda.';
  }catch(e){$('exportStatus').textContent=e.message||'PDF belum berhasil dibuat.'}
 });
@@ -288,7 +300,8 @@ $('downloadPpt').addEventListener('click',async()=>{
   const rows=[['Desa','Total','Setuju','Tidak Setuju','Netral'],...latestVillages.map(v=>[String(v.desa),Number(v.total),Number(v.setuju),Number(v.tidak_setuju),Number(v.netral)])];
   s.addTable(rows,{x:.55,y:1.15,w:12,h:Math.max(1,Math.min(5.4,latestVillages.length*.42+.5)),border:{type:'solid',color:'D9E4E9',pt:1},fontSize:11,autoFit:true});
   s=pptx.addSlide();s.addText('Perlindungan data pribadi',{x:.6,y:.35,w:12,h:.5,fontSize:24,bold:true,color:'073B55'});
-  s.addText('• Presentasi hanya memuat hasil agregat.\n• Nama, NIK, dan komentar pribadi tidak disertakan.\n• Desa dengan kurang dari 5 responden tidak ditampilkan.\n• Polling ini menghimpun aspirasi dan bukan referendum resmi atau sampel acak seluruh penduduk.',{x:.9,y:1.3,w:11,h:3.5,fontSize:19,breakLine:false,bullet:{indent:18},paraSpaceAfterPt:14,color:'173746'});
+  s.addText('• Presentasi hanya memuat hasil agregat.\n• Nama, NIK, dan komentar pribadi tidak disertakan.\n• Desa dengan kurang dari 5 responden tidak ditampilkan.\n• Metode: polling terbuka, partisipasi sukarela; bukan sampel acak.
+• Hasil menggambarkan peserta polling dan tidak otomatis mewakili seluruh penduduk.',{x:.9,y:1.3,w:11,h:3.5,fontSize:19,breakLine:false,bullet:{indent:18},paraSpaceAfterPt:14,color:'173746'});
   await pptx.writeFile({fileName:'Presentasi-Suara-Menui-Kepulauan.pptx'});$('exportStatus').textContent='PowerPoint berhasil dibuat di perangkat Anda.';
  }catch(e){$('exportStatus').textContent=e.message||'PowerPoint belum berhasil dibuat.'}
 });
