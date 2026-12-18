@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Suara Menui</title><style>
+body{font:16px Arial;background:#eef4f7;color:#173746;margin:0}header{background:#073b55;color:white;padding:24px}main{max-width:900px;margin:20px auto;padding:12px}.card{background:white;padding:20px;border-radius:14px;margin-bottom:14px}input{display:block;width:100%;padding:12px;margin:8px 0 14px;box-sizing:border-box}button,a{padding:12px 16px;border:0;border-radius:9px;background:#0f766e;color:white;text-decoration:none;display:inline-block;margin:4px}table{border-collapse:collapse;width:100%;min-width:650px}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}.scroll{overflow:auto}.hidden{display:none}.msg{padding:10px;background:#eef5f8;margin-top:10px}@media print{.noprint,#login{display:none!important}}
+</style></head><body><header><h1>Halaman Admin</h1><p>Suara Menui Kepulauan</p></header><main>
+<div class="card noprint"><a href="./">Halaman Pengunjung</a></div>
+<section class="card" id="login"><h2>Login Admin</h2><form id="form"><label>Email admin</label><input id="email" type="email" required><label>Kata sandi</label><input id="password" type="password" required><button id="enter">Masuk</button></form><p id="message" class="msg"></p></section>
+<section id="data" class="hidden"><div class="card noprint"><button id="reload">Muat ulang</button><button id="print">Cetak / Simpan PDF</button><button id="exit">Keluar</button></div><div class="card"><h2>Ringkasan</h2><p id="summary">Memuat...</p></div><div class="card"><h2>Rincian responden</h2><p>Data terbatas. NIK asli tidak disimpan atau ditampilkan.</p><div class="scroll"><table><thead><tr><th>No.</th><th>Nama</th><th>Domisili</th><th>Pilihan</th><th>Alasan</th><th>Waktu</th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+const el=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+ const {data,error}=await db.rpc('admin_get_menui_votes');
+ if(error){el('message').textContent=error.message;el('login').classList.remove('hidden');el('data').classList.add('hidden');return}
+ el('login').classList.add('hidden');el('data').classList.remove('hidden');
+ const a=Array.isArray(data)?data:[];
+ const y=a.filter(v=>v.pilihan==='SETUJU').length,n=a.filter(v=>v.pilihan==='TIDAK SETUJU').length,z=a.filter(v=>v.pilihan==='NETRAL').length;
+ el('summary').textContent='Total '+a.length+' | Setuju '+y+' | Tidak setuju '+n+' | Netral '+z;
+ el('rows').innerHTML=a.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v.nama)+'</td><td>'+esc(v.domisili)+'</td><td>'+esc(v.pilihan)+'</td><td>'+esc(v.alasan)+'</td><td>'+esc(v.tanggal?new Date(v.tanggal).toLocaleString('id-ID'):'')+'</td></tr>').join('');
+}
+el('form').addEventListener('submit',async e=>{e.preventDefault();el('enter').disabled=true;const {error}=await db.auth.signInWithPassword({email:el('email').value,password:el('password').value});if(error)el('message').textContent=error.message;else await load();el('enter').disabled=false});
+el('reload').onclick=load;el('print').onclick=()=>window.print();el('exit').onclick=async()=>{await db.auth.signOut();el('data').classList.add('hidden');el('login').classList.remove('hidden')};
+load();
+</script></body></html>
