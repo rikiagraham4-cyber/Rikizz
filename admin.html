@@ -4,7 +4,7 @@ body{font:16px Arial;background:#eef4f7;color:#173746;margin:0}header{background
 </style></head><body><header><h1>Halaman Admin</h1><p>Suara Menui Kepulauan</p></header><main>
 <div class="card noprint"><a href="./">Halaman Pengunjung</a></div>
 <section class="card" id="login"><h2>Login Admin</h2><form id="form"><label>Email admin</label><input id="email" type="email" required><label>Kata sandi</label><input id="password" type="password" required><button id="enter">Masuk</button></form><p id="message" class="msg"></p></section>
-<section id="data" class="hidden"><div class="card noprint"><button id="reload">Muat ulang</button><button id="print">Cetak / Simpan PDF</button><button id="exit">Keluar</button></div><div class="card"><h2>Ringkasan</h2><p id="summary">Memuat...</p></div><div class="card"><h2>Rincian responden</h2><p>Data terbatas. NIK asli tidak disimpan atau ditampilkan.</p><div class="scroll"><table><thead><tr><th>No.</th><th>Nama</th><th>Domisili</th><th>Pilihan</th><th>Alasan</th><th>Waktu</th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
+<section id="data" class="hidden"><div class="card noprint"><button id="reload">Muat ulang</button><button id="print">Cetak / Simpan PDF</button><button id="exit">Keluar</button></div><div class="card"><h2>Ringkasan</h2><p id="summary">Memuat...</p></div><div class="card"><h2>Rincian responden</h2><p>Data terbatas. NIK asli tidak disimpan atau ditampilkan.</p><div class="scroll"><table><thead><tr><th>No.</th><th>Nama</th><th>Domisili</th><th>Pilihan</th><th>Alasan</th><th>Waktu</th><th>Status publikasi</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
 </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
 const el=id=>document.getElementById(id);
@@ -16,8 +16,16 @@ async function load(){
  const a=Array.isArray(data)?data:[];
  const y=a.filter(v=>v.pilihan==='SETUJU').length,n=a.filter(v=>v.pilihan==='TIDAK SETUJU').length,z=a.filter(v=>v.pilihan==='NETRAL').length;
  el('summary').textContent='Total '+a.length+' | Setuju '+y+' | Tidak setuju '+n+' | Netral '+z;
- el('rows').innerHTML=a.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v.nama)+'</td><td>'+esc(v.domisili)+'</td><td>'+esc(v.pilihan)+'</td><td>'+esc(v.alasan)+'</td><td>'+esc(v.tanggal?new Date(v.tanggal).toLocaleString('id-ID'):'')+'</td></tr>').join('');
+ el('rows').innerHTML=a.map((v,i)=>{const approved=Boolean(v.alasan_dipublikasikan);return '<tr><td>'+(i+1)+'</td><td>'+esc(v.nama)+'</td><td>'+esc(v.domisili)+'</td><td>'+esc(v.pilihan)+'</td><td>'+esc(v.alasan)+'</td><td>'+esc(v.tanggal?new Date(v.tanggal).toLocaleString('id-ID'):'')+'</td><td>'+(approved?'Dipublikasikan':'Belum dipublikasikan')+'</td><td><button type="button" data-vote-id="'+Number(v.id)+'" data-approved="'+approved+'">'+(approved?'Sembunyikan':'Tinjau & tampilkan')+'</button></td></tr>'}).join('');
 }
+el('rows').addEventListener('click',async e=>{
+ const btn=e.target.closest('button[data-vote-id]');if(!btn)return;
+ btn.disabled=true;
+ const approved=btn.dataset.approved!=='true';
+ const {error}=await db.rpc('admin_set_menui_reason_public',{p_vote_id:Number(btn.dataset.voteId),p_approved:approved});
+ if(error){el('message').textContent=error.message;btn.disabled=false;return}
+ await load();
+});
 el('form').addEventListener('submit',async e=>{e.preventDefault();el('enter').disabled=true;const {error}=await db.auth.signInWithPassword({email:el('email').value,password:el('password').value});if(error)el('message').textContent=error.message;else await load();el('enter').disabled=false});
 el('reload').onclick=load;el('print').onclick=()=>window.print();el('exit').onclick=async()=>{await db.auth.signOut();el('data').classList.add('hidden');el('login').classList.remove('hidden')};
 load();
