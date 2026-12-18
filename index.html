@@ -56,14 +56,10 @@ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 function message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
 async function load(){
  $('refresh').disabled=true;
- try{
- const {data,error}=await db.from('menui_seismic_votes').select('choice,reason,created_at').order('created_at',{ascending:false}).limit(5000);
- if(error)throw error;
- const y=data.filter(v=>v.choice==='SETUJU').length,n=data.filter(v=>v.choice==='TIDAK SETUJU').length,t=y+n,yp=t?Math.round(y/t*100):0,np=t?100-yp:0;
- $('total').textContent=t;$('yes').textContent=y;$('no').textContent=n;$('yb').style.width=yp+'%';$('nb').style.width=np+'%';$('pct').textContent='Setuju '+yp+'% • Tidak setuju '+np+'%';
- $('reasons').innerHTML=data.filter(v=>v.reason&&v.reason.trim()).map(v=>'<div class="reason"><b>'+safe(v.choice)+'</b><br>'+safe(v.reason)+'</div>').join('')||'Belum ada alasan yang dikirim.';
- }catch(e){$('pct').textContent='Hasil belum dapat dimuat. Periksa koneksi atau akses database.';$('reasons').textContent='Pendapat belum dapat dimuat.';console.error(e)}
- finally{$('refresh').disabled=false}
+ $('total').textContent='—';$('yes').textContent='—';$('no').textContent='—';
+ $('pct').textContent='Hasil terperinci dilindungi dan tidak ditampilkan kepada publik.';
+ $('reasons').textContent='Alasan responden hanya dapat dibuka melalui laporan admin yang memiliki akses khusus.';
+ $('refresh').disabled=false;
 }
 $('poll').addEventListener('submit',async e=>{
  e.preventDefault();
