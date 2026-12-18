@@ -10,7 +10,7 @@ header{background:linear-gradient(135deg,#073b55,#087eaa);color:white;padding:34
 h1{font-size:clamp(34px,8vw,48px);line-height:1.08;margin:18px 0 8px}header p{color:#e2f2f7}
 main{max-width:720px;margin:-45px auto 25px;padding:0 13px}.card{background:white;border:1px solid #dce7eb;border-radius:17px;padding:21px;margin-bottom:14px;box-shadow:0 8px 24px #153c4b0b}
 h2{font-size:21px;margin:0 0 10px}.muted{font-size:13px;color:#637986}
-input[type=text],input[type=password],textarea{width:100%;padding:13px;border:1px solid #cbd9df;border-radius:11px;font:inherit;margin:7px 0 13px}
+input[type=text],input[type=password],select,textarea{width:100%;padding:13px;border:1px solid #cbd9df;border-radius:11px;font:inherit;margin:7px 0 13px;background:white;color:#173746}
 textarea{min-height:85px}.pick{display:flex;gap:11px;border:2px solid #dce7eb;border-radius:12px;padding:13px;margin:10px 0;cursor:pointer}.pick:has(input:checked){border-color:#0f766e;background:#effaf7}.pick input{margin-top:5px;accent-color:#0f766e}
 button{width:100%;padding:14px;border:0;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer}.send{background:#0f766e;color:white}.refresh{background:#e8f1f5;color:#073b55;margin-top:10px}button:disabled{opacity:.55}
 .notice{background:#eff7fa;border-left:4px solid #087eaa;padding:12px;border-radius:8px;font-size:13px}
@@ -31,7 +31,24 @@ footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
 <input id="nik" type="password" inputmode="numeric" maxlength="16" minlength="16" pattern="[0-9]{16}" required autocomplete="off" placeholder="Masukkan 16 digit NIK">
 <p class="muted">NIK hanya digunakan untuk validasi wilayah dan mencegah suara ganda. NIK tidak ditampilkan di hasil polling dan tidak disimpan sebagai teks asli.</p>
 <label for="domicile"><b>Desa tempat tinggal / domisili</b></label>
-<input id="domicile" type="text" maxlength="100" minlength="2" required placeholder="Contoh: Desa Wawongkolono">
+<select id="domicile" required>
+<option value="">Pilih desa/kelurahan domisili</option>
+<option value="Buranga">Buranga</option>
+<option value="Kofalagadi">Kofalagadi</option>
+<option value="Morompaitonga">Morompaitonga</option>
+<option value="Ngapaea">Ngapaea</option>
+<option value="Padalaa">Padalaa</option>
+<option value="Padei Darat">Padei Darat</option>
+<option value="Padei Laut">Padei Laut</option>
+<option value="Samarengga">Samarengga</option>
+<option value="Tafagapi">Tafagapi</option>
+<option value="Terebino">Terebino</option>
+<option value="Torukuno">Torukuno</option>
+<option value="Ulunambo">Ulunambo (Kelurahan)</option>
+<option value="Ulunipa">Ulunipa</option>
+<option value="Wawongkolono">Wawongkolono</option>
+</select>
+<p class="muted">Pilihan mengikuti 14 wilayah administratif Menui Kepulauan setelah penyesuaian kecamatan tahun 2025.</p>
 <p><b>Pilih salah satu pendapat</b></p>
 <label class="pick"><input type="radio" name="choice" value="SETUJU" required><span><b>SETUJU</b><br><small class="muted">Mendukung dengan memperhatikan keselamatan, keterbukaan, dan perlindungan lingkungan.</small></span></label>
 <label class="pick"><input type="radio" name="choice" value="TIDAK SETUJU" required><span><b>TIDAK SETUJU</b><br><small class="muted">Tidak mendukung pelaksanaan survei saat ini.</small></span></label>
