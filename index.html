@@ -15,7 +15,7 @@ textarea{min-height:85px}.pick{display:flex;gap:11px;border:2px solid #dce7eb;bo
 button{width:100%;padding:14px;border:0;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer}.send{background:#0f766e;color:white}.refresh{background:#e8f1f5;color:#073b55;margin-top:10px}button:disabled{opacity:.55}
 .notice{background:#eff7fa;border-left:4px solid #087eaa;padding:12px;border-radius:8px;font-size:13px}
 .msg{display:none;margin-top:12px;padding:12px;border-radius:9px;background:#effaf7;color:#155e50;font-size:14px}.msg.bad{background:#fff0f0;color:#a11}
-.vote-circles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.vote-circle{aspect-ratio:1/1;max-width:180px;width:100%;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;box-shadow:0 8px 20px #153c4b18}.vote-circle b{font-size:clamp(26px,7vw,38px);line-height:1.1}.vote-circle span{font-size:14px;font-weight:700;margin-top:5px}.vote-circle small{font-size:12px;opacity:.95;margin-top:4px}.vote-yes{background:#1769d2}.vote-no{background:#d73545}.total-line{text-align:center;font-weight:800;font-size:19px;margin:12px 0;padding:14px 10px;background:#eaf3f7;border-radius:12px;color:#123f55}.reason{padding:10px 0;border-bottom:1px solid #edf1f3;font-size:14px;overflow-wrap:anywhere}
+.vote-circles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.vote-circle{aspect-ratio:1/1;max-width:180px;width:100%;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;box-shadow:0 8px 20px #153c4b18}.vote-circle b{font-size:clamp(26px,7vw,38px);line-height:1.1}.vote-circle span{font-size:14px;font-weight:700;margin-top:5px}.vote-circle small{font-size:12px;opacity:.95;margin-top:4px}.vote-yes{background:#1769d2}.vote-no{background:#d73545}.vote-neutral{background:#64748b}.total-line{text-align:center;font-weight:800;font-size:19px;margin:12px 0;padding:14px 10px;background:#eaf3f7;border-radius:12px;color:#123f55}.reason{padding:10px 0;border-bottom:1px solid #edf1f3;font-size:14px;overflow-wrap:anywhere}
 footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
 </style></head>
 <body>
@@ -35,6 +35,7 @@ footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
 <p><b>Pilih salah satu pendapat</b></p>
 <label class="pick"><input type="radio" name="choice" value="SETUJU" required><span><b>SETUJU</b><br><small class="muted">Mendukung dengan memperhatikan keselamatan, keterbukaan, dan perlindungan lingkungan.</small></span></label>
 <label class="pick"><input type="radio" name="choice" value="TIDAK SETUJU" required><span><b>TIDAK SETUJU</b><br><small class="muted">Tidak mendukung pelaksanaan survei saat ini.</small></span></label>
+<label class="pick"><input type="radio" name="choice" value="NETRAL" required><span><b>NETRAL</b><br><small class="muted">Belum menentukan sikap atau memilih tidak memihak.</small></span></label>
 <label for="reason"><b>Alasan atau pendapat (opsional)</b></label>
 <textarea id="reason" maxlength="1000" placeholder="Tuliskan alasan, saran, atau kekhawatiran Anda..."></textarea>
 <button class="send" id="submit" type="submit">Kirim suara</button><div class="msg" id="msg" role="status"></div>
@@ -44,6 +45,7 @@ footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
 <div class="vote-circles">
 <div class="vote-circle vote-yes"><b id="yes">—</b><span>SETUJU</span><small id="yesPct">—%</small></div>
 <div class="vote-circle vote-no"><b id="no">—</b><span>TIDAK SETUJU</span><small id="noPct">—%</small></div>
+<div class="vote-circle vote-neutral"><b id="neutral">—</b><span>NETRAL</span><small id="neutralPct">—%</small></div>
 </div>
 <p class="total-line" id="total">Total suara: memuat...</p>
 <p class="muted" id="pct">Hanya jumlah suara yang ditampilkan. Data pribadi dan alasan responden tetap terlindungi.</p><button class="refresh" id="refresh" type="button">Segarkan hasil</button>
@@ -59,17 +61,17 @@ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 function message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
 async function load(){
  $('refresh').disabled=true;
- $('total').textContent='Total suara: memuat...';$('yes').textContent='—';$('no').textContent='—';$('yesPct').textContent='—%';$('noPct').textContent='—%';
+ $('total').textContent='Total suara: memuat...';$('yes').textContent='—';$('no').textContent='—';$('neutral').textContent='—';$('yesPct').textContent='—%';$('noPct').textContent='—%';$('neutralPct').textContent='—%';
  $('pct').textContent='Mengambil rekap jumlah suara...';
  $('reasons').textContent='Alasan responden tidak ditampilkan kepada publik untuk menjaga privasi.';
  try{
   const {data,error}=await db.rpc('get_menui_seismic_vote_totals');
   if(error)throw error;
-  const total=Number(data?.total||0), yes=Number(data?.setuju||0), no=Number(data?.tidak_setuju||0);
-  const yesPct=total?Math.round(yes/total*100):0, noPct=total?Math.round(no/total*100):0;
+  const total=Number(data?.total||0), yes=Number(data?.setuju||0), no=Number(data?.tidak_setuju||0), neutral=Number(data?.netral||0);
+  const yesPct=total?Math.round(yes/total*100):0, noPct=total?Math.round(no/total*100):0, neutralPct=total?Math.round(neutral/total*100):0;
   $('total').textContent='Jumlah pemilih tercatat: '+total.toLocaleString('id-ID')+' orang';
-  $('yes').textContent=yes.toLocaleString('id-ID');$('no').textContent=no.toLocaleString('id-ID');
-  $('yesPct').textContent=yesPct+'%';$('noPct').textContent=noPct+'%';
+  $('yes').textContent=yes.toLocaleString('id-ID');$('no').textContent=no.toLocaleString('id-ID');$('neutral').textContent=neutral.toLocaleString('id-ID');
+  $('yesPct').textContent=yesPct+'%';$('noPct').textContent=noPct+'%';$('neutralPct').textContent=neutralPct+'%';
   $('pct').textContent='Persentase dihitung dari seluruh data suara yang tersimpan.';
  }catch(err){
   $('total').textContent='Jumlah pemilih belum dapat dimuat';
