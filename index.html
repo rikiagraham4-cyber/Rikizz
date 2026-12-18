@@ -17,7 +17,7 @@ button{width:100%;padding:14px;border:0;border-radius:11px;font-weight:700;font-
 .msg{display:none;margin-top:12px;padding:12px;border-radius:9px;background:#effaf7;color:#155e50;font-size:14px}.msg.bad{background:#fff0f0;color:#a11}
 .vote-circles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.vote-circle{aspect-ratio:1/1;max-width:180px;width:100%;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;box-shadow:0 8px 20px #153c4b18}.vote-circle b{font-size:clamp(26px,7vw,38px);line-height:1.1}.vote-circle span{font-size:14px;font-weight:700;margin-top:5px}.vote-circle small{font-size:12px;opacity:.95;margin-top:4px}.vote-yes{background:#1769d2}.vote-no{background:#d73545}.vote-neutral{background:#64748b}.total-line{text-align:center;font-weight:800;font-size:19px;margin:12px 0;padding:14px 10px;background:#eaf3f7;border-radius:12px;color:#123f55}.reason{padding:10px 0;border-bottom:1px solid #edf1f3;font-size:14px;overflow-wrap:anywhere}
 footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
-.village-row{padding:13px 0;border-bottom:1px solid #edf1f3}.village-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}.village-bar{display:flex;height:12px;overflow:hidden;border-radius:20px;background:#e8eef1;margin-top:9px}.village-bar span{height:100%}.village-yes{background:#1769d2}.village-no{background:#d73545}.village-neutral{background:#64748b}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px}</style></head>
+.village-row{padding:13px 0;border-bottom:1px solid #edf1f3}.village-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}.village-bar{display:flex;height:12px;overflow:hidden;border-radius:20px;background:#e8eef1;margin-top:9px}.village-bar span{height:100%}.village-yes{background:#1769d2}.village-no{background:#d73545}.village-neutral{background:#64748b}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px}.chart-wrap{position:relative;width:100%;min-height:260px}.export-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.export-actions button{margin:0}.export-pdf{background:#0b647a;color:#fff}.export-ppt{background:#1769d2;color:#fff}@media(max-width:420px){.export-actions{grid-template-columns:1fr}}</style></head>
 <body>
 <header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a></nav><span class="tag">POLLING ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Pendapat masyarakat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p></div></header>
 <main>
@@ -52,12 +52,14 @@ footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
 </section>
 <section class="card"><h2>Partisipasi per desa</h2><p class="muted">Rekap desa ditampilkan jika jumlah responden pada kelompok tersebut mencapai minimal 5 orang. Kelompok kecil disembunyikan demi menjaga privasi.</p><div id="villages" class="muted">Memuat rekap desa...</div></section>
 <section class="card"><h2>Alasan masyarakat</h2><p class="muted">Nama dan NIK tidak ditampilkan pada daftar pendapat.</p><div id="reasons" class="muted">Memuat pendapat...</div></section>
+<section class="card"><h2>Grafik perbandingan pendapat</h2><p class="muted">Grafik menggunakan rekap agregat. Desa dengan kurang dari 5 responden tidak ditampilkan demi privasi.</p><div class="chart-wrap"><canvas id="comparisonChart" aria-label="Grafik perbandingan pilihan polling"></canvas></div><div class="export-actions"><button type="button" class="export-pdf" id="downloadPdf">Unduh laporan PDF</button><button type="button" class="export-ppt" id="downloadPpt">Buat PowerPoint</button></div><p class="muted" id="exportStatus" role="status">Laporan dan presentasi memuat rekap agregat, bukan data pribadi.</p></section>
 <section class="card"><h2>Catatan penting</h2><p>Polling ini hanya menghimpun aspirasi dan bukan referendum resmi atau pengganti konsultasi publik, kajian lingkungan, maupun proses perizinan. Masyarakat berhak meminta informasi terbuka mengenai metode survei, wilayah kerja, pengawasan, perlindungan nelayan, dan ekosistem laut.</p><div class="notice"><b>Ketentuan wilayah:</b> Sistem memeriksa awalan NIK 720607 dan menolak awalan lain. Pemeriksaan awalan NIK bukan verifikasi resmi identitas atau bukti domisili; isian domisili merupakan pernyataan responden. Jangan gunakan NIK orang lain. Satu NIK hanya dapat mengirim satu suara.</div></section>
 </main><footer>Suara Menui Kepulauan • Sampaikan pendapat dengan santun dan saling menghormati.</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
 const $=id=>document.getElementById(id);
+let latestTotals={total:0,setuju:0,tidak_setuju:0,netral:0}, latestVillages=[], comparisonChart=null;
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
 async function load(){
@@ -68,7 +70,7 @@ async function load(){
  try{
   const {data,error}=await db.rpc('get_menui_seismic_vote_totals');
   if(error)throw error;
-  const total=Number(data?.total||0), yes=Number(data?.setuju||0), no=Number(data?.tidak_setuju||0), neutral=Number(data?.netral||0);
+  const total=Number(data?.total||0), yes=Number(data?.setuju||0), no=Number(data?.tidak_setuju||0), neutral=Number(data?.netral||0); latestTotals={total,setuju:yes,tidak_setuju:no,netral:neutral};
   const yesPct=total?Math.round(yes/total*100):0, noPct=total?Math.round(no/total*100):0, neutralPct=total?Math.round(neutral/total*100):0;
   $('total').textContent='Jumlah pemilih tercatat: '+total.toLocaleString('id-ID')+' orang';
   $('yes').textContent=yes.toLocaleString('id-ID');$('no').textContent=no.toLocaleString('id-ID');$('neutral').textContent=neutral.toLocaleString('id-ID');
@@ -113,7 +115,7 @@ async function loadVillages(){
  try{
   const {data,error}=await db.rpc('get_menui_public_village_stats');
   if(error)throw error;
-  if(!Array.isArray(data)||data.length===0){box.textContent='Belum ada kelompok desa yang mencapai 5 responden.';return}
+  latestVillages=Array.isArray(data)?data:[];\n  if(!Array.isArray(data)||data.length===0){box.textContent='Belum ada kelompok desa yang mencapai 5 responden.';return}
   box.innerHTML=data.map(v=>{
    const total=Number(v.total||0), y=Number(v.setuju||0), n=Number(v.tidak_setuju||0), z=Number(v.netral||0);
    const py=total?y/total*100:0, pn=total?n/total*100:0, pz=total?z/total*100:0;
@@ -122,6 +124,60 @@ async function loadVillages(){
   }).join('');
  }catch(err){box.textContent='Rekap desa belum dapat dimuat.';console.error(err)}
 }
+
+function updateComparisonChart(){
+ const canvas=$('comparisonChart'); if(!canvas||!window.Chart)return;
+ const labels=['Setuju','Tidak Setuju','Netral'];
+ const values=[latestTotals.setuju,latestTotals.tidak_setuju,latestTotals.netral];
+ if(comparisonChart)comparisonChart.destroy();
+ comparisonChart=new Chart(canvas,{type:'bar',data:{labels,datasets:[{label:'Jumlah suara',data:values,backgroundColor:['#1769d2','#d73545','#64748b'],borderRadius:7}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+}
+function reportRows(){
+ const t=latestTotals, pct=n=>t.total?Math.round(n/t.total*100):0;
+ return [
+  ['Total suara',t.total],['Setuju',t.setuju+' ('+pct(t.setuju)+'%)'],
+  ['Tidak Setuju',t.tidak_setuju+' ('+pct(t.tidak_setuju)+'%)'],['Netral',t.netral+' ('+pct(t.netral)+'%)']
+ ];
+}
+$('downloadPdf').addEventListener('click',()=>{
+ try{
+  if(!window.jspdf?.jsPDF)throw new Error('Fitur PDF belum termuat. Periksa koneksi internet lalu coba lagi.');
+  const doc=new window.jspdf.jsPDF(); const date=new Date().toLocaleString('id-ID');
+  doc.setFontSize(18);doc.text('Laporan Polling Suara Menui Kepulauan',14,20);
+  doc.setFontSize(11);doc.text('Pendapat masyarakat mengenai rencana survei seismik 3D',14,29);
+  doc.text('Waktu pembuatan: '+date,14,37);
+  let y=50;doc.setFontSize(13);doc.text('Ringkasan hasil',14,y);y+=9;doc.setFontSize(11);
+  reportRows().forEach(r=>{doc.text(String(r[0])+': '+String(r[1]),16,y);y+=8});
+  y+=5;doc.setFontSize(13);doc.text('Partisipasi desa (kelompok minimal 5 responden)',14,y);y+=9;doc.setFontSize(10);
+  if(!latestVillages.length){doc.text('Belum ada kelompok desa yang memenuhi batas tampilan.',16,y);y+=7}
+  latestVillages.forEach(v=>{
+   const line=String(v.desa)+': '+v.total+' suara | Setuju '+v.setuju+' | Tidak Setuju '+v.tidak_setuju+' | Netral '+v.netral;
+   const wrapped=doc.splitTextToSize(line,180);if(y+wrapped.length*6>275){doc.addPage();y=20}doc.text(wrapped,16,y);y+=wrapped.length*6+2;
+  });
+  y+=6;if(y>270){doc.addPage();y=20}
+  doc.setFontSize(9);doc.text(doc.splitTextToSize('Privasi: laporan ini tidak memuat nama, NIK, maupun komentar pribadi. Kelompok desa dengan jumlah di bawah 5 responden tidak ditampilkan. Polling ini merupakan penghimpunan aspirasi, bukan referendum resmi atau survei acak yang mewakili seluruh penduduk.',180),14,y);
+  doc.save('Laporan-Polling-Suara-Menui.pdf');$('exportStatus').textContent='Laporan PDF berhasil dibuat di perangkat Anda.';
+ }catch(e){$('exportStatus').textContent=e.message||'PDF belum berhasil dibuat.'}
+});
+$('downloadPpt').addEventListener('click',async()=>{
+ try{
+  const Pptx=window.PptxGenJS;if(!Pptx)throw new Error('Fitur PowerPoint belum termuat. Periksa koneksi internet lalu coba lagi.');
+  const pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.author='Suara Menui Kepulauan';pptx.subject='Rekap agregat polling seismik 3D';pptx.title='Suara Menui Kepulauan';
+  let s=pptx.addSlide();s.background={color:'073B55'};s.addText('SUARA MENUI KEPULAUAN',{x:.7,y:1.5,w:11.5,h:.7,fontSize:30,bold:true,color:'FFFFFF'});s.addText('Rekap aspirasi masyarakat • Survei Seismik 3D',{x:.75,y:2.35,w:11,h:.5,fontSize:18,color:'DCEEF5'});s.addText('Dibuat: '+new Date().toLocaleString('id-ID'),{x:.75,y:3.1,w:10,h:.35,fontSize:12,color:'DCEEF5'});
+  s=pptx.addSlide();s.addText('Ringkasan hasil polling',{x:.6,y:.35,w:12,h:.5,fontSize:24,bold:true,color:'073B55'});
+  const t=latestTotals, p=n=>t.total?Math.round(n/t.total*100):0;
+  const stats=[{name:'SETUJU',value:t.setuju,p:p(t.setuju)},{name:'TIDAK SETUJU',value:t.tidak_setuju,p:p(t.tidak_setuju)},{name:'NETRAL',value:t.netral,p:p(t.netral)}];
+  stats.forEach((v,i)=>{s.addText(v.name,{x:.8+i*4.1,y:1.5,w:3.5,h:.4,fontSize:17,bold:true,color:'173746',align:'center'});s.addText(String(v.value),{x:.8+i*4.1,y:2.05,w:3.5,h:.8,fontSize:34,bold:true,color:['1769D2','D73545','64748B'][i],align:'center'});s.addText(v.p+'%',{x:.8+i*4.1,y:2.95,w:3.5,h:.4,fontSize:18,color:'526773',align:'center'})});
+  s.addText('Total suara: '+t.total,{x:1,y:4,w:10,h:.4,fontSize:18,bold:true,align:'center'});
+  s=pptx.addSlide();s.addText('Partisipasi per desa',{x:.6,y:.35,w:12,h:.5,fontSize:24,bold:true,color:'073B55'});
+  const rows=[['Desa','Total','Setuju','Tidak Setuju','Netral'],...latestVillages.map(v=>[String(v.desa),Number(v.total),Number(v.setuju),Number(v.tidak_setuju),Number(v.netral)])];
+  s.addTable(rows,{x:.55,y:1.15,w:12,h:Math.max(1,Math.min(5.4,latestVillages.length*.42+.5)),border:{type:'solid',color:'D9E4E9',pt:1},fontSize:11,autoFit:true});
+  s=pptx.addSlide();s.addText('Perlindungan data pribadi',{x:.6,y:.35,w:12,h:.5,fontSize:24,bold:true,color:'073B55'});
+  s.addText('• Presentasi hanya memuat hasil agregat.\n• Nama, NIK, dan komentar pribadi tidak disertakan.\n• Desa dengan kurang dari 5 responden tidak ditampilkan.\n• Polling ini menghimpun aspirasi dan bukan referendum resmi atau sampel acak seluruh penduduk.',{x:.9,y:1.3,w:11,h:3.5,fontSize:19,breakLine:false,bullet:{indent:18},paraSpaceAfterPt:14,color:'173746'});
+  await pptx.writeFile({fileName:'Presentasi-Suara-Menui-Kepulauan.pptx'});$('exportStatus').textContent='PowerPoint berhasil dibuat di perangkat Anda.';
+ }catch(e){$('exportStatus').textContent=e.message||'PowerPoint belum berhasil dibuat.'}
+});
+
 $('refresh').addEventListener('click',load);load();
 setInterval(load,30000);
 </script></body></html>
