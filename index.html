@@ -99,6 +99,7 @@ async function load(){
   console.error(err);
  }finally{$('refresh').disabled=false}
  await loadVillages();
+ await loadPublicReasons();
  updateComparisonChart();
 }
 $('poll').addEventListener('submit',async e=>{
@@ -144,6 +145,16 @@ async function loadVillages(){
  }catch(err){box.textContent='Rekap desa belum dapat dimuat.';console.error(err)}
 }
 
+async function loadPublicReasons(){
+ const box=$('reasons');
+ try{
+  const {data,error}=await db.rpc('get_menui_public_reasons');
+  if(error)throw error;
+  const items=Array.isArray(data)?data:[];
+  if(!items.length){box.textContent='Belum ada alasan yang disetujui untuk ditampilkan.';return}
+  box.innerHTML=items.map((v,i)=>'<div class="reason"><b>Pendapat anonim '+(i+1)+'</b><p>'+safe(v.alasan)+'</p></div>').join('');
+ }catch(err){box.textContent='Pendapat anonim belum dapat dimuat.';console.error(err)}
+}
 function updateComparisonChart(){
  const canvas=$('comparisonChart'); if(!canvas||!window.Chart)return;
  const labels=['Setuju','Tidak Setuju','Netral'];
