@@ -300,8 +300,7 @@ $('downloadPpt').addEventListener('click',async()=>{
   const rows=[['Desa','Total','Setuju','Tidak Setuju','Netral'],...latestVillages.map(v=>[String(v.desa),Number(v.total),Number(v.setuju),Number(v.tidak_setuju),Number(v.netral)])];
   s.addTable(rows,{x:.55,y:1.15,w:12,h:Math.max(1,Math.min(5.4,latestVillages.length*.42+.5)),border:{type:'solid',color:'D9E4E9',pt:1},fontSize:11,autoFit:true});
   s=pptx.addSlide();s.addText('Perlindungan data pribadi',{x:.6,y:.35,w:12,h:.5,fontSize:24,bold:true,color:'073B55'});
-  s.addText('• Presentasi hanya memuat hasil agregat.\n• Nama, NIK, dan komentar pribadi tidak disertakan.\n• Desa dengan kurang dari 5 responden tidak ditampilkan.\n• Metode: polling terbuka, partisipasi sukarela; bukan sampel acak.
-• Hasil menggambarkan peserta polling dan tidak otomatis mewakili seluruh penduduk.',{x:.9,y:1.3,w:11,h:3.5,fontSize:19,breakLine:false,bullet:{indent:18},paraSpaceAfterPt:14,color:'173746'});
+  s.addText('• Presentasi hanya memuat hasil agregat.\n• Nama, NIK, dan komentar pribadi tidak disertakan.\n• Desa dengan kurang dari 5 responden tidak ditampilkan.\n• Metode: polling terbuka, partisipasi sukarela; bukan sampel acak.\n• Hasil menggambarkan peserta polling dan tidak otomatis mewakili seluruh penduduk.',{x:.9,y:1.3,w:11,h:3.5,fontSize:19,breakLine:false,bullet:{indent:18},paraSpaceAfterPt:14,color:'173746'});
   await pptx.writeFile({fileName:'Presentasi-Suara-Menui-Kepulauan.pptx'});$('exportStatus').textContent='PowerPoint berhasil dibuat di perangkat Anda.';
  }catch(e){$('exportStatus').textContent=e.message||'PowerPoint belum berhasil dibuat.'}
 });
