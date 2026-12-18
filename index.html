@@ -17,7 +17,7 @@ button{width:100%;padding:14px;border:0;border-radius:11px;font-weight:700;font-
 .msg{display:none;margin-top:12px;padding:12px;border-radius:9px;background:#effaf7;color:#155e50;font-size:14px}.msg.bad{background:#fff0f0;color:#a11}
 .vote-circles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.vote-circle{aspect-ratio:1/1;max-width:180px;width:100%;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;box-shadow:0 8px 20px #153c4b18}.vote-circle b{font-size:clamp(26px,7vw,38px);line-height:1.1}.vote-circle span{font-size:14px;font-weight:700;margin-top:5px}.vote-circle small{font-size:12px;opacity:.95;margin-top:4px}.vote-yes{background:#1769d2}.vote-no{background:#d73545}.vote-neutral{background:#64748b}.total-line{text-align:center;font-weight:800;font-size:19px;margin:12px 0;padding:14px 10px;background:#eaf3f7;border-radius:12px;color:#123f55}.reason{padding:10px 0;border-bottom:1px solid #edf1f3;font-size:14px;overflow-wrap:anywhere}
 footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
-</style></head>
+.village-row{padding:13px 0;border-bottom:1px solid #edf1f3}.village-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}.village-bar{display:flex;height:12px;overflow:hidden;border-radius:20px;background:#e8eef1;margin-top:9px}.village-bar span{height:100%}.village-yes{background:#1769d2}.village-no{background:#d73545}.village-neutral{background:#64748b}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px}</style></head>
 <body>
 <header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a></nav><span class="tag">POLLING ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Pendapat masyarakat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p></div></header>
 <main>
@@ -50,6 +50,7 @@ footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
 <p class="total-line" id="total">Total suara: memuat...</p>
 <p class="muted" id="pct">Hanya jumlah suara yang ditampilkan. Data pribadi dan alasan responden tetap terlindungi.</p><button class="refresh" id="refresh" type="button">Segarkan hasil</button>
 </section>
+<section class="card"><h2>Partisipasi per desa</h2><p class="muted">Rekap desa ditampilkan jika jumlah responden pada kelompok tersebut mencapai minimal 5 orang. Kelompok kecil disembunyikan demi menjaga privasi.</p><div id="villages" class="muted">Memuat rekap desa...</div></section>
 <section class="card"><h2>Alasan masyarakat</h2><p class="muted">Nama dan NIK tidak ditampilkan pada daftar pendapat.</p><div id="reasons" class="muted">Memuat pendapat...</div></section>
 <section class="card"><h2>Catatan penting</h2><p>Polling ini hanya menghimpun aspirasi dan bukan referendum resmi atau pengganti konsultasi publik, kajian lingkungan, maupun proses perizinan. Masyarakat berhak meminta informasi terbuka mengenai metode survei, wilayah kerja, pengawasan, perlindungan nelayan, dan ekosistem laut.</p><div class="notice"><b>Ketentuan wilayah:</b> Sistem memeriksa awalan NIK 720607 dan menolak awalan lain. Pemeriksaan awalan NIK bukan verifikasi resmi identitas atau bukti domisili; isian domisili merupakan pernyataan responden. Jangan gunakan NIK orang lain. Satu NIK hanya dapat mengirim satu suara.</div></section>
 </main><footer>Suara Menui Kepulauan • Sampaikan pendapat dengan santun dan saling menghormati.</footer>
@@ -78,6 +79,7 @@ async function load(){
   $('pct').textContent='Silakan segarkan halaman beberapa saat lagi.';
   console.error(err);
  }finally{$('refresh').disabled=false}
+ await loadVillages();
 }
 $('poll').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -105,5 +107,21 @@ $('poll').addEventListener('submit',async e=>{
  console.error(err);
  }finally{$('submit').disabled=false;$('submit').textContent='Kirim suara'}
 });
+
+async function loadVillages(){
+ const box=$('villages');
+ try{
+  const {data,error}=await db.rpc('get_menui_public_village_stats');
+  if(error)throw error;
+  if(!Array.isArray(data)||data.length===0){box.textContent='Belum ada kelompok desa yang mencapai 5 responden.';return}
+  box.innerHTML=data.map(v=>{
+   const total=Number(v.total||0), y=Number(v.setuju||0), n=Number(v.tidak_setuju||0), z=Number(v.netral||0);
+   const py=total?y/total*100:0, pn=total?n/total*100:0, pz=total?z/total*100:0;
+   const name=String(v.desa||'').replace(/(^|\\s)\\S/g,t=>t.toUpperCase());
+   return '<div class="village-row"><div class="village-head"><span>'+safe(name)+'</span><span>'+total.toLocaleString('id-ID')+' suara</span></div><div class="village-bar" aria-label="Perbandingan pilihan"><span class="village-yes" style="width:'+py+'%"></span><span class="village-no" style="width:'+pn+'%"></span><span class="village-neutral" style="width:'+pz+'%"></span></div><p class="muted">Setuju '+y+' • Tidak setuju '+n+' • Netral '+z+'</p></div>';
+  }).join('');
+ }catch(err){box.textContent='Rekap desa belum dapat dimuat.';console.error(err)}
+}
 $('refresh').addEventListener('click',load);load();
+setInterval(load,30000);
 </script></body></html>
