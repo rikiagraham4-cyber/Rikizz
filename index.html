@@ -17,7 +17,60 @@ button{width:100%;padding:14px;border:0;border-radius:11px;font-weight:700;font-
 .msg{display:none;margin-top:12px;padding:12px;border-radius:9px;background:#effaf7;color:#155e50;font-size:14px}.msg.bad{background:#fff0f0;color:#a11}
 .vote-circles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.vote-circle{aspect-ratio:1/1;max-width:180px;width:100%;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;box-shadow:0 8px 20px #153c4b18}.vote-circle b{font-size:clamp(26px,7vw,38px);line-height:1.1}.vote-circle span{font-size:14px;font-weight:700;margin-top:5px}.vote-circle small{font-size:12px;opacity:.95;margin-top:4px}.vote-yes{background:#1769d2}.vote-no{background:#d73545}.vote-neutral{background:#64748b}.total-line{text-align:center;font-weight:800;font-size:19px;margin:12px 0;padding:14px 10px;background:#eaf3f7;border-radius:12px;color:#123f55}.reason{padding:10px 0;border-bottom:1px solid #edf1f3;font-size:14px;overflow-wrap:anywhere}
 footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
-.village-row{padding:13px 0;border-bottom:1px solid #edf1f3}.village-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}.village-bar{display:flex;height:12px;overflow:hidden;border-radius:20px;background:#e8eef1;margin-top:9px}.village-bar span{height:100%}.village-yes{background:#1769d2}.village-no{background:#d73545}.village-neutral{background:#64748b}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px}.chart-wrap{position:relative;width:100%;min-height:260px}.export-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.export-actions button{margin:0}.export-pdf{background:#0b647a;color:#fff}.export-ppt{background:#1769d2;color:#fff}@media(max-width:420px){.export-actions{grid-template-columns:1fr}}</style></head>
+.village-row{padding:13px 0;border-bottom:1px solid #edf1f3}.village-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}.village-bar{display:flex;height:12px;overflow:hidden;border-radius:20px;background:#e8eef1;margin-top:9px}.village-bar span{height:100%}.village-yes{background:#1769d2}.village-no{background:#d73545}.village-neutral{background:#64748b}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px}.chart-wrap{position:relative;width:100%;min-height:260px}.export-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.export-actions button{margin:0}.export-pdf{background:#0b647a;color:#fff}.export-ppt{background:#1769d2;color:#fff}@media(max-width:420px){.export-actions{grid-template-columns:1fr}}
+/* Visual refresh: modern, mobile-first community dashboard */
+:root{color-scheme:light;--ink:#123247;--muted:#637987;--line:#e3edf1;--brand:#075985;--teal:#0f766e}
+body{background:linear-gradient(180deg,#eaf4f8 0,#f5f8fa 420px,#f4f7f9 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:relative;overflow:hidden;padding:24px 18px 92px;background:radial-gradient(circle at 85% 15%,#2bb7c8 0,transparent 28%),radial-gradient(circle at 8% 100%,#0e7490 0,transparent 34%),linear-gradient(125deg,#082f49 0%,#075985 55%,#087eaa 100%)}
+header:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #ffffff24;border-radius:50%;right:-115px;bottom:-220px;box-shadow:0 0 0 28px #ffffff0b,0 0 0 58px #ffffff08}
+header .wrap{position:relative;z-index:1}
+header nav{margin-bottom:26px!important}
+header nav a{backdrop-filter:blur(8px);background:#ffffff12;transition:.2s}
+header nav a:hover{background:#ffffff2b}
+.tag{display:inline-flex;align-items:center;gap:8px;background:#ffffff16;border-color:#ffffff50;letter-spacing:1.3px;font-weight:750;font-size:10px}
+h1{font-size:clamp(38px,8vw,58px);letter-spacing:-1.7px;margin:20px 0 12px;text-shadow:0 3px 18px #001d2d35}
+header p{max-width:540px;font-size:16px;line-height:1.7;color:#e5f5fa}
+main{position:relative;z-index:2;max-width:790px;margin:-52px auto 30px;padding:0 16px}
+.card{border:1px solid #e2ebef;border-radius:22px;padding:clamp(19px,4vw,28px);margin-bottom:17px;box-shadow:0 12px 36px #153c4b0d,0 2px 6px #153c4b05;transition:box-shadow .2s,transform .2s}
+.card h2{display:flex;align-items:center;gap:10px;font-size:clamp(19px,4vw,23px);letter-spacing:-.45px;color:#103d54;margin-bottom:9px}
+.card h2:before{content:"";display:block;width:5px;height:23px;border-radius:9px;background:linear-gradient(#0e7490,#2ab5ad);flex:none}
+.card>p:not(.muted){line-height:1.7;color:#385665}
+.muted{color:var(--muted);line-height:1.6}
+label b{font-size:14px;color:#1d4355}
+input[type=text],input[type=password],select,textarea{border:1px solid #d5e2e8;border-radius:12px;padding:14px 15px;background:#fbfdfe;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1595a5;box-shadow:0 0 0 4px #1595a51c;background:white}
+.pick{align-items:flex-start;border:1.5px solid #e0e9ed;border-radius:14px;padding:14px 15px;background:#fbfdfe;transition:.18s}
+.pick:hover{border-color:#9fc9d1;background:#f4fbfc}
+.pick:has(input:checked){border-color:#0f8b83;background:#effaf7;box-shadow:0 0 0 3px #0f8b8310}
+.pick b{font-size:15px;letter-spacing:.2px}
+.pick small{display:inline-block;margin-top:3px;line-height:1.5}
+button{border-radius:13px;transition:transform .15s,filter .15s,box-shadow .15s}
+button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+.send{background:linear-gradient(110deg,#0f766e,#0d9488);box-shadow:0 7px 16px #0f766e26;padding:16px}
+.refresh{border:1px solid #dbe8ed;background:#f1f7fa;padding:13px}
+.notice{border-radius:12px;background:#f0f8fb;border-left:4px solid #0c8aa5;line-height:1.65}
+.vote-circles{gap:clamp(7px,3vw,18px);margin:22px auto;max-width:590px}
+.vote-circle{max-width:170px;box-shadow:0 10px 22px #173b4b20;border:4px solid #ffffff;position:relative}
+.vote-circle b{font-size:clamp(25px,7vw,42px);font-variant-numeric:tabular-nums}
+.vote-circle span{font-size:clamp(10px,2.7vw,13px);letter-spacing:.2px}
+.vote-circle small{font-variant-numeric:tabular-nums;font-weight:700}
+.vote-yes{background:linear-gradient(145deg,#287ee7,#1455b4)}
+.vote-no{background:linear-gradient(145deg,#f05260,#bf2639)}
+.vote-neutral{background:linear-gradient(145deg,#8191a5,#526176)}
+.total-line{background:linear-gradient(110deg,#eaf5f8,#edf7f5);border:1px solid #dcebef;border-radius:14px;color:#10465c;font-size:clamp(16px,4vw,19px);font-variant-numeric:tabular-nums}
+.village-row{padding:15px 0}
+.village-head{font-size:14px;color:#244b5d}
+.village-bar{height:13px;background:#edf2f5}
+.reason{padding:14px 15px;margin:10px 0;border:1px solid #e8eef1;border-radius:12px;background:#fbfdfe}
+.reason p{margin:6px 0 0;line-height:1.65;color:#345363}
+.export-actions{gap:12px}
+.export-pdf{background:linear-gradient(110deg,#0b647a,#0e8295)}
+.export-ppt{background:linear-gradient(110deg,#1769d2,#3987e7)}
+footer{padding:12px 20px 34px;line-height:1.7}
+@media(min-width:700px){main{padding:0 20px}.card{padding:28px 32px}.vote-circle{max-width:175px}}
+@media(max-width:420px){header{padding-top:18px}header nav{margin-bottom:22px!important}main{padding:0 11px}.card{border-radius:18px;padding:18px 16px}.vote-circles{gap:5px}.vote-circle{border-width:3px}.vote-circle span{font-size:10px}.vote-circle small{font-size:10px}.pick{padding:12px}}
+</style></head>
 <body>
 <header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a></nav><span class="tag">POLLING ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Pendapat masyarakat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p></div></header>
 <main>
