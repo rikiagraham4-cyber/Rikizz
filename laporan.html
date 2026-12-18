@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rekapitulasi Polling - Suara Menui Kepulauan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f7;color:#173746;font:15px/1.55 Arial,sans-serif}.wrap{max-width:850px;margin:24px auto;padding:0 14px}.card{background:#fff;border:1px solid #dce7eb;border-radius:15px;padding:20px;margin:14px 0}h1,h2,h3{color:#123d50}h1{font-size:26px}.muted{color:#647985;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f0f5f7;border-radius:10px;padding:14px;text-align:center}.stat b{display:block;font-size:27px}.bar{height:13px;display:flex;background:#eee;border-radius:20px;overflow:hidden}.yes{background:#16856f}.no{background:#c43b4b}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #dce7eb;padding:8px;text-align:left}th{background:#eff5f7}.reason{border-bottom:1px solid #e5ecef;padding:10px 0;overflow-wrap:anywhere}button{width:100%;border:0;border-radius:10px;background:#0f766e;color:white;font-weight:bold;padding:14px;font-size:15px;margin:6px 0}.note{background:#eff7fa;padding:12px;border-left:4px solid #087eaa;border-radius:8px;font-size:13px}
+@media print{@page{size:A4;margin:15mm}body{background:white}.wrap{margin:0;max-width:none;padding:0}.card{border:0;box-shadow:none;padding:0;break-inside:avoid}button{display:none}h1{font-size:21pt}}
+</style></head><body><main class="wrap">
+<div class="card"><h1>Rekapitulasi Polling Suara Menui Kepulauan</h1><p>Polling aspirasi masyarakat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p><p class="muted" id="updated">Mengambil data dari database...</p><button onclick="window.print()">Cetak / Simpan sebagai PDF</button><button onclick="load()">Perbarui data</button></div>
+<div class="card"><h2>Ringkasan suara tervalidasi</h2><div class="stats"><div class="stat"><b id="total">—</b><span>Total tervalidasi</span></div><div class="stat"><b id="yesCount">—</b><span>Setuju</span></div><div class="stat"><b id="noCount">—</b><span>Tidak setuju</span></div></div><div class="bar"><div id="yesBar" class="yes"></div><div id="noBar" class="no"></div></div><p id="percent" class="muted"></p></div>
+<div class="card"><h2>Status kelengkapan data</h2><div id="quality">Memuat...</div></div>
+<div class="card"><h2>Rekap berdasarkan domisili</h2><div id="domiciles">Memuat...</div></div>
+<div class="card"><h2>Alasan dan pendapat masyarakat</h2><div id="reasons">Memuat...</div></div>
+<div class="card note"><b>Catatan metodologi:</b> Persentase utama dihitung hanya dari data yang memiliki hash NIK. Data lama tanpa hash NIK ditampilkan terpisah dan tidak dimasukkan dalam persentase utama. Isian domisili merupakan pernyataan responden, bukan verifikasi alamat resmi. Polling ini menghimpun aspirasi dan bukan referendum resmi. NIK asli maupun nama responden tidak ditampilkan.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+const el=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+ el('updated').textContent='Memuat data terbaru...';
+ const {data,error}=await db.from('menui_seismic_votes').select('choice,reason,created_at,domicile,nik_hash').order('created_at',{ascending:false}).limit(5000);
+ if(error){el('updated').textContent='Gagal mengambil data: '+error.message;return;}
+ const valid=data.filter(v=>!!v.nik_hash), old=data.filter(v=>!v.nik_hash);
+ const yes=valid.filter(v=>v.choice==='SETUJU').length,no=valid.filter(v=>v.choice==='TIDAK SETUJU').length,total=yes+no;
+ const py=total?(yes/total*100):0,pn=total?(no/total*100):0;
+ el('total').textContent=total;el('yesCount').textContent=yes;el('noCount').textContent=no;
+ el('yesBar').style.width=py+'%';el('noBar').style.width=pn+'%';
+ el('percent').textContent='Setuju '+py.toFixed(1)+'% • Tidak setuju '+pn.toFixed(1)+'%';
+ el('quality').innerHTML='<p>Total data tersimpan: <b>'+data.length+'</b></p><p>Data dengan hash NIK: <b>'+valid.length+'</b></p><p>Data lama tanpa hash NIK: <b>'+old.length+'</b> (dikecualikan dari persentase utama).</p>';
+ const groups={};valid.forEach(v=>{const p=(v.domicile||'Tidak diisi').trim();groups[p]=(groups[p]||0)+1;});
+ const rows=Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([p,n])=>'<tr><td>'+esc(p)+'</td><td>'+n+'</td><td>'+(n/Math.max(total,1)*100).toFixed(1)+'%</td></tr>').join('');
+ el('domiciles').innerHTML=rows?'<table><tr><th>Desa / domisili</th><th>Jumlah</th><th>Persentase</th></tr>'+rows+'</table>':'Belum ada data domisili tervalidasi.';
+ const rs=valid.filter(v=>v.reason&&v.reason.trim()).map(v=>'<div class="reason"><b>'+esc(v.choice)+'</b><br>'+esc(v.reason)+'</div>').join('');
+ el('reasons').innerHTML=rs||'Belum ada alasan tertulis dari suara tervalidasi.';
+ el('updated').textContent='Data diperbarui: '+new Date().toLocaleString('id-ID');
+}
+load();
+</script></body></html>
