@@ -222,6 +222,13 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 </section>
 <section class="card"><h2>Catatan penting</h2><p>Polling ini hanya menghimpun aspirasi dan bukan referendum resmi atau pengganti konsultasi publik, kajian lingkungan, maupun proses perizinan. Masyarakat berhak meminta informasi terbuka mengenai metode survei, wilayah kerja, pengawasan, perlindungan nelayan, dan ekosistem laut.</p><div class="notice"><b>Ketentuan wilayah:</b> Sistem memeriksa awalan NIK 720607 dan menolak awalan lain. Pemeriksaan awalan NIK bukan verifikasi resmi identitas atau bukti domisili; isian domisili merupakan pernyataan responden. Jangan gunakan NIK orang lain. Satu NIK hanya dapat mengirim satu suara.</div></section>
 </main><footer>Suara Menui Kepulauan • Sampaikan pendapat dengan santun dan saling menghormati.</footer>
+<section id="menuiAiWidget" aria-label="Asisten IA Menui">
+<button type="button" class="ai-launch" id="aiOpen">💬 Tanya Asisten IA</button>
+<div class="ai-panel" id="aiPanel" role="dialog" aria-label="Chat Asisten IA Menui" aria-modal="false">
+ <div class="ai-head"><div><strong>Asisten IA Menui</strong><small>Siap membantu pertanyaan Anda</small></div><button type="button" class="ai-close" id="aiClose" aria-label="Tutup chat">×</button></div>
+ <div class="ai-messages" id="aiMessages" aria-live="polite"><div class="ai-bubble bot">Halo! Saya Asisten IA Menui. Silakan bertanya tentang cara mengisi polling, pilihan pendapat, privasi, atau informasi umum survei seismik 3D. Jangan kirim NIK atau data pribadi di chat ini.</div></div>
+ <div class="ai-compose"><form id="aiForm"><textarea id="aiInput" maxlength="1200" rows="2" placeholder="Tulis pertanyaan Anda..." aria-label="Pertanyaan untuk Asisten IA"></textarea><button class="ai-send" id="aiSend" type="submit">Kirim</button></form><p class="ai-disclaimer">Jawaban dibuat AI dan bisa keliru. Chat tidak dipakai untuk mengirim suara polling. Hindari data pribadi.</p></div>
+</div></section>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
