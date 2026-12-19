@@ -15,7 +15,7 @@ textarea{min-height:85px}.pick{display:flex;gap:11px;border:2px solid #dce7eb;bo
 button{width:100%;padding:14px;border:0;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer}.send{background:#0f766e;color:white}.refresh{background:#e8f1f5;color:#073b55;margin-top:10px}button:disabled{opacity:.55}
 .notice{background:#eff7fa;border-left:4px solid #087eaa;padding:12px;border-radius:8px;font-size:13px}
 .msg{display:none;margin-top:12px;padding:12px;border-radius:9px;background:#effaf7;color:#155e50;font-size:14px}.msg.bad{background:#fff0f0;color:#a11}
-.vote-circles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.vote-circle{aspect-ratio:1/1;max-width:180px;width:100%;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;box-shadow:0 8px 20px #153c4b18}.vote-circle b{font-size:clamp(26px,7vw,38px);line-height:1.1}.vote-circle span{font-size:14px;font-weight:700;margin-top:5px}.vote-circle small{font-size:12px;opacity:.95;margin-top:4px}.vote-yes{background:#1769d2}.vote-no{background:#d73545}.vote-neutral{background:#64748b}.total-line{text-align:center;font-weight:800;font-size:19px;margin:12px 0;padding:14px 10px;background:#eaf3f7;border-radius:12px;color:#123f55}.reason{padding:10px 0;border-bottom:1px solid #edf1f3;font-size:14px;overflow-wrap:anywhere}
+.vote-circles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.vote-circle{aspect-ratio:1/1;max-width:180px;width:100%;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;box-shadow:0 8px 20px #153c4b18}.vote-circle b{font-size:clamp(26px,7vw,38px);line-height:1.1}.vote-circle span{font-size:14px;font-weight:700;margin-top:5px}.vote-circle small{font-size:12px;opacity:.95;margin-top:4px}.vote-yes{background:#1769d2}.vote-no{background:#d73545}.vote-neutral{background:#64748b}.total-line{text-align:center;font-weight:800;font-size:19px;margin:12px 0;padding:14px 10px;background:#eaf3f7;border-radius:12px;color:#123f55}.quick-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.quick-stat{min-width:0;padding:13px 8px;border:1px solid #e1ebef;border-radius:13px;background:linear-gradient(145deg,#f5fbff,#f0faf8);text-align:center}.quick-stat strong{display:block;font-size:clamp(18px,5vw,25px);color:#075985;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.quick-stat span{display:block;font-size:11px;color:#526b78;font-weight:700;margin-top:3px}.live-note{display:flex;align-items:center;gap:7px;font-size:12px;color:#54717e;margin:8px 0}.reason:{padding:10px 0;border-bottom:1px solid #edf1f3;font-size:14px;overflow-wrap:anywhere}
 footer{text-align:center;color:#657984;font-size:12px;padding:10px 20px 28px}
 .village-row{padding:13px 0;border-bottom:1px solid #edf1f3}.village-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}.village-bar{display:flex;height:12px;overflow:hidden;border-radius:20px;background:#e8eef1;margin-top:9px}.village-bar span{height:100%}.village-yes{background:#1769d2}.village-no{background:#d73545}.village-neutral{background:#64748b}.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px}.chart-wrap{position:relative;width:100%;min-height:260px}.export-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.export-actions button{margin:0}.export-pdf{background:#0b647a;color:#fff}.export-ppt{background:#1769d2;color:#fff}@media(max-width:420px){.export-actions{grid-template-columns:1fr}}
 /* Visual refresh: modern, mobile-first community dashboard */
@@ -161,7 +161,7 @@ footer{padding:12px 20px 34px;line-height:1.7}
 <div class="vote-circle vote-no"><b id="no">—</b><span>TIDAK SETUJU</span><small id="noPct">—%</small></div>
 <div class="vote-circle vote-neutral"><b id="neutral">—</b><span>NETRAL</span><small id="neutralPct">—%</small></div>
 </div>
-<p class="total-line" id="total">Total suara: memuat...</p>
+<p class="total-line" id="total">Total suara: memuat...</p><div class="quick-stats" aria-label="Ringkasan polling"><div class="quick-stat"><strong id="quickTotal">—</strong><span>PEMILIH</span></div><div class="quick-stat"><strong id="quickTop">—</strong><span>PILIHAN TERBANYAK</span></div><div class="quick-stat"><strong id="quickVillages">—</strong><span>DESA TAMPIL</span></div></div><p class="live-note"><span class="live-dot"></span>Hasil diperbarui otomatis setiap 30 detik atau saat tombol segarkan ditekan.</p>
 <p class="muted" id="pct">Hanya jumlah suara yang ditampilkan. Data pribadi dan alasan responden tetap terlindungi.</p><p class="muted" id="lastUpdated">Pembaruan terakhir: menunggu data...</p><button class="refresh" id="refresh" type="button">Segarkan hasil</button>
 </section>
 <section class="card"><h2>Partisipasi per desa</h2><p class="muted">Rekap desa ditampilkan jika jumlah responden pada kelompok tersebut mencapai minimal 5 orang. Kelompok kecil disembunyikan demi menjaga privasi.</p><div id="villages" class="muted">Memuat rekap desa...</div></section>
@@ -199,6 +199,9 @@ async function load(){
   const total=Number(data?.total||0), yes=Number(data?.setuju||0), no=Number(data?.tidak_setuju||0), neutral=Number(data?.netral||0); latestTotals={total,setuju:yes,tidak_setuju:no,netral:neutral};
   const yesPct=total?Math.round(yes/total*100):0, noPct=total?Math.round(no/total*100):0, neutralPct=total?Math.round(neutral/total*100):0;
   $('total').textContent='Jumlah pemilih tercatat: '+total.toLocaleString('id-ID')+' orang';
+  $('quickTotal').textContent=total.toLocaleString('id-ID');
+  const ranked=[['Setuju',yes],['Tidak Setuju',no],['Netral',neutral]].sort((a,b)=>b[1]-a[1]);
+  $('quickTop').textContent=total?ranked[0][0]:'—';
   $('yes').textContent=yes.toLocaleString('id-ID');$('no').textContent=no.toLocaleString('id-ID');$('neutral').textContent=neutral.toLocaleString('id-ID');
   $('yesPct').textContent=yesPct+'%';$('noPct').textContent=noPct+'%';$('neutralPct').textContent=neutralPct+'%';
   $('pct').textContent='Persentase dihitung dari seluruh data suara yang tersimpan.';
@@ -245,6 +248,7 @@ async function loadVillages(){
   const {data,error}=await db.rpc('get_menui_public_village_stats');
   if(error)throw error;
   latestVillages=Array.isArray(data)?data:[];
+  $('quickVillages').textContent=latestVillages.length.toLocaleString('id-ID');
   if(!Array.isArray(data)||data.length===0){box.textContent='Belum ada kelompok desa yang mencapai 5 responden.';return}
   box.innerHTML=data.map(v=>{
    const total=Number(v.total||0), y=Number(v.setuju||0), n=Number(v.tidak_setuju||0), z=Number(v.netral||0);
