@@ -114,11 +114,11 @@ footer{padding:12px 20px 34px;line-height:1.7}
 .quick-choice-btn.neutral{background:linear-gradient(135deg,#8191a5,#526176)}
 .quick-choice-btn:focus-visible{outline:3px solid #0e8fa1;outline-offset:3px}
 @media(max-width:480px){.quick-choice{padding:16px}.quick-choice-actions{grid-template-columns:1fr}.quick-choice-btn{min-height:52px;font-size:15px}}
-html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#fff;border:1px solid #dce9ef;border-radius:18px;padding:16px;margin:0 0 16px;box-shadow:0 8px 24px #153c4b0b}.visitor-menu h2{font-size:19px;margin:0 0 4px;color:#103d54}.visitor-menu p{font-size:12px;color:#637987;margin:0 0 12px}.visitor-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.visitor-menu-grid a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 7px;border:1px solid #d8e7ed;border-radius:11px;background:linear-gradient(135deg,#f1f8fc,#f0faf8);color:#075985;text-decoration:none;text-align:center;font-size:13px;font-weight:750}.visitor-menu-grid a:active{background:#dff2f4;transform:scale(.98)}@media(min-width:600px){.visitor-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style></head>
+html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#fff;border:1px solid #dce9ef;border-radius:18px;padding:16px;margin:0 0 16px;box-shadow:0 8px 24px #153c4b0b}.visitor-menu h2{font-size:19px;margin:0 0 4px;color:#103d54}.visitor-menu p{font-size:12px;color:#637987;margin:0 0 12px}.visitor-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.visitor-menu-grid a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 7px;border:1px solid #d8e7ed;border-radius:11px;background:linear-gradient(135deg,#f1f8fc,#f0faf8);color:#075985;text-decoration:none;text-align:center;font-size:13px;font-weight:750}.visitor-menu-grid a:active{background:#dff2f4;transform:scale(.98)}@media(min-width:600px){.visitor-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}[hidden]{display:none!important}</style></head>
 <body>
-<header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a></nav><span class="tag">🌊 POLLING ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Ruang partisipasi terbuka untuk menyampaikan pendapat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px"><a href="#poll" style="display:inline-block;background:#fff;color:#075985;text-decoration:none;font-weight:800;padding:13px 19px;border-radius:12px;box-shadow:0 8px 22px #001d2d30">Ikuti polling ↓</a><a href="#hasil" style="display:inline-block;background:#ffffff18;border:1px solid #ffffff90;color:white;text-decoration:none;font-weight:750;padding:13px 19px;border-radius:12px">Lihat hasil ↓</a></div><p style="font-size:12px;margin-top:18px;color:#d8f2f7">Terbuka • Sukarela • Tiga pilihan pendapat • Satu NIK satu suara</p></div></header>
+<header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a></nav><span class="tag">🌊 POLLING ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Ruang partisipasi terbuka untuk menyampaikan pendapat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px"><a href="#consent-section" style="display:inline-block;background:#fff;color:#075985;text-decoration:none;font-weight:800;padding:13px 19px;border-radius:12px;box-shadow:0 8px 22px #001d2d30">Ikuti polling ↓</a><a href="#hasil" style="display:inline-block;background:#ffffff18;border:1px solid #ffffff90;color:white;text-decoration:none;font-weight:750;padding:13px 19px;border-radius:12px">Lihat hasil ↓</a></div><p style="font-size:12px;margin-top:18px;color:#d8f2f7">Terbuka • Sukarela • Tiga pilihan pendapat • Satu NIK satu suara</p></div></header>
 <main>
-<section class="visitor-menu" aria-label="Menu pengunjung"><h2>Menu Pengunjung</h2><p>Tekan tombol untuk langsung menuju bagian yang ingin dibuka.</p><div class="visitor-menu-grid"><a href="#poll-section">🗳️ Isi Polling</a><a href="#hasil">📊 Hasil Polling</a><a href="#desa-section">🏘️ Partisipasi Desa</a><a href="#grafik-section">📈 Grafik & Laporan</a><a href="#alasan-section">💬 Alasan Masyarakat</a><a href="#bagikan">🔗 Bagikan & QR Code</a><a href="#panduan">ℹ️ Panduan & Informasi</a></div></section>
+<section class="visitor-menu" id="visitor-menu" aria-label="Menu pengunjung"><h2>Menu Pengunjung</h2><p>Tekan tombol untuk langsung menuju bagian yang ingin dibuka.</p><div class="visitor-menu-grid"><a href="#poll-section">🗳️ Isi Polling</a><a href="#hasil">📊 Hasil Polling</a><a href="#desa-section">🏘️ Partisipasi Desa</a><a href="#grafik-section">📈 Grafik & Laporan</a><a href="#alasan-section">💬 Alasan Masyarakat</a><a href="#bagikan">🔗 Bagikan & QR Code</a><a href="#panduan">ℹ️ Panduan & Informasi</a></div></section>
 <section class="card" id="panduan">
 <h2>Mulai di sini</h2>
 <p>Polling ini terbuka bagi masyarakat yang ingin menyampaikan pendapat secara sukarela. Tidak ada jawaban yang benar atau salah. Pilih sesuai pandangan Anda sendiri.</p>
@@ -131,8 +131,27 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 <button type="button" class="send" id="sharePoll">Bagikan polling</button>
 <p class="muted" id="shareStatus" role="status">Anda dapat membagikan tautan melalui WhatsApp, Facebook, atau aplikasi lain.</p><div class="qr-wrap" style="margin-top:18px"><div id="pollQr" class="qr-box" aria-label="QR Code tautan polling">QR Code dimuat...</div><div style="flex:1;min-width:190px"><b>Scan untuk membuka polling</b><p class="muted">Arahkan kamera HP ke QR Code ini untuk membuka halaman polling. Bagikan tautan secara netral kepada warga.</p><button type="button" class="refresh" id="downloadQr" style="margin-top:4px">Simpan QR Code</button></div></div>
 </section>
-<section class="card">
-<h2>Bagaimana pendapat Anda?</h2>
+<section class="card" id="consent-section">
+<h2>Persetujuan Pemilik NIK</h2>
+<p>Sebelum melanjutkan, pastikan Anda adalah pemilik NIK yang akan digunakan dan telah membaca penjelasan berikut.</p>
+<div class="notice">
+<strong>Persetujuan penggunaan data</strong>
+<ul style="padding-left:20px;margin:8px 0">
+<li>Anda mengisi polling secara sukarela dan boleh memilih untuk tidak ikut.</li>
+<li>NIK dimasukkan untuk pemeriksaan format/wilayah dan mencegah satu NIK mengirim suara lebih dari satu kali.</li>
+<li>NIK asli tidak disimpan sebagai teks; sistem menyimpan hasil hash untuk pemeriksaan suara ganda.</li>
+<li>Nama, domisili, pilihan, dan alasan disimpan untuk pengelolaan polling dan hanya dapat dilihat oleh admin yang berwenang. Hasil publik ditampilkan dalam bentuk rekap.</li>
+<li>Jangan memasukkan NIK milik orang lain atau mengisi tanpa izin pemilik NIK.</li>
+</ul>
+<p style="margin:8px 0 0"><b>Dengan menekan “Saya Setuju”, Anda menyatakan sebagai pemilik NIK dan menyetujui penggunaan data sebagaimana dijelaskan di atas.</b></p>
+</div>
+<div id="consent-feedback" class="msg" role="status"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+<button type="button" class="send" id="consent-yes">Saya Setuju, Lanjutkan</button>
+<button type="button" class="refresh" id="consent-no">Tidak Setuju, Kembali</button>
+</div>
+</section>
+<section class="card" id="poll-section" hidden>\n<h2>Bagaimana pendapat Anda?</h2>
 <p>Menurut Anda, apakah survei seismik 3D sebaiknya dilaksanakan di perairan Menui Kepulauan?</p>
 <form id="poll">
 <label for="name"><b>Nama lengkap</b></label>
