@@ -270,12 +270,13 @@ async function loadPublicReasons(){
   box.innerHTML=items.map((v,i)=>'<div class="reason"><b>Pendapat anonim '+(i+1)+'</b><p>'+safe(v.alasan)+'</p></div>').join('');
  }catch(err){box.textContent='Pendapat anonim belum dapat dimuat.';console.error(err)}
 }
-function renderCoverageMap(){const names=['Buranga','Kofalagadi','Morompaitonga','Ngapaea','Padalaa','Padei Darat','Padei Laut','Samarengga','Tafagapi','Terebino','Torukuno','Ulunambo','Ulunipa','Wawongkolono'];const box=$('coverageMap');if(!box)return;box.innerHTML=names.map(name=>{const v=latestVillages.find(x=>String(x.desa||'').trim().toLowerCase()===name.toLowerCase());const count=v?Number(v.total||0):null;return '<div class="coverage-item"><b>'+safe(name)+'</b><span>Partisipasi</span><strong>'+(count===null?'Belum tampil':'≥ '+count.toLocaleString('id-ID'))+'</strong><span>'+(count===null?'Belum mencapai ambang publikasi / data belum tersedia':'Kelompok memenuhi ambang privasi')+'</span></div>'}).join('')}\nfunction updateComparisonChart(){
+function renderCoverageMap(){const names=['Buranga','Kofalagadi','Morompaitonga','Ngapaea','Padalaa','Padei Darat','Padei Laut','Samarengga','Tafagapi','Terebino','Torukuno','Ulunambo','Ulunipa','Wawongkolono'];const box=$('coverageMap');if(!box)return;box.innerHTML=names.map(name=>{const v=latestVillages.find(x=>String(x.desa||'').trim().toLowerCase()===name.toLowerCase());const count=v?Number(v.total||0):null;return '<div class="coverage-item"><b>'+safe(name)+'</b><span>Partisipasi</span><strong>'+(count===null?'Belum tampil':'≥ '+count.toLocaleString('id-ID'))+'</strong><span>'+(count===null?'Belum mencapai ambang publikasi / data belum tersedia':'Kelompok memenuhi ambang privasi')+'</span></div>'}).join('')}
+function updateComparisonChart(){
  const canvas=$('comparisonChart'); if(!canvas||!window.Chart)return;
  const labels=['Setuju','Tidak Setuju','Netral'];
  const values=[latestTotals.setuju,latestTotals.tidak_setuju,latestTotals.netral];
  if(comparisonChart)comparisonChart.destroy();
- comparisonChart=new Chart(canvas,{type:'bar',data:{labels,datasets:[{label:'Jumlah suara',data:values,backgroundColor:['#1769d2','#d73545','#64748b'],borderRadius:7}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+ comparisonChart=new Chart(canvas,{type:'bar',data:{labels,datasets:[{label:'Jumlah pemilih',data:values,backgroundColor:['#1769d2','#d73545','#64748b'],borderRadius:7,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+Number(ctx.parsed.y||0).toLocaleString('id-ID')+' orang'}}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{font:{weight:'bold'}}}}},plugins:[{id:'showVoteCounts',afterDatasetsDraw(chart){const {ctx}=chart;ctx.save();ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#173746';chart.getDatasetMeta(0).data.forEach((bar,i)=>{const val=Number(chart.data.datasets[0].data[i]||0);ctx.fillText(val.toLocaleString('id-ID'),bar.x,Math.max(14,bar.y-8));});ctx.restore();}}]});
 }
 function reportRows(){
  const t=latestTotals, pct=n=>t.total?Math.round(n/t.total*100):0;
@@ -328,7 +329,8 @@ $('downloadPpt').addEventListener('click',async()=>{
  }catch(e){$('exportStatus').textContent=e.message||'PowerPoint belum berhasil dibuat.'}
 });
 
-async function makeQr(){const box=$('pollQr');if(!box)return;if(!window.QRCode){box.textContent='QR Code belum termuat. Periksa koneksi internet.';return}try{const canvas=document.createElement('canvas');await QRCode.toCanvas(canvas,window.location.href,{width:140,margin:1,color:{dark:'#073b55',light:'#ffffff'}});box.innerHTML='';box.appendChild(canvas);$('downloadQr').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='QR-Polling-Suara-Menui.png';a.click()}}catch(e){box.textContent='QR Code belum dapat dibuat.';console.error(e)}}\n$('sharePoll').addEventListener('click',async()=>{
+async function makeQr(){const box=$('pollQr');if(!box)return;if(!window.QRCode){box.textContent='QR Code belum termuat. Periksa koneksi internet.';return}try{const canvas=document.createElement('canvas');await QRCode.toCanvas(canvas,window.location.href,{width:140,margin:1,color:{dark:'#073b55',light:'#ffffff'}});box.innerHTML='';box.appendChild(canvas);$('downloadQr').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='QR-Polling-Suara-Menui.png';a.click()}}catch(e){box.textContent='QR Code belum dapat dibuat.';console.error(e)}}
+$('sharePoll').addEventListener('click',async()=>{
  const shareData={title:'Suara Menui Kepulauan | Polling Seismik 3D',text:'Sampaikan pendapat Anda secara sukarela melalui polling terbuka Suara Menui Kepulauan. Pilih sesuai pendapat masing-masing.',url:window.location.href};
  try{
   if(navigator.share){await navigator.share(shareData);$('shareStatus').textContent='Terima kasih telah membantu menyebarkan tautan polling.';}
