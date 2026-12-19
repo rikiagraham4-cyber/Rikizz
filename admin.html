@@ -7,7 +7,8 @@ body{font:16px Arial;background:#eef4f7;color:#173746;margin:0}header{background
 <section id="data" class="hidden"><div class="card noprint"><button id="reload">Muat ulang</button><button id="print">Cetak / Simpan PDF</button><button id="exit">Keluar</button></div><div class="card"><h2>Ringkasan</h2><p id="summary">Memuat...</p></div><div class="card"><h2>Rincian responden</h2><p>Data terbatas. NIK asli tidak ditampilkan. File ekspor hanya dapat diakses setelah login admin.</p><div class="tools noprint"><input id="searchRespondent" type="search" placeholder="Cari nama atau desa..."><select id="filterChoice"><option value="">Semua pilihan</option><option value="SETUJU">Setuju</option><option value="TIDAK SETUJU">Tidak Setuju</option><option value="NETRAL">Netral</option></select><button id="exportCsv" type="button">Unduh Excel (CSV)</button></div><p id="shownCount" class="small"></p><div class="scroll"><table><thead><tr><th>No.</th><th>Nama</th><th>Domisili</th><th>Pilihan</th><th>Alasan</th><th>Waktu</th><th>Status publikasi</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
 </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
-const el=id=>document.getElementById(id);\nlet allVotes=[];
+const el=id=>document.getElementById(id);
+let allVotes=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function load(){
  const {data,error}=await db.rpc('admin_get_menui_votes');
