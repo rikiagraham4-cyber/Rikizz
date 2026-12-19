@@ -102,10 +102,31 @@ footer{padding:12px 20px 34px;line-height:1.7}
 .card:nth-of-type(2n){animation-delay:-3s}
 #poll input:focus-visible,#poll select:focus-visible,#poll textarea:focus-visible{outline:2px solid #0e8fa1;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.card,#poll .send{animation:none!important}*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Pilihan cepat langsung terlihat di HP dan desktop */
+.quick-choice{margin:0 0 17px;padding:20px;background:linear-gradient(135deg,#fff,#f4faff);border:1px solid #dce9ef;border-radius:20px;box-shadow:0 12px 30px #153c4b10}
+.quick-choice h2{margin:0 0 6px;color:#103d54;font-size:clamp(19px,4vw,23px)}
+.quick-choice p{margin:0 0 14px;color:#637987;font-size:13px}
+.quick-choice-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick-choice-btn{min-height:58px;color:#fff;font-size:clamp(12px,2.8vw,15px);padding:12px 8px;box-shadow:0 6px 15px #153c4b18}
+.quick-choice-btn.yes{background:linear-gradient(135deg,#287ee7,#1455b4)}
+.quick-choice-btn.no{background:linear-gradient(135deg,#f05260,#bf2639)}
+.quick-choice-btn.neutral{background:linear-gradient(135deg,#8191a5,#526176)}
+.quick-choice-btn:focus-visible{outline:3px solid #0e8fa1;outline-offset:3px}
+@media(max-width:480px){.quick-choice{padding:16px}.quick-choice-actions{grid-template-columns:1fr}.quick-choice-btn{min-height:52px;font-size:15px}}
 </style></head>
 <body>
 <header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a></nav><span class="tag">🌊 POLLING ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Ruang partisipasi terbuka untuk menyampaikan pendapat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px"><a href="#poll" style="display:inline-block;background:#fff;color:#075985;text-decoration:none;font-weight:800;padding:13px 19px;border-radius:12px;box-shadow:0 8px 22px #001d2d30">Ikuti polling ↓</a><a href="#hasil" style="display:inline-block;background:#ffffff18;border:1px solid #ffffff90;color:white;text-decoration:none;font-weight:750;padding:13px 19px;border-radius:12px">Lihat hasil ↓</a></div><p style="font-size:12px;margin-top:18px;color:#d8f2f7">Terbuka • Sukarela • Tiga pilihan pendapat • Satu NIK satu suara</p></div></header>
 <main>
+<section class="quick-choice" aria-label="Pilihan cepat polling">
+<h2>Pilih pendapat Anda</h2>
+<p>Tekan salah satu pilihan. Formulir akan terbuka dengan pilihan Anda sudah tercentang.</p>
+<div class="quick-choice-actions">
+<button type="button" class="quick-choice-btn yes" data-quick-choice="SETUJU">✓ SETUJU</button>
+<button type="button" class="quick-choice-btn no" data-quick-choice="TIDAK SETUJU">✕ TIDAK SETUJU</button>
+<button type="button" class="quick-choice-btn neutral" data-quick-choice="NETRAL">— NETRAL</button>
+</div>
+</section>
 <section class="card" id="panduan">
 <h2>Mulai di sini</h2>
 <p>Polling ini terbuka bagi masyarakat yang ingin menyampaikan pendapat secara sukarela. Tidak ada jawaban yang benar atau salah. Pilih sesuai pandangan Anda sendiri.</p>
@@ -186,6 +207,15 @@ footer{padding:12px 20px 34px;line-height:1.7}
 <script>
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
 const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-quick-choice]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const choice=button.dataset.quickChoice;
+  const radio=document.querySelector('input[name="choice"][value="'+choice+'"]');
+  if(radio){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}
+  $('poll').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{if(radio)radio.focus({preventScroll:true});},450);
+ });
+});
 let latestTotals={total:0,setuju:0,tidak_setuju:0,netral:0}, latestVillages=[], comparisonChart=null;
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
