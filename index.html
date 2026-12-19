@@ -218,14 +218,29 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 <script>
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
 const $=id=>document.getElementById(id);
+let pendingChoice=null;
 document.querySelectorAll('[data-quick-choice]').forEach(button=>{
  button.addEventListener('click',()=>{
-  const choice=button.dataset.quickChoice;
-  const radio=document.querySelector('input[name="choice"][value="'+choice+'"]');
-  if(radio){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}
-  $('poll').scrollIntoView({behavior:'smooth',block:'start'});
-  setTimeout(()=>{if(radio)radio.focus({preventScroll:true});},450);
+  pendingChoice=button.dataset.quickChoice;
+  $('consent-section').scrollIntoView({behavior:'smooth',block:'start'});
  });
+});
+$('consent-yes').addEventListener('click',()=>{
+ $('consent-feedback').style.display='none';
+ $('poll-section').hidden=false;
+ $('poll-section').scrollIntoView({behavior:'smooth',block:'start'});
+ if(pendingChoice){
+  const radio=document.querySelector('input[name="choice"][value="'+pendingChoice+'"]');
+  if(radio){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}
+  pendingChoice=null;
+ }
+});
+$('consent-no').addEventListener('click',()=>{
+ $('poll-section').hidden=true;
+ $('consent-feedback').style.display='block';
+ $('consent-feedback').className='msg';
+ $('consent-feedback').textContent='Anda memilih tidak memberikan persetujuan. Formulir tidak dibuka dan suara tidak dikirim.';
+ $('visitor-menu')?.scrollIntoView({behavior:'smooth',block:'start'});
 });
 let latestTotals={total:0,setuju:0,tidak_setuju:0,netral:0}, latestVillages=[], comparisonChart=null;
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
