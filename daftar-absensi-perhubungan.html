@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b46"><title>Daftar Absensi Perhubungan | Menui Digital</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#17364a;font:15px/1.5 system-ui,Arial}header{padding:25px 18px 48px;color:white;background:linear-gradient(125deg,#102b46,#17536e,#168b88)}main{max-width:680px;margin:-28px auto 30px;padding:0 13px}.card{background:#fff;border:1px solid #dce7ec;border-radius:17px;padding:19px;margin-bottom:13px;box-shadow:0 8px 24px #153b4c0a}h1{font-size:clamp(24px,5vw,34px);margin:8px 0 4px}h2{font-size:19px;margin:0 0 12px}.muted{color:#687e89;font-size:13px}label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}input{width:100%;padding:12px;border:1px solid #cadbe2;border-radius:10px;font:inherit}button{width:100%;border:0;border-radius:10px;padding:12px 15px;background:#087eaa;color:#fff;font-weight:750;font:inherit;cursor:pointer;margin-top:14px}button:disabled{opacity:.55}.msg{padding:11px;border-radius:9px;background:#eef9f4;color:#17634b;margin-top:10px}.err{background:#fff0f0;color:#a12635}a{color:#087eaa;font-weight:700}
+</style></head><body>
+<header><div style="max-width:680px;margin:auto"><div style="font-size:12px;letter-spacing:1.5px;opacity:.85">MENUI DIGITAL • DINAS PERHUBUNGAN</div><h1>Pendaftaran Pegawai</h1><p>Daftar akun absensi mandiri PNS, PPPK, dan Honorer.</p></div></header>
+<main><section class="card"><h2>Formulir Pendaftaran</h2><p class="muted">Siapkan ID pegawai dan kode aktivasi sekali pakai yang diberikan saat data pegawai dicatat oleh operator. Gunakan email aktif karena mungkin diperlukan untuk verifikasi akun.</p>
+<form id="registerForm">
+<label>Nama lengkap sesuai data pegawai</label><input id="name" maxlength="150" required autocomplete="name" placeholder="Nama lengkap">
+<label>NIP / ID Pegawai</label><input id="number" maxlength="60" required placeholder="NIP, NIPPPK, atau ID Honorer">
+<label>Kode aktivasi sekali pakai</label><input id="code" maxlength="16" minlength="10" required autocapitalize="characters" placeholder="Kode dari operator">
+<label>Email aktif</label><input id="email" type="email" maxlength="254" required autocomplete="email" placeholder="nama@email.com">
+<label>Password (minimal 8 karakter)</label><input id="password" type="password" minlength="8" required autocomplete="new-password">
+<label>Ulangi password</label><input id="confirm" type="password" minlength="8" required autocomplete="new-password">
+<button id="submitBtn" type="submit">Daftar Akun Absensi</button><div id="result" aria-live="polite"></div>
+</form><p class="muted" style="margin-top:14px">Sudah memiliki akun? <a href="./absensi-perhubungan.html">Masuk ke Absensi</a>.</p></section>
+<p class="muted" style="text-align:center">Menui Digital • Data disimpan secara terpusat.</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+const $=id=>document.getElementById(id);
+function show(t,bad=false){$('result').innerHTML='<div class="msg '+(bad?'err':'')+'">'+String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>'}
+$('code').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
+$('registerForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('name').value.trim(),number=$('number').value.trim(),code=$('code').value.trim().toUpperCase(),email=$('email').value.trim().toLowerCase(),password=$('password').value;
+ if(password!==$('confirm').value)return show('Konfirmasi password tidak sama.',true);
+ if(!/^[A-Z0-9]{10,16}$/.test(code))return show('Kode aktivasi harus 10–16 karakter huruf/angka.',true);
+ const btn=$('submitBtn');btn.disabled=true;btn.textContent='Memproses pendaftaran...';
+ try{
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{portal:'absensi_perhubungan',employee_number:number,employee_name:name,activation_code:code},emailRedirectTo:'https://rikiagraham4-cyber.github.io/Rikizz/absensi-perhubungan.html'}});
+  if(error)throw error;
+  if(data.session){
+   show('Pendaftaran berhasil. Akun sudah aktif, silakan masuk ke portal absensi.');
+   e.target.reset();
+  }else{
+   show('Data pendaftaran diterima. Buka email Anda dan tekan tautan verifikasi dari Supabase sebelum login. Periksa juga folder Spam.');
+   e.target.reset();
+  }
+ }catch(err){show(err.message||'Pendaftaran gagal. Periksa kembali ID pegawai dan kode aktivasi.',true)}
+ finally{btn.disabled=false;btn.textContent='Daftar Akun Absensi'}
+});
+</script></body></html>
