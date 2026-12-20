@@ -607,4 +607,29 @@ el('form').addEventListener('submit',async e=>{e.preventDefault();el('enter').di
 el('reload').onclick=()=>{logActivity("Muat ulang","Admin meminta pembaruan data");load()};el('print').onclick=()=>window.print();el('clearActivity').onclick=()=>{activityLog=[];renderActivity()};el('securityRefresh').onclick=checkSecurity;el('securityAuditRefresh').onclick=loadSecurityAudit;el('visitorRefresh').onclick=loadVisitorStats;el('exit').onclick=async()=>{await trackAdminSecurity('logout');logActivity("Keluar","Admin mengakhiri sesi");await db.auth.signOut();el('data').classList.add('hidden');el('login').classList.remove('hidden')};
 load();
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA service worker:",err)));}</script>
+<script>
+(()=> {
+ let promptEvent=null;
+ const btn=document.createElement('button');
+ btn.type='button';btn.textContent='＋ Pasang Menui Digital';
+ btn.setAttribute('aria-label','Pasang Menui Digital di perangkat');
+ btn.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:12px 17px;background:#0b526c;color:#fff;font:700 13px system-ui;box-shadow:0 5px 20px #102b4633;cursor:pointer';
+ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){return;}
+ document.body.appendChild(btn);
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;btn.textContent='＋ Pasang Aplikasi';});
+ window.addEventListener('appinstalled',()=>{btn.remove();promptEvent=null;});
+ btn.addEventListener('click',async()=>{
+  if(promptEvent){
+   promptEvent.prompt();
+   try{await promptEvent.userChoice;}catch(_){}
+   promptEvent=null;
+   return;
+  }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(ios
+   ?'Untuk memasang Menui Digital di iPhone: tekan tombol Bagikan, pilih “Add to Home Screen” atau “Tambahkan ke Layar Utama”, lalu tekan Tambah.'
+   :'Untuk memasang Menui Digital: buka menu browser (⋮ di Chrome atau … di Edge), lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.');
+ });
+})();
+</script>
 </body></html>
