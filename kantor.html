@@ -68,7 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <form id="loginForm"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" onclick="document.getElementById('loginMsg').textContent='Tombol masuk ditekan. Menyiapkan pemeriksaan akun...';" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
 </section>
 <section id="app" class="hidden">
-<div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
+<div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div><div class="muted" id="roleGuidance"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
 <div class="card"><div class="grid" id="stats"></div></div>
 <div class="card"><div class="nav" id="nav">
 <button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="reports">Laporan Bulanan</button>
@@ -142,11 +142,32 @@ async function loadApp(u){
  if(error||!p||!p.is_active){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akun belum memiliki penugasan aktif. Hubungi administrator sistem.',true);return}
  profile=p;
  const {data:v}=await db.from('office_villages').select('id,name').order('name');
- villages=v||[];currentVillage=p.village_id;
+ villages=v||[];
+ const norm=x=>String(x||'').trim().toLocaleLowerCase('id-ID');
+ const selectedVillage=requestedVillage?villages.find(x=>norm(x.name)===norm(requestedVillage)):null;
+ if(requestedVillage&&!selectedVillage){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Nama desa pada tautan tidak ditemukan. Silakan pilih portal desa yang benar.',true);return}
+ const districtRoles=['admin_sistem','camat','sekretaris_kecamatan'];
+ const villageRoles=['kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun'];
+ if(pageParams.get('portal')==='kecamatan'&&!districtRoles.includes(p.role)){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akun ini bukan petugas Kantor Camat. Gunakan portal sesuai penugasan.',true);return}
+ if(selectedVillage&&villageRoles.includes(p.role)&&p.village_id!==selectedVillage.id){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akses ditolak. Akun ini tidak ditugaskan pada Desa '+selectedVillage.name+'.',true);return}
+ currentVillage=selectedVillage&&districtRoles.includes(p.role)?selectedVillage.id:p.village_id;
  $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
- $('welcome').textContent='Selamat datang, '+p.full_name;
- const vn=villages.find(x=>x.id===p.village_id)?.name;
- $('roleLabel').textContent=roleNames[p.role]+' • '+(p.agency_name||vn||'Wilayah Kecamatan Menui Kepulauan');
+ const assignedName=villages.find(x=>x.id===p.village_id)?.name;
+ const viewName=selectedVillage?.name||assignedName;
+ $('welcome').textContent=pageParams.get('portal')==='kecamatan'?'Ruang Kerja Kantor Camat':(viewName?'Ruang Kerja Pemerintah Desa '+viewName:'Selamat datang, '+p.full_name);
+ $('roleLabel').textContent=roleNames[p.role]+' • '+(p.agency_name||viewName||'Kecamatan Menui Kepulauan');
+ const guidance={
+  admin_sistem:'Pengelolaan akun, konfigurasi, dan pemantauan seluruh wilayah.',
+  camat:'Koordinasi pemerintahan kecamatan, pemantauan kinerja desa, disposisi surat, dan evaluasi laporan.',
+  sekretaris_kecamatan:'Administrasi kecamatan, pencatatan surat, koordinasi, dan rekap laporan desa.',
+  kepala_desa:'Memimpin penyelenggaraan pemerintahan desa dan mengawasi pelayanan, pembangunan, serta keuangan desa.',
+  sekretaris_desa:'Mengelola administrasi desa, surat-menyurat, data, dan pelaporan.',
+  operator_desa:'Melaksanakan input dan pembaruan data serta pelayanan administrasi desa.',
+  bendahara_desa:'Mengelola pencatatan pemasukan dan pengeluaran desa serta laporan keuangan.',
+  bpd:'Memantau pelaksanaan pemerintahan, kegiatan, dan laporan desa.',
+  kepala_dusun:'Membantu pelayanan dan pendataan warga pada dusun penugasan.'
+ };
+ $('roleGuidance').textContent=guidance[p.role]||'Ruang kerja sesuai penugasan akun.';
  buildForms();buildNav();if(p.role==='petugas_dinas'){renderAgencyWorkspace();return;}await refreshAll();
 }
 
@@ -313,20 +334,20 @@ async function loadAgencyRecords(){
 }
 
 function buildNav(){
- document.querySelectorAll('#nav button').forEach(b=>{
- const tab=b.dataset.tab;
  const allowed={
- residents:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun'],
- households:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa'],
- letters:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
- correspondence:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
- activities:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'],
- finance:['admin_sistem','camat','kepala_desa','bendahara_desa'],
- staff:['admin_sistem','camat','sekretaris_kecamatan'],
- reports:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun']
+  residents:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun'],
+  households:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa'],
+  letters:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
+  correspondence:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
+  activities:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'],
+  finance:['admin_sistem','camat','kepala_desa','bendahara_desa'],
+  staff:['admin_sistem','camat','sekretaris_kecamatan'],
+  reports:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd']
  };
- b.classList.toggle('hidden',!allowed[tab].includes(profile.role));
- b.onclick=()=>showTab(tab);
+ document.querySelectorAll('#nav button').forEach(b=>{
+  const roles=allowed[b.dataset.tab]||[];
+  b.classList.toggle('hidden',!roles.includes(profile.role));
+  b.onclick=()=>showTab(b.dataset.tab);
  });
  const first=[...document.querySelectorAll('#nav button')].find(b=>!b.classList.contains('hidden'));
  if(first)showTab(first.dataset.tab);
@@ -338,11 +359,18 @@ function buildForms(){
  $('residentFormWrap').innerHTML=canManage?'<form id="newResident" class="card">'+adminVillage('rVillage')+formField('Nama lengkap','rName')+'<div class="row">'+formField('Tempat lahir','rBirthPlace', 'text',false)+formField('Tanggal lahir','rBirthDate','date',false)+'</div><div class="row"><div><label>Jenis kelamin</label><select id="rGender"><option value="">Pilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div><div><label>Dusun</label><input id="rDusun" placeholder="Contoh: Dusun 1"></div></div>'+formField('Alamat','rAddress','text',false)+'<button>Simpan Penduduk</button></form>':'<p class="muted">Akses hanya untuk petugas pendataan yang berwenang.</p>';
  $('householdFormWrap').innerHTML=canManage?'<form id="newHousehold" class="card">'+adminVillage('hVillage')+formField('Nama kepala keluarga','hName')+formField('Dusun','hDusun')+formField('Alamat','hAddress','text',false)+'<button>Simpan KK</button></form>':'';
  $('letterFormWrap').innerHTML=canManage?'<form id="newLetter" class="card">'+adminVillage('lVillage')+formField('Nama pemohon','lName')+'<label>Jenis surat</label><select id="lType"><option>Surat Keterangan Domisili</option><option>Surat Keterangan Usaha</option><option>Surat Keterangan Tidak Mampu</option><option>Surat Pengantar</option><option>Surat Keterangan Kelahiran</option><option>Surat Keterangan Kematian</option><option>Surat Keterangan Belum Menikah</option><option>Surat Keterangan Pindah</option><option>Surat Keterangan Ahli Waris</option><option>Surat Keterangan Penghasilan</option></select><label>Keperluan</label><textarea id="lPurpose"></textarea><button>Ajukan Surat</button></form>':'<p class="muted">Akses pelayanan surat dibatasi sesuai jabatan.</p>';
- const officeRoles=['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'];
- $('correspondenceFormWrap').innerHTML=officeRoles.includes(profile.role)?'<form id="newCorrespondence" class="card"><label>Desa (kosongkan untuk surat kecamatan)</label><select id="cVillage"><option value="">Kecamatan</option>'+villageOptions()+'</select><label>Arah surat</label><select id="cDirection"><option>Masuk</option><option>Keluar</option></select>'+formField('Nomor surat','cNumber','text',false)+formField('Perihal','cSubject')+formField('Pengirim / penerima','cParty','text',false)+'<button>Simpan Surat</button></form>':'';
- $('activityFormWrap').innerHTML=officeRoles.includes(profile.role)?'<form id="newActivity" class="card">'+formField('Nama program/kegiatan','aTitle')+formField('Lokasi','aLocation','text',false)+formField('Tanggal','aDate','date',false)+'<label>Deskripsi</label><textarea id="aDesc"></textarea><button>Simpan Kegiatan</button></form>':'';
+ const districtRoles=['admin_sistem','camat','sekretaris_kecamatan'];
+ const villageWorkRoles=['admin_sistem','kepala_desa','sekretaris_desa','operator_desa'];
+ const correspondenceScope=districtRoles.includes(profile.role)
+  ? '<label>Tujuan pencatatan</label><select id="cVillage"><option value="">Kantor Kecamatan</option>'+villageOptions()+'</select><p class="muted">Pilih desa jika surat berkaitan dengan desa. Pilih Kantor Kecamatan untuk surat internal kecamatan.</p>'
+  : '<p class="muted">Wilayah pencatatan terkunci pada desa penugasan: <b>'+esc(villages.find(v=>v.id===currentVillage)?.name||'Desa')+'</b>.</p>';
+ $('correspondenceFormWrap').innerHTML=[...districtRoles,...[]].includes(profile.role)||['kepala_desa','sekretaris_desa','operator_desa'].includes(profile.role)?'<form id="newCorrespondence" class="card">'+correspondenceScope+'<label>Arah surat</label><select id="cDirection"><option>Masuk</option><option>Keluar</option></select>'+formField('Nomor surat','cNumber','text',false)+formField('Perihal','cSubject')+formField('Pengirim / penerima','cParty','text',false)+'<button>Simpan Surat</button></form>':'<p class="muted">Menu pencatatan surat tidak termasuk kewenangan akun ini.</p>';
+ const activityScope=profile.role==='admin_sistem'?'<label>Desa pelaksana</label><select id="aVillage" required>'+villageOptions()+'</select>':'<p class="muted">Kegiatan akan dicatat untuk Desa '+esc(villages.find(v=>v.id===currentVillage)?.name||'penugasan')+'.</p>';
+ $('activityFormWrap').innerHTML=villageWorkRoles.includes(profile.role)?'<form id="newActivity" class="card">'+activityScope+formField('Nama program/kegiatan','aTitle')+formField('Lokasi','aLocation','text',false)+formField('Tanggal','aDate','date',false)+'<label>Deskripsi</label><textarea id="aDesc"></textarea><button>Simpan Kegiatan Desa</button></form>':'<p class="muted">Kecamatan dan BPD menggunakan menu ini untuk pemantauan. Pencatatan kegiatan dilakukan oleh pemerintah desa.</p>';
  $('staffFormWrap').innerHTML=profile.role==='admin_sistem'?'<form id="newStaff" class="card"><h3>Buat Akun Petugas Baru</h3><p class="muted">Buat username dan password langsung di sini. Sistem akan membuat akun login dan mengunci akses berdasarkan penugasan.</p>'+formField('Username (3–30 karakter, tanpa spasi)','sUsername')+formField('Nama lengkap','sName')+formField('Password awal (minimal 8 karakter)','sPassword','password')+'<label>Jabatan / jenis petugas</label><select id="sRole"><option value="camat">Camat</option><option value="sekretaris_kecamatan">Sekretaris Kecamatan</option><option value="kepala_desa">Kepala Desa</option><option value="sekretaris_desa">Sekretaris Desa</option><option value="operator_desa">Operator Desa</option><option value="bendahara_desa">Bendahara Desa</option><option value="bpd">BPD</option><option value="kepala_dusun">Kepala Dusun</option><option value="petugas_dinas">Petugas Dinas</option><option value="admin_sistem">Administrator Sistem</option></select><label>Desa penugasan</label><select id="sVillage"><option value="">Pilih desa jika diperlukan</option>'+villageOptions()+'</select>'+formField('Dusun (khusus Kepala Dusun)','sDusun','text',false)+'<label>Nama Dinas / Instansi (khusus Petugas Dinas)</label><select id="sAgency"><option value="">Pilih instansi</option><option value="Dinas Perhubungan">Dinas Perhubungan</option><option value="Dinas Pendidikan">Dinas Pendidikan</option><option value="Dinas Kelautan dan Perikanan">Dinas Kelautan dan Perikanan</option><option value="Dinas Pariwisata">Dinas Pariwisata</option><option value="Instansi Lain">Instansi Lain</option></select>'+'<button id="createStaffButton" type="submit">Buat Akun dan Kunci Akses</button></form>':'<p class="muted">Pengaturan petugas hanya dapat dilakukan administrator sistem.</p>';
- $('financeFormWrap').innerHTML=['admin_sistem','camat','kepala_desa','bendahara_desa'].includes(profile.role)?'<form id="newFinance" class="card"><label>Desa</label><select id="fVillage">'+villageOptions()+'</select><div class="row"><div><label>Tanggal</label><input id="fDate" type="date"></div><div><label>Jenis</label><select id="fDirection"><option>Pemasukan</option><option>Pengeluaran</option></select></div></div>'+formField('Kategori','fCategory')+formField('Jumlah rupiah','fAmount','number')+formField('Uraian','fDesc','text',false)+'<button>Simpan Catatan Keuangan</button></form>':'';
+ const financeWriteRoles=['admin_sistem','kepala_desa','bendahara_desa'];
+ const financeScope=profile.role==='admin_sistem'?'<label>Desa</label><select id="fVillage" required>'+villageOptions()+'</select>':'<p class="muted">Pencatatan keuangan terkunci pada Desa '+esc(villages.find(v=>v.id===currentVillage)?.name||'penugasan')+'.</p>';
+ $('financeFormWrap').innerHTML=financeWriteRoles.includes(profile.role)?'<form id="newFinance" class="card">'+financeScope+'<div class="row"><div><label>Tanggal</label><input id="fDate" type="date"></div><div><label>Jenis</label><select id="fDirection"><option>Pemasukan</option><option>Pengeluaran</option></select></div></div>'+formField('Kategori','fCategory')+formField('Jumlah rupiah','fAmount','number')+formField('Uraian','fDesc','text',false)+'<button>Simpan Catatan Keuangan</button></form>':(profile.role==='camat'?'<p class="muted">Mode pemantauan: Camat dapat melihat rekap keuangan desa, tetapi tidak mengubah transaksi.</p>':'<p class="muted">Menu keuangan hanya untuk Bendahara Desa, Kepala Desa, Camat (pemantauan), dan administrator.</p>');
  $('newResident')?.addEventListener('submit',saveResident);
  $('newStaff')?.addEventListener('submit',saveStaff);
  $('newHousehold')?.addEventListener('submit',saveHousehold);
@@ -359,9 +387,9 @@ async function saveStaff(e){e.preventDefault();const button=$('createStaffButton
 async function saveResident(e){e.preventDefault();try{await insertRow('office_residents',{village_id:villageForInsert('rVillage'),full_name:$('rName').value,birth_place:$('rBirthPlace').value||null,birth_date:$('rBirthDate').value||null,gender:$('rGender').value||null,dusun:$('rDusun').value||null,address:$('rAddress').value||null});message('appMsg','Data penduduk berhasil disimpan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
 async function saveHousehold(e){e.preventDefault();try{await insertRow('office_households',{village_id:villageForInsert('hVillage'),head_name:$('hName').value,dusun:$('hDusun').value||null,address:$('hAddress').value||null});message('appMsg','Data KK berhasil disimpan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
 async function saveLetter(e){e.preventDefault();try{await insertRow('office_letters',{village_id:villageForInsert('lVillage'),applicant_name:$('lName').value,letter_type:$('lType').value,purpose:$('lPurpose').value,requested_by:user.id});message('appMsg','Pengajuan surat tersimpan. Status awal: Pengajuan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
-async function saveCorrespondence(e){e.preventDefault();try{await insertRow('office_correspondence',{village_id:$('cVillage').value||null,direction:$('cDirection').value,reference_number:$('cNumber').value||null,subject:$('cSubject').value,sender_or_recipient:$('cParty').value||null,created_by:user.id});message('appMsg','Surat berhasil dicatat.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
-async function saveActivity(e){e.preventDefault();try{await insertRow('office_activities',{village_id:villageForInsert(),title:$('aTitle').value,location:$('aLocation').value||null,activity_date:$('aDate').value||null,description:$('aDesc').value||null,created_by:user.id});message('appMsg','Kegiatan berhasil disimpan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
-async function saveFinance(e){e.preventDefault();try{await insertRow('office_finance_entries',{village_id:$('fVillage').value,entry_date:$('fDate').value||new Date().toISOString().slice(0,10),direction:$('fDirection').value,category:$('fCategory').value,amount:Number($('fAmount').value),description:$('fDesc').value||null,created_by:user.id});message('appMsg','Catatan keuangan tersimpan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function saveCorrespondence(e){e.preventDefault();try{const districtRoles=['admin_sistem','camat','sekretaris_kecamatan'];const villageId=districtRoles.includes(profile.role)?($('cVillage').value||null):currentVillage;if(!districtRoles.includes(profile.role)&&!villageId)throw new Error('Akun belum memiliki desa penugasan.');await insertRow('office_correspondence',{village_id:villageId,direction:$('cDirection').value,reference_number:$('cNumber').value||null,subject:$('cSubject').value,sender_or_recipient:$('cParty').value||null,created_by:user.id});message('appMsg','Surat berhasil dicatat pada wilayah yang ditentukan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function saveActivity(e){e.preventDefault();try{const villageId=villageForInsert('aVillage');if(!villageId)throw new Error('Pilih desa pelaksana kegiatan.');await insertRow('office_activities',{village_id:villageId,title:$('aTitle').value,location:$('aLocation').value||null,activity_date:$('aDate').value||null,description:$('aDesc').value||null,created_by:user.id});message('appMsg','Kegiatan berhasil dicatat untuk desa penugasan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function saveFinance(e){e.preventDefault();try{const villageId=villageForInsert('fVillage');if(!villageId)throw new Error('Pilih desa untuk pencatatan keuangan.');await insertRow('office_finance_entries',{village_id:villageId,entry_date:$('fDate').value||new Date().toISOString().slice(0,10),direction:$('fDirection').value,category:$('fCategory').value,amount:Number($('fAmount').value),description:$('fDesc').value||null,created_by:user.id});message('appMsg','Catatan keuangan tersimpan untuk desa penugasan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
 async function loadRows(table,fields,order='created_at'){
  let q=db.from(table).select(fields).order(order,{ascending:false}).limit(100);
  if(currentVillage)q=q.eq('village_id',currentVillage);
@@ -421,7 +449,16 @@ async function refreshAll(){
  ['admin_sistem','camat','kepala_desa','bendahara_desa'].includes(profile.role)?loadRows('office_finance_entries','id,entry_date,direction,category,amount,description,village_id','entry_date'):Promise.resolve([])
  ]);
  const vname=id=>villages.find(v=>v.id===id)?.name||'Kecamatan';
- $('stats').innerHTML=[['Penduduk',r.length],['Data KK',h.length],['Pengajuan Surat',l.length],['Kegiatan',a.length]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' • data terbaru</span></div>').join('');
+ const statItems=profile.role==='bendahara_desa'
+  ? [['Pemasukan',f.filter(x=>x.direction==='Pemasukan').reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString('id-ID')],['Pengeluaran',f.filter(x=>x.direction==='Pengeluaran').reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString('id-ID')],['Catatan Keuangan',f.length]]
+  : profile.role==='bpd'
+   ? [['Program & Kegiatan',a.length],['Wilayah Pemantauan',currentVillage?1:villages.length]]
+   : profile.role==='kepala_dusun'
+    ? [['Penduduk Dusun',r.length],['Kegiatan Desa',a.length]]
+    : profile.role==='camat'||profile.role==='sekretaris_kecamatan'
+     ? [['Penduduk Terdata',r.length],['Surat Desa',l.length],['Kegiatan Desa',a.length],['Desa Dipantau',currentVillage?1:villages.length]]
+     : [['Penduduk',r.length],['Data KK',h.length],['Pengajuan Surat',l.length],['Kegiatan',a.length]];
+ $('stats').innerHTML=statItems.map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
  $('residentRows').innerHTML=r.map(x=>'<tr><td>'+esc(x.full_name)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.dusun||'-')+'</td><td>'+esc(x.status)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada data.</td></tr>';
  $('householdRows').innerHTML=h.map(x=>'<tr><td>'+esc(x.head_name)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.dusun||'-')+'</td><td>'+esc(x.address||'-')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada data.</td></tr>';
  $('letterRows').innerHTML=l.map(x=>{const next={Pengajuan:'Verifikasi',Verifikasi:'Persetujuan',Persetujuan:'Selesai'}[x.status];const action=['admin_sistem','kepala_desa','sekretaris_desa'].includes(profile.role)&&next?'<button type="button" data-letter-action="'+x.id+'" data-next="'+next+'">'+next+'</button>':'';const print=x.status==='Selesai'?'<button type="button" class="secondary" data-print-letter="'+x.id+'">Cetak PDF + QR</button>':'';return '<tr><td>'+esc(x.applicant_name)+'</td><td>'+esc(x.letter_type)+'</td><td>'+esc(x.status)+'</td><td><span class="pill">'+(x.requested_by?'Petugas':'Online')+'</span></td><td>'+esc(x.letter_number||'Menunggu nomor')+'</td><td>'+new Date(x.created_at).toLocaleDateString('id-ID')+'</td><td>'+action+' '+print+'</td></tr>'}).join('')||'<tr><td colspan="7">Belum ada pengajuan.</td></tr>';
@@ -429,8 +466,11 @@ async function refreshAll(){
  $('correspondenceRows').innerHTML=c.map(x=>'<tr><td>'+esc(x.direction)+'</td><td>'+esc(x.reference_number||'-')+'</td><td>'+esc(x.subject)+'</td><td>'+esc(x.received_at)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada surat.</td></tr>';
  $('activityRows').innerHTML=a.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.activity_date||'-')+'</td><td>'+esc(x.progress??'-')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada kegiatan.</td></tr>';
  $('financeRows').innerHTML=f.map(x=>'<tr><td>'+esc(x.entry_date)+'</td><td>'+esc(x.direction)+'</td><td>'+esc(x.category+' '+(x.description||''))+'</td><td>Rp '+Number(x.amount).toLocaleString('id-ID')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada catatan keuangan.</td></tr>';
- const {data:staff}=await db.from('office_staff').select('username,full_name,role,village_id,dusun,agency_name,is_active').order('full_name').limit(100);
- $('staffRows').innerHTML=(staff||[]).map(x=>'<tr><td>'+esc(x.full_name)+'<br><span class="muted">@'+esc(x.username||'akun lama')+'</span></td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+esc(x.agency_name||vname(x.village_id))+(x.dusun?' • '+esc(x.dusun):'')+'</td><td>'+ (x.is_active?'Aktif':'Nonaktif')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada petugas.</td></tr>';
+ if(['admin_sistem','camat','sekretaris_kecamatan'].includes(profile.role)){
+  const {data:staff,error:staffError}=await db.from('office_staff').select('username,full_name,role,village_id,dusun,agency_name,is_active').order('full_name').limit(100);
+  if(staffError)throw staffError;
+  $('staffRows').innerHTML=(staff||[]).map(x=>'<tr><td>'+esc(x.full_name)+'<br><span class="muted">@'+esc(x.username||'akun lama')+'</span></td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+esc(x.agency_name||vname(x.village_id))+(x.dusun?' • '+esc(x.dusun):'')+'</td><td>'+(x.is_active?'Aktif':'Nonaktif')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada petugas.</td></tr>';
+ }
  }catch(e){message('appMsg','Gagal memuat data: '+e.message,true)}
 }
 start().catch(e=>{console.error('Gagal memulai portal:',e);const box=document.getElementById('loginMsg');if(box)box.innerHTML='<div class="msg err">Portal gagal memeriksa sesi. Muat ulang halaman dan coba kembali.</div>';});
