@@ -151,7 +151,20 @@ body[data-view="kabar"] main>#kabar-menui,
 body[data-view="aspirasi"] main>#aspirasi-menui,
 body[data-view="desa"] main>#peta-menui,
 body[data-view="unduh"] main>#unduh-aplikasi,
-body[data-view="asisten"] main>#menuiAiWidget{display:block!important}
+body[data-view="surat"] main>#layanan-surat,
+body[data-view="kabar"] main>#kabar-menui,
+body[data-view="aspirasi"] main>#aspirasi-menui,
+body[data-view="desa"] main>#peta-menui,
+body[data-view="unduh"] main>#unduh-aplikasi,
+body[data-view="asisten"] main>#menuiAiWidget,
+body[data-view="pengaduan"] main>#pengaduan-menui,
+body[data-view="pembangunan"] main>#pembangunan-menui,
+body[data-view="potensi"] main>#potensi-menui,
+body[data-view="darurat"] main>#darurat-menui,
+body[data-view="agenda"] main>#agenda-menui,
+body[data-view="umkm"] main>#umkm-menui,
+body[data-view="transportasi"] main>#transportasi-menui,
+body[data-view="statistik"] main>#statistik-menui{display:block!important}
 body[data-view] main{padding-top:18px}
 body[data-view] header .welcome-note,
 body[data-view] header .tag,
@@ -360,6 +373,15 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 <p class="muted">Penyelenggara sebaiknya menyebarkan tautan secara terbuka dan merata ke seluruh desa, mencatat periode polling, serta tidak mengarahkan atau memberi imbalan untuk pilihan tertentu.</p>
 </section>
 <section class="card"><h2>Catatan penting</h2><p>Polling ini hanya menghimpun aspirasi dan bukan referendum resmi atau pengganti konsultasi publik, kajian lingkungan, maupun proses perizinan. Masyarakat berhak meminta informasi terbuka mengenai metode survei, wilayah kerja, pengawasan, perlindungan nelayan, dan ekosistem laut.</p><div class="notice"><b>Ketentuan wilayah:</b> Sistem memeriksa awalan NIK 720607 dan menolak awalan lain. Pemeriksaan awalan NIK bukan verifikasi resmi identitas atau bukti domisili; isian domisili merupakan pernyataan responden. Jangan gunakan NIK orang lain. Satu NIK hanya dapat mengirim satu suara.</div></section>
+
+<section class="card" id="pengaduan-menui"><h2>Pelayanan Masyarakat</h2><p class="muted">Ruang informasi untuk menyampaikan pengaduan, permohonan bantuan, dan kebutuhan pelayanan kepada pemerintah setempat.</p><div class="notice"><b>Status:</b> Pusat pengaduan sedang disiapkan. Pengiriman laporan online belum diaktifkan.</div><p>Untuk tindak lanjut resmi, masyarakat dapat menghubungi kantor desa atau kecamatan melalui saluran resmi yang diumumkan pemerintah setempat.</p></section>
+<section class="card" id="pembangunan-menui"><h2>Pembangunan Menui</h2><p class="muted">Transparansi program dan kegiatan pembangunan di wilayah Menui Kepulauan.</p><div class="notice"><b>Belum ada data proyek terverifikasi.</b> Informasi kegiatan, anggaran, lokasi, dan progres akan ditampilkan setelah data resmi dimasukkan oleh petugas berwenang.</div></section>
+<section class="card" id="potensi-menui"><h2>Potensi Menui</h2><p class="muted">Ruang promosi potensi lokal: perikanan, pertanian, wisata, hasil laut, kerajinan, dan peluang usaha.</p><div class="notice">Katalog potensi daerah sedang disiapkan. Data dan foto akan ditampilkan setelah diverifikasi bersama pemerintah desa dan pemilik usaha.</div></section>
+<section class="card" id="darurat-menui"><h2>Informasi Darurat</h2><p class="muted">Pusat informasi kewaspadaan cuaca, gelombang tinggi, bencana, dan kejadian penting.</p><div class="notice"><b>Perhatian:</b> Belum ada peringatan darurat aktif yang ditampilkan oleh portal ini. Untuk keadaan darurat, hubungi aparat dan layanan resmi setempat. Jangan menjadikan halaman ini satu-satunya sumber peringatan.</div></section>
+<section class="card" id="agenda-menui"><h2>Agenda Kegiatan</h2><p class="muted">Jadwal rapat, kegiatan pemerintahan, acara adat, pendidikan, olahraga, dan kegiatan masyarakat.</p><div class="notice">Belum ada agenda terpublikasi. Jadwal akan muncul setelah diumumkan dan diverifikasi oleh pengelola.</div></section>
+<section class="card" id="umkm-menui"><h2>Pasar UMKM Menui</h2><p class="muted">Etalase usaha dan produk masyarakat Menui Kepulauan.</p><div class="notice">Pendaftaran dan katalog UMKM sedang disiapkan. Belum ada transaksi atau pemesanan yang diproses melalui portal ini.</div></section>
+<section class="card" id="transportasi-menui"><h2>Informasi Transportasi</h2><p class="muted">Informasi perjalanan antarpulau, kapal, pelabuhan, dan layanan transportasi masyarakat.</p><div class="notice">Jadwal kapal dan tarif belum ditampilkan karena perlu sumber resmi dan pembaruan berkala. Pastikan konfirmasi langsung kepada operator sebelum bepergian.</div></section>
+<section class="card" id="statistik-menui"><h2>Data Statistik Menui</h2><p class="muted">Ringkasan statistik penduduk, pendidikan, pekerjaan, fasilitas umum, dan perkembangan wilayah.</p><div class="notice">Data statistik terverifikasi belum tersedia di halaman ini. Angka tidak akan ditampilkan sebelum sumber, periode, dan cakupan datanya jelas.</div></section>
 </main><footer>Suara Menui Kepulauan • Sampaikan pendapat dengan santun dan saling menghormati.</footer>
 <section id="menuiAiWidget" aria-label="Asisten IA Menui">
 <button type="button" class="ai-launch" id="aiOpen">💬 Tanya Asisten IA</button>
@@ -713,7 +735,7 @@ setInterval(load,30000);
 (()=>{
  const params=new URLSearchParams(location.search);
  const view=params.get('view');
- const titles={polling:'Polling Seismik 3D',surat:'Layanan Surat',kabar:'Kabar Menui',aspirasi:'Aspirasi Masyarakat',desa:'Direktori Desa',unduh:'Unduh Aplikasi',asisten:'Asisten IA Menui'};
+ const titles={polling:'Polling Seismik 3D',surat:'Layanan Surat',kabar:'Kabar Menui',aspirasi:'Aspirasi Masyarakat',desa:'Direktori Desa',unduh:'Unduh Aplikasi',asisten:'Asisten IA Menui',pengaduan:'Pelayanan Masyarakat',pembangunan:'Pembangunan Menui',potensi:'Potensi Menui',darurat:'Informasi Darurat',agenda:'Agenda Kegiatan',umkm:'Pasar UMKM Menui',transportasi:'Informasi Transportasi',statistik:'Data Statistik Menui'};
  if(!view||!titles[view])return;
  document.body.dataset.view=view;
  document.querySelector('header').dataset.pageTitle=titles[view];
