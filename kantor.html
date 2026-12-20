@@ -191,6 +191,9 @@ img,svg,video{max-width:100%}
 .district-room-hint{margin-top:12px;padding:11px;border-radius:10px;background:#edf6f7;color:#315b6b;font-size:12px}
 @media(min-width:760px){.district-room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:360px){.district-room-grid{grid-template-columns:1fr}}
+</style>
+<style id="district-login-focus">
+#loginCard.district-login-selected{outline:2px solid #168b88;box-shadow:0 0 0 5px #168b881c,0 12px 30px #163b5018;transition:box-shadow .2s ease,outline .2s ease}
 </style></style>
 </head>
 <body>
@@ -251,8 +254,11 @@ $('districtRooms')?.querySelectorAll('[data-room-role]').forEach(btn=>btn.addEve
  selectedOfficeRole=btn.dataset.roomRole;
  $('districtRooms').querySelectorAll('[data-room-role]').forEach(x=>x.classList.toggle('active',x===btn));
  $('districtRoomHint').textContent='Kamar dipilih: '+(roleNames[selectedOfficeRole]||btn.innerText.trim())+'. Silakan login; sistem akan memeriksa kecocokan jabatan akun.';
- $('loginScope').textContent='Kamar yang dipilih: '+(roleNames[selectedOfficeRole]||selectedOfficeRole)+'. Gunakan akun petugas yang sesuai.';
- $('email').focus();
+ $('loginScope').textContent='Anda memilih '+(roleNames[selectedOfficeRole]||selectedOfficeRole)+'. Masukkan username dan kata sandi petugas untuk membuka kamar kerja ini.';
+ $('loginMsg').innerHTML='';
+ $('loginCard').classList.add('district-login-selected');
+ $('loginCard').scrollIntoView({behavior:'smooth',block:'center'});
+ window.setTimeout(()=>$('email').focus({preventScroll:true}),450);
 }));
 
 if(requestedVillage){
