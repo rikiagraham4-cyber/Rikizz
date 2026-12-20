@@ -285,10 +285,15 @@ async function loadTransportEmployees(){
 }
 $('transportEmployeeForm').addEventListener('submit',async e=>{
  e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;
- const row={employee_name:$('attEmployeeName').value.trim(),employee_number:$('attEmployeeNumber').value.trim(),employment_type:$('attEmploymentType').value,position_name:$('attPosition').value.trim()||null,created_by:operator.user_id};
+ const activationCode=Array.from(crypto.getRandomValues(new Uint8Array(6))).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(activationCode));
+ const codeHash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const row={employee_name:$('attEmployeeName').value.trim(),employee_number:$('attEmployeeNumber').value.trim(),employment_type:$('attEmploymentType').value,position_name:$('attPosition').value.trim()||null,registration_code_hash:codeHash,created_by:operator.user_id};
  const {error}=await db.from('menui_transport_employees').insert(row);b.disabled=false;
  if(error){showMsg('attEmployeeMsg','Gagal menyimpan karyawan: '+error.message,true);return}
- e.currentTarget.reset();showMsg('attEmployeeMsg','Data karyawan berhasil disimpan.');await loadTransportEmployees();
+ e.currentTarget.reset();
+ $('attEmployeeMsg').innerHTML='<div class="msg">Data pegawai berhasil disimpan.<br><b>Kode aktivasi sekali pakai:</b><br><span style="font-size:22px;letter-spacing:2px;font-weight:900">'+activationCode+'</span><br><small>Berikan kode ini langsung kepada pegawai. Kode tidak akan ditampilkan lagi setelah halaman ditutup atau dimuat ulang.</small></div>';
+ await loadTransportEmployees();
 });
 function getAttendancePosition(){
  return new Promise((resolve,reject)=>{
