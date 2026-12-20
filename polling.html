@@ -418,9 +418,15 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 </style>
 <h2>Informasi Transportasi Menui</h2>
 <p class="muted">Pusat informasi perjalanan antarpulau, pelabuhan, kapal, dan layanan transportasi masyarakat Menui Kepulauan.</p>
-<div class="transport-access-choice" aria-label="Pilih portal perhubungan">
+<div class="transport-access-choice" aria-label="Pilih portal petugas Perhubungan">
  <a class="transport-access-card transport-access-operator" href="./operator-perhubungan.html">
-  <span class="transport-access-icon">⚓</span><span><b>Operator Perhubungan</b><small>Masuk khusus petugas untuk mengelola tiket, pembayaran, manifest, jadwal, dan operasional kapal.</small></span><strong>Masuk →</strong>
+  <span class="transport-access-icon">⚓</span><span><b>Ruang Operator</b><small>Kelola tiket, pembayaran, manifest, jadwal kapal, data karyawan, dan operasional.</small></span><strong>Masuk →</strong>
+ </a>
+ <a class="transport-access-card transport-access-attendance" href="./absensi-perhubungan.html">
+  <span class="transport-access-icon">🕘</span><span><b>Absensi Karyawan</b><small>Portal karyawan untuk melakukan absensi dan melihat catatan kehadiran.</small></span><strong>Masuk →</strong>
+ </a>
+ <a class="transport-access-card transport-access-head" href="./kepala-dinas-perhubungan.html">
+  <span class="transport-access-icon">🏛️</span><span><b>Kepala Dinas Perhubungan</b><small>Ruang pemantauan laporan, aktivitas operator, karyawan, dan pelayanan.</small></span><strong>Masuk →</strong>
  </a>
 </div>
 <section id="menuPengunjungPerhubungan" class="tr-item" style="margin:14px 0 18px;border:1px solid #cbdde7;background:linear-gradient(135deg,#f7fbff,#edf6f7)">
@@ -454,15 +460,19 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 #transportasi-menui .public-transport-menu a:focus{background:linear-gradient(135deg,#ffe681 0%,#ffc928 100%) !important}
 @media(max-width:560px){#transportasi-menui .public-transport-menu{grid-template-columns:1fr}}
 #transportasi-menui[data-room-open="true"]>#menuPengunjungPerhubungan{display:none}
-#transportasi-menui .transport-access-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+#transportasi-menui .transport-access-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}
 #transportasi-menui .transport-access-card{display:flex;align-items:center;gap:12px;padding:16px;border-radius:15px;text-decoration:none;border:1px solid #e2bd43;box-shadow:0 5px 16px #102b4618;min-height:108px}
-#transportasi-menui .transport-access-operator{background:linear-gradient(130deg,#0b2545,#15558a);color:#fff}
-#transportasi-menui .transport-access-public{background:linear-gradient(130deg,#fff6cf,#ffdf73);color:#102b46}
+#transportasi-menui .transport-access-operator,
+#transportasi-menui .transport-access-attendance,
+#transportasi-menui .transport-access-head{background:linear-gradient(130deg,#fff6cf,#ffdf73);color:#493600}
+#transportasi-menui .transport-access-card:hover{background:linear-gradient(130deg,#ffe681,#ffc928);transform:translateY(-2px)}
+#transportasi-menui .transport-access-card{transition:transform .18s ease,background .18s ease}
 #transportasi-menui .transport-access-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#f2c94c;color:#102b46;font-size:22px}
 #transportasi-menui .transport-access-card span:nth-child(2){flex:1}
 #transportasi-menui .transport-access-card b{display:block;font-size:16px}
 #transportasi-menui .transport-access-card small{display:block;font-size:12px;line-height:1.4;margin-top:4px;opacity:.9}
 #transportasi-menui .transport-access-card strong{font-size:12px;white-space:nowrap}
+@media(max-width:900px){#transportasi-menui .transport-access-choice{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){#transportasi-menui .transport-access-choice{grid-template-columns:1fr}#transportasi-menui .transport-access-card{min-height:90px}}
 #transportasi-menui[data-room-open="true"]>.transport-access-choice{display:none}
 </style>
