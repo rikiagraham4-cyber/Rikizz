@@ -49,7 +49,16 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 }
 @media(max-width:540px){main{padding:0 10px}.card{padding:15px;border-radius:15px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.nav button{width:100%;margin:0;padding:10px 7px;font-size:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<style id="agency-room-style">.agency-room-note{background:#edf6f7;border:1px solid #d8e9e9;border-radius:12px;padding:12px;color:#245469;font-size:13px}.agency-room-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}</style></head>
+<style id="agency-room-style">
+.agency-room-note{background:#edf6f7;border:1px solid #d8e9e9;border-radius:12px;padding:12px;color:#245469;font-size:13px}
+.agency-room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.agency-room-button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;min-height:82px;padding:14px;background:#f1f6f8;color:#234e62;border:1px solid #dce8ed;box-shadow:none}
+.agency-room-button strong{font-size:14px}.agency-room-button small{font-size:11px;font-weight:500;opacity:.8}
+.agency-room-button.active{background:linear-gradient(120deg,#123e5a,#168b88);color:white;border-color:transparent}
+.agency-panel{display:none;margin-top:12px}.agency-panel.agency-panel-active{display:block}
+#agencyWorkspace{scroll-margin-top:12px}
+@media(max-width:540px){.agency-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.agency-room-button{min-height:90px;padding:11px}}
+</style></head>
 <body>
 <header><div class="wrap"><a href="./" style="color:white;text-decoration:none;font-size:13px">← Portal Masyarakat</a><div class="pill" style="background:#ffffff22;color:white;margin-top:18px">PORTAL RESMI INTERNAL • AKSES TERBATAS</div><h1>Menui Kepulauan<br>Portal Pemerintahan</h1><p>Layanan administrasi desa dan kecamatan dalam satu platform.</p></div></header>
 <main>
@@ -154,12 +163,41 @@ function renderAgencyWorkspace(){
  const room=document.createElement('section');room.className='card';room.id='agencyWorkspace';
  room.innerHTML='<span class="pill">RUANG INSTANSI KHUSUS</span><h2 style="margin-top:10px">'+esc(agency)+'</h2><p class="muted">Catatan kerja internal untuk '+esc(agency)+' dengan cakupan layanan Kecamatan Menui Kepulauan dan 14 desa. Akses data dibatasi berdasarkan penugasan akun.</p><div class="grid" id="agencyModules"></div><form id="agencyRecordForm" class="card"><h3 id="agencyFormHeading">Tambah Data / Informasi</h3><input id="agencyRecordId" type="hidden"><label>Jenis data</label><select id="agencyType">'+options.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+'</option>').join('')+'</select><label>Judul</label><input id="agencyTitle" required maxlength="180" placeholder="Masukkan judul"><label>Lokasi / wilayah</label><input id="agencyLocation" maxlength="180" placeholder="Lokasi jika ada"><label>Tanggal kegiatan / berlaku</label><input id="agencyDate" type="date"><label>Status</label><select id="agencyStatus"><option>Aktif</option><option>Draft</option><option>Diproses</option><option>Selesai</option><option>Arsip</option></select><label>Keterangan</label><textarea id="agencyDetails" placeholder="Keterangan atau rincian informasi"></textarea><button type="submit" id="agencySave">Simpan ke Ruang Instansi</button></form><h3>Data Instansi</h3><div id="agencyRecordList" class="grid"></div><p class="agency-room-note">Catatan: menu ini merupakan ruang pencatatan internal. Pemesanan tiket, pembayaran, dan integrasi resmi ke sistem dinas/operator belum aktif sampai ada kerja sama serta kanal resmi.</p>';
  $('app').appendChild(room);
- $('agencyModules').innerHTML=options.map(o=>'<div class="stat"><b style="font-size:15px">'+esc(o[1])+'</b><span>Menu kerja instansi</span></div>').join('');
+ const agencyModules=$('agencyModules');
+ const agencyOriginalNodes=Array.from(room.children).filter(el=>el!==agencyModules);
+ const agencyPanels=document.createElement('div');agencyPanels.id='agencyRoomPanels';
+ const generalPanel=document.createElement('section');generalPanel.className='agency-panel card';generalPanel.dataset.panel='data';
+ generalPanel.id='agencyGeneralPanel';
+ agencyOriginalNodes.forEach(el=>generalPanel.appendChild(el));
+ agencyPanels.appendChild(generalPanel);
+ room.appendChild(agencyPanels);
+ const agencyMenuItems=agency==='Dinas Perhubungan'
+  ? [
+    ['orders','Pesanan Tiket','Pantau pemesanan dan pembayaran'],
+    ['fares','Pengaturan Tarif','Atur tarif empat rute'],
+    ['schedule','Jadwal Kapal','Catat jadwal keberangkatan'],
+    ['operators','Operator & Pelabuhan','Kelola data kapal dan operator'],
+    ['complaints','Pengaduan','Catat keluhan transportasi'],
+    ['data','Data Instansi','Arsip dan informasi lainnya']
+   ]
+  : options.map(o=>[o[0],o[1],'Buka ruang kerja']);
+ agencyModules.className='agency-room-grid';
+ agencyModules.innerHTML=agencyMenuItems.map((m,i)=>'<button type="button" class="agency-room-button'+(i===0?' active':'')+'" data-agency-room="'+m[0]+'"><strong>'+esc(m[1])+'</strong><small>'+esc(m[2])+'</small></button>').join('');
+ const openAgencyRoom=key=>{
+  document.querySelectorAll('[data-agency-room]').forEach(b=>b.classList.toggle('active',b.dataset.agencyRoom===key));
+  document.querySelectorAll('.agency-panel').forEach(p=>p.classList.toggle('agency-panel-active',p.dataset.panel===key));
+  if(key==='schedule')$('agencyType').value='jadwal_transportasi';
+  if(key==='operators')$('agencyType').value='operator_transportasi';
+  if(key==='complaints')$('agencyType').value='pengaduan_instansi';
+  room.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ agencyModules.addEventListener('click',e=>{const b=e.target.closest('[data-agency-room]');if(b)openAgencyRoom(b.dataset.agencyRoom)});
+ openAgencyRoom(agency==='Dinas Perhubungan'?'orders':(options[0]?.[0]||'data'));
 
 if(agency==='Dinas Perhubungan'){
  const farePanel=document.createElement('section');farePanel.className='card';farePanel.id='transportFareManager';
  farePanel.innerHTML='<h3>Pengaturan Tarif Tiket</h3><p class="muted">Ubah tarif dewasa dan anak-anak untuk empat rute. Perubahan berlaku untuk pesanan baru.</p><form id="transportFareForm"><label>Rute</label><select id="transportFareRoute"><option value="menui_bungku">Menui → Bungku / Morowali</option><option value="bungku_menui">Bungku / Morowali → Menui</option><option value="menui_kendari">Menui → Kendari</option><option value="kendari_menui">Kendari → Menui</option></select><label>Tarif dewasa (Rp)</label><input id="transportAdultFare" type="number" min="0" step="1000" required><label>Tarif anak-anak (Rp)</label><input id="transportChildFare" type="number" min="0" step="1000" required><button type="submit" id="transportFareSave">Simpan Tarif</button></form><div id="transportFareList" class="grid" style="margin-top:12px"></div><p class="muted" id="transportFareMsg" aria-live="polite"></p>';
- room.appendChild(farePanel);
+ farePanel.classList.add('agency-panel');farePanel.dataset.panel='fares';agencyPanels.appendChild(farePanel);
  const fareRoutes={menui_bungku:'Menui → Bungku / Morowali',bungku_menui:'Bungku / Morowali → Menui',menui_kendari:'Menui → Kendari',kendari_menui:'Kendari → Menui'};
  const fareMsg=t=>{document.getElementById('transportFareMsg').textContent=t};
  const loadFares=async()=>{
@@ -180,7 +218,7 @@ if(agency==='Dinas Perhubungan'){
 
  const orderPanel=document.createElement('section');orderPanel.className='card';orderPanel.id='transportBookingManager';
  orderPanel.innerHTML='<h3>🎫 Pesanan Tiket Masuk</h3><p class="muted">Periksa pembayaran sebelum menekan konfirmasi. Jangan konfirmasi hanya berdasarkan pengakuan penumpang.</p><button type="button" id="reloadTicketOrders">Muat Ulang Pesanan</button><div id="ticketOrderMessage" class="muted" aria-live="polite"></div><div id="ticketOrderList" class="grid"></div>';
- room.appendChild(orderPanel);
+ orderPanel.classList.add('agency-panel');orderPanel.dataset.panel='orders';agencyPanels.appendChild(orderPanel);
  const ticketMsg=t=>{document.getElementById('ticketOrderMessage').textContent=t};
  const loadTicketOrders=async()=>{
   const box=document.getElementById('ticketOrderList');box.innerHTML='Memuat pesanan…';
