@@ -19,6 +19,7 @@ a{color:#126b70}footer{font-size:.82rem;color:#70808b;border-top:1px solid #e3ea
 <dt>Rute</dt><dd id="vRoute"></dd>
 <dt>Tanggal berangkat</dt><dd id="vDate"></dd>
 <dt>Penumpang</dt><dd id="vPassengers"></dd>
+<dt>Nomor kursi</dt><dd id="vSeats"></dd>
 <dt>Status</dt><dd id="vBookingStatus"></dd>
 </dl>
 <footer>Hasil ini memeriksa status pembayaran dan tiket pada basis data Menui Digital. Jadwal, identitas penumpang, dan izin keberangkatan tetap mengikuti pemeriksaan operator kapal yang berwenang. Halaman ini bukan pengganti manifest resmi operator.</footer>
@@ -43,6 +44,7 @@ const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co'
   document.getElementById('vRoute').textContent=ticket.origin+' → '+ticket.destination;
   document.getElementById('vDate').textContent=ticket.departure_date;
   document.getElementById('vPassengers').textContent=ticket.adult_count+' dewasa, '+ticket.child_count+' anak-anak';
+  document.getElementById('vSeats').textContent=(ticket.seat_numbers||[]).join(', ')||'-';
   document.getElementById('vBookingStatus').textContent=ticket.booking_status;
  }catch(e){status.className='status bad';status.textContent='Pemeriksaan gagal. Pastikan perangkat terhubung ke internet.';console.error(e);}
 })();
