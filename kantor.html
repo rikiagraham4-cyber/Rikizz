@@ -172,7 +172,7 @@ async function loadApp(u){
   kepala_dusun:'Membantu pelayanan dan pendataan warga pada dusun penugasan.'
  };
  $('roleGuidance').textContent=guidance[p.role]||'Ruang kerja sesuai penugasan akun.';
- buildForms();buildNav();setupOfficeAttendance();if(p.role==='admin_sistem'){document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id==='staff'));$('stats').innerHTML='<div class="stat"><b>Manajemen Akun</b><span>Tambah, pantau, dan atur penugasan pengguna</span></div>';$('roleGuidance').textContent='Administrator hanya mengelola akun pengguna. Tidak memiliki akses ke ruang kerja Kecamatan maupun Desa.';await loadAdminUsers();return;}if(p.role==='petugas_dinas'){renderAgencyWorkspace();return;}await refreshAll();
+ buildForms();buildNav();if(p.role==='admin_sistem'){document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id==='staff'));$('stats').innerHTML='<div class="stat"><b>Manajemen Akun</b><span>Tambah, pantau, dan atur penugasan pengguna</span></div>';$('roleGuidance').textContent='Administrator hanya mengelola akun pengguna. Tidak memiliki akses ke ruang kerja Kecamatan maupun Desa.';await loadAdminUsers();return;}setupOfficeAttendance();if(p.role==='petugas_dinas'){renderAgencyWorkspace();return;}await refreshAll();
 }
 
 function renderAgencyWorkspace(){
