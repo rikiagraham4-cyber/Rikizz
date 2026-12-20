@@ -401,7 +401,31 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
  <article class="tr-item"><h3>🎫 Pemesanan Tiket Online</h3><p>Isi formulir pemesanan di halaman ini. Simpan kode pemesanan dan ikuti instruksi pembayaran yang diberikan setelah permintaan tercatat.</p><a class="btn" href="#onlineTicketBooking" style="margin-top:12px">Mulai Pesan Tiket</a></article>
  <article class="tr-item"><h3>💳 Tarif & Pembayaran</h3><p>Tarif yang tampil di atas merupakan tarif yang dimuat sistem. Pembayaran saat ini diperiksa petugas secara manual. Pastikan instruksi pembayaran benar sebelum melakukan transfer.</p></article>
  <article class="tr-item"><h3>⚓ Pelabuhan & Operator</h3><p>Periksa nama kapal, titik keberangkatan, dan informasi operator pada jadwal yang dipublikasikan. Hubungi operator untuk memastikan perubahan perjalanan.</p></article>
- <article class="tr-item"><h3>🏢 Informasi Layanan</h3><p>Portal ini membantu masyarakat mengakses informasi transportasi dan layanan tiket. Portal ini tidak menggantikan pengumuman resmi operator atau instansi berwenang.</p></article>
+ <article class="tr-item" id="infoLayananPerhubungan">
+ <h3>🏢 Informasi Layanan Perhubungan</h3>
+ <p>Temukan informasi dasar pelayanan transportasi laut di wilayah Menui Kepulauan. Pilih bagian di bawah untuk melihat keterangan layanan.</p>
+ <div class="service-info-list" style="display:grid;gap:10px;margin-top:14px">
+  <details style="border:1px solid #dce8ed;border-radius:12px;padding:12px 14px;background:#f8fbfc">
+   <summary style="font-weight:750;cursor:pointer;color:#173f56">🚢 Informasi perjalanan kapal</summary>
+   <p style="margin:10px 0 0">Masyarakat dapat melihat jadwal kapal yang dipublikasikan, rute perjalanan, titik keberangkatan, dan perubahan informasi perjalanan melalui menu Jadwal Kapal. Pastikan kembali jadwal kepada operator sebelum berangkat.</p>
+  </details>
+  <details style="border:1px solid #dce8ed;border-radius:12px;padding:12px 14px;background:#f8fbfc">
+   <summary style="font-weight:750;cursor:pointer;color:#173f56">🎫 Pemesanan dan pemeriksaan tiket</summary>
+   <p style="margin:10px 0 0">Siapkan nama penumpang, nomor telepon aktif, domisili, rute, tanggal keberangkatan, dan jumlah penumpang. Simpan kode pemesanan. Tiket PDF dengan QR berlaku setelah pembayaran dikonfirmasi petugas.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="btn" href="#onlineTicketBooking">Pesan Tiket</a><a class="btn" href="./verifikasi-tiket.html" style="background:#edf3f6;color:#214b60">Cek Tiket / QR</a></div>
+  </details>
+  <details style="border:1px solid #dce8ed;border-radius:12px;padding:12px 14px;background:#f8fbfc">
+   <summary style="font-weight:750;cursor:pointer;color:#173f56">⚓ Informasi pelabuhan dan keselamatan</summary>
+   <p style="margin:10px 0 0">Ikuti arahan petugas dan operator, datang sesuai informasi keberangkatan, gunakan fasilitas keselamatan yang tersedia, serta jangan memaksakan perjalanan saat ada larangan atau kondisi cuaca yang membahayakan.</p>
+  </details>
+  <details style="border:1px solid #dce8ed;border-radius:12px;padding:12px 14px;background:#f8fbfc">
+   <summary style="font-weight:750;cursor:pointer;color:#173f56">📢 Pengaduan dan bantuan</summary>
+   <p style="margin:10px 0 0">Untuk keluhan jadwal, pelayanan, tiket, fasilitas pelabuhan, atau keselamatan, kirim laporan melalui formulir pengaduan. Jelaskan kejadian dan lokasi secara singkat, lalu simpan kode pelacakan laporan.</p>
+   <a class="btn" href="./polling.html?view=aspirasi" style="display:block;text-align:center;margin-top:10px">Kirim Pengaduan</a>
+  </details>
+ </div>
+ <p class="muted" style="margin:12px 0 0;font-size:12px">Catatan: informasi persyaratan khusus, jam pelayanan, kontak petugas, dan keputusan operasional mengikuti ketentuan resmi Dinas Perhubungan/operator. Konfirmasikan kepada petugas sebelum melakukan perjalanan.</p>
+</article>
  <article class="tr-item"><h3>📢 Pengaduan Transportasi</h3><p>Sampaikan keluhan tentang jadwal kapal, pelayanan, keselamatan, fasilitas pelabuhan, atau kendala tiket. Laporan dikirim melalui formulir pengaduan masyarakat dan dapat dilacak dengan kode.</p><a class="btn" href="./polling.html?view=aspirasi" style="display:block;text-align:center;margin-top:12px">Kirim Pengaduan</a></article>
 </div>
 
