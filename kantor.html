@@ -86,7 +86,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div><div class="muted" id="roleGuidance"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
 <div class="card"><div class="grid" id="stats"></div></div>
 <div class="card"><div class="nav" id="nav">
-<button data-tab="villageMonitor">Pemantauan Desa</button><button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="officeAttendance">Absensi GPS</button><button data-tab="reports">Laporan Bulanan</button>
+<button data-tab="villageMonitor">Pemantauan Desa</button><button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="securityMonitor">Pemantauan & Keamanan</button><button data-tab="officeAttendance">Absensi GPS</button><button data-tab="reports">Laporan Bulanan</button>
 </div>
 <div id="villageMonitor" class="module"><h2>Pemantauan Pemerintahan Desa</h2><p class="muted">Ringkasan jumlah penduduk per desa. Halaman kecamatan hanya menampilkan angka agregat, bukan rincian identitas pribadi warga.</p><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Total</th><th>Aktif</th><th>Pindah</th><th>Meninggal</th></tr></thead><tbody id="villageMonitorRows"><tr><td colspan="5">Memuat ringkasan desa...</td></tr></tbody></table></div></div>
 <div id="residents" class="module"><h2>Data Penduduk</h2><div id="residentFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Desa</th><th>Dusun</th><th>Status</th></tr></thead><tbody id="residentRows"></tbody></table></div></div>
@@ -96,8 +96,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div id="activities" class="module"><h2>Program dan Kegiatan</h2><div id="activityFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Desa</th><th>Tanggal</th><th>Progres</th></tr></thead><tbody id="activityRows"></tbody></table></div></div>
 <div id="finance" class="module"><h2>Keuangan Desa</h2><p class="muted">Hanya Bendahara Desa, Kepala Desa, Camat, dan administrator yang diberi kewenangan dapat membuka bagian ini.</p><div id="financeFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Uraian</th><th>Jumlah</th></tr></thead><tbody id="financeRows"></tbody></table></div></div>
 <div id="reports" class="module"><h2>Laporan Bulanan dan Rekap Kecamatan</h2><p class="muted">Ringkasan dihitung dari data yang dapat diakses oleh akun dan wilayah petugas.</p><div class="row"><div><label>Pilih bulan</label><input id="reportMonth" type="month"></div><div style="align-self:end"><button type="button" id="loadReport">Tampilkan Laporan</button></div></div><div id="reportStats" class="grid" style="margin:14px 0"></div><h3>Rekap per Desa</h3><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Pengajuan Surat</th><th>Surat Selesai</th><th>Kegiatan</th><th>Pemasukan</th><th>Pengeluaran</th></tr></thead><tbody id="reportRows"></tbody></table></div><p class="muted">Nilai keuangan hanya ditampilkan kepada petugas yang memiliki hak akses keuangan.</p></div>
-<div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Akun petugas dibuat lebih dahulu di Supabase Auth, kemudian ditautkan ke jabatan dan desa di sini.</p><div id="staffFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama / Username</th><th>Jabatan</th><th>Penugasan</th><th>Status</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
-<div id="officeAttendance" class="module"><h2>Absensi Pegawai Berbasis GPS</h2><p class="muted">Absen masuk dan pulang hanya dapat dilakukan di sekitar titik resmi kantor sesuai radius yang ditetapkan. Aktifkan lokasi presisi pada HP.</p><div id="attendanceSiteSetup" class="card hidden"><h3>Pengaturan Titik Lokasi Kantor</h3><p class="muted">Berdiri di depan kantor, tekan Ambil Lokasi Saya, lalu simpan titik GPS. Titik lokasi dan radius akan menjadi acuan absensi.</p><div id="attendanceSiteFields"></div><div class="row"><div><label>Nama kantor</label><input id="attendanceOfficeName" placeholder="Nama kantor"></div><div><label>Radius absensi (meter)</label><input id="attendanceRadius" type="number" min="10" max="500" value="50"></div></div><button type="button" id="attendanceCapture">Ambil Lokasi Saya</button> <button type="button" id="attendanceSaveSite" class="secondary" disabled>Simpan Titik Kantor</button><div id="attendanceSiteMsg" aria-live="polite"></div></div><div class="card"><h3>Absensi Hari Ini</h3><p id="attendanceAssignedOffice" class="muted"></p><div class="row"><button type="button" id="attendanceCheckIn">Absen Masuk</button><button type="button" id="attendanceCheckOut" class="secondary">Absen Pulang</button></div><div id="attendanceActionMsg" aria-live="polite"></div></div><div class="card"><h3>Riwayat Kehadiran</h3><button type="button" class="secondary" id="attendanceReload">Muat Ulang</button><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Kantor</th><th>Masuk</th><th>Pulang</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="5">Memuat data...</td></tr></tbody></table></div></div></div><div id="appMsg" aria-live="polite"></div>
+<div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Akun petugas dibuat lebih dahulu di Supabase Auth, kemudian ditautkan ke jabatan dan desa di sini.</p><div id="staffFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama / Username</th><th>Jabatan</th><th>Penugasan</th><th>Status</th><th>Aksi Admin</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
+<div id="securityMonitor" class="module"><h2>Pemantauan & Keamanan Aplikasi</h2><p class="muted">Pantau akun, aktivitas login, kunjungan portal petugas, dan tanda aktivitas mencurigakan. Data teknis seperti IP dan perangkat bukan bukti identitas pribadi.</p><div class="grid" id="securityStats"></div><div class="row" style="margin:12px 0"><button type="button" id="securityReload">Perbarui Pemantauan</button></div><h3>Aktivitas Terbaru</h3><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aktivitas</th><th>Halaman</th><th>IP</th><th>Perangkat</th></tr></thead><tbody id="securityRows"><tr><td colspan="6">Memuat aktivitas...</td></tr></tbody></table></div></div><div id="officeAttendance" class="module"><h2>Absensi Pegawai Berbasis GPS</h2><p class="muted">Absen masuk dan pulang hanya dapat dilakukan di sekitar titik resmi kantor sesuai radius yang ditetapkan. Aktifkan lokasi presisi pada HP.</p><div id="attendanceSiteSetup" class="card hidden"><h3>Pengaturan Titik Lokasi Kantor</h3><p class="muted">Berdiri di depan kantor, tekan Ambil Lokasi Saya, lalu simpan titik GPS. Titik lokasi dan radius akan menjadi acuan absensi.</p><div id="attendanceSiteFields"></div><div class="row"><div><label>Nama kantor</label><input id="attendanceOfficeName" placeholder="Nama kantor"></div><div><label>Radius absensi (meter)</label><input id="attendanceRadius" type="number" min="10" max="500" value="50"></div></div><button type="button" id="attendanceCapture">Ambil Lokasi Saya</button> <button type="button" id="attendanceSaveSite" class="secondary" disabled>Simpan Titik Kantor</button><div id="attendanceSiteMsg" aria-live="polite"></div></div><div class="card"><h3>Absensi Hari Ini</h3><p id="attendanceAssignedOffice" class="muted"></p><div class="row"><button type="button" id="attendanceCheckIn">Absen Masuk</button><button type="button" id="attendanceCheckOut" class="secondary">Absen Pulang</button></div><div id="attendanceActionMsg" aria-live="polite"></div></div><div class="card"><h3>Riwayat Kehadiran</h3><button type="button" class="secondary" id="attendanceReload">Muat Ulang</button><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Kantor</th><th>Masuk</th><th>Pulang</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="5">Memuat data...</td></tr></tbody></table></div></div></div><div id="appMsg" aria-live="polite"></div>
 </div></section>
 <div class="card"><h3>Perlindungan Data</h3><p class="muted">Data kependudukan, nomor identitas, data keluarga, dan keuangan tidak ditampilkan pada portal masyarakat. Akses dibatasi berdasarkan akun, jabatan, dan wilayah. Jangan membagikan kata sandi atau memasukkan data warga sebelum administrator memastikan akun dan kewenangan petugas.</p></div>
 </main>
@@ -151,11 +151,11 @@ $('loginForm').addEventListener('submit',async e=>{
   btn.removeAttribute('aria-busy');
  }
 });
-$('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
+$('logout').addEventListener('click',async()=>{await trackSecurity('logout');await db.auth.signOut();location.reload()});
 async function loadApp(u){
  user=u;
  const {data:p,error}=await db.from('office_staff').select('user_id,username,full_name,role,village_id,dusun,agency_name,scope_type,is_active').eq('user_id',u.id).maybeSingle();
- if(error||!p||!p.is_active){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akun belum memiliki penugasan aktif. Hubungi administrator sistem.',true);return}
+ if(error||!p||!p.is_active){void trackSecurity('access_denied','', 'Akun tidak aktif atau belum memiliki penugasan.');await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akun belum memiliki penugasan aktif. Hubungi administrator sistem.',true);return}
  profile=p;
  const {data:v}=await db.from('office_villages').select('id,name').order('name');
  villages=v||[];
@@ -169,7 +169,7 @@ async function loadApp(u){
  if(selectedVillage&&p.role==='admin_sistem'){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Administrator hanya mengelola akun. Akses ruang kerja desa tidak diberikan.',true);return}
  if(selectedVillage&&!villageRoles.includes(p.role)&&!districtRoles.includes(p.role)){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akun ini bukan petugas pemerintah desa atau kecamatan.',true);return}
  if(selectedVillage&&villageRoles.includes(p.role)&&p.village_id!==selectedVillage.id){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akses ditolak. Akun ini tidak ditugaskan pada Desa '+selectedVillage.name+'.',true);return}
- currentVillage=selectedVillage&&districtRoles.includes(p.role)?selectedVillage.id:p.village_id;
+ currentVillage=selectedVillage&&districtRoles.includes(p.role)?selectedVillage.id:p.village_id;\n  void trackSecurity('page_view');
  $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
  const assignedName=villages.find(x=>x.id===p.village_id)?.name;
  const viewName=selectedVillage?.name||assignedName;
@@ -187,7 +187,7 @@ async function loadApp(u){
   kepala_dusun:'Membantu pelayanan dan pendataan warga pada dusun penugasan.'
  };
  $('roleGuidance').textContent=guidance[p.role]||'Ruang kerja sesuai penugasan akun.';
- buildForms();buildNav();if(p.role==='admin_sistem'){$('app').classList.add('admin-mode');$('nav').closest('.card').classList.add('admin-menu-card');$('nav').insertAdjacentHTML('beforebegin','<h3 class="admin-menu-title">MENU ADMINISTRATOR</h3><p class="muted" style="margin:0 0 12px">Pusat pengelolaan akun pengguna dan hak akses.</p>');const accountButton=$('nav').querySelector('[data-tab="staff"]');if(accountButton)accountButton.textContent='Manajemen Akun & Pengguna';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id==='staff'));$('stats').innerHTML='<div class="stat"><b>Manajemen Akun</b><span>Tambah, pantau, dan atur penugasan pengguna</span></div>';$('roleGuidance').textContent='Administrator hanya mengelola akun pengguna. Tidak memiliki akses ke ruang kerja Kecamatan maupun Desa.';await loadAdminUsers();return;}setupOfficeAttendance();if(p.role==='petugas_dinas'){renderAgencyWorkspace();return;}await refreshAll();
+ buildForms();buildNav();if(p.role==='admin_sistem'){$('app').classList.add('admin-mode');$('nav').closest('.card').classList.add('admin-menu-card');$('nav').insertAdjacentHTML('beforebegin','<h3 class="admin-menu-title">MENU ADMINISTRATOR</h3><p class="muted" style="margin:0 0 12px">Pusat pengelolaan akun pengguna dan hak akses.</p>');const accountButton=$('nav').querySelector('[data-tab="staff"]');if(accountButton)accountButton.textContent='Manajemen Akun & Pengguna';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id==='staff'));$('stats').innerHTML='<div class="stat"><b>Manajemen Akun</b><span>Tambah, pantau, dan atur penugasan pengguna</span></div>';$('roleGuidance').textContent='Administrator hanya mengelola akun pengguna. Tidak memiliki akses ke ruang kerja Kecamatan maupun Desa.';await loadAdminUsers();await loadAdminSecurity();return;}setupOfficeAttendance();if(p.role==='petugas_dinas'){renderAgencyWorkspace();return;}await refreshAll();
 }
 
 function renderAgencyWorkspace(){
@@ -429,7 +429,8 @@ function buildNav(){
   finance:['camat','kepala_desa','bendahara_desa'],
   staff:['admin_sistem','camat','sekretaris_kecamatan'],
   reports:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd'],
-  officeAttendance:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun']
+  officeAttendance:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun'],
+   securityMonitor:['admin_sistem']
  };
  document.querySelectorAll('#nav button').forEach(b=>{
   const roles=allowed[b.dataset.tab]||[];
@@ -547,10 +548,51 @@ async function loadMonthlyReport(){
 }
 async function advanceLetter(id,next){try{const {error}=await db.from('office_letters').update({status:next,reviewed_by:user.id,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;message('appMsg','Status surat diperbarui menjadi '+next+'.');await refreshAll()}catch(e){message('appMsg',e.message,true)}}
 async function loadAdminUsers(){
- const {data,error}=await db.from('office_staff').select('username,full_name,role,village_id,dusun,agency_name,is_active').order('full_name').limit(500);
+ const {data,error}=await db.from('office_staff').select('user_id,username,full_name,role,village_id,dusun,agency_name,is_active').order('full_name').limit(500);
  if(error){message('appMsg','Daftar pengguna gagal dimuat: '+error.message,true);return;}
  const villageName=id=>villages.find(v=>v.id===id)?.name||'Kecamatan / Instansi';
- $('staffRows').innerHTML=(data||[]).map(x=>'<tr><td>'+esc(x.full_name)+'<br><span class="muted">@'+esc(x.username||'akun lama')+'</span></td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+esc(x.agency_name||villageName(x.village_id))+(x.dusun?' • '+esc(x.dusun):'')+'</td><td>'+(x.is_active?'Aktif':'Nonaktif')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada pengguna.</td></tr>';
+ $('staffRows').innerHTML=(data||[]).map(x=>'<tr><td>'+esc(x.full_name)+'<br><span class="muted">@'+esc(x.username||'akun lama')+'</span></td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+esc(x.agency_name||villageName(x.village_id))+(x.dusun?' • '+esc(x.dusun):'')+'</td><td><span class="pill">'+(x.is_active?'Aktif':'Nonaktif')+'</span></td><td>'+(x.role==='admin_sistem'?'<span class="muted">Dilindungi</span>':'<div class="row" style="min-width:210px"><button type="button" class="secondary" data-user-action="'+(x.is_active?'deactivate':'activate')+'" data-user-id="'+x.user_id+'">'+(x.is_active?'Nonaktifkan':'Aktifkan')+'</button><button type="button" class="secondary" data-user-action="reset_password" data-user-id="'+x.user_id+'">Reset Password</button><button type="button" class="danger" data-user-action="delete" data-user-id="'+x.user_id+'">Hapus</button></div>')+'</td></tr>').join('')||'<tr><td colspan="5">Belum ada pengguna.</td></tr>';
+ $('staffRows').querySelectorAll('[data-user-action]').forEach(b=>b.addEventListener('click',()=>adminManageUser(b.dataset.userAction,b.dataset.userId)));
+}
+async function adminManageUser(action,userId){
+ const labels={activate:'mengaktifkan',deactivate:'menonaktifkan',reset_password:'mengatur ulang password',delete:'menghapus permanen'};
+ const promptText=action==='delete'?'Akun, username, dan akses login akan dihapus permanen. Lanjutkan?':action==='deactivate'?'Pengguna tidak dapat masuk selama akun dinonaktifkan. Lanjutkan?':action==='reset_password'?'Buat password sementara baru untuk pengguna ini?':'Aktifkan akun pengguna ini?';
+ if(!confirm(promptText))return;
+ try{
+  const {data,error}=await db.functions.invoke('menui-manage-staff',{body:{action,user_id:userId}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  if(!data?.success)throw new Error('Perintah tidak berhasil dipastikan.');
+  if(action==='reset_password'){alert('Password sementara untuk '+(data.username||'akun')+':\n\n'+data.temporary_password+'\n\nSampaikan secara pribadi kepada pemilik akun. Minta pengguna menggantinya setelah login.');}
+  message('appMsg',data.message||'Berhasil '+labels[action]+'.');
+  await loadAdminUsers();await loadAdminSecurity();
+ }catch(e){message('appMsg','Gagal '+labels[action]+': '+(e.message||'Kesalahan layanan.'),true)}
+}
+async function loadAdminSecurity(){
+ const box=$('securityRows');if(!box)return;
+ box.innerHTML='<tr><td colspan="6">Memuat aktivitas keamanan...</td></tr>';
+ try{
+  const {data,error}=await db.functions.invoke('menui-security-monitor',{body:{action:'snapshot'}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  const users=data.users||[],events=data.events||[];
+  const active=users.filter(x=>x.is_active).length,disabled=users.length-active;
+  const since=Date.now()-24*60*60*1000,dayEvents=events.filter(x=>new Date(x.created_at).getTime()>=since).length;
+  const failEvents=events.filter(x=>x.event_type==='login_failed'&&new Date(x.created_at).getTime()>=Date.now()-15*60*1000);
+  const ipCounts={};failEvents.forEach(x=>{if(x.ip_address)ipCounts[x.ip_address]=(ipCounts[x.ip_address]||0)+1});
+  const suspiciousIps=Object.values(ipCounts).filter(n=>n>=3).length;
+  $('securityStats').innerHTML=[['Total Akun',users.length],['Akun Aktif',active],['Akun Nonaktif',disabled],['Aktivitas 24 Jam',dayEvents],['Percobaan Gagal 15 Menit',failEvents.length],['IP Perlu Diperiksa',suspiciousIps]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+  const names={page_view:'Membuka halaman',login_success:'Login berhasil',login_failed:'Login gagal',logout:'Keluar',access_denied:'Akses ditolak',app_error:'Kesalahan aplikasi'};
+  box.innerHTML=events.map(x=>{
+   const suspicious=x.event_type==='login_failed'&&x.ip_address&&ipCounts[x.ip_address]>=3;
+   const who=x.full_name?(esc(x.full_name)+'<br><span class="muted">@'+esc(x.username||'-')+'</span>'):(x.username?'Percobaan: @'+esc(x.username):'Pengunjung belum login');
+   const detail=x.details?.message||x.details?.attempted_username||'';
+   return '<tr><td>'+new Date(x.created_at).toLocaleString('id-ID')+'</td><td>'+who+'</td><td><b>'+esc(names[x.event_type]||x.event_type)+'</b>'+(suspicious?'<br><span class="pill" style="background:#fee2e2;color:#991b1b">Perlu diperiksa</span>':'')+(detail?'<br><span class="muted">'+esc(detail)+'</span>':'')+'</td><td>'+esc(x.page||'-')+'</td><td>'+esc(x.ip_address||'-')+'</td><td><span class="muted">'+esc((x.user_agent||'-').slice(0,100))+'</span></td></tr>';
+  }).join('')||'<tr><td colspan="6">Belum ada aktivitas tercatat. Aktivitas akan muncul setelah pengguna mulai membuka portal.</td></tr>';
+ }catch(e){box.innerHTML='<tr><td colspan="6">Pemantauan gagal dimuat: '+esc(e.message)+'</td></tr>'}
+}
+$('securityReload')?.addEventListener('click',loadAdminSecurity);
+async function trackSecurity(eventType,username='',messageText=''){
+ try{await db.functions.invoke('menui-security-monitor',{body:{action:'track',event_type:eventType,username,page:location.pathname+location.search,message:messageText}})}catch(e){console.warn('Log keamanan tidak terkirim:',e)}
 }
 async function refreshAll(){
  try{
