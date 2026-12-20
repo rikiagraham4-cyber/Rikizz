@@ -249,8 +249,8 @@ el('rows').addEventListener('click',async e=>{
 
 function initAdminRooms(){
  const root=el('data');if(!root)return;
- const menu=root.querySelector('.card.noprint');
- const toolbar=menu?.nextElementSibling;
+ const menu=root.querySelector('.admin-room-grid')?.closest('.card');
+ const toolbar=el('reload')?.closest('.card');
  const rooms=[...root.querySelectorAll(':scope > .card')].filter(card=>card!==menu&&card!==toolbar);
  const labels={
   'admin-dashboard':'Ringkasan Utama',
