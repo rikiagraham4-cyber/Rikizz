@@ -224,7 +224,8 @@ if(agency==='Dinas Perhubungan'){
     doc.setFontSize(10);doc.text('Status pembayaran: TERKONFIRMASI',105,29,{align:'center'});
     doc.setFontSize(12);doc.text('Kode pemesanan: '+data.booking_code,18,45);
     doc.text('Nama penumpang: '+data.passenger_name,18,57);
-    doc.text('Domisili: '+(data.passenger_domicile||'-'),18,63);\n    doc.text('Nomor kursi: '+((data.seat_numbers||[]).join(', ')||'-'),18,75);
+    doc.text('Domisili: '+(data.passenger_domicile||'-'),18,63);
+    doc.text('Nomor kursi: '+((data.seat_numbers||[]).join(', ')||'-'),18,75);
     doc.text('Rute: '+data.origin+' - '+data.destination,18,87);
     doc.text('Tanggal berangkat: '+data.departure_date,18,99);
     doc.text('Jumlah penumpang: '+data.adult_count+' dewasa, '+data.child_count+' anak-anak',18,111);
