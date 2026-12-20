@@ -102,22 +102,27 @@ async function start(){
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const form=e.currentTarget, btn=form.querySelector('button[type="submit"]');
- btn.disabled=true; const oldLabel=btn.textContent; btn.textContent='Sedang memeriksa...';
- message('loginMsg','Menghubungkan ke layanan login. Mohon tunggu...');
+ if(btn.disabled)return;
+ btn.disabled=true;
+ btn.setAttribute('aria-busy','true');
+ message('loginMsg','Sedang memeriksa username dan password. Mohon tunggu, jangan tutup halaman.');
  try{
-  if(!window.supabase||!db) throw new Error('Layanan login belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
   const loginName=$('email').value.trim().toLowerCase();
+  const password=$('password').value;
   if(!loginName) throw new Error('Username wajib diisi.');
+  if(!password) throw new Error('Password wajib diisi.');
+  if(!window.supabase||!db||!db.auth) throw new Error('Layanan login belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
   const loginEmail=loginName.includes('@')?loginName:loginName+'@akun.menui.id';
-  const {data,error}=await db.auth.signInWithPassword({email:loginEmail,password:$('password').value});
-  if(error){console.error('Login Supabase:',error);throw new Error(error.message||'Username atau kata sandi tidak cocok.');}
-  if(!data?.user) throw new Error('Login belum menghasilkan data pengguna. Silakan coba kembali.');
-  await loadApp(data.user);
+  const result=await db.auth.signInWithPassword({email:loginEmail,password});
+  if(result.error){console.error('Login Supabase:',result.error);throw new Error(result.error.message||'Username atau password tidak cocok.');}
+  if(!result.data?.user) throw new Error('Login belum menghasilkan data pengguna. Silakan coba kembali.');
+  await loadApp(result.data.user);
  }catch(err){
   console.error('Portal login gagal:',err);
   message('loginMsg',err?.message||'Terjadi kesalahan saat masuk. Periksa koneksi internet dan coba lagi.',true);
  }finally{
-  btn.disabled=false;btn.textContent=oldLabel;
+  btn.disabled=false;
+  btn.removeAttribute('aria-busy');
  }
 });
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
