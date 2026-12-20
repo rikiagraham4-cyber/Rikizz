@@ -135,6 +135,34 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 .community-body{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .community-status{font-size:12px;color:#647987}
 @media(max-width:420px){.community-grid{grid-template-columns:1fr}}
+</style>
+<style id="single-room-view">
+body[data-view] header nav a:not([href="./"]){display:none!important}
+body[data-view] main>section{display:none!important}
+body[data-view="polling"] main>#consent-section,
+body[data-view="polling"] main>#poll-section,
+body[data-view="polling"] main>#hasil,
+body[data-view="polling"] main>#desa-section,
+body[data-view="polling"] main>#alasan-section,
+body[data-view="polling"] main>#informasi,
+body[data-view="polling"] main>#grafik-section{display:block!important}
+body[data-view="surat"] main>#layanan-surat,
+body[data-view="kabar"] main>#kabar-menui,
+body[data-view="aspirasi"] main>#aspirasi-menui,
+body[data-view="desa"] main>#peta-menui,
+body[data-view="unduh"] main>#unduh-aplikasi,
+body[data-view="asisten"] main>#menuiAiWidget{display:block!important}
+body[data-view] main{padding-top:18px}
+body[data-view] header .welcome-note,
+body[data-view] header .tag,
+body[data-view] header h1,
+body[data-view] header>div>p,
+body[data-view] header nav a:not([href="./"]){display:none!important}
+body[data-view] header{padding:18px 16px}
+body[data-view] header nav{justify-content:flex-start;margin:0!important}
+body[data-view] header nav a[href="./"]{display:inline-block!important}
+body[data-view] header:after{content:attr(data-page-title);display:block;color:#fff;font-weight:800;font-size:21px;margin-top:12px}
+@media(max-width:600px){body[data-view] main{padding-left:12px;padding-right:12px}}
 </style></head>
 <body>
 <header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a><a href="./kantor.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Portal Pemerintah</a></nav><div class="welcome-note" role="note"><strong>Terima kasih telah mengunjungi website kami.</strong><span>Website Suara Menui Kepulauan menjaga kerahasiaan data pribadi responden. Data pribadi tidak ditampilkan kepada publik dan hanya dapat diakses oleh admin yang berwenang. Hasil polling publik disajikan dalam bentuk rekapitulasi. Untuk statistik kunjungan, sistem mencatat halaman, jenis perangkat, dan perkiraan kota/provinsi dari layanan geolokasi pihak ketiga. Alamat IP mentah tidak disimpan oleh website; penyedia geolokasi dapat memproses IP untuk memperkirakan lokasi. Lokasi tidak selalu akurat.</span></div>
@@ -654,4 +682,15 @@ setInterval(load,30000);
 })();
 
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA service worker:",err)));}</script>
-</body></html>
+
+<script id="single-room-router">
+(()=>{
+ const params=new URLSearchParams(location.search);
+ const view=params.get('view');
+ const titles={polling:'Polling Seismik 3D',surat:'Layanan Surat',kabar:'Kabar Menui',aspirasi:'Aspirasi Masyarakat',desa:'Direktori Desa',unduh:'Unduh Aplikasi',asisten:'Asisten IA Menui'};
+ if(!view||!titles[view])return;
+ document.body.dataset.view=view;
+ document.querySelector('header').dataset.pageTitle=titles[view];
+ document.title=titles[view]+' | Suara Menui Kepulauan';
+})();
+</script></body></html>
