@@ -122,17 +122,29 @@ function renderAgencyWorkspace(){
  };
  const options=catalog[agency]||[['pengaduan_instansi','Pengaduan / catatan instansi']];
  const room=document.createElement('section');room.className='card';room.id='agencyWorkspace';
- room.innerHTML='<span class="pill">RUANG INSTANSI KHUSUS</span><h2 style="margin-top:10px">'+esc(agency)+'</h2><p class="muted">Seluruh catatan di bawah ini terikat pada instansi '+esc(agency)+'. Petugas instansi lain tidak dapat membacanya.</p><div class="grid" id="agencyModules"></div><form id="agencyRecordForm" class="card"><h3>Tambah Data / Informasi</h3><label>Jenis data</label><select id="agencyType">'+options.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+'</option>').join('')+'</select><label>Judul</label><input id="agencyTitle" required maxlength="180" placeholder="Masukkan judul"><label>Lokasi / wilayah</label><input id="agencyLocation" maxlength="180" placeholder="Lokasi jika ada"><label>Tanggal kegiatan / berlaku</label><input id="agencyDate" type="date"><label>Status</label><select id="agencyStatus"><option>Aktif</option><option>Draft</option><option>Diproses</option><option>Selesai</option><option>Arsip</option></select><label>Keterangan</label><textarea id="agencyDetails" placeholder="Keterangan atau rincian informasi"></textarea><button type="submit" id="agencySave">Simpan ke Ruang Instansi</button></form><h3>Data Instansi</h3><div id="agencyRecordList" class="grid"></div><p class="agency-room-note">Catatan: menu ini merupakan ruang pencatatan internal. Pemesanan tiket, pembayaran, dan integrasi resmi ke sistem dinas/operator belum aktif sampai ada kerja sama serta kanal resmi.</p>';
+ room.innerHTML='<span class="pill">RUANG INSTANSI KHUSUS</span><h2 style="margin-top:10px">'+esc(agency)+'</h2><p class="muted">Catatan kerja internal untuk '+esc(agency)+'. Akses data dibatasi berdasarkan penugasan akun.</p><div class="grid" id="agencyModules"></div><form id="agencyRecordForm" class="card"><h3 id="agencyFormHeading">Tambah Data / Informasi</h3><input id="agencyRecordId" type="hidden"><label>Jenis data</label><select id="agencyType">'+options.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+'</option>').join('')+'</select><label>Judul</label><input id="agencyTitle" required maxlength="180" placeholder="Masukkan judul"><label>Lokasi / wilayah</label><input id="agencyLocation" maxlength="180" placeholder="Lokasi jika ada"><label>Tanggal kegiatan / berlaku</label><input id="agencyDate" type="date"><label>Status</label><select id="agencyStatus"><option>Aktif</option><option>Draft</option><option>Diproses</option><option>Selesai</option><option>Arsip</option></select><label>Keterangan</label><textarea id="agencyDetails" placeholder="Keterangan atau rincian informasi"></textarea><button type="submit" id="agencySave">Simpan ke Ruang Instansi</button></form><h3>Data Instansi</h3><div id="agencyRecordList" class="grid"></div><p class="agency-room-note">Catatan: menu ini merupakan ruang pencatatan internal. Pemesanan tiket, pembayaran, dan integrasi resmi ke sistem dinas/operator belum aktif sampai ada kerja sama serta kanal resmi.</p>';
  $('app').appendChild(room);
  $('agencyModules').innerHTML=options.map(o=>'<div class="stat"><b style="font-size:15px">'+esc(o[1])+'</b><span>Menu kerja instansi</span></div>').join('');
  $('agencyRecordForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=$('agencySave');btn.disabled=true;btn.textContent='Menyimpan...';
   try{
-   const {error}=await db.from('office_agency_records').insert({agency_name:agency,record_type:$('agencyType').value,title:$('agencyTitle').value.trim(),details:$('agencyDetails').value.trim()||null,location:$('agencyLocation').value.trim()||null,event_date:$('agencyDate').value||null,status:$('agencyStatus').value,created_by:user.id});
-   if(error)throw error;
-   message('appMsg','Data berhasil disimpan di ruang '+agency+'.');e.target.reset();await loadAgencyRecords();
+   const recordId=$('agencyRecordId').value;
+   const payload={agency_name:agency,record_type:$('agencyType').value,title:$('agencyTitle').value.trim(),details:$('agencyDetails').value.trim()||null,location:$('agencyLocation').value.trim()||null,event_date:$('agencyDate').value||null,status:$('agencyStatus').value};
+   const result=recordId
+    ? await db.from('office_agency_records').update(payload).eq('id',recordId).eq('agency_name',agency)
+    : await db.from('office_agency_records').insert({...payload,created_by:user.id});
+   if(result.error)throw result.error;
+   message('appMsg',recordId?'Perubahan data berhasil disimpan.':'Data berhasil disimpan di ruang '+agency+'.');
+   e.target.reset();$('agencyRecordId').value='';$('agencyFormHeading').textContent='Tambah Data / Informasi';await loadAgencyRecords();
   }catch(err){message('appMsg','Gagal menyimpan: '+err.message,true)}
   finally{btn.disabled=false;btn.textContent='Simpan ke Ruang Instansi'}
+ });
+ $('agencyRecordList').addEventListener('click',async e=>{
+  const edit=e.target.closest('[data-agency-edit]');
+  if(!edit)return;
+  const {data,error}=await db.from('office_agency_records').select('id,record_type,title,details,location,event_date,status').eq('id',edit.dataset.agencyEdit).eq('agency_name',agency).maybeSingle();
+  if(error||!data){message('appMsg','Data tidak dapat dibuka untuk diedit.',true);return}
+  $('agencyRecordId').value=data.id;$('agencyType').value=data.record_type;$('agencyTitle').value=data.title;$('agencyDetails').value=data.details||'';$('agencyLocation').value=data.location||'';$('agencyDate').value=data.event_date||'';$('agencyStatus').value=data.status;$('agencyFormHeading').textContent='Edit Data Instansi';$('agencySave').textContent='Simpan Perubahan';$('agencyRecordForm').scrollIntoView({behavior:'smooth',block:'start'});
  });
  loadAgencyRecords();
 }
@@ -140,7 +152,7 @@ async function loadAgencyRecords(){
  const {data,error}=await db.from('office_agency_records').select('id,record_type,title,details,location,event_date,status,created_at').eq('agency_name',profile.agency_name).order('created_at',{ascending:false}).limit(100);
  if(error){message('appMsg','Gagal memuat data instansi: '+error.message,true);return}
  const names={jadwal_transportasi:'Jadwal kapal / perahu',informasi_tiket:'Informasi tiket',operator_transportasi:'Operator / pelabuhan',sekolah:'Data sekolah',program_pendidikan:'Program pendidikan',kegiatan_pendidikan:'Kegiatan pendidikan',data_nelayan:'Data nelayan',program_perikanan:'Program perikanan',potensi_kelautan:'Potensi kelautan',objek_wisata:'Objek wisata',promosi_wisata:'Promosi wisata',agenda_wisata:'Agenda wisata',pengaduan_instansi:'Pengaduan / masukan'};
- $('agencyRecordList').innerHTML=(data||[]).map(x=>'<div class="stat"><span>'+esc(names[x.record_type]||x.record_type)+' • '+esc(x.status)+'</span><b style="font-size:16px;margin:5px 0">'+esc(x.title)+'</b><span>'+esc(x.location||'Lokasi belum diisi')+(x.event_date?' • '+esc(x.event_date):'')+'</span><p class="muted">'+esc(x.details||'Tidak ada keterangan tambahan')+'</p></div>').join('')||'<div class="stat"><span>Belum ada data. Silakan tambahkan catatan pertama.</span></div>';
+ $('agencyRecordList').innerHTML=(data||[]).map(x=>'<div class="stat"><span>'+esc(names[x.record_type]||x.record_type)+' • '+esc(x.status)+'</span><b style="font-size:16px;margin:5px 0">'+esc(x.title)+'</b><span>'+esc(x.location||'Lokasi belum diisi')+(x.event_date?' • '+esc(x.event_date):'')+'</span><p class="muted">'+esc(x.details||'Tidak ada keterangan tambahan')+'</p><button type="button" class="secondary" data-agency-edit="'+esc(x.id)+'">Edit Data</button></div>').join('')||'<div class="stat"><span>Belum ada data. Silakan tambahkan catatan pertama.</span></div>';
 }
 
 function buildNav(){
