@@ -77,6 +77,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 </main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+window.addEventListener('error',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Aplikasi mengalami kendala saat dimuat. Periksa koneksi internet, lalu muat ulang halaman. Jika masih terjadi, kirim tangkapan layar kepada administrator.</div>';}console.error('Kesalahan portal:',e.message);});
+window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Layanan portal gagal merespons. Periksa koneksi internet dan coba lagi.</div>';}console.error('Kesalahan layanan portal:',e.reason);});
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
 const $=id=>document.getElementById(id);
 const pageParams=new URLSearchParams(location.search);
@@ -98,9 +100,25 @@ async function start(){
  if(session) await loadApp(session.user);
 }
 $('loginForm').addEventListener('submit',async e=>{
- e.preventDefault(); $('loginMsg').innerHTML='Memeriksa akun...';
- const loginName=$('email').value.trim().toLowerCase(); const loginEmail=loginName.includes('@')?loginName:loginName+'@akun.menui.id'; const {data,error}=await db.auth.signInWithPassword({email:loginEmail,password:$('password').value});
- if(error){message('loginMsg',error.message,true);return} await loadApp(data.user);
+ e.preventDefault();
+ const form=e.currentTarget, btn=form.querySelector('button[type="submit"]');
+ btn.disabled=true; const oldLabel=btn.textContent; btn.textContent='Sedang memeriksa...';
+ message('loginMsg','Menghubungkan ke layanan login. Mohon tunggu...');
+ try{
+  if(!window.supabase||!db) throw new Error('Layanan login belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+  const loginName=$('email').value.trim().toLowerCase();
+  if(!loginName) throw new Error('Username wajib diisi.');
+  const loginEmail=loginName.includes('@')?loginName:loginName+'@akun.menui.id';
+  const {data,error}=await db.auth.signInWithPassword({email:loginEmail,password:$('password').value});
+  if(error){console.error('Login Supabase:',error);throw new Error(error.message||'Username atau kata sandi tidak cocok.');}
+  if(!data?.user) throw new Error('Login belum menghasilkan data pengguna. Silakan coba kembali.');
+  await loadApp(data.user);
+ }catch(err){
+  console.error('Portal login gagal:',err);
+  message('loginMsg',err?.message||'Terjadi kesalahan saat masuk. Periksa koneksi internet dan coba lagi.',true);
+ }finally{
+  btn.disabled=false;btn.textContent=oldLabel;
+ }
 });
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
 async function loadApp(u){
