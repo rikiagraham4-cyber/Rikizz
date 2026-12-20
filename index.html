@@ -127,6 +127,28 @@ button,a,input,select,textarea{touch-action:manipulation}
   main,.wrap{max-width:94%;margin-left:auto;margin-right:auto}
 }
 </style>
+
+<style id="menui-comfort-pass">
+/* Penyempurnaan kenyamanan: sentuhan, keterbacaan, dan aksesibilitas */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-wrap:break-word}
+button,a,[role="button"],input[type="checkbox"],input[type="radio"],select{touch-action:manipulation}
+button,a,.btn{min-height:44px}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{font-size:16px;max-width:100%}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #e0ad48;outline-offset:3px}
+img,svg,video{max-width:100%}
+@media(max-width:640px){
+  body{font-size:15px}
+  main{width:100%;padding-left:12px;padding-right:12px}
+  .card{padding:15px;border-radius:14px}
+  button,.btn{padding:12px 14px}
+  table{min-width:620px}
+}
+@media(min-width:641px){
+  input:not([type="checkbox"]):not([type="radio"]),select,textarea{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
