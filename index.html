@@ -92,7 +92,7 @@ footer{text-align:center;color:#81919b;font-size:11px;padding:2px 16px 28px}
 <a class="item" href="./admin.html"><span class="icon">🔐</span><span><b>Halaman Admin</b><small>Panel pengelolaan dan pemantauan sistem</small></span><span class="arrow">›</span></a>
 </nav>
 </main>
-<footer>Menui Digital · Kecamatan Menui Kepulauan · Kabupaten Morowali, Sulawesi Tengah<br><small>Untuk keamanan layanan, kunjungan dicatat sebagai data teknis. Pengunjung yang belum login tidak dapat dikenali berdasarkan nama.</small></footer>
+<footer>Menui Digital · Kecamatan Menui Kepulauan · Kabupaten Morowali, Sulawesi Tengah<br><small>Untuk keamanan layanan, kunjungan dicatat sebagai data teknis seperti alamat IP dan perangkat. Pengunjung yang belum login tidak dapat dikenali berdasarkan nama.</small></footer>
 <script>
 fetch("https://vunoxzeeigqlokdjmglb.supabase.co/functions/v1/menui-security-monitor",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO"},body:JSON.stringify({action:"track",event_type:"page_view",page:location.pathname})}).catch(()=>{});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}
