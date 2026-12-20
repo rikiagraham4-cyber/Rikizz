@@ -87,6 +87,31 @@ button,a,input,select,textarea{touch-action:manipulation}
 
 </style>
 <link rel="stylesheet" href="./menui-ui.css?v=20261220">
+
+<style id="menui-responsive-navigation">
+/* Navigasi ringkas di HP, ruang lebih luas di laptop */
+@media(max-width:640px){
+ .topbar{justify-content:flex-start;margin-bottom:20px}
+ .menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .item{min-height:94px;padding:11px 9px;gap:8px;border-radius:13px}
+ .item .icon{width:36px;height:36px;border-radius:10px;font-size:18px}
+ .item b{font-size:12px}
+ .item small{font-size:10px}
+ .item .arrow{font-size:16px}
+ .section-head{margin-top:19px}
+}
+@media(max-width:380px){
+ .menu{grid-template-columns:1fr}
+ .item{min-height:78px;padding:11px 12px}
+ .item small{font-size:11px}
+}
+@media(min-width:900px){
+ .menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+ .item{min-height:126px;padding:18px}
+ .section-head{margin-top:28px}
+}
+</style>
+
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
