@@ -75,7 +75,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 </div></section>
 <div class="card"><h3>Perlindungan Data</h3><p class="muted">Data kependudukan, nomor identitas, data keluarga, dan keuangan tidak ditampilkan pada portal masyarakat. Akses dibatasi berdasarkan akun, jabatan, dan wilayah. Jangan membagikan kata sandi atau memasukkan data warga sebelum administrator memastikan akun dan kewenangan petugas.</p></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
 const $=id=>document.getElementById(id);
@@ -154,6 +154,58 @@ if(agency==='Dinas Perhubungan'){
   document.getElementById('transportFareRoute').value=b.dataset.fareCode;document.getElementById('transportAdultFare').value=b.dataset.adult;document.getElementById('transportChildFare').value=b.dataset.child;fareMsg('Ubah nominal di atas lalu tekan Simpan Tarif.');
  });
  loadFares();
+
+ const orderPanel=document.createElement('section');orderPanel.className='card';orderPanel.id='transportBookingManager';
+ orderPanel.innerHTML='<h3>🎫 Pesanan Tiket Masuk</h3><p class="muted">Periksa pembayaran sebelum menekan konfirmasi. Jangan konfirmasi hanya berdasarkan pengakuan penumpang.</p><button type="button" id="reloadTicketOrders">Muat Ulang Pesanan</button><div id="ticketOrderMessage" class="muted" aria-live="polite"></div><div id="ticketOrderList" class="grid"></div>';
+ room.appendChild(orderPanel);
+ const ticketMsg=t=>{document.getElementById('ticketOrderMessage').textContent=t};
+ const loadTicketOrders=async()=>{
+  const box=document.getElementById('ticketOrderList');box.innerHTML='Memuat pesanan…';
+  const {data,error}=await db.from('menui_ticket_orders').select('id,booking_code,origin,destination,departure_date,passenger_name,passenger_phone,adult_count,child_count,total_amount,payment_status,booking_status,verification_token,created_at').order('created_at',{ascending:false}).limit(100);
+  if(error){box.textContent='Tidak dapat memuat pesanan: '+error.message;return;}
+  if(!data?.length){box.textContent='Belum ada pemesanan tiket.';return;}
+  box.innerHTML=data.map(x=>'<article class="stat"><b>'+esc(x.booking_code)+' • '+esc(x.origin)+' → '+esc(x.destination)+'</b><span>'+esc(x.departure_date)+' | '+esc(x.passenger_name)+' | '+esc(x.passenger_phone)+'</span><span>'+x.adult_count+' dewasa, '+x.child_count+' anak-anak • Rp'+Number(x.total_amount).toLocaleString('id-ID')+'</span><span>Status: '+esc(x.payment_status)+' / '+esc(x.booking_status)+'</span>'+(x.payment_status==='paid'?'<button type="button" data-ticket-pdf="'+x.id+'">Unduh Tiket PDF</button>':'<button type="button" data-ticket-confirm="'+x.id+'">Konfirmasi Pembayaran</button>')+'</article>').join('');
+ };
+ document.getElementById('reloadTicketOrders').addEventListener('click',loadTicketOrders);
+ document.getElementById('ticketOrderList').addEventListener('click',async e=>{
+  const confirmBtn=e.target.closest('[data-ticket-confirm]');
+  const pdfBtn=e.target.closest('[data-ticket-pdf]');
+  if(confirmBtn){
+   if(!confirm('Pastikan pembayaran sudah diterima dan cocok dengan nominal. Konfirmasi pembayaran sekarang?'))return;
+   confirmBtn.disabled=true;
+   const {data,error}=await db.rpc('confirm_menui_ticket_payment',{p_order_id:confirmBtn.dataset.ticketConfirm});
+   if(error){ticketMsg('Konfirmasi gagal: '+error.message);confirmBtn.disabled=false;return;}
+   ticketMsg('Pembayaran dikonfirmasi untuk '+data.booking_code+'. Tiket siap dibuat.');
+   await loadTicketOrders();
+  }
+  if(pdfBtn){
+   const id=pdfBtn.dataset.ticketPdf;
+   const {data,error}=await db.from('menui_ticket_orders').select('booking_code,origin,destination,departure_date,passenger_name,adult_count,child_count,total_amount,verification_token,payment_status').eq('id',id).single();
+   if(error||!data?.verification_token){ticketMsg('Data tiket belum lengkap atau belum dibayar.');return;}
+   if(!window.jspdf?.jsPDF||!window.QRCode){ticketMsg('Komponen PDF/QR belum termuat. Muat ulang halaman.');return;}
+   const verifyUrl='https://rikiagraham4-cyber.github.io/Rikizz/verifikasi-tiket.html?t='+encodeURIComponent(data.verification_token);
+   const canvas=document.createElement('canvas');
+   try{
+    await QRCode.toCanvas(canvas,verifyUrl,{width:220,margin:1});
+    const {jsPDF}=window.jspdf;const doc=new jsPDF();
+    doc.setFontSize(18);doc.text('BUKTI TIKET DIGITAL MENUI',105,20,{align:'center'});
+    doc.setFontSize(10);doc.text('Status pembayaran: TERKONFIRMASI',105,29,{align:'center'});
+    doc.setFontSize(12);doc.text('Kode pemesanan: '+data.booking_code,18,45);
+    doc.text('Nama penumpang: '+data.passenger_name,18,57);
+    doc.text('Rute: '+data.origin+' - '+data.destination,18,69);
+    doc.text('Tanggal berangkat: '+data.departure_date,18,81);
+    doc.text('Jumlah penumpang: '+data.adult_count+' dewasa, '+data.child_count+' anak-anak',18,93);
+    doc.text('Total dibayar: Rp'+Number(data.total_amount).toLocaleString('id-ID'),18,105);
+    doc.addImage(canvas.toDataURL('image/png'),'PNG',75,118,60,60);
+    doc.setFontSize(9);doc.text('Pindai QR untuk memeriksa status tiket secara online.',105,185,{align:'center'});
+    doc.text('Bukti digital sistem Menui Digital. Keberangkatan tetap mengikuti konfirmasi operator kapal.',105,195,{align:'center',maxWidth:175});
+    doc.save(data.booking_code+'.pdf');
+    ticketMsg('PDF tiket berhasil dibuat. QR memuat token verifikasi, bukan data pribadi.');
+   }catch(err){ticketMsg('Gagal membuat PDF: '+err.message);}
+  }
+ });
+ loadTicketOrders();
+
 }
 
  $('agencyRecordForm').addEventListener('submit',async e=>{
