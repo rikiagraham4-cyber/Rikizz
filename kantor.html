@@ -107,7 +107,7 @@ async function loadApp(u){
  $('welcome').textContent='Selamat datang, '+p.full_name;
  const vn=villages.find(x=>x.id===p.village_id)?.name;
  $('roleLabel').textContent=roleNames[p.role]+' • '+(p.agency_name||vn||'Wilayah Kecamatan Menui Kepulauan');
- buildForms();buildNav();await refreshAll();
+ buildForms();buildNav();if(p.role==='petugas_dinas'){$('nav').closest('.card').classList.add('hidden');$('stats').innerHTML='<div class="stat"><b>Ruang Dinas</b><span>'+esc(p.agency_name||'Instansi')+'</span></div>';message('appMsg','Akun dan identitas instansi sudah aktif. Ruang data dinas khusus belum dibuka karena perlu dibuatkan tabel dan aturan akses khusus instansi. Akun ini belum dapat melihat data desa atau dinas lain.');return;}await refreshAll();
 }
 function buildNav(){
  document.querySelectorAll('#nav button').forEach(b=>{
