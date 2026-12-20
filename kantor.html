@@ -190,6 +190,11 @@ img,svg,video{max-width:100%}
 </section>
 <section id="app" class="hidden">
 <div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div><div class="muted" id="roleGuidance"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
+<div class="card" id="presenceCard">
+ <div class="row" style="align-items:center"><div><h2 style="margin-bottom:3px">Pengguna Aktif Sekarang</h2><div class="muted" id="presenceSummary">Memuat status pengguna...</div></div><span class="pill">LIVE</span></div>
+ <div id="presenceUsers" class="grid" style="margin-top:12px"><div class="stat"><span>Memuat daftar pengguna...</span></div></div>
+ <p class="muted" style="margin:10px 0 0">Status diperbarui selama aplikasi terbuka. “Aktif” berarti ada aktivitas dalam 2 menit terakhir, bukan pelacakan lokasi.</p>
+</div>
 <div class="card"><div class="grid" id="stats"></div></div>
 <div id="leadershipHome" class="card leadership-home hidden"></div>
 <div class="card"><div class="nav" id="nav">
@@ -228,6 +233,52 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function message(id,text,error=false){$(id).innerHTML='<div class="msg '+(error?'err':'')+'">'+esc(text)+'</div>'}
 function villageOptions(){return villages.map(v=>'<option value="'+v.id+'" '+(currentVillage===v.id?'selected':'')+'>'+esc(v.name)+'</option>').join('')}
 function formField(label,id,type='text',required=true){return '<label>'+label+'</label><input id="'+id+'" type="'+type+'" '+(required?'required':'')+'>'}
+let presenceTimer=null;
+let presenceBusy=false;
+async function presenceRequest(action){
+ const {data,error}=await db.functions.invoke('menui-presence',{body:{action,page:location.pathname+location.search}});
+ if(error)throw error;
+ if(data?.error)throw new Error(data.error);
+ return data||{};
+}
+function renderPresenceUsers(users){
+ const box=$('presenceUsers'),summary=$('presenceSummary');
+ if(!box||!summary)return;
+ const online=(users||[]).filter(x=>x.status==='online').length;
+ summary.textContent=online+' pengguna aktif dari '+(users||[]).length+' akun dalam cakupan pemantauan.';
+ box.innerHTML=(users||[]).map(x=>{
+  const status=x.status==='online'?'Sedang menggunakan aplikasi':(x.last_seen?'Terakhir aktif '+new Date(x.last_seen).toLocaleString('id-ID'):'Belum ada aktivitas tercatat');
+  const color=x.status==='online'?'#14734b':'#647b87';
+  const scope=x.agency_name||'Pemerintah Kecamatan / Desa';
+  return '<div class="stat"><b style="font-size:15px;color:#173b50">'+esc(x.full_name||x.username||'Pengguna')+'</b><span>'+esc(roleNames[x.role]||x.role||'Petugas')+' • '+esc(scope)+'</span><span style="display:block;color:'+color+';font-weight:750;margin-top:5px">'+(x.status==='online'?'● ':'○ ')+esc(status)+'</span></div>';
+ }).join('')||'<div class="stat"><span>Belum ada pengguna pada cakupan ini.</span></div>';
+}
+async function refreshPresence(){
+ if(presenceBusy||document.visibilityState==='hidden')return;
+ presenceBusy=true;
+ try{const data=await presenceRequest('list');renderPresenceUsers(data.users||[]);}
+ catch(error){$('presenceSummary').textContent='Status pengguna belum dapat dimuat. '+(error.message||'Periksa koneksi.');}
+ finally{presenceBusy=false;}
+}
+async function startPresence(){
+ if(!profile?.is_active)return;
+ try{
+  await presenceRequest('heartbeat');
+  await refreshPresence();
+ }catch(error){$('presenceSummary').textContent='Status aktif belum dapat dicatat. '+(error.message||'');}
+ if(!presenceTimer)presenceTimer=window.setInterval(async()=>{
+  if(document.visibilityState!=='visible')return;
+  try{await presenceRequest('heartbeat');}catch(error){console.warn('Heartbeat pengguna:',error);}
+  await refreshPresence();
+ },60000);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&profile?.is_active){
+  presenceRequest('heartbeat').then(refreshPresence).catch(()=>{});
+ }else if(document.visibilityState==='hidden'&&profile?.is_active){
+  presenceRequest('offline').catch(()=>{});
+ }
+});
 async function start(){
  const {data:{session}}=await db.auth.getSession();
  if(session) await loadApp(session.user);
@@ -259,7 +310,7 @@ $('loginForm').addEventListener('submit',async e=>{
   btn.removeAttribute('aria-busy');
  }
 });
-$('logout').addEventListener('click',async()=>{await trackSecurity('logout');await db.auth.signOut();location.reload()});
+$('logout').addEventListener('click',async()=>{try{await presenceRequest('offline')}catch(_){}await trackSecurity('logout');await db.auth.signOut();location.reload()});
 async function loadApp(u){
  user=u;
  const {data:p,error}=await db.from('office_staff').select('user_id,username,full_name,role,village_id,dusun,agency_name,scope_type,is_active').eq('user_id',u.id).maybeSingle();
@@ -280,6 +331,7 @@ async function loadApp(u){
  currentVillage=selectedVillage&&districtRoles.includes(p.role)?selectedVillage.id:p.village_id;
   void trackSecurity('page_view');
  $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
+ void startPresence();
  const assignedName=villages.find(x=>x.id===p.village_id)?.name;
  const viewName=selectedVillage?.name||assignedName;
  $('welcome').textContent=pageParams.get('portal')==='kecamatan'?'Ruang Kerja Kantor Camat':(viewName?'Ruang Kerja Pemerintah Desa '+viewName:'Selamat datang, '+p.full_name);
