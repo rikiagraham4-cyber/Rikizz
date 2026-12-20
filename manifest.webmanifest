@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Suara Menui Kepulauan",
+  "short_name": "Suara Menui",
+  "description": "Aplikasi polling aspirasi masyarakat mengenai survei seismik 3D di Menui Kepulauan.",
+  "lang": "id-ID",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef4f7",
+  "theme_color": "#075985",
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
