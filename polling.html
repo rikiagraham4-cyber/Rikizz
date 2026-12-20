@@ -444,6 +444,14 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 #transportasi-menui .public-transport-menu small{font-size:11px;line-height:1.4;color:#715d2c;margin-top:3px}
 #transportasi-menui .public-transport-menu a:hover{box-shadow:0 6px 15px #9a741b25;transform:translateY(-1px)}
 #transportasi-menui .public-transport-menu a:active{transform:scale(.99);background:#ffe78a}
+/* Paksa warna kuning pada seluruh kartu menu masyarakat Perhubungan */
+#transportasi-menui .public-transport-menu a,
+#transportasi-menui .public-transport-menu a:visited{background:linear-gradient(135deg,#fff3b0 0%,#ffd84d 100%) !important;border:1px solid #d6a900 !important;color:#493600 !important}
+#transportasi-menui .public-transport-menu a>span{background:#ffcf24 !important;color:#493600 !important}
+#transportasi-menui .public-transport-menu a b{color:#493600 !important}
+#transportasi-menui .public-transport-menu a small{color:#66521b !important}
+#transportasi-menui .public-transport-menu a:hover,
+#transportasi-menui .public-transport-menu a:focus{background:linear-gradient(135deg,#ffe681 0%,#ffc928 100%) !important}
 @media(max-width:560px){#transportasi-menui .public-transport-menu{grid-template-columns:1fr}}
 #transportasi-menui[data-room-open="true"]>#menuPengunjungPerhubungan{display:none}
 #transportasi-menui .transport-access-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 20px}
