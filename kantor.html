@@ -142,6 +142,7 @@ $('loginForm').addEventListener('submit',async e=>{
   const result=await db.auth.signInWithPassword({email:loginEmail,password});
   if(result.error){console.error('Login Supabase:',result.error);throw new Error(result.error.message||'Username atau password tidak cocok.');}
   if(!result.data?.user) throw new Error('Login belum menghasilkan data pengguna. Silakan coba kembali.');
+  void trackSecurity('login_success');
   await loadApp(result.data.user);
  }catch(err){
   console.error('Portal login gagal:',err);
