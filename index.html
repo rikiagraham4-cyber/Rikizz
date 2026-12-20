@@ -404,7 +404,7 @@ $('trackAspirationForm')?.addEventListener('submit',async e=>{
  }
  btn.disabled=false;btn.textContent='Lacak aspirasi';
 });
-\nfunction message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
+function message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
 async function load(){
  $('refresh').disabled=true;
  $('total').textContent='Total suara: memuat...';$('yes').textContent='—';$('no').textContent='—';$('neutral').textContent='—';$('yesPct').textContent='—%';$('noPct').textContent='—%';$('neutralPct').textContent='—%';
