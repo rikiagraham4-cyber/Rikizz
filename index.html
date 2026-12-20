@@ -140,8 +140,25 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 <header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a><a href="./kantor.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Portal Pemerintah</a></nav><div class="welcome-note" role="note"><strong>Terima kasih telah mengunjungi website kami.</strong><span>Website Suara Menui Kepulauan menjaga kerahasiaan data pribadi responden. Data pribadi tidak ditampilkan kepada publik dan hanya dapat diakses oleh admin yang berwenang. Hasil polling publik disajikan dalam bentuk rekapitulasi. Untuk statistik kunjungan, sistem mencatat halaman, jenis perangkat, dan perkiraan kota/provinsi dari layanan geolokasi pihak ketiga. Alamat IP mentah tidak disimpan oleh website; penyedia geolokasi dapat memproses IP untuk memperkirakan lokasi. Lokasi tidak selalu akurat.</span></div>
 <span class="tag">🌊 POLLING ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Ruang partisipasi terbuka untuk menyampaikan pendapat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p><p style="font-size:12px;margin-top:18px;color:#d8f2f7">Terbuka • Sukarela • Tiga pilihan pendapat • Satu NIK satu suara</p></div></header>
 <main>
-<section class="visitor-menu" id="visitor-menu" aria-label="Menu pengunjung"><h2>Menu Pengunjung</h2><p>Tekan tombol untuk langsung menuju bagian yang ingin dibuka.</p><div class="visitor-menu-grid"><a href="#consent-section">🗳️ Isi Polling</a><a href="#hasil">📊 Hasil Polling</a><a href="#desa-section">🏘️ Partisipasi Desa</a><a href="#grafik-section">📈 Grafik & Laporan</a><a href="#alasan-section">💬 Alasan Masyarakat</a><a href="#bagikan">🔗 Bagikan & QR Code</a><a href="#panduan">ℹ️ Panduan & Informasi</a><a href="#unduh-aplikasi">📲 Unduh Aplikasi</a><a href="#kabar-menui">📰 Kabar Menui</a><a href="#aspirasi-menui">📣 Aspirasi</a><a href="#peta-menui">🗺️ Desa Menui</a></div></section>
+<section class="visitor-menu" id="visitor-menu" aria-label="Menu pengunjung"><h2>Menu Pengunjung</h2><p>Tekan tombol untuk langsung menuju bagian yang ingin dibuka.</p><div class="visitor-menu-grid"><a href="#consent-section">🗳️ Isi Polling</a><a href="#hasil">📊 Hasil Polling</a><a href="#desa-section">🏘️ Partisipasi Desa</a><a href="#grafik-section">📈 Grafik & Laporan</a><a href="#alasan-section">💬 Alasan Masyarakat</a><a href="#bagikan">🔗 Bagikan & QR Code</a><a href="#panduan">ℹ️ Panduan & Informasi</a><a href="#unduh-aplikasi">📲 Unduh Aplikasi</a><a href="#layanan-surat">📝 Layanan Surat</a><a href="#kabar-menui">📰 Kabar Menui</a><a href="#aspirasi-menui">📣 Aspirasi</a><a href="#peta-menui">🗺️ Desa Menui</a></div></section>
 
+<section class="card" id="layanan-surat">
+<h2>📝 Layanan Surat Online</h2>
+<p class="muted">Ajukan surat administrasi desa melalui HP atau komputer. Pengajuan akan diterima petugas desa dan diproses sesuai pemeriksaan serta persetujuan pejabat berwenang.</p>
+<div class="notice"><b>Perhatian:</b> Isi data sesuai keadaan sebenarnya. Untuk tahap awal, sistem tidak meminta NIK, foto KTP, atau foto KK. Petugas dapat meminta dokumen pendukung secara langsung bila diperlukan.</div>
+<div class="community-form" style="margin-top:14px">
+<form id="publicLetterForm">
+<label for="publicLetterVillage">Desa</label><select id="publicLetterVillage" required><option value="">Memuat daftar desa...</option></select>
+<label for="publicLetterName">Nama lengkap pemohon</label><input id="publicLetterName" type="text" maxlength="120" minlength="2" required placeholder="Nama sesuai identitas">
+<label for="publicLetterType">Jenis surat</label><select id="publicLetterType" required><option>Surat Keterangan Domisili</option><option>Surat Keterangan Usaha</option><option>Surat Keterangan Tidak Mampu</option><option>Surat Pengantar</option><option>Surat Keterangan Kelahiran</option><option>Surat Keterangan Kematian</option><option>Surat Keterangan Belum Menikah</option><option>Surat Keterangan Pindah</option><option>Surat Keterangan Ahli Waris</option><option>Surat Keterangan Penghasilan</option></select>
+<label for="publicLetterPurpose">Keperluan surat</label><textarea id="publicLetterPurpose" minlength="5" maxlength="500" required placeholder="Jelaskan keperluan surat secara singkat..."></textarea>
+<label style="display:flex;gap:9px;align-items:flex-start;font-weight:500"><input id="publicLetterConsent" type="checkbox" required style="width:19px;flex:none;margin-top:3px"> Saya menyatakan data yang saya isi benar dan setuju data pengajuan digunakan oleh petugas berwenang untuk pelayanan surat.</label>
+<button class="send" id="publicLetterSubmit" type="submit">Kirim Pengajuan Surat</button><p id="publicLetterStatus" class="community-status" role="status"></p>
+</form></div>
+<div class="community-form" style="margin-top:14px;padding:14px;border:1px solid #d8e5ec;border-radius:14px;background:#f7fbfd">
+<h3 style="margin-top:0">🔎 Lacak Pengajuan Surat</h3><p class="muted">Masukkan kode pelacakan yang diberikan setelah pengajuan diterima. Simpan kode ini dan jangan bagikan kepada orang lain.</p>
+<form id="trackPublicLetterForm"><label for="publicLetterTrackingCode">Kode pelacakan</label><input id="publicLetterTrackingCode" type="text" maxlength="36" required placeholder="Tempel kode pelacakan di sini"><button class="send" id="trackPublicLetterButton" type="submit">Cek Status Pengajuan</button></form><div id="trackPublicLetterResult" aria-live="polite"></div>
+</div></section>
 <section class="card" id="unduh-aplikasi">
 <h2>Unduh Aplikasi Suara Menui</h2>
 <p>Gunakan aplikasi Suara Menui Kepulauan dengan lebih mudah melalui HP atau komputer. Pilih cara pemasangan yang sesuai dengan perangkat Anda.</p>
@@ -404,6 +421,43 @@ $('trackAspirationForm')?.addEventListener('submit',async e=>{
  }
  btn.disabled=false;btn.textContent='Lacak aspirasi';
 });
+async function loadPublicOfficeVillages(){
+ const select=$('publicLetterVillage');if(!select)return;
+ const {data,error}=await db.rpc('get_public_office_villages');
+ if(error||!Array.isArray(data)){select.innerHTML='<option value="">Daftar desa belum dapat dimuat</option>';return;}
+ select.innerHTML='<option value="">Pilih desa</option>'+data.map(v=>'<option value="'+safe(v.id)+'">'+safe(v.name)+'</option>').join('');
+}
+$('publicLetterForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('publicLetterSubmit'),status=$('publicLetterStatus');
+ btn.disabled=true;btn.textContent='Mengirim pengajuan...';status.textContent='';
+ try{
+  const {data,error}=await db.rpc('submit_public_office_letter',{
+   p_village_id:$('publicLetterVillage').value,
+   p_applicant_name:$('publicLetterName').value.trim(),
+   p_letter_type:$('publicLetterType').value,
+   p_purpose:$('publicLetterPurpose').value.trim()
+  });
+  if(error)throw error;
+  $('publicLetterForm').reset();
+  status.innerHTML='Pengajuan berhasil diterima. <b>Status: Pengajuan</b><br>Simpan kode pelacakan berikut:<div style="font-size:18px;font-weight:800;overflow-wrap:anywhere;margin:8px 0">'+safe(data)+'</div><button type="button" id="copyPublicLetterCode" class="send">Salin Kode Pelacakan</button>';
+  $('publicLetterTrackingCode').value=data;
+  $('copyPublicLetterCode')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data);$('copyPublicLetterCode').textContent='Kode tersalin';}catch(_){$('copyPublicLetterCode').textContent='Salin manual kode di atas';}});
+ }catch(err){status.textContent='Pengajuan belum berhasil dikirim: '+(err.message||'Silakan coba kembali.');}
+ finally{btn.disabled=false;btn.textContent='Kirim Pengajuan Surat';}
+});
+$('trackPublicLetterForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('trackPublicLetterButton'),out=$('trackPublicLetterResult');
+ btn.disabled=true;btn.textContent='Memeriksa...';out.innerHTML='<p class="muted">Memeriksa kode pelacakan...</p>';
+ try{
+  const code=$('publicLetterTrackingCode').value.trim();
+  const {data,error}=await db.rpc('track_public_office_letter',{p_tracking_code:code});
+  const row=Array.isArray(data)?data[0]:data;
+  if(error||!row){out.innerHTML='<p class="muted">Kode tidak ditemukan. Periksa kembali kode pelacakan Anda.</p>';return;}
+  const status=String(row.status||'Pengajuan');
+  out.innerHTML='<div class="community-list-item"><b>'+safe(row.letter_type)+'</b><p>Desa: '+safe(row.village_name)+'</p><p>Status: <b>'+safe(status)+'</b></p><p class="community-meta">Diajukan: '+new Date(row.submitted_at).toLocaleString('id-ID')+'</p>'+(row.letter_number?'<p>Nomor surat: <b>'+safe(row.letter_number)+'</b></p>':'')+(row.issued_at?'<p class="community-meta">Selesai pada: '+new Date(row.issued_at).toLocaleDateString('id-ID')+'</p>':'')+'</div>';
+ }catch(err){out.innerHTML='<p class="muted">Status belum dapat diperiksa. Silakan coba lagi.</p>';}
+ finally{btn.disabled=false;btn.textContent='Cek Status Pengajuan';}
+});
 function message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
 async function load(){
  $('refresh').disabled=true;
@@ -569,7 +623,7 @@ $('sharePoll').addEventListener('click',async()=>{
   else{$('shareStatus').textContent='Salin tautan dari bilah alamat browser untuk membagikan polling.';}
  }catch(err){if(err.name!=='AbortError'){$('shareStatus').textContent='Belum berhasil membagikan tautan. Anda masih dapat menyalin alamat website dari browser.';}}
 });
-$('refresh').addEventListener('click',load);makeQr();startVisitorTracking();load();
+$('refresh').addEventListener('click',load);makeQr();startVisitorTracking();loadPublicOfficeVillages();load();
 setInterval(load,30000);
 
 /* Chat Asisten IA Menui — riwayat hanya tersimpan sementara di halaman */
