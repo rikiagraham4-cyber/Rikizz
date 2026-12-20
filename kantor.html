@@ -915,6 +915,6 @@ async function refreshAll(){
  }
  }catch(e){message('appMsg','Gagal memuat data: '+e.message,true)}
 }
-start().catch(e=>{console.error('Gagal memulai portal:',e);const box=document.getElementById('loginMsg');if(box)box.innerHTML='<div class="msg err">Portal gagal memeriksa sesi. Muat ulang halaman dan coba kembali.</div>';});
+start().catch(e=>{console.error('Gagal memulai portal:',e);const box=document.getElementById('loginMsg');if(box){const detail=e&&e.message?e.message:String(e||'Kesalahan tidak diketahui');message('loginMsg','Portal gagal memulai: '+detail+'. Periksa koneksi, lalu muat ulang halaman.',true);}});
 </script>
 </body></html>
