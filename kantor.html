@@ -164,18 +164,27 @@ if(agency==='Dinas Perhubungan'){
   const {data,error}=await db.from('menui_ticket_orders').select('id,booking_code,origin,destination,departure_date,passenger_name,passenger_phone,passenger_domicile,adult_count,child_count,seat_numbers,total_amount,payment_status,booking_status,verification_token,created_at').order('created_at',{ascending:false}).limit(100);
   if(error){box.textContent='Tidak dapat memuat pesanan: '+error.message;return;}
   if(!data?.length){box.textContent='Belum ada pemesanan tiket.';return;}
-  box.innerHTML=data.map(x=>'<article class="stat"><b>'+esc(x.booking_code)+' • '+esc(x.origin)+' → '+esc(x.destination)+'</b><span>'+esc(x.departure_date)+' | '+esc(x.passenger_name)+' | '+esc(x.passenger_phone)+'</span><span>Domisili: '+esc(x.passenger_domicile||'-')+'</span><span>'+x.adult_count+' dewasa, '+x.child_count+' anak-anak • Rp'+Number(x.total_amount).toLocaleString('id-ID')+'</span><span>Status: '+esc(x.payment_status)+' / '+esc(x.booking_status)+'</span>'+(x.payment_status==='paid'?'<button type="button" data-ticket-pdf="'+x.id+'">Unduh Tiket PDF</button>':'<button type="button" data-ticket-confirm="'+x.id+'">Konfirmasi Pembayaran</button>')+'</article>').join('');
+  box.innerHTML=data.map(x=>'<article class="stat"><b>'+esc(x.booking_code)+' • '+esc(x.origin)+' → '+esc(x.destination)+'</b><span>'+esc(x.departure_date)+' | '+esc(x.passenger_name)+' | '+esc(x.passenger_phone)+'</span><span>Domisili: '+esc(x.passenger_domicile||'-')+'</span><span>'+x.adult_count+' dewasa, '+x.child_count+' anak-anak • Rp'+Number(x.total_amount).toLocaleString('id-ID')+'</span><span>Status: '+esc(x.payment_status)+' / '+esc(x.booking_status)+'</span>'+(x.payment_status==='paid'?'<button type="button" data-ticket-pdf="'+x.id+'">Unduh Tiket PDF</button>':(x.booking_status==='cancelled'?'Pemesanan dibatalkan':'<button type="button" data-ticket-confirm="'+x.id+'">Konfirmasi Pembayaran</button> <button type="button" data-ticket-cancel="'+x.id+'">Batalkan & Lepas Kursi</button>'))+'</article>').join('');
  };
  document.getElementById('reloadTicketOrders').addEventListener('click',loadTicketOrders);
  document.getElementById('ticketOrderList').addEventListener('click',async e=>{
   const confirmBtn=e.target.closest('[data-ticket-confirm]');
   const pdfBtn=e.target.closest('[data-ticket-pdf]');
+  const cancelBtn=e.target.closest('[data-ticket-cancel]');
   if(confirmBtn){
    if(!confirm('Pastikan pembayaran sudah diterima dan cocok dengan nominal. Konfirmasi pembayaran sekarang?'))return;
    confirmBtn.disabled=true;
    const {data,error}=await db.rpc('confirm_menui_ticket_payment',{p_order_id:confirmBtn.dataset.ticketConfirm});
    if(error){ticketMsg('Konfirmasi gagal: '+error.message);confirmBtn.disabled=false;return;}
    ticketMsg('Pembayaran dikonfirmasi untuk '+data.booking_code+'. Tiket siap dibuat.');
+   await loadTicketOrders();
+  }
+  if(cancelBtn){
+   if(!confirm('Batalkan pemesanan ini dan lepaskan nomor kursinya?'))return;
+   cancelBtn.disabled=true;
+   const {data,error}=await db.rpc('cancel_menui_ticket_order',{p_order_id:cancelBtn.dataset.ticketCancel});
+   if(error){ticketMsg('Pembatalan gagal: '+error.message);cancelBtn.disabled=false;return;}
+   ticketMsg(data.message||'Pemesanan dibatalkan. Kursi tersedia kembali.');
    await loadTicketOrders();
   }
   if(pdfBtn){
