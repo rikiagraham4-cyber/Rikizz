@@ -327,7 +327,7 @@ async function initStaffAdmin(){
  el('staffVillage').innerHTML='<option value="">Pilih desa</option>'+(villages||[]).map(v=>'<option value="'+esc(v.id)+'">'+esc(v.name)+'</option>').join('');
  el('staffRole').addEventListener('change',updateStaffAssignmentFields);
  updateStaffAssignmentFields();
- el('staffUsername').addEventListener('input',e=>{const input=e.currentTarget;const pos=input.selectionStart;input.value=input.value.toLowerCase().replace(/\\s+/g,'-').replace(/[^a-z0-9._-]/g,'').replace(/^[^a-z0-9]+/,'').slice(0,30);try{input.setSelectionRange(Math.min(pos,input.value.length),Math.min(pos,input.value.length));}catch{}});
+ el('staffUsername').addEventListener('input',e=>{const input=e.currentTarget;const pos=input.selectionStart;input.value=input.value.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9._-]/g,'').replace(/^[^a-z0-9]+/,'').slice(0,30);try{input.setSelectionRange(Math.min(pos,input.value.length),Math.min(pos,input.value.length));}catch{}});
  el('staffAdminForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=el('staffCreateButton');btn.disabled=true;btn.textContent='Membuat akun...';
   const role=el('staffRole').value,agency=el('staffAgency').value,village=el('staffVillage').value;
