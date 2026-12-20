@@ -135,6 +135,8 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 .community-body{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .community-status{font-size:12px;color:#647987}
 @media(max-width:420px){.community-grid{grid-template-columns:1fr}}
+
+.seat-picker{padding:14px;border:1px solid #d9e7ed;border-radius:14px;background:#f8fcfd}.seat-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px;max-height:360px;overflow:auto;padding:3px}.seat-btn{padding:8px 2px;min-height:38px;border:1px solid #b8d9c8;background:#e9f8ef;color:#166534;font-size:12px;border-radius:8px}.seat-btn.selected{background:#1769d2;color:#fff;border-color:#1455b4}.seat-btn.taken{background:#fce8e8;color:#b42318;border-color:#f2b8b5;cursor:not-allowed;opacity:1}.seat-btn:disabled{transform:none;filter:none}@media(min-width:520px){.seat-grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
 </style>
 <style id="single-room-view">
 body[data-view] header nav a:not([href="./"]){display:none!important}
@@ -418,6 +420,12 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
   <div id="bookingDomicileOtherWrap" hidden><label for="bookingDomicileOther">Tuliskan domisili</label><input id="bookingDomicileOther" type="text" maxlength="120" placeholder="Contoh: Kelurahan ... , Kecamatan ... , Kota ..."></div>
   <div><label for="bookingAdults">Jumlah dewasa</label><input id="bookingAdults" type="number" min="0" max="8" value="1" required></div>
   <div><label for="bookingChildren">Jumlah anak-anak</label><input id="bookingChildren" type="number" min="0" max="8" value="0" required></div>
+  <div style="grid-column:1/-1" class="seat-picker">
+   <label><b>Pilih Kursi (1–300)</b></label>
+   <p class="muted">Pilih satu kursi untuk setiap penumpang. Hijau = kosong, biru = pilihan Anda, merah = sudah dipesan.</p>
+   <div id="bookingSeatCount" class="muted">Pilih tanggal dan rute untuk melihat kursi.</div>
+   <div id="bookingSeatGrid" class="seat-grid" aria-label="Pilihan nomor kursi"></div>
+  </div>
   <div style="position:absolute;left:-10000px" aria-hidden="true"><label>Website</label><input id="bookingWebsite" tabindex="-1" autocomplete="off"></div>
   <div style="grid-column:1/-1"><button type="submit" id="bookingSubmit">Buat Pemesanan</button></div>
  </form>
@@ -793,32 +801,60 @@ setInterval(load,30000);
 <script id="menui-ticket-booking">
 (()=>{
  const form=document.getElementById('menuiBookingForm');if(!form)return;
- const dateInput=document.getElementById('bookingDate');
+ const $=id=>document.getElementById(id);
+ const dateInput=$('bookingDate'),route=$('bookingRoute'),adults=$('bookingAdults'),children=$('bookingChildren');
  dateInput.min=new Date().toISOString().slice(0,10);
- const result=document.getElementById('bookingResult'),button=document.getElementById('bookingSubmit');
- const domicile=document.getElementById('bookingDomicile'),otherWrap=document.getElementById('bookingDomicileOtherWrap'),otherInput=document.getElementById('bookingDomicileOther');
- domicile.addEventListener('change',()=>{const other=domicile.value==='__other__';otherWrap.hidden=!other;otherInput.required=other;if(!other)otherInput.value='';});
+ const result=$('bookingResult'),button=$('bookingSubmit');
+ const domicile=$('bookingDomicile'),otherWrap=$('bookingDomicileOtherWrap'),otherInput=$('bookingDomicileOther');
+ const seatGrid=$('bookingSeatGrid'),seatCount=$('bookingSeatCount');
+ let takenSeats=new Set(),selectedSeats=new Set();
+ const expected=()=>Number(adults.value||0)+Number(children.value||0);
  const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+ const renderSeats=()=>{
+  seatGrid.innerHTML='';
+  for(let n=1;n<=300;n++){
+   const b=document.createElement('button');b.type='button';b.className='seat-btn';b.textContent=n;
+   if(takenSeats.has(n)){b.classList.add('taken');b.disabled=true;b.title='Sudah dipesan';}
+   else if(selectedSeats.has(n)){b.classList.add('selected');b.title='Pilihan Anda';}
+   b.addEventListener('click',()=>{
+    if(selectedSeats.has(n))selectedSeats.delete(n);
+    else if(selectedSeats.size<expected())selectedSeats.add(n);
+    else {seatCount.textContent='Jumlah kursi yang dipilih sudah sesuai jumlah penumpang.';return;}
+    renderSeats();
+   });
+   seatGrid.appendChild(b);
+  }
+  seatCount.textContent='Kursi dipilih: '+selectedSeats.size+' dari '+expected()+'. '+(selectedSeats.size===expected()?'Siap dipesan.':'Silakan pilih '+Math.max(0,expected()-selectedSeats.size)+' kursi lagi.');
+ };
+ const loadSeats=async()=>{
+  if(!dateInput.value){seatCount.textContent='Pilih tanggal keberangkatan untuk melihat kursi.';seatGrid.innerHTML='';return;}
+  seatCount.textContent='Memuat kursi…';seatGrid.innerHTML='';
+  const {data,error}=await db.rpc('get_menui_taken_seats',{p_route_code:route.value,p_departure_date:dateInput.value});
+  if(error){seatCount.textContent='Kursi belum dapat dimuat: '+error.message;return;}
+  takenSeats=new Set((data||[]).map(Number));selectedSeats.clear();renderSeats();
+ };
+ domicile.addEventListener('change',()=>{const other=domicile.value==='__other__';otherWrap.hidden=!other;otherInput.required=other;if(!other)otherInput.value='';});
+ [dateInput,route].forEach(el=>el.addEventListener('change',loadSeats));
+ [adults,children].forEach(el=>el.addEventListener('change',()=>{while(selectedSeats.size>expected())selectedSeats.delete([...selectedSeats].pop());renderSeats();}));
  form.addEventListener('submit',async e=>{
-  e.preventDefault();result.hidden=true;button.disabled=true;button.textContent='Mengirim pemesanan…';
+  e.preventDefault();result.hidden=true;
+  if(selectedSeats.size!==expected()){result.hidden=false;result.textContent='Pilih tepat '+expected()+' nomor kursi untuk semua penumpang.';return;}
+  button.disabled=true;button.textContent='Mengirim pemesanan…';
   try{
    const payload={
-    route_code:document.getElementById('bookingRoute').value,
-    departure_date:dateInput.value,
-    passenger_name:document.getElementById('bookingName').value.trim(),
-    passenger_phone:document.getElementById('bookingPhone').value.trim(),
+    route_code:route.value,departure_date:dateInput.value,
+    passenger_name:$('bookingName').value.trim(),passenger_phone:$('bookingPhone').value.trim(),
     passenger_domicile:domicile.value==='__other__'?otherInput.value.trim():domicile.value,
-    adult_count:Number(document.getElementById('bookingAdults').value),
-    child_count:Number(document.getElementById('bookingChildren').value),
-    website:document.getElementById('bookingWebsite').value
+    adult_count:Number(adults.value),child_count:Number(children.value),
+    seat_numbers:[...selectedSeats].sort((a,b)=>a-b),website:$('bookingWebsite').value
    };
    const {data,error}=await db.functions.invoke('menui-create-ticket-booking',{body:payload});
    if(error)throw error;
    if(!data?.success)throw new Error(data?.error||'Pemesanan belum berhasil.');
    result.hidden=false;
-   result.innerHTML='<strong>Permintaan pemesanan berhasil dicatat.</strong><p>Kode pemesanan: <b>'+data.booking_code+'</b></p><p>'+data.origin+' → '+data.destination+' • '+data.departure_date+'</p><p>Domisili: '+data.passenger_domicile+'</p><p>Penumpang: '+data.adult_count+' dewasa, '+data.child_count+' anak-anak</p><p>Total sementara: <b>'+rp(data.total_amount)+'</b></p><p>Status: <b>Menunggu pembayaran</b></p><p>'+data.message+'</p><p>Simpan kode pemesanan ini. Tiket PDF dan QR belum diterbitkan sampai pembayaran dikonfirmasi.</p>';
-   form.reset();otherWrap.hidden=true;otherInput.required=false;dateInput.min=new Date().toISOString().slice(0,10);document.getElementById('bookingAdults').value=1;document.getElementById('bookingChildren').value=0;
-  }catch(err){result.hidden=false;result.textContent='Pemesanan gagal: '+(err.message||'Terjadi kesalahan. Silakan coba kembali.');}
+   result.innerHTML='<strong>Permintaan pemesanan berhasil dicatat.</strong><p>Kode pemesanan: <b>'+data.booking_code+'</b></p><p>'+data.origin+' → '+data.destination+' • '+data.departure_date+'</p><p>Nomor kursi: <b>'+data.seat_numbers.join(', ')+'</b></p><p>Domisili: '+data.passenger_domicile+'</p><p>Penumpang: '+data.adult_count+' dewasa, '+data.child_count+' anak-anak</p><p>Total sementara: <b>'+rp(data.total_amount)+'</b></p><p>Status: <b>Menunggu pembayaran</b></p><p>'+data.message+'</p><p>Simpan kode pemesanan ini. Tiket PDF dan QR belum diterbitkan sampai pembayaran dikonfirmasi.</p>';
+   form.reset();otherWrap.hidden=true;otherInput.required=false;adults.value=1;children.value=0;dateInput.min=new Date().toISOString().slice(0,10);await loadSeats();
+  }catch(err){result.hidden=false;result.textContent='Pemesanan gagal: '+(err.message||'Terjadi kesalahan. Silakan coba kembali.');await loadSeats();}
   finally{button.disabled=false;button.textContent='Buat Pemesanan';}
  });
 })();
