@@ -71,8 +71,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div><div class="muted" id="roleGuidance"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
 <div class="card"><div class="grid" id="stats"></div></div>
 <div class="card"><div class="nav" id="nav">
-<button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="reports">Laporan Bulanan</button>
+<button data-tab="villageMonitor">Pemantauan Desa</button><button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="reports">Laporan Bulanan</button>
 </div>
+<div id="villageMonitor" class="module"><h2>Pemantauan Pemerintahan Desa</h2><p class="muted">Ringkasan jumlah penduduk per desa. Halaman kecamatan hanya menampilkan angka agregat, bukan rincian identitas pribadi warga.</p><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Total</th><th>Aktif</th><th>Pindah</th><th>Meninggal</th></tr></thead><tbody id="villageMonitorRows"><tr><td colspan="5">Memuat ringkasan desa...</td></tr></tbody></table></div></div>
 <div id="residents" class="module"><h2>Data Penduduk</h2><div id="residentFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Desa</th><th>Dusun</th><th>Status</th></tr></thead><tbody id="residentRows"></tbody></table></div></div>
 <div id="households" class="module"><h2>Data Kartu Keluarga</h2><div id="householdFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kepala Keluarga</th><th>Desa</th><th>Dusun</th><th>Alamat</th></tr></thead><tbody id="householdRows"></tbody></table></div></div>
 <div id="letters" class="module"><h2>Pelayanan Surat Desa</h2><div id="letterFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Pemohon</th><th>Jenis Surat</th><th>Status</th><th>Asal</th><th>Nomor Surat</th><th>Tanggal</th><th>Tindakan</th></tr></thead><tbody id="letterRows"></tbody></table></div></div>
@@ -150,7 +151,7 @@ async function loadApp(u){
  const villageRoles=['kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun'];
  if(pageParams.get('portal')==='kecamatan'&&!districtRoles.includes(p.role)){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akun ini bukan petugas Kantor Camat. Gunakan portal sesuai penugasan.',true);return}
  if(selectedVillage&&villageRoles.includes(p.role)&&p.village_id!==selectedVillage.id){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akses ditolak. Akun ini tidak ditugaskan pada Desa '+selectedVillage.name+'.',true);return}
- currentVillage=selectedVillage&&districtRoles.includes(p.role)?selectedVillage.id:p.village_id;
+ currentVillage=p.role==='admin_sistem'?null:(selectedVillage&&districtRoles.includes(p.role)?selectedVillage.id:p.village_id);
  $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
  const assignedName=villages.find(x=>x.id===p.village_id)?.name;
  const viewName=selectedVillage?.name||assignedName;
@@ -335,7 +336,8 @@ async function loadAgencyRecords(){
 
 function buildNav(){
  const allowed={
-  residents:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun'],
+  villageMonitor:['admin_sistem','camat','sekretaris_kecamatan'],
+  residents:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun'],
   households:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa'],
   letters:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
   correspondence:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
@@ -349,8 +351,14 @@ function buildNav(){
   b.classList.toggle('hidden',!roles.includes(profile.role));
   b.onclick=()=>showTab(b.dataset.tab);
  });
- const first=[...document.querySelectorAll('#nav button')].find(b=>!b.classList.contains('hidden'));
- if(first)showTab(first.dataset.tab);
+ const preferred={
+  camat:'villageMonitor',sekretaris_kecamatan:'villageMonitor',
+  bendahara_desa:'finance',bpd:'activities',
+  sekretaris_desa:'letters',kepala_dusun:'residents'
+ }[profile.role]||'residents';
+ const target=[...document.querySelectorAll('#nav button')].find(b=>b.dataset.tab===preferred&&!b.classList.contains('hidden'))
+  ||[...document.querySelectorAll('#nav button')].find(b=>!b.classList.contains('hidden'));
+ if(target)showTab(target.dataset.tab);
 }
 function showTab(tab){document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab))}
 function buildForms(){
@@ -464,14 +472,22 @@ async function refreshAll(){
  ['admin_sistem','camat','kepala_desa','bendahara_desa'].includes(profile.role)?loadRows('office_finance_entries','id,entry_date,direction,category,amount,description,village_id','entry_date'):Promise.resolve([])
  ]);
  const vname=id=>villages.find(v=>v.id===id)?.name||'Kecamatan';
+ let populationSummary=[];
+ if(['admin_sistem','camat','sekretaris_kecamatan'].includes(profile.role)){
+  const {data:summary,error:summaryError}=await db.rpc('get_office_village_population_summary',{p_village_id:currentVillage});
+  if(summaryError)throw summaryError;
+  populationSummary=summary||[];
+  $('villageMonitorRows').innerHTML=populationSummary.map(x=>'<tr><td>'+esc(x.village_name)+'</td><td>'+Number(x.total_residents||0).toLocaleString('id-ID')+'</td><td>'+Number(x.active_residents||0).toLocaleString('id-ID')+'</td><td>'+Number(x.moved_residents||0).toLocaleString('id-ID')+'</td><td>'+Number(x.deceased_residents||0).toLocaleString('id-ID')+'</td></tr>').join('')||'<tr><td colspan="5">Belum ada data penduduk.</td></tr>';
+ }
+ const populationTotal=populationSummary.reduce((n,x)=>n+Number(x.total_residents||0),0);
  const statItems=profile.role==='bendahara_desa'
-  ? [['Pemasukan',f.filter(x=>x.direction==='Pemasukan').reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString('id-ID')],['Pengeluaran',f.filter(x=>x.direction==='Pengeluaran').reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString('id-ID')],['Catatan Keuangan',f.length]]
+  ? [['Pemasukan','Rp '+f.filter(x=>x.direction==='Pemasukan').reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString('id-ID')],['Pengeluaran','Rp '+f.filter(x=>x.direction==='Pengeluaran').reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString('id-ID')],['Catatan Keuangan',f.length]]
   : profile.role==='bpd'
    ? [['Program & Kegiatan',a.length],['Wilayah Pemantauan',currentVillage?1:villages.length]]
    : profile.role==='kepala_dusun'
     ? [['Penduduk Dusun',r.length],['Kegiatan Desa',a.length]]
     : profile.role==='camat'||profile.role==='sekretaris_kecamatan'
-     ? [['Penduduk Terdata',r.length],['Surat Desa',l.length],['Kegiatan Desa',a.length],['Desa Dipantau',currentVillage?1:villages.length]]
+     ? [['Penduduk Terdata',populationTotal],['Surat Desa',l.length],['Kegiatan Desa',a.length],['Desa Dipantau',populationSummary.length]]
      : [['Penduduk',r.length],['Data KK',h.length],['Pengajuan Surat',l.length],['Kegiatan',a.length]];
  $('stats').innerHTML=statItems.map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
  $('residentRows').innerHTML=r.map(x=>'<tr><td>'+esc(x.full_name)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.dusun||'-')+'</td><td>'+esc(x.status)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada data.</td></tr>';
