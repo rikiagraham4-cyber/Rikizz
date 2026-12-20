@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verifikasi Tiket | Menui Digital</title>
+<style>
+:root{color-scheme:light;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#f2f6f8;color:#183047}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px}.wrap{max-width:620px;margin:32px auto;background:#fff;border:1px solid #dbe5ea;border-radius:20px;padding:24px;box-shadow:0 12px 35px #15344b12}
+h1{font-size:1.45rem;margin:0 0 6px}.muted{color:#60717e}.status{padding:13px 15px;border-radius:12px;margin:18px 0;font-weight:700;background:#edf2f5;color:#41515c}
+.status.ok{background:#e7f7ef;color:#12653b}.status.bad{background:#fff0ed;color:#a32e20}
+dl{display:grid;grid-template-columns:145px 1fr;gap:12px;margin:20px 0}dt{color:#60717e}dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+a{color:#126b70}footer{font-size:.82rem;color:#70808b;border-top:1px solid #e3eaee;padding-top:15px;margin-top:22px}
+</style></head>
+<body><main class="wrap">
+<h1>Verifikasi Tiket Menui Digital</h1><p class="muted">Pemeriksaan status tiket melalui sistem.</p>
+<div id="verifyStatus" class="status">Memeriksa kode tiket…</div>
+<dl id="ticketDetails" hidden>
+<dt>Kode pemesanan</dt><dd id="vCode"></dd>
+<dt>Rute</dt><dd id="vRoute"></dd>
+<dt>Tanggal berangkat</dt><dd id="vDate"></dd>
+<dt>Penumpang</dt><dd id="vPassengers"></dd>
+<dt>Status</dt><dd id="vBookingStatus"></dd>
+</dl>
+<footer>Hasil ini memeriksa status pembayaran dan tiket pada basis data Menui Digital. Jadwal, identitas penumpang, dan izin keberangkatan tetap mengikuti pemeriksaan operator kapal yang berwenang. Halaman ini bukan pengganti manifest resmi operator.</footer>
+<p><a href="index.html">Kembali ke Menui Digital</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+(async()=>{
+ const status=document.getElementById('verifyStatus');
+ const token=new URLSearchParams(location.search).get('t');
+ if(!token||!/^[a-f0-9]{48}$/.test(token)){status.className='status bad';status.textContent='Kode verifikasi tidak valid.';return;}
+ try{
+  const {data,error}=await db.rpc('verify_menui_ticket',{p_token:token});
+  if(error)throw error;
+  const ticket=Array.isArray(data)?data[0]:null;
+  if(!ticket){status.className='status bad';status.textContent='Tiket tidak ditemukan.';return;}
+  status.className='status '+(ticket.valid?'ok':'bad');
+  status.textContent=ticket.message||'Status tiket tidak diketahui.';
+  document.getElementById('ticketDetails').hidden=false;
+  document.getElementById('vCode').textContent=ticket.booking_code;
+  document.getElementById('vRoute').textContent=ticket.origin+' → '+ticket.destination;
+  document.getElementById('vDate').textContent=ticket.departure_date;
+  document.getElementById('vPassengers').textContent=ticket.adult_count+' dewasa, '+ticket.child_count+' anak-anak';
+  document.getElementById('vBookingStatus').textContent=ticket.booking_status;
+ }catch(e){status.className='status bad';status.textContent='Pemeriksaan gagal. Pastikan perangkat terhubung ke internet.';console.error(e);}
+})();
+</script></body></html>
