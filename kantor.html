@@ -203,6 +203,7 @@ img,svg,video{max-width:100%}
 <section id="loginCard" class="card">
 <h2>Masuk Petugas</h2><p class="muted" id="loginScope">Gunakan akun petugas yang telah didaftarkan oleh administrator. Pendaftaran akun tidak dibuka untuk umum.</p>
 <form id="loginForm"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" onclick="document.getElementById('loginMsg').textContent='Tombol masuk ditekan. Menyiapkan pemeriksaan akun...';" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
+<button id="changeDistrictRole" type="button" class="secondary" style="margin-top:10px;width:100%;display:none">← Ganti Pilihan Jabatan</button>
 </section>
 <section id="districtRooms" class="card district-rooms">
  <h2>Daftar Akun & Ruang Kerja Kecamatan Menui</h2>
@@ -250,14 +251,37 @@ const $=id=>document.getElementById(id);
 const pageParams=new URLSearchParams(location.search);
 const requestedVillage=pageParams.get('desa');
 let selectedOfficeRole=pageParams.get('jabatan')||'';
+const districtFlow=!requestedVillage&&!!$('districtRooms');
 if(requestedVillage)$('districtRooms')?.classList.add('hidden');
+if(districtFlow&&!selectedOfficeRole)$('loginCard')?.classList.add('hidden');
+if(districtFlow&&selectedOfficeRole){
+ $('districtRooms')?.querySelectorAll('[data-room-role]').forEach(btn=>btn.classList.toggle('active',btn.dataset.roomRole===selectedOfficeRole));
+ $('loginCard')?.classList.remove('hidden');
+}
+if(districtFlow){
+ const back=$('changeDistrictRole');
+ if(back){
+  back.style.display=selectedOfficeRole?'block':'none';
+  back.addEventListener('click',()=>{
+   selectedOfficeRole='';
+   $('districtRooms')?.querySelectorAll('[data-room-role]').forEach(x=>x.classList.remove('active'));
+   $('districtRoomHint').textContent='Silakan pilih salah satu jabatan di atas untuk menampilkan login.';
+   $('loginMsg').innerHTML='';
+   $('email').value='';$('password').value='';
+   $('loginCard').classList.add('hidden');
+   back.style.display='none';
+   $('districtRooms').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+ }
+}
 $('districtRooms')?.querySelectorAll('[data-room-role]').forEach(btn=>btn.addEventListener('click',()=>{
  selectedOfficeRole=btn.dataset.roomRole;
  $('districtRooms').querySelectorAll('[data-room-role]').forEach(x=>x.classList.toggle('active',x===btn));
- $('districtRoomHint').textContent='Kamar dipilih: '+(roleNames[selectedOfficeRole]||btn.innerText.trim())+'. Silakan login; sistem akan memeriksa kecocokan jabatan akun.';
- $('loginScope').textContent='Anda memilih '+(roleNames[selectedOfficeRole]||selectedOfficeRole)+'. Masukkan username dan kata sandi petugas untuk membuka kamar kerja ini.';
+ $('districtRoomHint').textContent='Kamar dipilih: '+(roleNames[selectedOfficeRole]||btn.innerText.trim())+'. Silakan masukkan username dan kata sandi akun jabatan ini.';
+ $('loginScope').textContent='Login khusus '+(roleNames[selectedOfficeRole]||selectedOfficeRole)+'. Gunakan akun resmi yang sudah didaftarkan Admin.';
  $('loginMsg').innerHTML='';
  $('loginCard').classList.add('district-login-selected');
+ $('loginCard').classList.remove('hidden');
  $('loginCard').scrollIntoView({behavior:'smooth',block:'center'});
  window.setTimeout(()=>$('email').focus({preventScroll:true}),450);
 }));
