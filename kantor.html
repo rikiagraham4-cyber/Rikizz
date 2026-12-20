@@ -256,6 +256,7 @@ img,svg,video{max-width:100%}
    item.classList.toggle('active',item===button);
   });
   window.selectedOfficeRole=role;
+  document.dispatchEvent(new CustomEvent('district-room-selected',{detail:{role:role}}));
   const title=button.querySelector('strong')?.textContent||'jabatan terpilih';
   const hint=document.getElementById('districtRoomHint');
   const scope=document.getElementById('loginScope');
@@ -294,6 +295,7 @@ const $=id=>document.getElementById(id);
 const pageParams=new URLSearchParams(location.search);
 const requestedVillage=pageParams.get('desa');
 let selectedOfficeRole=pageParams.get('jabatan')||'';
+window.addEventListener('district-room-selected',function(event){selectedOfficeRole=event.detail.role;});
 const districtFlow=!requestedVillage&&!!$('districtRooms');
 if(requestedVillage)$('districtRooms')?.classList.add('hidden');
 if(districtFlow&&!selectedOfficeRole)$('loginCard')?.classList.add('hidden');
