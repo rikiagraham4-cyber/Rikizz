@@ -71,7 +71,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div><div class="muted" id="roleGuidance"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
 <div class="card"><div class="grid" id="stats"></div></div>
 <div class="card"><div class="nav" id="nav">
-<button data-tab="villageMonitor">Pemantauan Desa</button><button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="reports">Laporan Bulanan</button>
+<button data-tab="villageMonitor">Pemantauan Desa</button><button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="officeAttendance">Absensi GPS</button><button data-tab="reports">Laporan Bulanan</button>
 </div>
 <div id="villageMonitor" class="module"><h2>Pemantauan Pemerintahan Desa</h2><p class="muted">Ringkasan jumlah penduduk per desa. Halaman kecamatan hanya menampilkan angka agregat, bukan rincian identitas pribadi warga.</p><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Total</th><th>Aktif</th><th>Pindah</th><th>Meninggal</th></tr></thead><tbody id="villageMonitorRows"><tr><td colspan="5">Memuat ringkasan desa...</td></tr></tbody></table></div></div>
 <div id="residents" class="module"><h2>Data Penduduk</h2><div id="residentFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Desa</th><th>Dusun</th><th>Status</th></tr></thead><tbody id="residentRows"></tbody></table></div></div>
@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div id="finance" class="module"><h2>Keuangan Desa</h2><p class="muted">Hanya Bendahara Desa, Kepala Desa, Camat, dan administrator yang diberi kewenangan dapat membuka bagian ini.</p><div id="financeFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Uraian</th><th>Jumlah</th></tr></thead><tbody id="financeRows"></tbody></table></div></div>
 <div id="reports" class="module"><h2>Laporan Bulanan dan Rekap Kecamatan</h2><p class="muted">Ringkasan dihitung dari data yang dapat diakses oleh akun dan wilayah petugas.</p><div class="row"><div><label>Pilih bulan</label><input id="reportMonth" type="month"></div><div style="align-self:end"><button type="button" id="loadReport">Tampilkan Laporan</button></div></div><div id="reportStats" class="grid" style="margin:14px 0"></div><h3>Rekap per Desa</h3><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Pengajuan Surat</th><th>Surat Selesai</th><th>Kegiatan</th><th>Pemasukan</th><th>Pengeluaran</th></tr></thead><tbody id="reportRows"></tbody></table></div><p class="muted">Nilai keuangan hanya ditampilkan kepada petugas yang memiliki hak akses keuangan.</p></div>
 <div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Akun petugas dibuat lebih dahulu di Supabase Auth, kemudian ditautkan ke jabatan dan desa di sini.</p><div id="staffFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama / Username</th><th>Jabatan</th><th>Penugasan</th><th>Status</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
-<div id="appMsg" aria-live="polite"></div>
+<div id="officeAttendance" class="module"><h2>Absensi Pegawai Berbasis GPS</h2><p class="muted">Absen masuk dan pulang hanya dapat dilakukan di sekitar titik resmi kantor sesuai radius yang ditetapkan. Aktifkan lokasi presisi pada HP.</p><div id="attendanceSiteSetup" class="card hidden"><h3>Pengaturan Titik Lokasi Kantor</h3><p class="muted">Berdiri di depan kantor, tekan Ambil Lokasi Saya, lalu simpan titik GPS. Titik lokasi dan radius akan menjadi acuan absensi.</p><div id="attendanceSiteFields"></div><div class="row"><div><label>Nama kantor</label><input id="attendanceOfficeName" placeholder="Nama kantor"></div><div><label>Radius absensi (meter)</label><input id="attendanceRadius" type="number" min="10" max="500" value="50"></div></div><button type="button" id="attendanceCapture">Ambil Lokasi Saya</button> <button type="button" id="attendanceSaveSite" class="secondary" disabled>Simpan Titik Kantor</button><div id="attendanceSiteMsg" aria-live="polite"></div></div><div class="card"><h3>Absensi Hari Ini</h3><p id="attendanceAssignedOffice" class="muted"></p><div class="row"><button type="button" id="attendanceCheckIn">Absen Masuk</button><button type="button" id="attendanceCheckOut" class="secondary">Absen Pulang</button></div><div id="attendanceActionMsg" aria-live="polite"></div></div><div class="card"><h3>Riwayat Kehadiran</h3><button type="button" class="secondary" id="attendanceReload">Muat Ulang</button><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Kantor</th><th>Masuk</th><th>Pulang</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="5">Memuat data...</td></tr></tbody></table></div></div></div><div id="appMsg" aria-live="polite"></div>
 </div></section>
 <div class="card"><h3>Perlindungan Data</h3><p class="muted">Data kependudukan, nomor identitas, data keluarga, dan keuangan tidak ditampilkan pada portal masyarakat. Akses dibatasi berdasarkan akun, jabatan, dan wilayah. Jangan membagikan kata sandi atau memasukkan data warga sebelum administrator memastikan akun dan kewenangan petugas.</p></div>
 </main>
@@ -170,7 +170,7 @@ async function loadApp(u){
   kepala_dusun:'Membantu pelayanan dan pendataan warga pada dusun penugasan.'
  };
  $('roleGuidance').textContent=guidance[p.role]||'Ruang kerja sesuai penugasan akun.';
- buildForms();buildNav();if(p.role==='petugas_dinas'){renderAgencyWorkspace();return;}await refreshAll();
+ buildForms();buildNav();setupOfficeAttendance();if(p.role==='petugas_dinas'){renderAgencyWorkspace();return;}await refreshAll();
 }
 
 function renderAgencyWorkspace(){
@@ -335,6 +335,72 @@ async function loadAgencyRecords(){
  $('agencyRecordList').innerHTML=(data||[]).map(x=>'<div class="stat"><span>'+esc(names[x.record_type]||x.record_type)+' • '+esc(x.status)+'</span><b style="font-size:16px;margin:5px 0">'+esc(x.title)+'</b><span>'+esc(x.location||'Lokasi belum diisi')+(x.event_date?' • '+esc(x.event_date):'')+'</span><p class="muted">'+esc(x.details||'Tidak ada keterangan tambahan')+'</p><button type="button" class="secondary" data-agency-edit="'+esc(x.id)+'">Edit Data</button></div>').join('')||'<div class="stat"><span>Belum ada data. Silakan tambahkan catatan pertama.</span></div>';
 }
 
+
+let attendanceLat=null,attendanceLng=null,attendanceAccuracy=null;
+function attendanceCanManageSite(){
+ return profile.role==='admin_sistem'||profile.role==='camat'||(profile.role==='kepala_desa'||profile.role==='sekretaris_desa');
+}
+function attendanceOfficeChoice(){
+ if(profile.role==='admin_sistem')return '<label>Jenis kantor</label><select id="attendanceOfficeType"><option value="kecamatan">Kantor Camat Menui Kepulauan</option><option value="desa">Kantor Desa</option></select><label>Desa</label><select id="attendanceVillage">'+villages.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'</option>').join('')+'</select>';
+ if(profile.role==='camat')return '<p class="muted">Titik yang diatur: Kantor Camat Menui Kepulauan.</p>';
+ return '<p class="muted">Titik yang diatur: Kantor Desa '+esc(villages.find(v=>v.id===profile.village_id)?.name||'penugasan')+'.</p>';
+}
+function setupOfficeAttendance(){
+ const setup=$('attendanceSiteSetup');
+ setup.classList.toggle('hidden',!attendanceCanManageSite());
+ $('attendanceSiteFields').innerHTML=attendanceOfficeChoice();
+ $('attendanceOfficeType')?.addEventListener('change',()=>{$('attendanceVillage').disabled=$('attendanceOfficeType').value!=='desa';});
+ if($('attendanceOfficeType'))$('attendanceOfficeType').dispatchEvent(new Event('change'));
+ const type=profile.role==='camat'||profile.role==='sekretaris_kecamatan'?'kecamatan':'desa';
+ const siteName=type==='kecamatan'?'Kantor Camat Menui Kepulauan':'Kantor Desa '+(villages.find(v=>v.id===profile.village_id)?.name||'');
+ $('attendanceOfficeName').value=siteName;
+ $('attendanceAssignedOffice').textContent='Penugasan: '+(type==='kecamatan'?'Kantor Camat Menui Kepulauan':siteName)+'.';
+ const capture=()=>new Promise((resolve,reject)=>{
+  if(!navigator.geolocation)return reject(new Error('Browser tidak mendukung GPS.'));
+  navigator.geolocation.getCurrentPosition(pos=>resolve(pos),err=>reject(new Error(err.code===1?'Izin lokasi ditolak. Aktifkan izin lokasi untuk browser.':err.code===2?'Lokasi tidak tersedia. Coba di luar ruangan.':'GPS terlalu lama merespons. Coba lagi.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+ });
+ $('attendanceCapture').onclick=async()=>{
+  $('attendanceCapture').disabled=true;$('attendanceSiteMsg').textContent='Mengambil titik GPS...';
+  try{const pos=await capture();attendanceLat=pos.coords.latitude;attendanceLng=pos.coords.longitude;attendanceAccuracy=pos.coords.accuracy;$('attendanceSaveSite').disabled=false;$('attendanceSiteMsg').textContent='Lokasi ditemukan. Akurasi sekitar '+Math.round(attendanceAccuracy)+' meter. Periksa Anda benar-benar berada di depan kantor.';}
+  catch(e){$('attendanceSiteMsg').textContent=e.message;}
+  finally{$('attendanceCapture').disabled=false;}
+ };
+ $('attendanceSaveSite').onclick=async()=>{
+  const officeType=$('attendanceOfficeType')?.value||(profile.role==='camat'?'kecamatan':'desa');
+  const villageId=officeType==='desa'?(profile.role==='admin_sistem'?$('attendanceVillage').value:profile.village_id):null;
+  const officeName=$('attendanceOfficeName').value.trim();
+  const radius=Number($('attendanceRadius').value);
+  if(attendanceLat===null||!officeName||!Number.isInteger(radius)||radius<10||radius>500){$('attendanceSiteMsg').textContent='Ambil lokasi dan lengkapi nama kantor serta radius 10–500 meter.';return;}
+  const {data,error}=await db.rpc('office_attendance_set_site',{p_office_type:officeType,p_village_id:villageId,p_office_name:officeName,p_lat:attendanceLat,p_lng:attendanceLng,p_radius_m:radius});
+  $('attendanceSiteMsg').textContent=error?error.message:(data?.message||'Titik kantor tersimpan.');
+  if(!error)loadOfficeAttendance();
+ };
+ async function markAttendance(action){
+  const btn=$(action==='check_in'?'attendanceCheckIn':'attendanceCheckOut');btn.disabled=true;$('attendanceActionMsg').textContent='Memeriksa lokasi GPS...';
+  try{const pos=await capture();const {data,error}=await db.rpc('office_attendance_mark',{p_action:action,p_lat:pos.coords.latitude,p_lng:pos.coords.longitude,p_accuracy:pos.coords.accuracy});if(error)throw error;$('attendanceActionMsg').textContent=(data.message||'Absensi tersimpan')+' • Jarak dari kantor '+data.distance_m+' meter.';await loadOfficeAttendance();}
+  catch(e){$('attendanceActionMsg').textContent=e.message||'Absensi gagal.';}
+  finally{btn.disabled=false;}
+ }
+ $('attendanceCheckIn').onclick=()=>markAttendance('check_in');
+ $('attendanceCheckOut').onclick=()=>markAttendance('check_out');
+ $('attendanceReload').onclick=loadOfficeAttendance;
+ loadOfficeAttendance();
+}
+async function loadOfficeAttendance(){
+ const box=$('attendanceRows');if(!box)return;
+ const {data,error}=await db.from('office_attendance_records').select('id,employee_user_id,site_id,work_date,check_in_at,check_out_at').order('work_date',{ascending:false}).limit(100);
+ if(error){box.innerHTML='<tr><td colspan="5">'+esc(error.message)+'</td></tr>';return;}
+ const ids=[...new Set((data||[]).map(x=>x.employee_user_id))];
+ const siteIds=[...new Set((data||[]).map(x=>x.site_id))];
+ const [{data:staff},{data:sites}]=await Promise.all([
+  ids.length?db.from('office_staff').select('user_id,full_name').in('user_id',ids):Promise.resolve({data:[]}),
+  siteIds.length?db.from('office_attendance_sites').select('id,office_name').in('id',siteIds):Promise.resolve({data:[]})
+ ]);
+ const names=Object.fromEntries((staff||[]).map(x=>[x.user_id,x.full_name]));
+ const offices=Object.fromEntries((sites||[]).map(x=>[x.id,x.office_name]));
+ box.innerHTML=(data||[]).map(x=>'<tr><td>'+esc(x.work_date)+'</td><td>'+esc(names[x.employee_user_id]||'Pegawai')+'</td><td>'+esc(offices[x.site_id]||'-')+'</td><td>'+esc(x.check_in_at?new Date(x.check_in_at).toLocaleTimeString('id-ID'):'-')+'</td><td>'+esc(x.check_out_at?new Date(x.check_out_at).toLocaleTimeString('id-ID'):'-')+'</td></tr>').join('')||'<tr><td colspan="5">Belum ada catatan absensi.</td></tr>';
+}
+
 function buildNav(){
  const allowed={
   villageMonitor:['admin_sistem','camat','sekretaris_kecamatan'],
@@ -345,7 +411,8 @@ function buildNav(){
   activities:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'],
   finance:['admin_sistem','camat','kepala_desa','bendahara_desa'],
   staff:['admin_sistem','camat','sekretaris_kecamatan'],
-  reports:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd']
+  reports:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd'],
+  officeAttendance:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun']
  };
  document.querySelectorAll('#nav button').forEach(b=>{
   const roles=allowed[b.dataset.tab]||[];
