@@ -394,7 +394,14 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 #transportasi-menui .tr-hero>.tr-grid{display:none!important}
 #transportasi-menui .transport-submenu a[aria-current="page"]{background:linear-gradient(110deg,#043f68,#075985);border-color:#043f68;box-shadow:0 0 0 2px #0b83b51c}
 #transportasi-menui .transport-room{display:none;margin:14px 0;padding:17px;border:1px solid #dce8ed;border-radius:16px;background:#fff;box-shadow:0 8px 22px #17364a0b}
-#transportasi-menui .transport-room.active{display:block}
+#transportasi-menui .transport-room.active{display:block;animation:transportRoomReveal .42s cubic-bezier(.2,.75,.25,1) both}
+@keyframes transportRoomReveal{from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(-8px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0)}}
+#transportasi-menui .transport-room[data-room-panel="tiket"]{max-width:900px;margin:18px auto;padding:clamp(14px,3vw,24px);border-radius:18px}
+#transportasi-menui .transport-room[data-room-panel="tiket"]>#onlineTicketBooking{margin:0;border:0;box-shadow:none;padding:0;background:transparent}
+#transportasi-menui .transport-room[data-room-panel="tiket"]>#onlineTicketBooking>h3{font-size:22px}
+#transportasi-menui .transport-room[data-room-panel="tiket"] .tr-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#transportasi-menui .transport-room[data-room-panel="tiket"] .tr-grid>[style*="grid-column:1/-1"]{grid-column:1/-1}
+@media(max-width:620px){#transportasi-menui .transport-room[data-room-panel="tiket"] .tr-grid{grid-template-columns:1fr}}
 #transportasi-menui .transport-room>h3{margin:0 0 12px;color:#123b53;font-size:20px}
 #transportasi-menui .transport-room .tr-item{margin:10px 0}
 #transportasi-menui .transport-room .tr-grid{grid-template-columns:1fr}
@@ -1084,6 +1091,7 @@ loadApprovedPortOperators();
  const nav=section.querySelector('.transport-submenu');
  definitions.forEach(def=>{
   const panel=document.createElement('div');panel.className='transport-room';panel.dataset.roomPanel=def.key;
+  if(def.key==='tiket'){panel.setAttribute('aria-label','Formulir pemesanan tiket online');}
   const back=document.createElement('a');back.className='transport-room-back';back.href='./polling.html?view=transportasi';back.textContent='← Kembali ke Menu Perhubungan';
   const heading=document.createElement('h3');heading.textContent=def.title;
   panel.append(back,heading);
