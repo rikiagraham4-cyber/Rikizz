@@ -475,7 +475,9 @@ async function refreshAll(){
  const vname=id=>villages.find(v=>v.id===id)?.name||'Kecamatan';
  let populationSummary=[];
  if(['admin_sistem','camat','sekretaris_kecamatan'].includes(profile.role)){
-  const {data:summary,error:summaryError}=await db.rpc('get_office_village_population_summary',{p_village_id:currentVillage});
+  let summaryQuery=db.from('office_village_population_summary').select('village_id,village_name,total_residents,active_residents,moved_residents,deceased_residents').order('village_name');
+  if(currentVillage)summaryQuery=summaryQuery.eq('village_id',currentVillage);
+  const {data:summary,error:summaryError}=await summaryQuery;
   if(summaryError)throw summaryError;
   populationSummary=summary||[];
   $('villageMonitorRows').innerHTML=populationSummary.map(x=>'<tr><td>'+esc(x.village_name)+'</td><td>'+Number(x.total_residents||0).toLocaleString('id-ID')+'</td><td>'+Number(x.active_residents||0).toLocaleString('id-ID')+'</td><td>'+Number(x.moved_residents||0).toLocaleString('id-ID')+'</td><td>'+Number(x.deceased_residents||0).toLocaleString('id-ID')+'</td></tr>').join('')||'<tr><td colspan="5">Belum ada data penduduk.</td></tr>';
