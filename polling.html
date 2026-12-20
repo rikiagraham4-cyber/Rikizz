@@ -438,11 +438,12 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 </section>
 <style>
 #transportasi-menui .public-transport-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-#transportasi-menui .public-transport-menu a{display:grid;grid-template-columns:42px 1fr;column-gap:10px;align-items:center;padding:13px;border:1px solid #d7e4eb;border-radius:13px;background:#fff;color:#173f56;text-decoration:none;box-shadow:0 3px 10px #17364a0a}
-#transportasi-menui .public-transport-menu a>span{grid-row:span 2;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e8f3fa;font-size:22px}
+#transportasi-menui .public-transport-menu a{display:grid;grid-template-columns:42px 1fr;column-gap:10px;align-items:center;padding:13px;border:1px solid #e7c65a;border-radius:13px;background:linear-gradient(135deg,#fff8d9,#ffed9c);color:#49380b;text-decoration:none;box-shadow:0 3px 10px #9a741b18;transition:transform .16s ease,box-shadow .16s ease}
+#transportasi-menui .public-transport-menu a>span{grid-row:span 2;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#ffe27a;color:#654900;font-size:22px}
 #transportasi-menui .public-transport-menu b{font-size:14px}
-#transportasi-menui .public-transport-menu small{font-size:11px;line-height:1.4;color:#637381;margin-top:3px}
-#transportasi-menui .public-transport-menu a:active{transform:scale(.99);background:#f0f7fb}
+#transportasi-menui .public-transport-menu small{font-size:11px;line-height:1.4;color:#715d2c;margin-top:3px}
+#transportasi-menui .public-transport-menu a:hover{box-shadow:0 6px 15px #9a741b25;transform:translateY(-1px)}
+#transportasi-menui .public-transport-menu a:active{transform:scale(.99);background:#ffe78a}
 @media(max-width:560px){#transportasi-menui .public-transport-menu{grid-template-columns:1fr}}
 #transportasi-menui[data-room-open="true"]>#menuPengunjungPerhubungan{display:none}
 #transportasi-menui .transport-access-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 20px}
