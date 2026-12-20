@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#102b46">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -112,6 +112,21 @@ button,a,input,select,textarea{touch-action:manipulation}
 }
 </style>
 
+<style id="menui-installed-device-layout">
+/* Tampilan ketika aplikasi dipasang di perangkat */
+@media (display-mode: standalone) and (max-width:640px){
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  header,.hero{padding-top:max(18px,env(safe-area-inset-top))}
+  .install-app-button{bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media (display-mode: standalone) and (min-width:900px){
+  body{min-height:100vh}
+  main,.wrap,.hero-inner{max-width:1200px}
+}
+@media (min-width:641px) and (max-width:899px){
+  main,.wrap{max-width:94%;margin-left:auto;margin-right:auto}
+}
+</style>
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
