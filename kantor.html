@@ -55,7 +55,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <main>
 <section id="loginCard" class="card">
 <h2>Masuk Petugas</h2><p class="muted" id="loginScope">Gunakan akun petugas yang telah didaftarkan oleh administrator. Pendaftaran akun tidak dibuka untuk umum.</p>
-<form id="loginForm"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
+<form id="loginForm"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" onclick="document.getElementById('loginMsg').textContent='Tombol masuk ditekan. Menyiapkan pemeriksaan akun...';" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
 </section>
 <section id="app" class="hidden">
 <div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
@@ -393,6 +393,6 @@ async function refreshAll(){
  $('staffRows').innerHTML=(staff||[]).map(x=>'<tr><td>'+esc(x.full_name)+'<br><span class="muted">@'+esc(x.username||'akun lama')+'</span></td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+esc(x.agency_name||vname(x.village_id))+(x.dusun?' • '+esc(x.dusun):'')+'</td><td>'+ (x.is_active?'Aktif':'Nonaktif')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada petugas.</td></tr>';
  }catch(e){message('appMsg','Gagal memuat data: '+e.message,true)}
 }
-start();
+start().catch(e=>{console.error('Gagal memulai portal:',e);const box=document.getElementById('loginMsg');if(box)box.innerHTML='<div class="msg err">Portal gagal memeriksa sesi. Muat ulang halaman dan coba kembali.</div>';});
 </script>
 </body></html>
