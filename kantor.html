@@ -179,7 +179,19 @@ img,svg,video{max-width:100%}
   input:not([type="checkbox"]):not([type="radio"]),select,textarea{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style>
+
+<style id="district-office-rooms">
+.district-rooms{margin-top:14px;border:1px solid #dce8ed;background:linear-gradient(145deg,#fff,#f3f8fa)}
+.district-room-intro{color:#647b87;font-size:13px;margin:-4px 0 14px}
+.district-room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.district-room{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;min-height:94px;padding:13px;background:#f4f8fa;color:#17475b;border:1px solid #dce8ed;box-shadow:none}
+.district-room .room-icon{font-size:20px}.district-room strong{font-size:14px}.district-room small{font-size:11px;font-weight:500;color:#647b87;line-height:1.35}
+.district-room.active{background:linear-gradient(120deg,#123e5a,#168b88);border-color:transparent;color:#fff}
+.district-room.active small{color:#e2f4f2}
+.district-room-hint{margin-top:12px;padding:11px;border-radius:10px;background:#edf6f7;color:#315b6b;font-size:12px}
+@media(min-width:760px){.district-room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.district-room-grid{grid-template-columns:1fr}}
+</style></style>
 </head>
 <body>
 <header><div class="wrap"><a href="./" style="color:white;text-decoration:none;font-size:13px">← Portal Masyarakat</a><div class="pill" style="background:#ffffff22;color:white;margin-top:18px">PORTAL RESMI INTERNAL • AKSES TERBATAS</div><h1>Menui Kepulauan<br>Portal Pemerintahan</h1><p>Layanan administrasi desa dan kecamatan dalam satu platform.</p></div></header>
@@ -187,6 +199,18 @@ img,svg,video{max-width:100%}
 <section id="loginCard" class="card">
 <h2>Masuk Petugas</h2><p class="muted" id="loginScope">Gunakan akun petugas yang telah didaftarkan oleh administrator. Pendaftaran akun tidak dibuka untuk umum.</p>
 <form id="loginForm"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" onclick="document.getElementById('loginMsg').textContent='Tombol masuk ditekan. Menyiapkan pemeriksaan akun...';" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
+</section>
+<section id="districtRooms" class="card district-rooms">
+ <h2>Ruang Kerja Kecamatan Menui</h2>
+ <p class="district-room-intro">Pilih kamar kerja sesuai jabatan. Setiap kamar memiliki akses dan tugas masing-masing.</p>
+ <div class="district-room-grid">
+  <button type="button" class="district-room" data-room-role="camat"><span class="room-icon">🏛️</span><strong>Ruang Camat</strong><small>Pimpinan dan pengawasan kecamatan</small></button>
+  <button type="button" class="district-room" data-room-role="sekretaris_kecamatan"><span class="room-icon">📋</span><strong>Ruang Sekretaris Kecamatan</strong><small>Administrasi, surat, agenda, dan koordinasi</small></button>
+  <button type="button" class="district-room" data-room-role="kepala_seksi_kecamatan"><span class="room-icon">🗂️</span><strong>Ruang Kepala Seksi</strong><small>Koordinasi bidang dan tindak lanjut pekerjaan</small></button>
+  <button type="button" class="district-room" data-room-role="operator_kecamatan"><span class="room-icon">💻</span><strong>Ruang Operator Kecamatan</strong><small>Input data dan administrasi sesuai penugasan</small></button>
+  <button type="button" class="district-room" data-room-role="staf_kecamatan"><span class="room-icon">📝</span><strong>Ruang Staf Kecamatan</strong><small>Pelayanan, agenda, dan pekerjaan harian</small></button>
+ </div>
+ <div id="districtRoomHint" class="district-room-hint">Pilih salah satu kamar, kemudian masuk menggunakan akun petugas yang telah disetujui.</div>
 </section>
 <section id="app" class="hidden">
 <div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div><div class="muted" id="roleGuidance"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
@@ -221,6 +245,16 @@ const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co'
 const $=id=>document.getElementById(id);
 const pageParams=new URLSearchParams(location.search);
 const requestedVillage=pageParams.get('desa');
+let selectedOfficeRole=pageParams.get('jabatan')||'';
+if(requestedVillage)$('districtRooms')?.classList.add('hidden');
+$('districtRooms')?.querySelectorAll('[data-room-role]').forEach(btn=>btn.addEventListener('click',()=>{
+ selectedOfficeRole=btn.dataset.roomRole;
+ $('districtRooms').querySelectorAll('[data-room-role]').forEach(x=>x.classList.toggle('active',x===btn));
+ $('districtRoomHint').textContent='Kamar dipilih: '+(roleNames[selectedOfficeRole]||btn.innerText.trim())+'. Silakan login; sistem akan memeriksa kecocokan jabatan akun.';
+ $('loginScope').textContent='Kamar yang dipilih: '+(roleNames[selectedOfficeRole]||selectedOfficeRole)+'. Gunakan akun petugas yang sesuai.';
+ $('email').focus();
+}));
+
 if(requestedVillage){
  $('loginScope').textContent='Akses yang dipilih: Pemerintah Desa '+requestedVillage+'. Masuk menggunakan akun petugas yang terdaftar. Hak akses tetap mengikuti penugasan akun.';
 }else if(pageParams.get('portal')==='kecamatan'){
@@ -332,6 +366,7 @@ async function loadApp(u){
  user=u;
  const {data:p,error}=await db.from('office_staff').select('user_id,username,full_name,role,village_id,dusun,agency_name,scope_type,is_active').eq('user_id',u.id).maybeSingle();
  if(error||!p||!p.is_active){void trackSecurity('access_denied','', 'Akun tidak aktif atau belum memiliki penugasan.');await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akun belum memiliki penugasan aktif. Hubungi administrator sistem.',true);return}
+ if(selectedOfficeRole&&p.role!==selectedOfficeRole){void trackSecurity('access_denied','', 'Akun mencoba membuka kamar jabatan yang tidak sesuai.');await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akses ditolak. Akun ini bukan '+(roleNames[selectedOfficeRole]||'petugas pada kamar yang dipilih')+'. Pilih kamar sesuai jabatan akun Anda.',true);return}
  profile=p;
  const {data:v}=await db.from('office_villages').select('id,name').order('name');
  villages=v||[];
