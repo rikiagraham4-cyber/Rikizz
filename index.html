@@ -127,7 +127,19 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 <header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a></nav><div class="welcome-note" role="note"><strong>Terima kasih telah mengunjungi website kami.</strong><span>Website Suara Menui Kepulauan menjaga kerahasiaan data pribadi responden. Data pribadi tidak ditampilkan kepada publik dan hanya dapat diakses oleh admin yang berwenang. Hasil polling publik disajikan dalam bentuk rekapitulasi. Untuk statistik kunjungan, sistem mencatat halaman, jenis perangkat, dan perkiraan kota/provinsi dari layanan geolokasi pihak ketiga. Alamat IP mentah tidak disimpan oleh website; penyedia geolokasi dapat memproses IP untuk memperkirakan lokasi. Lokasi tidak selalu akurat.</span></div>
 <span class="tag">🌊 POLLING ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Ruang partisipasi terbuka untuk menyampaikan pendapat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p><p style="font-size:12px;margin-top:18px;color:#d8f2f7">Terbuka • Sukarela • Tiga pilihan pendapat • Satu NIK satu suara</p></div></header>
 <main>
-<section class="visitor-menu" id="visitor-menu" aria-label="Menu pengunjung"><h2>Menu Pengunjung</h2><p>Tekan tombol untuk langsung menuju bagian yang ingin dibuka.</p><div class="visitor-menu-grid"><a href="#consent-section">🗳️ Isi Polling</a><a href="#hasil">📊 Hasil Polling</a><a href="#desa-section">🏘️ Partisipasi Desa</a><a href="#grafik-section">📈 Grafik & Laporan</a><a href="#alasan-section">💬 Alasan Masyarakat</a><a href="#bagikan">🔗 Bagikan & QR Code</a><a href="#panduan">ℹ️ Panduan & Informasi</a></div></section>
+<section class="visitor-menu" id="visitor-menu" aria-label="Menu pengunjung"><h2>Menu Pengunjung</h2><p>Tekan tombol untuk langsung menuju bagian yang ingin dibuka.</p><div class="visitor-menu-grid"><a href="#consent-section">🗳️ Isi Polling</a><a href="#hasil">📊 Hasil Polling</a><a href="#desa-section">🏘️ Partisipasi Desa</a><a href="#grafik-section">📈 Grafik & Laporan</a><a href="#alasan-section">💬 Alasan Masyarakat</a><a href="#bagikan">🔗 Bagikan & QR Code</a><a href="#panduan">ℹ️ Panduan & Informasi</a><a href="#unduh-aplikasi">📲 Unduh Aplikasi</a></div></section>
+
+<section class="card" id="unduh-aplikasi">
+<h2>Unduh Aplikasi Suara Menui</h2>
+<p>Gunakan aplikasi Suara Menui Kepulauan dengan lebih mudah melalui HP atau komputer. Pilih cara pemasangan yang sesuai dengan perangkat Anda.</p>
+<div class="notice"><b>Untuk HP Android:</b> Anda dapat memasang aplikasi versi APK, atau menambahkan website ini ke layar utama sebagai aplikasi web (PWA).</div>
+<div style="display:grid;gap:10px;margin-top:15px">
+<a href="https://github.com/rikiagraham4-cyber/Rikizz/actions/runs/50610243964" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(110deg,#075985,#087eaa);color:white;padding:15px;border-radius:13px;font-weight:800">⬇️ Unduh Aplikasi Android (APK)</a>
+<button type="button" id="installPwa" class="send">📲 Instal / Tambahkan ke Layar Utama</button>
+</div>
+<p class="muted" id="installHelp" role="status" style="margin-top:12px">APK: buka halaman GitHub, cari bagian Artifacts, lalu pilih Suara-Menui-Android-APK dan ekstrak ZIP untuk menemukan file APK. Untuk PWA, gunakan menu browser Chrome/Edge lalu pilih “Tambahkan ke layar utama” atau “Instal aplikasi”.</p>
+<p class="muted">Catatan: APK saat ini merupakan versi uji (debug). Pemasangan APK mungkin meminta izin “Instal aplikasi tidak dikenal”. Pastikan file diunduh dari halaman GitHub resmi proyek ini.</p>
+</section>
 <section class="card" id="panduan">
 <h2>Mulai di sini</h2>
 <p>Polling ini terbuka bagi masyarakat yang ingin menyampaikan pendapat secara sukarela. Tidak ada jawaban yang benar atau salah. Pilih sesuai pandangan Anda sendiri.</p>
@@ -256,6 +268,21 @@ $('consent-check').addEventListener('change',()=>{
  }
 });
 let latestTotals={total:0,setuju:0,tidak_setuju:0,netral:0}, latestVillages=[], comparisonChart=null;
+
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;});
+document.getElementById('installPwa')?.addEventListener('click',async()=>{
+ const help=document.getElementById('installHelp');
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  help.textContent=choice.outcome==='accepted'?'Permintaan pemasangan diterima. Ikuti petunjuk pada perangkat Anda.':'Pemasangan belum dilakukan. Anda masih dapat menggunakan menu browser untuk menambahkan aplikasi.';
+  deferredInstallPrompt=null;
+ }else{
+  help.textContent='Jika tombol instal otomatis belum tersedia: di Android buka menu Chrome (⋮) lalu pilih “Tambahkan ke layar utama” atau “Instal aplikasi”. Di komputer, buka menu Chrome/Edge lalu pilih “Instal aplikasi”.';
+ }
+});
+
 async function startVisitorTracking(){
  try{
   let session=localStorage.getItem('menui_visitor_session');
