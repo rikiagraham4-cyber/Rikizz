@@ -21,7 +21,7 @@ const dateID=()=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',weekd
 const dateISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Makassar',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const time=v=>v?new Date(v).toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit'}):'—';
 function msg(id,t,bad=false){$(id).innerHTML='<div class="msg '+(bad?'err':'')+'">'+esc(t)+'</div>'}
-async function login(){const n=$('employeeNumber').value.trim(),p=$('password').value;if(!n||!p)return msg('loginMsg','Isi ID pegawai dan password.',true);const email=n.toLowerCase();$('loginBtn').disabled=true;const {error}=await db.auth.signInWithPassword({email,password:p});$('loginBtn').disabled=false;if(error)return msg('loginMsg','Login gagal. Periksa ID pegawai dan password.',true);await boot()}
+async function login(){const n=$('employeeNumber').value.trim(),p=$('password').value;if(!n||!p)return msg('loginMsg','Isi email dan password.',true);const email=n.toLowerCase();$('loginBtn').disabled=true;const {error}=await db.auth.signInWithPassword({email,password:p});$('loginBtn').disabled=false;if(error)return msg('loginMsg','Login gagal. Periksa email dan password.',true);await boot()}
 $('loginBtn').onclick=login;$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 async function boot(){const {data:{user}}=await db.auth.getUser();if(!user){$('loginCard').classList.remove('hidden');$('app').classList.add('hidden');return}
 const {data,error}=await db.from('menui_transport_employees').select('id,employee_name,employee_number,employment_type,position_name,is_active').eq('auth_user_id',user.id).maybeSingle();
