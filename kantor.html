@@ -280,8 +280,25 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 async function start(){
- const {data:{session}}=await db.auth.getSession();
- if(session) await loadApp(session.user);
+ let session=null;
+ try{
+  const result=await db.auth.getSession();
+  if(result.error)throw result.error;
+  session=result.data?.session||null;
+ }catch(error){
+  console.error('Pemeriksaan sesi Supabase gagal:',error);
+  $('loginCard').classList.remove('hidden');
+  message('loginMsg','Tidak dapat membaca sesi login: '+(error?.message||'Kesalahan penyimpanan sesi atau koneksi Supabase')+'. Muat ulang halaman. Jika berlanjut, coba hapus data situs untuk alamat portal ini lalu login kembali.',true);
+  return;
+ }
+ if(session){
+  try{await loadApp(session.user);}
+  catch(error){
+   console.error('Sesi terbaca, tetapi data akun gagal dimuat:',error);
+   $('loginCard').classList.remove('hidden');
+   message('loginMsg','Sesi ditemukan, tetapi data akun gagal dimuat: '+(error?.message||'Periksa koneksi dan hak akses Supabase')+'. Jangan hapus akun. Coba muat ulang halaman.',true);
+  }
+ }
 }
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
