@@ -151,13 +151,12 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 <li>Nama, domisili, pilihan, dan alasan disimpan untuk pengelolaan polling dan hanya dapat dilihat oleh admin yang berwenang. Hasil publik ditampilkan dalam bentuk rekap.</li>
 <li>Jangan memasukkan NIK milik orang lain atau mengisi tanpa izin pemilik NIK.</li>
 </ul>
-<p style="margin:8px 0 0"><b>Dengan menekan “Saya Setuju”, Anda menyatakan sebagai pemilik NIK dan menyetujui penggunaan data sebagaimana dijelaskan di atas.</b></p>
 </div>
-<div id="consent-feedback" class="msg" role="status"></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
-<button type="button" class="send" id="consent-yes">Saya Setuju, Lanjutkan</button>
-<button type="button" class="refresh" id="consent-no">Tidak Setuju, Kembali</button>
-</div>
+<label for="consent-check" style="display:flex;align-items:flex-start;gap:11px;margin-top:16px;padding:14px;border:1.5px solid #cbdfe7;border-radius:13px;background:#f5fafc;cursor:pointer">
+<input id="consent-check" type="checkbox" style="width:21px;height:21px;flex:none;margin-top:2px;accent-color:#0f766e">
+<span><b>Saya telah membaca penjelasan di atas, saya adalah pemilik NIK yang digunakan, dan saya menyetujui penggunaan data untuk keperluan polling.</b></span>
+</label>
+<p class="muted" id="consent-feedback" role="status">Centang kotak di atas jika Anda setuju. Formulir polling akan terbuka setelah dicentang.</p>
 </section>
 <section class="card" id="poll-section" hidden>\n<h2>Bagaimana pendapat Anda?</h2>
 <p>Menurut Anda, apakah survei seismik 3D sebaiknya dilaksanakan di perairan Menui Kepulauan?</p>
@@ -240,22 +239,20 @@ document.querySelectorAll('[data-quick-choice]').forEach(button=>{
   $('consent-section').scrollIntoView({behavior:'smooth',block:'start'});
  });
 });
-$('consent-yes').addEventListener('click',()=>{
- $('consent-feedback').style.display='none';
- $('poll-section').hidden=false;
- $('poll-section').scrollIntoView({behavior:'smooth',block:'start'});
- if(pendingChoice){
-  const radio=document.querySelector('input[name="choice"][value="'+pendingChoice+'"]');
-  if(radio){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}
-  pendingChoice=null;
+$('consent-check').addEventListener('change',()=>{
+ const agreed=$('consent-check').checked;
+ $('poll-section').hidden=!agreed;
+ $('consent-feedback').textContent=agreed
+  ?'Terima kasih. Persetujuan Anda tercatat pada sesi ini. Silakan isi formulir polling.'
+  :'Centang kotak di atas jika Anda setuju. Formulir polling akan terbuka setelah dicentang.';
+ if(agreed){
+  $('poll-section').scrollIntoView({behavior:'smooth',block:'start'});
+  if(pendingChoice){
+   const radio=document.querySelector('input[name="choice"][value="'+pendingChoice+'"]');
+   if(radio){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}
+   pendingChoice=null;
+  }
  }
-});
-$('consent-no').addEventListener('click',()=>{
- $('poll-section').hidden=true;
- $('consent-feedback').style.display='block';
- $('consent-feedback').className='msg';
- $('consent-feedback').textContent='Anda memilih tidak memberikan persetujuan. Formulir tidak dibuka dan suara tidak dikirim.';
- $('visitor-menu')?.scrollIntoView({behavior:'smooth',block:'start'});
 });
 let latestTotals={total:0,setuju:0,tidak_setuju:0,netral:0}, latestVillages=[], comparisonChart=null;
 async function startVisitorTracking(){
