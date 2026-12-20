@@ -211,7 +211,8 @@ async function load(){
  if(!session){el('message').textContent='Silakan login menggunakan akun Administrator Sistem.';el('login').classList.remove('hidden');el('data').classList.add('hidden');return;}
  const {data:staffProfile,error:staffProfileError}=await db.from('office_staff').select('role,is_active').eq('user_id',session.user.id).maybeSingle();
  if(staffProfileError||!staffProfile||!staffProfile.is_active||staffProfile.role!=='admin_sistem'){
-  void trackAdminSecurity('access_denied',session.user.email||'','Akun bukan Administrator Sistem aktif.');\n  el('message').textContent='Akses ditolak. Halaman ini hanya untuk Administrator Sistem aktif.';
+  void trackAdminSecurity('access_denied',session.user.email||'','Akun bukan Administrator Sistem aktif.');
+  el('message').textContent='Akses ditolak. Halaman ini hanya untuk Administrator Sistem aktif.';
   el('login').classList.remove('hidden');el('data').classList.add('hidden');return;
  }
  const {data,error}=await db.rpc('admin_get_menui_votes');
