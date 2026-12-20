@@ -380,7 +380,31 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 <section class="card" id="darurat-menui"><h2>Informasi Darurat</h2><p class="muted">Pusat informasi kewaspadaan cuaca, gelombang tinggi, bencana, dan kejadian penting.</p><div class="notice"><b>Perhatian:</b> Belum ada peringatan darurat aktif yang ditampilkan oleh portal ini. Untuk keadaan darurat, hubungi aparat dan layanan resmi setempat. Jangan menjadikan halaman ini satu-satunya sumber peringatan.</div></section>
 <section class="card" id="agenda-menui"><h2>Agenda Kegiatan</h2><p class="muted">Jadwal rapat, kegiatan pemerintahan, acara adat, pendidikan, olahraga, dan kegiatan masyarakat.</p><div class="notice">Belum ada agenda terpublikasi. Jadwal akan muncul setelah diumumkan dan diverifikasi oleh pengelola.</div></section>
 <section class="card" id="umkm-menui"><h2>Pasar UMKM Menui</h2><p class="muted">Etalase usaha dan produk masyarakat Menui Kepulauan.</p><div class="notice">Pendaftaran dan katalog UMKM sedang disiapkan. Belum ada transaksi atau pemesanan yang diproses melalui portal ini.</div></section>
-<section class="card" id="transportasi-menui"><h2>Informasi Transportasi</h2><p class="muted">Informasi perjalanan antarpulau, kapal, pelabuhan, dan layanan transportasi masyarakat.</p><div class="notice">Jadwal kapal dan tarif belum ditampilkan karena perlu sumber resmi dan pembaruan berkala. Pastikan konfirmasi langsung kepada operator sebelum bepergian.</div></section>
+<section class="card" id="transportasi-menui">
+<style>
+#transportasi-menui .tr-hero{background:linear-gradient(135deg,#102b46,#126b70);color:#fff;border-radius:18px;padding:22px;margin:12px 0 18px}
+#transportasi-menui .tr-hero p{color:#e3f2f2;margin:8px 0 0}
+#transportasi-menui .tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+#transportasi-menui .tr-item{border:1px solid #dce6eb;border-radius:14px;padding:15px;background:var(--card-bg,#fff)}
+#transportasi-menui .tr-item h3{font-size:1rem;margin:0 0 7px;color:var(--text,#183047)}
+#transportasi-menui .tr-item p{margin:0;color:var(--muted,#637381);font-size:.92rem}
+#transportasi-menui .tr-status{display:inline-block;border-radius:20px;padding:5px 10px;background:#fff0cf;color:#79520b;font-size:.78rem;font-weight:700;margin-top:10px}
+#transportasi-menui .tr-note{border-left:4px solid #d5a441;background:#fff8e9;padding:13px 15px;border-radius:8px;color:#59451d;margin:14px 0}
+</style>
+<h2>Informasi Transportasi Menui</h2>
+<p class="muted">Pusat informasi perjalanan antarpulau, pelabuhan, kapal, dan layanan transportasi masyarakat Menui Kepulauan.</p>
+<div class="tr-hero"><strong>Menuju layanan transportasi yang terkoordinasi</strong><p>Portal ini disiapkan sebagai kanal informasi dan koordinasi dengan Dinas Perhubungan Kabupaten Morowali serta operator transportasi.</p><span class="tr-status">Koordinasi resmi belum terkonfirmasi</span></div>
+<div class="tr-grid">
+ <article class="tr-item"><h3>🚢 Jadwal Kapal & Perahu</h3><p>Informasi rute, hari keberangkatan, pelabuhan asal dan tujuan akan ditampilkan setelah diverifikasi oleh operator atau instansi berwenang.</p><span class="tr-status">Menunggu data resmi</span></article>
+ <article class="tr-item"><h3>🎫 Pemesanan Tiket Online</h3><p>Fitur pemesanan terbuka untuk masyarakat sedang disiapkan. Permintaan tiket harus dikonfirmasi operator sebelum dinyatakan berhasil.</p><span class="tr-status">Segera disiapkan</span></article>
+ <article class="tr-item"><h3>💳 Tarif & Pembayaran</h3><p>Tarif, metode pembayaran, dan bukti tiket digital akan mengikuti ketentuan operator yang bekerja sama.</p><span class="tr-status">Menunggu kesepakatan operator</span></article>
+ <article class="tr-item"><h3>⚓ Pelabuhan & Operator</h3><p>Daftar pelabuhan, nama operator, serta kontak layanan akan dimuat setelah data dan izin publikasinya diverifikasi.</p><span class="tr-status">Menunggu verifikasi</span></article>
+ <article class="tr-item"><h3>🏢 Dinas Perhubungan</h3><p>Kanal koordinasi diarahkan kepada Dinas Perhubungan Kabupaten Morowali. Informasi kontak resmi akan ditambahkan setelah diverifikasi.</p><span class="tr-status">Belum terhubung langsung</span></article>
+ <article class="tr-item"><h3>📢 Pengaduan Transportasi</h3><p>Ruang untuk menyampaikan keluhan layanan, keselamatan, jadwal, dan fasilitas transportasi akan dibuka setelah alur tindak lanjut disepakati.</p><span class="tr-status">Dalam persiapan</span></article>
+</div>
+<div class="tr-note"><strong>Perhatian:</strong> Saat ini portal belum terhubung ke sistem Dinas Perhubungan atau sistem penjualan tiket operator. Jangan melakukan pembayaran melalui pihak yang mengatasnamakan portal ini. Pastikan jadwal, tarif, dan keberangkatan dikonfirmasi langsung kepada operator resmi.</div>
+<p class="muted">Tahap integrasi berikutnya memerlukan kontak penghubung dinas, data rute dan operator, serta persetujuan penggunaan layanan pemesanan tiket.</p>
+</section>
 <section class="card" id="statistik-menui"><h2>Data Statistik Menui</h2><p class="muted">Ringkasan statistik penduduk, pendidikan, pekerjaan, fasilitas umum, dan perkembangan wilayah.</p><div class="notice">Data statistik terverifikasi belum tersedia di halaman ini. Angka tidak akan ditampilkan sebelum sumber, periode, dan cakupan datanya jelas.</div></section>
 </main><footer>Suara Menui Kepulauan • Sampaikan pendapat dengan santun dan saling menghormati.</footer>
 <section id="menuiAiWidget" aria-label="Asisten IA Menui">
