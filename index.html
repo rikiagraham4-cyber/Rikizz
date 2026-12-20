@@ -192,6 +192,14 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 <label for="aspMessage">Isi aspirasi</label><textarea id="aspMessage" minlength="10" maxlength="3000" required placeholder="Jelaskan usulan atau laporan secara santun dan jelas..."></textarea>
 <button class="send" id="aspSubmit" type="submit">Kirim aspirasi</button><p id="aspStatus" class="community-status" role="status"></p>
 </form></div>
+<div class="community-form" style="margin:14px 0;padding:14px;border:1px solid #d8e5ec;border-radius:14px;background:#f7fbfd">
+<h3 style="margin-top:0">🔎 Lacak Aspirasi Saya</h3>
+<p class="muted">Masukkan kode pelacakan yang diberikan setelah aspirasi berhasil dikirim. Kode ini bersifat pribadi—jangan bagikan kepada orang lain.</p>
+<form id="trackAspirationForm">
+<label for="trackCode">Kode pelacakan</label><input id="trackCode" required maxlength="36" placeholder="Tempel kode pelacakan di sini" style="width:100%">
+<button class="send" id="trackAspButton" type="submit">Lacak aspirasi</button>
+</form><div id="trackAspResult" aria-live="polite"></div>
+</div>
 <div id="publicAspirations" aria-live="polite"><p class="muted">Memuat aspirasi...</p></div>
 </section>
 <section class="card" id="peta-menui">
@@ -368,9 +376,32 @@ $('postForm')?.addEventListener('submit',async e=>{
 $('aspirationForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('aspSubmit'),status=$('aspStatus');btn.disabled=true;btn.textContent='Mengirim...';
  const anonymous=$('aspAnonymous').checked,author=$('aspName').value.trim();
- const {error}=await db.from('menui_aspirations').insert({category:$('aspCategory').value,village:$('aspVillage').value,message:$('aspMessage').value.trim(),display_name:anonymous?'Warga Menui':(author||'Warga Menui'),is_anonymous:anonymous});
- if(error){status.textContent='Belum berhasil dikirim: '+error.message;}else{$('aspirationForm').reset();$('aspAnonymous').checked=true;status.textContent='Terima kasih. Aspirasi diterima dan menunggu pemeriksaan admin sebelum ditampilkan.';}
+ const {data:code,error}=await db.rpc('submit_menui_aspiration',{
+  p_category:$('aspCategory').value,
+  p_village:$('aspVillage').value,
+  p_message:$('aspMessage').value.trim(),
+  p_display_name:anonymous?'Warga Menui':(author||'Warga Menui'),
+  p_is_anonymous:anonymous
+ });
+ if(error){status.textContent='Belum berhasil dikirim: '+error.message;}
+ else{
+  $('aspirationForm').reset();$('aspAnonymous').checked=true;
+  status.innerHTML='Aspirasi berhasil dikirim dan menunggu pemeriksaan. <b>Simpan kode pelacakan ini:</b><div style="font-size:18px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere;margin:8px 0">'+safe(code)+'</div><button type="button" id="copyAspCode" class="send" style="margin-top:4px">Salin kode pelacakan</button>';
+  $('trackCode').value=code;
+  $('copyAspCode')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code);$('copyAspCode').textContent='Kode tersalin';}catch(_){$('copyAspCode').textContent='Salin manual kode di atas';}});
+ }
  btn.disabled=false;btn.textContent='Kirim aspirasi';
+});
+$('trackAspirationForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('trackAspButton'),out=$('trackAspResult');btn.disabled=true;btn.textContent='Memeriksa...';out.innerHTML='<p class="muted">Mencari data pelacakan...</p>';
+ const code=$('trackCode').value.trim();
+ const {data,error}=await db.rpc('track_menui_aspiration',{p_tracking_code:code});
+ if(error||!data){out.innerHTML='<p class="muted">Kode tidak ditemukan. Periksa kembali kode pelacakan Anda.</p>';}
+ else{
+  const history=Array.isArray(data.history)?data.history:[];
+  out.innerHTML='<div class="community-list-item"><b>'+safe(data.category)+' • '+safe(data.village)+'</b><p>Status tindak lanjut: <b>'+safe(data.progress_status)+'</b></p><p class="community-meta">Dikirim: '+new Date(data.submitted_at).toLocaleString('id-ID')+'</p><h4>Riwayat proses</h4>'+history.map(h=>'<p>• <b>'+safe(h.status)+'</b> — '+safe(h.note||'')+'<br><span class="community-meta">'+new Date(h.created_at).toLocaleString('id-ID')+'</span></p>').join('')+'</div>';
+ }
+ btn.disabled=false;btn.textContent='Lacak aspirasi';
 });
 \nfunction message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
 async function load(){
