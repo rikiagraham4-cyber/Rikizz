@@ -392,12 +392,11 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 #transportasi-menui .tr-item p{margin:0;color:var(--muted,#637381);font-size:.92rem}
 #transportasi-menui .tr-status{display:inline-block;border-radius:20px;padding:5px 10px;background:#fff0cf;color:#79520b;font-size:.78rem;font-weight:700;margin-top:10px}
 #transportasi-menui .tr-note{border-left:4px solid #d5a441;background:#fff8e9;padding:13px 15px;border-radius:8px;color:#59451d;margin:14px 0}
-#transportasi-menui .transport-submenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0 20px;padding:13px;background:#f2f7fa;border:1px solid #dce8ed;border-radius:16px}
-#transportasi-menui .transport-submenu a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 8px;border:1px solid #d6e5eb;border-radius:11px;background:#fff;color:#12465d;text-decoration:none;text-align:center;font-size:13px;font-weight:800;box-shadow:0 3px 9px #153c4b08}
-#transportasi-menui .transport-submenu a:active{background:#e4f4f5;transform:scale(.98)}
+#transportasi-menui .transport-submenu{display:flex;flex-direction:column;gap:9px;margin:16px 0 20px;padding:0;background:transparent;border:0;border-radius:0}
+#transportasi-menui .transport-submenu a{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:49px;box-sizing:border-box;padding:13px 17px;border:1px solid #075985;border-radius:10px;background:linear-gradient(110deg,#075985,#087eaa);color:#fff;text-decoration:none;text-align:left;font-size:14px;font-weight:800;box-shadow:0 4px 11px #07598525}
+#transportasi-menui .transport-submenu a:active{background:#06466b;transform:scale(.99)}
 #transportasi-menui .tr-hero{scroll-margin-top:14px}
 #transportasi-menui [id]{scroll-margin-top:16px}
-@media(min-width:620px){#transportasi-menui .transport-submenu{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <h2>Informasi Transportasi Menui</h2>
 <p class="muted">Pusat informasi perjalanan antarpulau, pelabuhan, kapal, dan layanan transportasi masyarakat Menui Kepulauan.</p>
