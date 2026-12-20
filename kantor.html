@@ -643,6 +643,7 @@ function printOfficeLetter(x){
  });
 })();
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA service worker:",err)));}</script>
 </body></html>');
  w.document.close();
  setTimeout(()=>w.print(),900);
