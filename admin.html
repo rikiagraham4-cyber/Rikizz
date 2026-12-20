@@ -298,10 +298,10 @@ async function initStaffAdmin(){
   if(role==='kepala_dusun'&&!el('staffDusun').value.trim()){msg.textContent='Isi nama dusun.';btn.disabled=false;btn.textContent='Buat Akun Petugas';return;}
   try{
    const response=await fetch('https://vunoxzeeigqlokdjmglb.supabase.co/functions/v1/menui-create-staff',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO','Authorization':'Bearer '+session.access_token},body:JSON.stringify({username:el('staffUsername').value.trim().toLowerCase(),full_name:el('staffFullName').value.trim(),password:el('staffPassword').value,role,village_id:village||null,dusun:el('staffDusun').value.trim()||null,agency_name:role==='petugas_dinas'?agency:null,scope_type:scope})});
-   const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Akun gagal dibuat.');
-   msg.textContent='Berhasil. Username login: '+result.username+'. Bagikan password awal secara pribadi kepada petugas.';
+   const raw=await response.text();let result={};try{result=raw?JSON.parse(raw):{}}catch{result={error:raw||'Server mengirim jawaban kosong atau bukan JSON.'};}if(!response.ok||!result.success)throw new Error('HTTP '+response.status+': '+(result.error||'Akun gagal dibuat.'));
+   msg.textContent='✓ BERHASIL. Username login: '+result.username+'. Bagikan password awal secara pribadi kepada petugas.';msg.style.background='#e7f7ed';msg.style.border='1px solid #72bd8b';msg.scrollIntoView({behavior:'smooth',block:'center'});
    el('staffAdminForm').reset();updateStaffAssignmentFields();await loadStaffAdmin();logActivity('Membuat akun petugas',result.username+' · '+(agency||village||scope));
-  }catch(err){msg.textContent='Gagal membuat akun: '+err.message;}
+  }catch(err){msg.textContent='✕ GAGAL MEMBUAT AKUN: '+err.message;msg.style.background='#fff0f0';msg.style.border='1px solid #d98b8b';msg.scrollIntoView({behavior:'smooth',block:'center'});}
   finally{btn.disabled=false;btn.textContent='Buat Akun Petugas';}
  });
  el('staffRefresh').addEventListener('click',loadStaffAdmin);
