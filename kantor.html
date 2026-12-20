@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <header><div class="wrap"><a href="./" style="color:white;text-decoration:none;font-size:13px">← Portal Masyarakat</a><div class="pill" style="background:#ffffff22;color:white;margin-top:18px">PORTAL RESMI INTERNAL • AKSES TERBATAS</div><h1>Menui Kepulauan<br>Portal Pemerintahan</h1><p>Layanan administrasi desa dan kecamatan dalam satu platform.</p></div></header>
 <main>
 <section id="loginCard" class="card">
-<h2>Masuk Petugas</h2><p class="muted">Gunakan akun petugas yang telah didaftarkan oleh administrator. Pendaftaran akun tidak dibuka untuk umum.</p>
+<h2>Masuk Petugas</h2><p class="muted" id="loginScope">Gunakan akun petugas yang telah didaftarkan oleh administrator. Pendaftaran akun tidak dibuka untuk umum.</p>
 <form id="loginForm"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
 </section>
 <section id="app" class="hidden">
@@ -79,6 +79,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <script>
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
 const $=id=>document.getElementById(id);
+const pageParams=new URLSearchParams(location.search);
+const requestedVillage=pageParams.get('desa');
+if(requestedVillage){
+ $('loginScope').textContent='Akses yang dipilih: Pemerintah Desa '+requestedVillage+'. Masuk menggunakan akun petugas yang terdaftar. Hak akses tetap mengikuti penugasan akun.';
+}else if(pageParams.get('portal')==='kecamatan'){
+ $('loginScope').textContent='Akses yang dipilih: Kantor Camat Menui Kepulauan. Masuk menggunakan akun petugas kecamatan yang terdaftar.';
+}
 let user=null, profile=null, villages=[], currentVillage=null;
 const roleNames={admin_sistem:'Administrator Sistem',camat:'Camat',sekretaris_kecamatan:'Sekretaris Kecamatan',kepala_desa:'Kepala Desa',sekretaris_desa:'Sekretaris Desa',operator_desa:'Operator Desa',bendahara_desa:'Bendahara Desa',bpd:'BPD',kepala_dusun:'Kepala Dusun',petugas_dinas:'Petugas Dinas'};
 const can=roles=>roles.includes(profile?.role);
