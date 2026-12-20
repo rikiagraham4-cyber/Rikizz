@@ -40,7 +40,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div id="correspondence" class="module"><h2>Surat Masuk dan Keluar</h2><div id="correspondenceFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Arah</th><th>Nomor</th><th>Perihal</th><th>Tanggal</th></tr></thead><tbody id="correspondenceRows"></tbody></table></div></div>
 <div id="activities" class="module"><h2>Program dan Kegiatan</h2><div id="activityFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Desa</th><th>Tanggal</th><th>Progres</th></tr></thead><tbody id="activityRows"></tbody></table></div></div>
 <div id="finance" class="module"><h2>Keuangan Desa</h2><p class="muted">Hanya Bendahara Desa, Kepala Desa, Camat, dan administrator yang diberi kewenangan dapat membuka bagian ini.</p><div id="financeFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Uraian</th><th>Jumlah</th></tr></thead><tbody id="financeRows"></tbody></table></div></div>
-<div id="reports" class="module"><h2>Laporan Bulanan dan Rekap Kecamatan</h2><p class="muted">Ringkasan dihitung dari data yang dapat diakses oleh akun dan wilayah petugas.</p><div class="row"><div><label>Pilih bulan</label><input id="reportMonth" type="month"></div><div style="align-self:end"><button type="button" id="loadReport">Tampilkan Laporan</button></div></div><div id="reportStats" class="grid" style="margin:14px 0"></div><h3>Rekap per Desa</h3><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Pengajuan Surat</th><th>Surat Selesai</th><th>Kegiatan</th><th>Pemasukan</th><th>Pengeluaran</th></tr></thead><tbody id="reportRows"></tbody></table></div><p class="muted">Nilai keuangan hanya ditampilkan kepada petugas yang memiliki hak akses keuangan.</p></div>\n<div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Akun petugas dibuat lebih dahulu di Supabase Auth, kemudian ditautkan ke jabatan dan desa di sini.</p><div id="staffFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Wilayah</th><th>Status</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
+<div id="reports" class="module"><h2>Laporan Bulanan dan Rekap Kecamatan</h2><p class="muted">Ringkasan dihitung dari data yang dapat diakses oleh akun dan wilayah petugas.</p><div class="row"><div><label>Pilih bulan</label><input id="reportMonth" type="month"></div><div style="align-self:end"><button type="button" id="loadReport">Tampilkan Laporan</button></div></div><div id="reportStats" class="grid" style="margin:14px 0"></div><h3>Rekap per Desa</h3><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Pengajuan Surat</th><th>Surat Selesai</th><th>Kegiatan</th><th>Pemasukan</th><th>Pengeluaran</th></tr></thead><tbody id="reportRows"></tbody></table></div><p class="muted">Nilai keuangan hanya ditampilkan kepada petugas yang memiliki hak akses keuangan.</p></div>
+<div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Akun petugas dibuat lebih dahulu di Supabase Auth, kemudian ditautkan ke jabatan dan desa di sini.</p><div id="staffFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Wilayah</th><th>Status</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
 <div id="appMsg" aria-live="polite"></div>
 </div></section>
 <div class="card"><h3>Perlindungan Data</h3><p class="muted">Data kependudukan, nomor identitas, data keluarga, dan keuangan tidak ditampilkan pada portal masyarakat. Akses dibatasi berdasarkan akun, jabatan, dan wilayah. Jangan membagikan kata sandi atau memasukkan data warga sebelum administrator memastikan akun dan kewenangan petugas.</p></div>
@@ -89,7 +90,8 @@ function buildNav(){
  correspondence:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
  activities:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'],
  finance:['admin_sistem','camat','kepala_desa','bendahara_desa'],
- staff:['admin_sistem','camat','sekretaris_kecamatan'],\n reports:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun']
+ staff:['admin_sistem','camat','sekretaris_kecamatan'],
+ reports:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun']
  };
  b.classList.toggle('hidden',!allowed[tab].includes(profile.role));
  b.onclick=()=>showTab(tab);
@@ -115,7 +117,9 @@ function buildForms(){
  $('newLetter')?.addEventListener('submit',saveLetter);
  $('newCorrespondence')?.addEventListener('submit',saveCorrespondence);
  $('newActivity')?.addEventListener('submit',saveActivity);
- $('newFinance')?.addEventListener('submit',saveFinance);\n $('reportMonth').value=new Date().toISOString().slice(0,7);\n $('loadReport').onclick=loadMonthlyReport;
+ $('newFinance')?.addEventListener('submit',saveFinance);
+ $('reportMonth').value=new Date().toISOString().slice(0,7);
+ $('loadReport').onclick=loadMonthlyReport;
 }
 function villageForInsert(field){return currentVillage||$(field)?.value||null}
 async function insertRow(table,row){const {error}=await db.from(table).insert(row);if(error)throw error}
