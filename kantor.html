@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f8;color:#15384a;font:15px/1.55 system-ui,Arial,sans-serif}
+header{background:linear-gradient(125deg,#082f49,#075985,#0e8295);color:#fff;padding:25px 18px 65px}
+.wrap{max-width:1050px;margin:auto}h1{font-size:clamp(27px,6vw,42px);line-height:1.12;margin:14px 0 7px}header p{color:#e1f3f7;margin:0}
+main{max-width:1050px;margin:-40px auto 30px;padding:0 14px}.card{background:#fff;border:1px solid #dce8ed;border-radius:17px;padding:20px;margin-bottom:14px;box-shadow:0 8px 25px #16394b0b}
+h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 7px}
+label{display:block;font-size:13px;font-weight:700;margin:9px 0 4px}input,select,textarea{width:100%;padding:12px;border:1px solid #cadbe2;border-radius:10px;font:inherit;background:#fbfdfe;color:#173746}textarea{min-height:90px}
+button,.btn{border:0;border-radius:10px;padding:12px 15px;background:#087eaa;color:#fff;font-weight:750;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:#e8f1f5;color:#17475b}button.danger{background:#a93443}button:disabled{opacity:.55}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.muted{color:#687f8b;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.stat{background:#f0f8fb;border:1px solid #dcebf0;border-radius:13px;padding:14px}.stat b{display:block;font-size:25px;color:#075985}.stat span{font-size:12px;color:#647b87}
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}.nav button{background:#e8f1f5;color:#17475b}.nav button.active{background:#075985;color:white}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e7eef1;vertical-align:top}th{color:#456474;background:#f7fafb}
+.table-wrap{overflow:auto}.hidden{display:none!important}.msg{padding:11px;border-radius:9px;background:#eef9f4;color:#17634b;margin-top:10px}.msg.err{background:#fff0f0;color:#a12635}
+.module{display:none}.module.active{display:block}.pill{display:inline-block;background:#e8f5f7;color:#075985;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:700}
+@media(max-width:540px){.card{padding:16px}.row{display:grid;grid-template-columns:1fr}th,td{padding:8px 6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="./" style="color:white;text-decoration:none;font-size:13px">← Portal Masyarakat</a><div class="pill" style="background:#ffffff22;color:white;margin-top:18px">PORTAL RESMI INTERNAL • AKSES TERBATAS</div><h1>Menui Kepulauan<br>Portal Pemerintahan</h1><p>Layanan administrasi desa dan kecamatan dalam satu platform.</p></div></header>
+<main>
+<section id="loginCard" class="card">
+<h2>Masuk Petugas</h2><p class="muted">Gunakan akun petugas yang telah didaftarkan oleh administrator. Pendaftaran akun tidak dibuka untuk umum.</p>
+<form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
+</section>
+<section id="app" class="hidden">
+<div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
+<div class="card"><div class="grid" id="stats"></div></div>
+<div class="card"><div class="nav" id="nav">
+<button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button>
+</div>
+<div id="residents" class="module"><h2>Data Penduduk</h2><div id="residentFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Desa</th><th>Dusun</th><th>Status</th></tr></thead><tbody id="residentRows"></tbody></table></div></div>
+<div id="households" class="module"><h2>Data Kartu Keluarga</h2><div id="householdFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kepala Keluarga</th><th>Desa</th><th>Dusun</th><th>Alamat</th></tr></thead><tbody id="householdRows"></tbody></table></div></div>
+<div id="letters" class="module"><h2>Pelayanan Surat Desa</h2><div id="letterFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Pemohon</th><th>Jenis Surat</th><th>Status</th><th>Tanggal</th></tr></thead><tbody id="letterRows"></tbody></table></div></div>
+<div id="correspondence" class="module"><h2>Surat Masuk dan Keluar</h2><div id="correspondenceFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Arah</th><th>Nomor</th><th>Perihal</th><th>Tanggal</th></tr></thead><tbody id="correspondenceRows"></tbody></table></div></div>
+<div id="activities" class="module"><h2>Program dan Kegiatan</h2><div id="activityFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Desa</th><th>Tanggal</th><th>Progres</th></tr></thead><tbody id="activityRows"></tbody></table></div></div>
+<div id="finance" class="module"><h2>Keuangan Desa</h2><p class="muted">Hanya Bendahara Desa, Kepala Desa, Camat, dan administrator yang diberi kewenangan dapat membuka bagian ini.</p><div id="financeFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Uraian</th><th>Jumlah</th></tr></thead><tbody id="financeRows"></tbody></table></div></div>
+<div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Daftar petugas ditampilkan sesuai batas kewenangan. Penambahan atau perubahan jabatan dilakukan oleh administrator sistem melalui pengaturan yang aman.</p><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Wilayah</th><th>Status</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
+<div id="appMsg" aria-live="polite"></div>
+</div></section>
+<div class="card"><h3>Perlindungan Data</h3><p class="muted">Data kependudukan, nomor identitas, data keluarga, dan keuangan tidak ditampilkan pada portal masyarakat. Akses dibatasi berdasarkan akun, jabatan, dan wilayah. Jangan membagikan kata sandi atau memasukkan data warga sebelum administrator memastikan akun dan kewenangan petugas.</p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+const $=id=>document.getElementById(id);
+let user=null, profile=null, villages=[], currentVillage=null;
+const roleNames={admin_sistem:'Administrator Sistem',camat:'Camat',sekretaris_kecamatan:'Sekretaris Kecamatan',kepala_desa:'Kepala Desa',sekretaris_desa:'Sekretaris Desa',operator_desa:'Operator Desa',bendahara_desa:'Bendahara Desa',bpd:'BPD',kepala_dusun:'Kepala Dusun'};
+const can=roles=>roles.includes(profile?.role);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function message(id,text,error=false){$(id).innerHTML='<div class="msg '+(error?'err':'')+'">'+esc(text)+'</div>'}
+function villageOptions(){return villages.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'</option>').join('')}
+function formField(label,id,type='text',required=true){return '<label>'+label+'</label><input id="'+id+'" type="'+type+'" '+(required?'required':'')+'>'}
+async function start(){
+ const {data:{session}}=await db.auth.getSession();
+ if(session) await loadApp(session.user);
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault(); $('loginMsg').innerHTML='Memeriksa akun...';
+ const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ if(error){message('loginMsg',error.message,true);return} await loadApp(data.user);
+});
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
+async function loadApp(u){
+ user=u;
+ const {data:p,error}=await db.from('office_staff').select('user_id,full_name,role,village_id,dusun,is_active').eq('user_id',u.id).maybeSingle();
+ if(error||!p||!p.is_active){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akun belum memiliki penugasan aktif. Hubungi administrator sistem.',true);return}
+ profile=p;
+ const {data:v}=await db.from('office_villages').select('id,name').order('name');
+ villages=v||[];currentVillage=p.village_id;
+ $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
+ $('welcome').textContent='Selamat datang, '+p.full_name;
+ const vn=villages.find(x=>x.id===p.village_id)?.name;
+ $('roleLabel').textContent=roleNames[p.role]+' • '+(vn||'Wilayah Kecamatan Menui Kepulauan');
+ buildForms();buildNav();await refreshAll();
+}
+function buildNav(){
+ document.querySelectorAll('#nav button').forEach(b=>{
+ const tab=b.dataset.tab;
+ const allowed={
+ residents:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'],
+ households:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa'],
+ letters:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
+ correspondence:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
+ activities:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'],
+ finance:['admin_sistem','camat','kepala_desa','bendahara_desa'],
+ staff:['admin_sistem','camat','sekretaris_kecamatan']
+ };
+ b.classList.toggle('hidden',!allowed[tab].includes(profile.role));
+ b.onclick=()=>showTab(tab);
+ });
+ const first=[...document.querySelectorAll('#nav button')].find(b=>!b.classList.contains('hidden'));
+ if(first)showTab(first.dataset.tab);
+}
+function showTab(tab){document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab))}
+function buildForms(){
+ const canManage=['admin_sistem','kepala_desa','sekretaris_desa','operator_desa'].includes(profile.role);
+ $('residentFormWrap').innerHTML=canManage?'<form id="newResident" class="card">'+formField('Nama lengkap','rName')+'<div class="row">'+formField('Tempat lahir','rBirthPlace', 'text',false)+formField('Tanggal lahir','rBirthDate','date',false)+'</div><div class="row"><div><label>Jenis kelamin</label><select id="rGender"><option value="">Pilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div><div><label>Dusun</label><input id="rDusun" placeholder="Contoh: Dusun 1"></div></div>'+formField('Alamat','rAddress','text',false)+'<button>Simpan Penduduk</button></form>':'<p class="muted">Akses hanya untuk petugas pendataan yang berwenang.</p>';
+ $('householdFormWrap').innerHTML=canManage?'<form id="newHousehold" class="card">'+formField('Nama kepala keluarga','hName')+formField('Dusun','hDusun')+formField('Alamat','hAddress','text',false)+'<button>Simpan KK</button></form>':'';
+ $('letterFormWrap').innerHTML=canManage?'<form id="newLetter" class="card">'+formField('Nama pemohon','lName')+'<label>Jenis surat</label><select id="lType"><option>Surat Keterangan Domisili</option><option>Surat Keterangan Usaha</option><option>Surat Keterangan Tidak Mampu</option><option>Surat Pengantar</option><option>Surat Keterangan Kelahiran</option><option>Surat Keterangan Kematian</option><option>Surat Keterangan Belum Menikah</option><option>Surat Keterangan Pindah</option><option>Surat Keterangan Ahli Waris</option><option>Surat Keterangan Penghasilan</option></select><label>Keperluan</label><textarea id="lPurpose"></textarea><button>Ajukan Surat</button></form>':'<p class="muted">Akses pelayanan surat dibatasi sesuai jabatan.</p>';
+ const officeRoles=['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'];
+ $('correspondenceFormWrap').innerHTML=officeRoles.includes(profile.role)?'<form id="newCorrespondence" class="card"><label>Desa (kosongkan untuk surat kecamatan)</label><select id="cVillage"><option value="">Kecamatan</option>'+villageOptions()+'</select><label>Arah surat</label><select id="cDirection"><option>Masuk</option><option>Keluar</option></select>'+formField('Nomor surat','cNumber','text',false)+formField('Perihal','cSubject')+formField('Pengirim / penerima','cParty','text',false)+'<button>Simpan Surat</button></form>':'';
+ $('activityFormWrap').innerHTML=officeRoles.includes(profile.role)?'<form id="newActivity" class="card">'+formField('Nama program/kegiatan','aTitle')+formField('Lokasi','aLocation','text',false)+formField('Tanggal','aDate','date',false)+'<label>Deskripsi</label><textarea id="aDesc"></textarea><button>Simpan Kegiatan</button></form>':'';
+ $('financeFormWrap').innerHTML=['admin_sistem','camat','kepala_desa','bendahara_desa'].includes(profile.role)?'<form id="newFinance" class="card"><label>Desa</label><select id="fVillage">'+villageOptions()+'</select><div class="row"><div><label>Tanggal</label><input id="fDate" type="date"></div><div><label>Jenis</label><select id="fDirection"><option>Pemasukan</option><option>Pengeluaran</option></select></div></div>'+formField('Kategori','fCategory')+formField('Jumlah rupiah','fAmount','number')+formField('Uraian','fDesc','text',false)+'<button>Simpan Catatan Keuangan</button></form>':'';
+ $('newResident')?.addEventListener('submit',saveResident);
+ $('newHousehold')?.addEventListener('submit',saveHousehold);
+ $('newLetter')?.addEventListener('submit',saveLetter);
+ $('newCorrespondence')?.addEventListener('submit',saveCorrespondence);
+ $('newActivity')?.addEventListener('submit',saveActivity);
+ $('newFinance')?.addEventListener('submit',saveFinance);
+}
+function villageForInsert(){return currentVillage||null}
+async function insertRow(table,row){const {error}=await db.from(table).insert(row);if(error)throw error}
+async function saveResident(e){e.preventDefault();try{await insertRow('office_residents',{village_id:villageForInsert(),full_name:$('rName').value,birth_place:$('rBirthPlace').value||null,birth_date:$('rBirthDate').value||null,gender:$('rGender').value||null,dusun:$('rDusun').value||null,address:$('rAddress').value||null});message('appMsg','Data penduduk berhasil disimpan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function saveHousehold(e){e.preventDefault();try{await insertRow('office_households',{village_id:villageForInsert(),head_name:$('hName').value,dusun:$('hDusun').value||null,address:$('hAddress').value||null});message('appMsg','Data KK berhasil disimpan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function saveLetter(e){e.preventDefault();try{await insertRow('office_letters',{village_id:villageForInsert(),applicant_name:$('lName').value,letter_type:$('lType').value,purpose:$('lPurpose').value,requested_by:user.id});message('appMsg','Pengajuan surat tersimpan. Status awal: Pengajuan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function saveCorrespondence(e){e.preventDefault();try{await insertRow('office_correspondence',{village_id:$('cVillage').value||null,direction:$('cDirection').value,reference_number:$('cNumber').value||null,subject:$('cSubject').value,sender_or_recipient:$('cParty').value||null,created_by:user.id});message('appMsg','Surat berhasil dicatat.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function saveActivity(e){e.preventDefault();try{await insertRow('office_activities',{village_id:villageForInsert(),title:$('aTitle').value,location:$('aLocation').value||null,activity_date:$('aDate').value||null,description:$('aDesc').value||null,created_by:user.id});message('appMsg','Kegiatan berhasil disimpan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function saveFinance(e){e.preventDefault();try{await insertRow('office_finance_entries',{village_id:$('fVillage').value,entry_date:$('fDate').value||new Date().toISOString().slice(0,10),direction:$('fDirection').value,category:$('fCategory').value,amount:Number($('fAmount').value),description:$('fDesc').value||null,created_by:user.id});message('appMsg','Catatan keuangan tersimpan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function loadRows(table,fields,order='created_at'){
+ let q=db.from(table).select(fields).order(order,{ascending:false}).limit(100);
+ if(currentVillage)q=q.eq('village_id',currentVillage);
+ const {data,error}=await q;if(error)throw error;return data||[];
+}
+async function refreshAll(){
+ try{
+ const [r,h,l,c,a,f]=await Promise.all([
+ loadRows('office_residents','id,full_name,dusun,status,village_id'),
+ loadRows('office_households','id,head_name,dusun,address,village_id'),
+ loadRows('office_letters','id,applicant_name,letter_type,status,created_at,village_id'),
+ loadRows('office_correspondence','id,direction,reference_number,subject,received_at,village_id'),
+ loadRows('office_activities','id,title,location,activity_date,progress,village_id'),
+ ['admin_sistem','camat','kepala_desa','bendahara_desa'].includes(profile.role)?loadRows('office_finance_entries','id,entry_date,direction,category,amount,description,village_id','entry_date'):Promise.resolve([])
+ ]);
+ const vname=id=>villages.find(v=>v.id===id)?.name||'Kecamatan';
+ $('stats').innerHTML=[['Penduduk',r.length],['Data KK',h.length],['Pengajuan Surat',l.length],['Kegiatan',a.length]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' • data terbaru</span></div>').join('');
+ $('residentRows').innerHTML=r.map(x=>'<tr><td>'+esc(x.full_name)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.dusun||'-')+'</td><td>'+esc(x.status)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada data.</td></tr>';
+ $('householdRows').innerHTML=h.map(x=>'<tr><td>'+esc(x.head_name)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.dusun||'-')+'</td><td>'+esc(x.address||'-')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada data.</td></tr>';
+ $('letterRows').innerHTML=l.map(x=>'<tr><td>'+esc(x.applicant_name)+'</td><td>'+esc(x.letter_type)+'</td><td>'+esc(x.status)+'</td><td>'+new Date(x.created_at).toLocaleDateString('id-ID')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada pengajuan.</td></tr>';
+ $('correspondenceRows').innerHTML=c.map(x=>'<tr><td>'+esc(x.direction)+'</td><td>'+esc(x.reference_number||'-')+'</td><td>'+esc(x.subject)+'</td><td>'+esc(x.received_at)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada surat.</td></tr>';
+ $('activityRows').innerHTML=a.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.activity_date||'-')+'</td><td>'+esc(x.progress??'-')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada kegiatan.</td></tr>';
+ $('financeRows').innerHTML=f.map(x=>'<tr><td>'+esc(x.entry_date)+'</td><td>'+esc(x.direction)+'</td><td>'+esc(x.category+' '+(x.description||''))+'</td><td>Rp '+Number(x.amount).toLocaleString('id-ID')</td></tr>').join('')||'<tr><td colspan="4">Belum ada catatan keuangan.</td></tr>';
+ const {data:staff}=await db.from('office_staff').select('full_name,role,village_id,is_active').order('full_name').limit(100);
+ $('staffRows').innerHTML=(staff||[]).map(x=>'<tr><td>'+esc(x.full_name)+'</td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+ (x.is_active?'Aktif':'Nonaktif')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada petugas.</td></tr>';
+ }catch(e){message('appMsg','Gagal memuat data: '+e.message,true)}
+}
+start();
+</script>
+</body></html>
