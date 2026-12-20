@@ -242,6 +242,49 @@ img,svg,video{max-width:100%}
 </div></section>
 <div class="card"><h3>Perlindungan Data</h3><p class="muted">Data kependudukan, nomor identitas, data keluarga, dan keuangan tidak ditampilkan pada portal masyarakat. Akses dibatasi berdasarkan akun, jabatan, dan wilayah. Jangan membagikan kata sandi atau memasukkan data warga sebelum administrator memastikan akun dan kewenangan petugas.</p></div>
 </main>
+<script>
+/* Handler mandiri pilihan kamar kecamatan: tetap bekerja sebelum layanan login dimuat. */
+(function(){
+ const rooms=document.getElementById('districtRooms');
+ const login=document.getElementById('loginCard');
+ if(!rooms||!login)return;
+ rooms.addEventListener('click',function(event){
+  const button=event.target.closest('button[data-room-role]');
+  if(!button)return;
+  const role=button.getAttribute('data-room-role');
+  rooms.querySelectorAll('button[data-room-role]').forEach(function(item){
+   item.classList.toggle('active',item===button);
+  });
+  window.selectedOfficeRole=role;
+  const title=button.querySelector('strong')?.textContent||'jabatan terpilih';
+  const hint=document.getElementById('districtRoomHint');
+  const scope=document.getElementById('loginScope');
+  const message=document.getElementById('loginMsg');
+  if(hint)hint.textContent='Kamar dipilih: '+title+'. Silakan login menggunakan akun resmi jabatan ini.';
+  if(scope)scope.textContent='Login khusus '+title+'. Gunakan username dan kata sandi akun yang sudah didaftarkan Admin.';
+  if(message)message.textContent='';
+  login.classList.remove('hidden');
+  login.classList.add('district-login-selected');
+  const back=document.getElementById('changeDistrictRole');
+  if(back)back.style.display='block';
+  login.scrollIntoView({behavior:'smooth',block:'center'});
+  window.setTimeout(function(){document.getElementById('email')?.focus({preventScroll:true});},350);
+ });
+ const back=document.getElementById('changeDistrictRole');
+ if(back)back.addEventListener('click',function(){
+  login.classList.add('hidden');
+  rooms.querySelectorAll('button[data-room-role]').forEach(function(item){item.classList.remove('active');});
+  const hint=document.getElementById('districtRoomHint');
+  if(hint)hint.textContent='Silakan pilih salah satu jabatan di atas untuk menampilkan login.';
+  const message=document.getElementById('loginMsg');
+  if(message)message.textContent='';
+  const email=document.getElementById('email'),password=document.getElementById('password');
+  if(email)email.value='';if(password)password.value='';
+  window.selectedOfficeRole='';
+  rooms.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 window.addEventListener('error',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Aplikasi mengalami kendala saat dimuat. Periksa koneksi internet, lalu muat ulang halaman. Jika masih terjadi, kirim tangkapan layar kepada administrator.</div>';}console.error('Kesalahan portal:',e.message);void trackSecurity('app_error','',e.message||'Kesalahan JavaScript');});
