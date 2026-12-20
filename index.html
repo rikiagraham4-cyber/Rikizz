@@ -387,7 +387,7 @@ $('aspirationForm')?.addEventListener('submit',async e=>{
  if(error){status.textContent='Belum berhasil dikirim: '+error.message;}
  else{
   $('aspirationForm').reset();$('aspAnonymous').checked=true;
-  status.innerHTML='Aspirasi berhasil dikirim dan menunggu pemeriksaan. <b>Simpan kode pelacakan ini:</b><div style="font-size:18px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere;margin:8px 0">'+safe(code)+'</div><button type="button" id="copyAspCode" class="send" style="margin-top:4px">Salin kode pelacakan</button>';
+  status.innerHTML='Aspirasi berhasil dikirim. <b>Status: Diterima</b><br>Simpan kode pelacakan ini:<div style="font-size:18px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere;margin:8px 0">'+safe(code)+'</div><button type="button" id="copyAspCode" class="send" style="margin-top:4px">Salin kode pelacakan</button>';
   $('trackCode').value=code;
   $('copyAspCode')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code);$('copyAspCode').textContent='Kode tersalin';}catch(_){$('copyAspCode').textContent='Salin manual kode di atas';}});
  }
