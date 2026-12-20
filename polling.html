@@ -414,6 +414,8 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
   <div><label for="bookingDate">Tanggal keberangkatan</label><input id="bookingDate" type="date" required></div>
   <div><label for="bookingName">Nama penumpang utama</label><input id="bookingName" maxlength="100" required placeholder="Nama sesuai identitas"></div>
   <div><label for="bookingPhone">Nomor WhatsApp / telepon</label><input id="bookingPhone" type="tel" maxlength="18" required placeholder="Contoh: 08xxxxxxxxxx"></div>
+  <div><label for="bookingDomicile">Desa / domisili tempat tinggal</label><select id="bookingDomicile" required><option value="">Pilih desa / domisili</option><option value="Buranga">Buranga</option><option value="Kofalagadi">Kofalagadi</option><option value="Morompaitonga">Morompaitonga</option><option value="Ngapaea">Ngapaea</option><option value="Padalaa">Padalaa</option><option value="Padei Darat">Padei Darat</option><option value="Padei Laut">Padei Laut</option><option value="Samarengga">Samarengga</option><option value="Tafagapi">Tafagapi</option><option value="Terebino">Terebino</option><option value="Torukuno">Torukuno</option><option value="Ulunambo">Ulunambo</option><option value="Ulunipa">Ulunipa</option><option value="Wawongkolono">Wawongkolono</option><option value="__other__">Domisili lain (isi manual)</option></select></div>
+  <div id="bookingDomicileOtherWrap" hidden><label for="bookingDomicileOther">Tuliskan domisili</label><input id="bookingDomicileOther" type="text" maxlength="120" placeholder="Contoh: Kelurahan ... , Kecamatan ... , Kota ..."></div>
   <div><label for="bookingAdults">Jumlah dewasa</label><input id="bookingAdults" type="number" min="0" max="8" value="1" required></div>
   <div><label for="bookingChildren">Jumlah anak-anak</label><input id="bookingChildren" type="number" min="0" max="8" value="0" required></div>
   <div style="position:absolute;left:-10000px" aria-hidden="true"><label>Website</label><input id="bookingWebsite" tabindex="-1" autocomplete="off"></div>
@@ -794,6 +796,8 @@ setInterval(load,30000);
  const dateInput=document.getElementById('bookingDate');
  dateInput.min=new Date().toISOString().slice(0,10);
  const result=document.getElementById('bookingResult'),button=document.getElementById('bookingSubmit');
+ const domicile=document.getElementById('bookingDomicile'),otherWrap=document.getElementById('bookingDomicileOtherWrap'),otherInput=document.getElementById('bookingDomicileOther');
+ domicile.addEventListener('change',()=>{const other=domicile.value==='__other__';otherWrap.hidden=!other;otherInput.required=other;if(!other)otherInput.value='';});
  const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
  form.addEventListener('submit',async e=>{
   e.preventDefault();result.hidden=true;button.disabled=true;button.textContent='Mengirim pemesanan…';
@@ -803,6 +807,7 @@ setInterval(load,30000);
     departure_date:dateInput.value,
     passenger_name:document.getElementById('bookingName').value.trim(),
     passenger_phone:document.getElementById('bookingPhone').value.trim(),
+    passenger_domicile:domicile.value==='__other__'?otherInput.value.trim():domicile.value,
     adult_count:Number(document.getElementById('bookingAdults').value),
     child_count:Number(document.getElementById('bookingChildren').value),
     website:document.getElementById('bookingWebsite').value
@@ -811,8 +816,8 @@ setInterval(load,30000);
    if(error)throw error;
    if(!data?.success)throw new Error(data?.error||'Pemesanan belum berhasil.');
    result.hidden=false;
-   result.innerHTML='<strong>Permintaan pemesanan berhasil dicatat.</strong><p>Kode pemesanan: <b>'+data.booking_code+'</b></p><p>'+data.origin+' → '+data.destination+' • '+data.departure_date+'</p><p>Penumpang: '+data.adult_count+' dewasa, '+data.child_count+' anak-anak</p><p>Total sementara: <b>'+rp(data.total_amount)+'</b></p><p>Status: <b>Menunggu pembayaran</b></p><p>'+data.message+'</p><p>Simpan kode pemesanan ini. Tiket PDF dan QR belum diterbitkan sampai pembayaran dikonfirmasi.</p>';
-   form.reset();dateInput.min=new Date().toISOString().slice(0,10);document.getElementById('bookingAdults').value=1;document.getElementById('bookingChildren').value=0;
+   result.innerHTML='<strong>Permintaan pemesanan berhasil dicatat.</strong><p>Kode pemesanan: <b>'+data.booking_code+'</b></p><p>'+data.origin+' → '+data.destination+' • '+data.departure_date+'</p><p>Domisili: '+data.passenger_domicile+'</p><p>Penumpang: '+data.adult_count+' dewasa, '+data.child_count+' anak-anak</p><p>Total sementara: <b>'+rp(data.total_amount)+'</b></p><p>Status: <b>Menunggu pembayaran</b></p><p>'+data.message+'</p><p>Simpan kode pemesanan ini. Tiket PDF dan QR belum diterbitkan sampai pembayaran dikonfirmasi.</p>';
+   form.reset();otherWrap.hidden=true;otherInput.required=false;dateInput.min=new Date().toISOString().slice(0,10);document.getElementById('bookingAdults').value=1;document.getElementById('bookingChildren').value=0;
   }catch(err){result.hidden=false;result.textContent='Pemesanan gagal: '+(err.message||'Terjadi kesalahan. Silakan coba kembali.');}
   finally{button.disabled=false;button.textContent='Buat Pemesanan';}
  });
