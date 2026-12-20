@@ -394,7 +394,7 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 <h2>Informasi Transportasi Menui</h2>
 <p class="muted">Pusat informasi perjalanan antarpulau, pelabuhan, kapal, dan layanan transportasi masyarakat Menui Kepulauan.</p>
 <div class="tr-hero"><strong>Menuju layanan transportasi yang terkoordinasi</strong><p>Portal ini disiapkan sebagai kanal informasi dan koordinasi dengan Dinas Perhubungan Kabupaten Morowali serta operator transportasi.</p><span class="tr-status">Koordinasi resmi belum terkonfirmasi</span></div>
-<div class="tr-grid">
+<div class="tr-grid"><div class="tr-item" style="grid-column:1/-1"><h3>💰 Tarif Tiket Penumpang</h3><p>Tarif awal per penumpang. Tarif terbaru dimuat dari sistem.</p><div id="publicFareList" class="tr-grid" aria-live="polite"><div class="tr-item"><b>Menui ↔ Kendari</b><p>Dewasa Rp175.000 • Anak-anak Rp40.000</p></div><div class="tr-item"><b>Menui ↔ Bungku / Morowali</b><p>Dewasa Rp250.000 • Anak-anak Rp70.000</p></div></div><small id="farePublicNote" class="muted">Memuat tarif terbaru…</small></div>
  <article class="tr-item"><h3>🚢 Jadwal Kapal & Perahu</h3><p>Informasi rute, hari keberangkatan, pelabuhan asal dan tujuan akan ditampilkan setelah diverifikasi oleh operator atau instansi berwenang.</p><span class="tr-status">Menunggu data resmi</span></article>
  <article class="tr-item"><h3>🎫 Pemesanan Tiket Online</h3><p>Fitur pemesanan terbuka untuk masyarakat sedang disiapkan. Permintaan tiket harus dikonfirmasi operator sebelum dinyatakan berhasil.</p><span class="tr-status">Segera disiapkan</span></article>
  <article class="tr-item"><h3>💳 Tarif & Pembayaran</h3><p>Tarif, metode pembayaran, dan bukti tiket digital akan mengikuti ketentuan operator yang bekerja sama.</p><span class="tr-status">Menunggu kesepakatan operator</span></article>
@@ -755,6 +755,9 @@ setInterval(load,30000);
 
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA service worker:",err)));}</script>
 
+<script id="menui-public-fares">
+(async()=>{const list=document.getElementById("publicFareList"),note=document.getElementById("farePublicNote");if(!list)return;try{const {data,error}=await db.from("menui_ticket_fares").select("route_code,origin,destination,adult_fare,child_fare").eq("is_active",true).order("route_code");if(error)throw error;if(!data||!data.length){note.textContent="Tarif belum tersedia. Hubungi operator untuk konfirmasi.";return;}const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");list.innerHTML=data.map(x=>"<article class=\"tr-item\"><h3>"+x.origin+" → "+x.destination+"</h3><p>Dewasa <b>"+rp(x.adult_fare)+"</b></p><p>Anak-anak <b>"+rp(x.child_fare)+"</b></p></article>").join("");note.textContent="Tarif terbaru dari sistem Menui Digital. Konfirmasi kembali kepada operator sebelum berangkat.";}catch(e){note.textContent="Tarif otomatis belum dapat dimuat. Nominal yang tampil adalah tarif awal.";console.warn("Tarif Menui:",e.message);}})();
+</script>
 <script id="single-room-router">
 (()=>{
  const params=new URLSearchParams(location.search);
