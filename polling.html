@@ -415,9 +415,6 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
  <a class="transport-access-card transport-access-operator" href="./operator-perhubungan.html">
   <span class="transport-access-icon">⚓</span><span><b>Operator Perhubungan</b><small>Masuk khusus petugas untuk mengelola tiket, pembayaran, manifest, jadwal, dan operasional kapal.</small></span><strong>Masuk →</strong>
  </a>
- <a class="transport-access-card transport-access-public" href="#menuPengunjungPerhubungan">
-  <span class="transport-access-icon">👥</span><span><b>Pengunjung / Masyarakat</b><small>Lihat jadwal kapal, tarif, pesan tiket online, cek tiket, dan informasi layanan.</small></span><strong>Lihat Layanan →</strong>
- </a>
 </div>
 <section id="menuPengunjungPerhubungan" class="tr-item" style="margin:14px 0 18px;border:1px solid #cbdde7;background:linear-gradient(135deg,#f7fbff,#edf6f7)">
  <h3 style="font-size:1.12rem;color:#123b53">👥 Menu Pengunjung / Masyarakat</h3>
@@ -462,17 +459,11 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
  <div class="tr-grid" style="margin-top:13px">
   <article class="tr-item"><div class="muted" style="font-size:12px">Tarif aktif</div><strong id="transportSummaryFares" style="display:block;font-size:26px;color:#075985">—</strong><small class="muted">Rute dengan tarif yang dipublikasikan</small></article>
   <article class="tr-item"><div class="muted" style="font-size:12px">Pelabuhan / operator disetujui</div><strong id="transportSummaryPorts" style="display:block;font-size:26px;color:#087e70">—</strong><small class="muted">Informasi yang telah diperiksa petugas</small></article>
-  <article class="tr-item"><div class="muted" style="font-size:12px">Jadwal perjalanan</div><strong style="display:block;font-size:17px;color:#79520b;margin:5px 0">Lihat jadwal</strong><a href="./jadwal-kapal.html" style="font-weight:800;color:#075985">Buka publikasi jadwal →</a></article>
- </div>
- <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
-  <a class="btn" href="./polling.html?view=transportasi&room=jadwal">📅 Jadwal Kapal</a>
-  <a class="btn" href="./polling.html?view=transportasi&room=tarif">💰 Tarif Tiket</a>
-  <a class="btn" href="./polling.html?view=transportasi&room=tiket">🎫 Pesan Tiket</a>
-  <a class="btn" href="./polling.html?view=transportasi&room=pelabuhan">⚓ Pelabuhan & Operator</a>
+  <article class="tr-item"><div class="muted" style="font-size:12px">Jadwal perjalanan</div><strong style="display:block;font-size:17px;color:#79520b;margin:5px 0">Informasi tersedia</strong><small class="muted">Buka melalui menu Jadwal Kapal di bawah.</small></article>
  </div>
  <p id="transportSummaryNote" class="muted" style="font-size:11px;margin-top:9px">Angka ringkasan hanya menghitung data publik yang telah diaktifkan atau disetujui. Jadwal resmi dapat berubah mengikuti kondisi operasional.</p>
 </section>
-<div class="tr-hero" id="ringkasanTransportasi"><strong>Layanan Transportasi Menui Kepulauan</strong><p>Akses informasi jadwal kapal, pemesanan tiket, tarif, dan pemeriksaan tiket dalam satu halaman. Pastikan detail perjalanan telah dikonfirmasi sebelum berangkat.</p><div class="tr-grid" style="margin-top:15px"><a class="btn" href="./jadwal-kapal.html" style="text-align:center;background:#fff;color:#123b53">📄 Lihat Jadwal Kapal</a><a class="btn" href="#onlineTicketBooking" style="text-align:center;background:#d7b979;color:#102b46">🎫 Pesan Tiket</a><a class="btn" href="./verifikasi-tiket.html" style="text-align:center;background:#ffffff20;color:#fff;border:1px solid #ffffff70">🔎 Cek Tiket / QR</a></div></div>
+<div class="tr-hero" id="ringkasanTransportasi"><strong>Layanan Transportasi Menui Kepulauan</strong><p>Akses informasi jadwal kapal, pemesanan tiket, tarif, dan pemeriksaan tiket dalam satu halaman. Pastikan detail perjalanan telah dikonfirmasi sebelum berangkat.</p></div>
 <div class="tr-grid"><div class="tr-item" id="tarifTransportasi" style="grid-column:1/-1"><h3>💰 Tarif Tiket Penumpang</h3><p>Tarif awal per penumpang. Tarif terbaru dimuat dari sistem.</p><div id="publicFareList" class="tr-grid" aria-live="polite"><div class="tr-item"><b>Menui ↔ Kendari</b><p>Dewasa Rp175.000 • Anak-anak Rp40.000</p></div><div class="tr-item"><b>Menui ↔ Bungku / Morowali</b><p>Dewasa Rp250.000 • Anak-anak Rp70.000</p></div></div><small id="farePublicNote" class="muted">Memuat tarif terbaru…</small></div>
  <article class="tr-item" id="jadwalTransportasi"><h3>🚢 Jadwal Kapal & Perahu</h3><p>Lihat jadwal PDF yang telah dipublikasikan. Jadwal dapat berubah mengikuti kondisi cuaca dan keputusan operator.</p><a class="btn" href="./jadwal-kapal.html" style="margin-top:12px">Lihat Jadwal Kapal</a></article>
  <article class="tr-item"><h3>🎫 Pemesanan Tiket Online</h3><p>Isi formulir pemesanan di halaman ini. Simpan kode pemesanan dan ikuti instruksi pembayaran yang diberikan setelah permintaan tercatat.</p><a class="btn" href="#onlineTicketBooking" style="margin-top:12px">Mulai Pesan Tiket</a></article>
