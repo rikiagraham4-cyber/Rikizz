@@ -99,8 +99,7 @@ footer{padding:12px 20px 34px;line-height:1.7}
 #poll .pick input{width:18px;height:18px;flex:none;margin-right:2px}
 #poll .send{background:linear-gradient(100deg,#087f82,#0d9488,#087f82);background-size:200% 100%;animation:shimmerLine 5s linear infinite;box-shadow:0 8px 20px #0f766e2b}
 #poll .send:hover{box-shadow:0 10px 25px #0f766e38}
-.card{animation:softFloat 8s ease-in-out infinite}
-.card:nth-of-type(2n){animation-delay:-3s}
+/* Kartu dibuat stabil agar halaman tidak terasa bergerak atau ramai. */
 #poll input:focus-visible,#poll select:focus-visible,#poll textarea:focus-visible{outline:2px solid #0e8fa1;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.card,#poll .send{animation:none!important}*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
@@ -148,11 +147,6 @@ body[data-view="polling"] main>#desa-section,
 body[data-view="polling"] main>#alasan-section,
 body[data-view="polling"] main>#informasi,
 body[data-view="polling"] main>#grafik-section{display:block!important}
-body[data-view="surat"] main>#layanan-surat,
-body[data-view="kabar"] main>#kabar-menui,
-body[data-view="aspirasi"] main>#aspirasi-menui,
-body[data-view="desa"] main>#peta-menui,
-body[data-view="unduh"] main>#unduh-aplikasi,
 body[data-view="surat"] main>#layanan-surat,
 body[data-view="kabar"] main>#kabar-menui,
 body[data-view="aspirasi"] main>#aspirasi-menui,
@@ -384,7 +378,7 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 <section class="card" id="umkm-menui"><h2>Pasar UMKM Menui</h2><p class="muted">Etalase usaha dan produk masyarakat Menui Kepulauan.</p><div class="notice">Pendaftaran dan katalog UMKM sedang disiapkan. Belum ada transaksi atau pemesanan yang diproses melalui portal ini.</div></section>
 <section class="card" id="transportasi-menui">
 <style>
-#transportasi-menui .tr-hero{background:linear-gradient(135deg,#102b46,#126b70);color:#fff;border-radius:18px;padding:22px;margin:12px 0 18px}
+#transportasi-menui .tr-hero{background:linear-gradient(135deg,#102b46,#126b70);color:#fff;border-radius:18px;padding:22px;margin:12px 0 18px;scroll-margin-top:14px}
 #transportasi-menui .tr-hero p{color:#e3f2f2;margin:8px 0 0}
 #transportasi-menui .tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
 #transportasi-menui .tr-item{border:1px solid #dce6eb;border-radius:14px;padding:15px;background:var(--card-bg,#fff)}
@@ -395,7 +389,6 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 #transportasi-menui .transport-submenu{display:flex;flex-direction:column;gap:9px;margin:16px 0 20px;padding:0;background:transparent;border:0;border-radius:0}
 #transportasi-menui .transport-submenu a{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:49px;box-sizing:border-box;padding:13px 17px;border:1px solid #075985;border-radius:10px;background:linear-gradient(110deg,#075985,#087eaa);color:#fff;text-decoration:none;text-align:left;font-size:14px;font-weight:800;box-shadow:0 4px 11px #07598525}
 #transportasi-menui .transport-submenu a:active{background:#06466b;transform:scale(.99)}
-#transportasi-menui .tr-hero{scroll-margin-top:14px}
 #transportasi-menui [id]{scroll-margin-top:16px}
 </style>
 <h2>Informasi Transportasi Menui</h2>
