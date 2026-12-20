@@ -390,10 +390,21 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 #transportasi-menui .transport-submenu a{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:49px;box-sizing:border-box;padding:13px 17px;border:1px solid #075985;border-radius:10px;background:linear-gradient(110deg,#075985,#087eaa);color:#fff;text-decoration:none;text-align:left;font-size:14px;font-weight:800;box-shadow:0 4px 11px #07598525}
 #transportasi-menui .transport-submenu a:active{background:#06466b;transform:scale(.99)}
 #transportasi-menui [id]{scroll-margin-top:16px}
+#transportasi-menui .transport-room{display:none;margin:14px 0;padding:17px;border:1px solid #dce8ed;border-radius:16px;background:#fff;box-shadow:0 8px 22px #17364a0b}
+#transportasi-menui .transport-room.active{display:block}
+#transportasi-menui .transport-room>h3{margin:0 0 12px;color:#123b53;font-size:20px}
+#transportasi-menui .transport-room .tr-item{margin:10px 0}
+#transportasi-menui .transport-room .tr-grid{grid-template-columns:1fr}
+#transportasi-menui .transport-room .seat-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+#transportasi-menui .transport-room-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:10px 14px;border:1px solid #c9dce7;border-radius:10px;background:#eef6fa;color:#075985;text-decoration:none;font-weight:800}
+#transportasi-menui[data-room-open="true"]>.tr-hero{display:none}
+#transportasi-menui[data-room-open="true"]>.transport-submenu{margin-bottom:10px}
+#transportasi-menui .transport-room .tr-note{margin-top:12px}
+@media(max-width:600px){#transportasi-menui .transport-room{padding:13px}#transportasi-menui .transport-room .seat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 <h2>Informasi Transportasi Menui</h2>
 <p class="muted">Pusat informasi perjalanan antarpulau, pelabuhan, kapal, dan layanan transportasi masyarakat Menui Kepulauan.</p>
-<nav class="transport-submenu" aria-label="Submenu Dinas Perhubungan"><a href="#ringkasanTransportasi">🏠 Ringkasan</a><a href="./jadwal-kapal.html">📅 Jadwal Kapal</a><a href="#tarifTransportasi">💰 Tarif</a><a href="#pelabuhanOperator">⚓ Pelabuhan & Operator</a><a href="#onlineTicketBooking">🎫 Pesan Tiket</a><a href="./verifikasi-tiket.html">🔎 Cek Tiket / QR</a><a href="#pengaduanTransportasi">📢 Pengaduan</a></nav>
+<nav class="transport-submenu" aria-label="Submenu Dinas Perhubungan"><a href="./polling.html?view=transportasi">🏠 Ringkasan Perhubungan</a><a href="./polling.html?view=transportasi&room=jadwal">📅 Jadwal Kapal</a><a href="./polling.html?view=transportasi&room=tarif">💰 Tarif Tiket</a><a href="./polling.html?view=transportasi&room=pelabuhan">⚓ Pelabuhan & Operator</a><a href="./polling.html?view=transportasi&room=tiket">🎫 Pemesanan Tiket</a><a href="./verifikasi-tiket.html">🔎 Cek Tiket / QR</a><a href="./polling.html?view=transportasi&room=pengaduan">📢 Pengaduan Transportasi</a></nav>
 <div class="tr-hero" id="ringkasanTransportasi"><strong>Layanan Transportasi Menui Kepulauan</strong><p>Akses informasi jadwal kapal, pemesanan tiket, tarif, dan pemeriksaan tiket dalam satu halaman. Pastikan detail perjalanan telah dikonfirmasi sebelum berangkat.</p><div class="tr-grid" style="margin-top:15px"><a class="btn" href="./jadwal-kapal.html" style="text-align:center;background:#fff;color:#123b53">📄 Lihat Jadwal Kapal</a><a class="btn" href="#onlineTicketBooking" style="text-align:center;background:#d7b979;color:#102b46">🎫 Pesan Tiket</a><a class="btn" href="./verifikasi-tiket.html" style="text-align:center;background:#ffffff20;color:#fff;border:1px solid #ffffff70">🔎 Cek Tiket / QR</a></div></div>
 <div class="tr-grid"><div class="tr-item" id="tarifTransportasi" style="grid-column:1/-1"><h3>💰 Tarif Tiket Penumpang</h3><p>Tarif awal per penumpang. Tarif terbaru dimuat dari sistem.</p><div id="publicFareList" class="tr-grid" aria-live="polite"><div class="tr-item"><b>Menui ↔ Kendari</b><p>Dewasa Rp175.000 • Anak-anak Rp40.000</p></div><div class="tr-item"><b>Menui ↔ Bungku / Morowali</b><p>Dewasa Rp250.000 • Anak-anak Rp70.000</p></div></div><small id="farePublicNote" class="muted">Memuat tarif terbaru…</small></div>
  <article class="tr-item" id="jadwalTransportasi"><h3>🚢 Jadwal Kapal & Perahu</h3><p>Lihat jadwal PDF yang telah dipublikasikan. Jadwal dapat berubah mengikuti kondisi cuaca dan keputusan operator.</p><a class="btn" href="./jadwal-kapal.html" style="margin-top:12px">Lihat Jadwal Kapal</a></article>
@@ -979,5 +990,41 @@ document.getElementById('portOperatorSubmissionForm')?.addEventListener('submit'
  catch(err){status.textContent='Pengajuan belum terkirim: '+(err.message||'Terjadi kesalahan.');}finally{b.disabled=false;}
 });
 loadApprovedPortOperators();
+</script>
+<script id="transport-room-navigation">
+(()=> {
+ const section=document.getElementById('transportasi-menui');if(!section)return;
+ const params=new URLSearchParams(location.search);
+ const room=params.get('room');
+ const definitions=[
+  {key:'jadwal',title:'Jadwal Kapal',ids:['jadwalTransportasi']},
+  {key:'tarif',title:'Tarif Tiket',ids:['tarifTransportasi','pembayaranTransportasi']},
+  {key:'pelabuhan',title:'Pelabuhan & Operator',ids:['pelabuhanOperator','portOperatorPublic','infoLayananPerhubungan']},
+  {key:'tiket',title:'Pemesanan Tiket Online',ids:['onlineTicketBooking']},
+  {key:'pengaduan',title:'Pengaduan Transportasi',ids:['pengaduanTransportasi']}
+ ];
+ const nav=section.querySelector('.transport-submenu');
+ definitions.forEach(def=>{
+  const panel=document.createElement('div');panel.className='transport-room';panel.dataset.roomPanel=def.key;
+  const back=document.createElement('a');back.className='transport-room-back';back.href='./polling.html?view=transportasi';back.textContent='← Kembali ke Menu Perhubungan';
+  const heading=document.createElement('h3');heading.textContent=def.title;
+  panel.append(back,heading);
+  def.ids.forEach(id=>{const el=document.getElementById(id);if(el)panel.appendChild(el);});
+  if(def.key==='tiket'){const note=section.querySelector(':scope > .tr-note');if(note)panel.appendChild(note);}
+  section.appendChild(panel);
+ });
+ section.querySelectorAll('.tr-grid').forEach(grid=>{if(!grid.children.length)grid.remove();});
+ const selected=definitions.find(x=>x.key===room);
+ if(selected){
+  section.dataset.roomOpen='true';
+  const panel=section.querySelector('[data-room-panel="'+selected.key+'"]');
+  if(panel)panel.classList.add('active');
+  if(nav)nav.querySelectorAll('a').forEach(a=>{if(a.href.includes('room='+selected.key)){a.setAttribute('aria-current','page');}});
+  const heading=panel?.querySelector('h3');if(heading)section.querySelector('h2').textContent=heading.textContent;
+ }else{
+  section.dataset.roomOpen='false';
+  section.querySelectorAll('.transport-room').forEach(panel=>panel.classList.remove('active'));
+ }
+})();
 </script>
 </body></html>
