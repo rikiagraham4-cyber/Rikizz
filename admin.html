@@ -60,6 +60,43 @@ table{min-width:590px}
 #admin-responden .scroll{max-height:65vh;overflow:auto}
 #admin-responden thead th{position:sticky;top:0;background:#f0f7fb;z-index:1}
 
+
+/* MENUI DIGITAL: tata letak adaptif HP dan laptop */
+html{width:100%;overflow-x:hidden}
+img,video,iframe{max-width:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+@media(max-width:640px){
+  body{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+  header{padding:18px 14px 52px}
+  main{width:100%;max-width:100%;padding-left:12px;padding-right:12px}
+  .wrap{width:100%;padding-left:12px;padding-right:12px}
+  .card{padding:15px;border-radius:14px}
+  h1{font-size:clamp(24px,7vw,32px)}
+  h2{font-size:19px}
+  button,.btn{min-height:44px;max-width:100%}
+  input,select,textarea{font-size:16px;min-height:44px}
+  .row{gap:8px}
+  .row>*{min-width:0}
+  .nav,.admin-nav{gap:7px}
+  .nav button,.nav a,.admin-nav button,.admin-nav a{min-height:46px;padding:10px 9px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{min-width:0;padding:11px}
+  .stat strong,.stat b{font-size:21px}
+  .staff-table-wrap,.table-wrap,.table-responsive{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  table{max-width:none}
+}
+@media(min-width:900px){
+  body{min-width:320px}
+  main{max-width:1180px}
+  .wrap{max-width:1180px}
+  .card{padding:22px}
+  button,.btn{transition:transform .15s ease,box-shadow .15s ease}
+  button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px #12384b18}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style><style id="menui-admin-polish">
 :root{--admin-navy:#102b46;--admin-teal:#168b88;--admin-line:#e2ebef}
 @media screen{
