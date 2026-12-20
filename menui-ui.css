@@ -1,0 +1,48 @@
+/* Menui Digital — shared responsive design system */
+:root{
+  --md-navy:#102b46;--md-navy-2:#173e5d;--md-teal:#168b88;
+  --md-gold:#d7b979;--md-ink:#18364a;--md-muted:#718493;
+  --md-line:#e2eaf0;--md-surface:#fff;--md-bg:#f2f6f8;
+  --md-shadow:0 10px 28px rgba(16,43,70,.07);
+}
+html{scroll-behavior:smooth}
+body{color:var(--md-ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+img,svg,video{max-width:100%}
+h1,h2,h3,h4{line-height:1.25;letter-spacing:-.015em}
+p{overflow-wrap:anywhere}
+button,.btn,[role="button"],input[type="submit"],input[type="button"]{
+  border-radius:11px;transition:filter .18s ease,transform .18s ease,box-shadow .18s ease;
+  font-weight:650;cursor:pointer
+}
+button:hover,.btn:hover,[role="button"]:hover,input[type="submit"]:hover,input[type="button"]:hover{
+  filter:brightness(.97);box-shadow:0 5px 14px rgba(16,43,70,.10)
+}
+button:active,.btn:active,[role="button"]:active{transform:translateY(1px)}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{
+  max-width:100%;border-radius:10px;outline:none
+}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{
+  outline:3px solid rgba(22,139,136,.22);outline-offset:2px
+}
+.card,.panel,.section-card,.dashboard-card,.menu-card,.service-card,.room-card,.stat-card,.box-card{
+  border-radius:16px;box-shadow:var(--md-shadow)
+}
+table{max-width:100%;border-collapse:collapse}
+th,td{overflow-wrap:anywhere}
+a{transition:color .18s ease}
+nav,.nav,.admin-nav,.menu-grid,.dashboard-grid{min-width:0}
+nav a,.nav a,.admin-nav a{overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--md-line);margin:18px 0}
+@media(max-width:640px){
+  body{font-size:15px}
+  main{width:100%;max-width:100%}
+  .card,.panel,.section-card,.dashboard-card,.menu-card,.service-card,.room-card,.stat-card,.box-card{
+    border-radius:14px
+  }
+  button,.btn,input[type="submit"],input[type="button"]{min-height:42px}
+  table{font-size:13px}
+  th,td{padding:8px 7px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
