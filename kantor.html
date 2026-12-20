@@ -214,7 +214,7 @@ img,svg,video{max-width:100%}
 </section>
 <section id="loginCard" class="card hidden">
 <h2>Masuk Petugas</h2><p class="muted" id="loginScope">Gunakan akun petugas yang telah didaftarkan oleh administrator. Pendaftaran akun tidak dibuka untuk umum.</p>
-<form id="loginForm"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" onclick="document.getElementById('loginMsg').textContent='Tombol masuk ditekan. Menyiapkan pemeriksaan akun...';" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
+<form id="loginForm" onsubmit="event.preventDefault();"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" onclick="document.getElementById('loginMsg').textContent='Tombol masuk ditekan. Menyiapkan pemeriksaan akun...';" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
 <button id="changeDistrictRole" type="button" class="secondary" style="margin-top:10px;width:100%;display:none">← Ganti Pilihan Jabatan</button>
 </section>
 <section id="app" class="hidden">
@@ -439,6 +439,7 @@ $('loginForm').addEventListener('submit',async e=>{
   btn.removeAttribute('aria-busy');
  }
 });
+window.__menuiLoginHandlerReady=true;
 $('logout').addEventListener('click',async()=>{try{await presenceRequest('offline')}catch(_){}await trackSecurity('logout');await db.auth.signOut();location.reload()});
 async function loadApp(u){
  user=u;
@@ -1029,5 +1030,18 @@ async function refreshAll(){
  }catch(e){message('appMsg','Gagal memuat data: '+e.message,true)}
 }
 start().catch(e=>{console.error('Gagal memulai portal:',e);const box=document.getElementById('loginMsg');if(box){const detail=e&&e.message?e.message:String(e||'Kesalahan tidak diketahui');message('loginMsg','Portal gagal memulai: '+detail+'. Periksa koneksi, lalu muat ulang halaman.',true);}});
+</script>
+<script>
+/* Pengaman agar form tidak menghapus isian saat skrip login utama gagal berjalan. */
+(function(){
+ const form=document.getElementById('loginForm');
+ if(!form||window.__menuiLoginHandlerReady)return;
+ form.addEventListener('submit',function(event){
+  event.preventDefault();
+  const box=document.getElementById('loginMsg');
+  if(box)box.innerHTML='<div class="msg err">Fitur login belum siap dimuat. Ada kendala pada pustaka login atau skrip portal. Muat ulang halaman; jika tetap sama, hubungi administrator untuk pemeriksaan teknis.</div>';
+  console.error('Menui Digital: handler login utama tidak berhasil dipasang.');
+ });
+})();
 </script>
 </body></html>
