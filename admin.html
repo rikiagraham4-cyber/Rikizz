@@ -313,7 +313,7 @@ async function manageStaffAccount(action,userId,button){
 function updateStaffAssignmentFields(){
  const role=el('staffRole').value;
  el('staffAgencyWrap').classList.toggle('hidden',!['petugas_dinas','kepala_dinas_perhubungan'].includes(role));
- if(role==='kepala_dinas_perhubungan'){el('staffAgency').value='Dinas Perhubungan';el('staffAgency').disabled=true;}else{el('staffAgency').disabled=false;}\n if(role==='kepala_dinas_perhubungan'){el('staffAgency').value='Dinas Perhubungan';el('staffAgency').disabled=true;}else{el('staffAgency').disabled=false;}
+ if(role==='kepala_dinas_perhubungan'){el('staffAgency').value='Dinas Perhubungan';el('staffAgency').disabled=true;}else{el('staffAgency').disabled=false;}
  el('staffVillageWrap').classList.toggle('hidden',!['kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun'].includes(role));
  el('staffDusunWrap').classList.toggle('hidden',role!=='kepala_dusun');
 }
