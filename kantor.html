@@ -122,6 +122,27 @@ button,a,input,select,textarea{touch-action:manipulation}
 .leadership-note{padding:12px;border-radius:12px;background:#edf6f7;color:#315b6b;font-size:13px;margin-top:13px}
 @media(min-width:700px){.leadership-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+
+<style id="menui-responsive-navigation">
+/* Menu ruang kerja mengikuti ukuran layar */
+@media(max-width:640px){
+ .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .nav button{width:100%;min-width:0;min-height:48px;margin:0;padding:10px 8px;font-size:12px;line-height:1.3}
+ .agency-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .leadership-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:900px){
+ .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ .nav button{width:100%;min-height:52px;text-align:center}
+ .agency-room-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+ .leadership-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+}
+@media(max-width:360px){
+ .nav{grid-template-columns:1fr}
+ .agency-room-grid,.leadership-shortcuts{grid-template-columns:1fr}
+}
+</style>
+
 </head>
 <body>
 <header><div class="wrap"><a href="./" style="color:white;text-decoration:none;font-size:13px">← Portal Masyarakat</a><div class="pill" style="background:#ffffff22;color:white;margin-top:18px">PORTAL RESMI INTERNAL • AKSES TERBATAS</div><h1>Menui Kepulauan<br>Portal Pemerintahan</h1><p>Layanan administrasi desa dan kecamatan dalam satu platform.</p></div></header>
