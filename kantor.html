@@ -132,6 +132,30 @@ function renderAgencyWorkspace(){
  room.innerHTML='<span class="pill">RUANG INSTANSI KHUSUS</span><h2 style="margin-top:10px">'+esc(agency)+'</h2><p class="muted">Catatan kerja internal untuk '+esc(agency)+' dengan cakupan layanan Kecamatan Menui Kepulauan dan 14 desa. Akses data dibatasi berdasarkan penugasan akun.</p><div class="grid" id="agencyModules"></div><form id="agencyRecordForm" class="card"><h3 id="agencyFormHeading">Tambah Data / Informasi</h3><input id="agencyRecordId" type="hidden"><label>Jenis data</label><select id="agencyType">'+options.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+'</option>').join('')+'</select><label>Judul</label><input id="agencyTitle" required maxlength="180" placeholder="Masukkan judul"><label>Lokasi / wilayah</label><input id="agencyLocation" maxlength="180" placeholder="Lokasi jika ada"><label>Tanggal kegiatan / berlaku</label><input id="agencyDate" type="date"><label>Status</label><select id="agencyStatus"><option>Aktif</option><option>Draft</option><option>Diproses</option><option>Selesai</option><option>Arsip</option></select><label>Keterangan</label><textarea id="agencyDetails" placeholder="Keterangan atau rincian informasi"></textarea><button type="submit" id="agencySave">Simpan ke Ruang Instansi</button></form><h3>Data Instansi</h3><div id="agencyRecordList" class="grid"></div><p class="agency-room-note">Catatan: menu ini merupakan ruang pencatatan internal. Pemesanan tiket, pembayaran, dan integrasi resmi ke sistem dinas/operator belum aktif sampai ada kerja sama serta kanal resmi.</p>';
  $('app').appendChild(room);
  $('agencyModules').innerHTML=options.map(o=>'<div class="stat"><b style="font-size:15px">'+esc(o[1])+'</b><span>Menu kerja instansi</span></div>').join('');
+
+if(agency==='Dinas Perhubungan'){
+ const farePanel=document.createElement('section');farePanel.className='card';farePanel.id='transportFareManager';
+ farePanel.innerHTML='<h3>Pengaturan Tarif Tiket</h3><p class="muted">Ubah tarif dewasa dan anak-anak untuk empat rute. Perubahan berlaku untuk pesanan baru.</p><form id="transportFareForm"><label>Rute</label><select id="transportFareRoute"><option value="menui_bungku">Menui → Bungku / Morowali</option><option value="bungku_menui">Bungku / Morowali → Menui</option><option value="menui_kendari">Menui → Kendari</option><option value="kendari_menui">Kendari → Menui</option></select><label>Tarif dewasa (Rp)</label><input id="transportAdultFare" type="number" min="0" step="1000" required><label>Tarif anak-anak (Rp)</label><input id="transportChildFare" type="number" min="0" step="1000" required><button type="submit" id="transportFareSave">Simpan Tarif</button></form><div id="transportFareList" class="grid" style="margin-top:12px"></div><p class="muted" id="transportFareMsg" aria-live="polite"></p>';
+ room.appendChild(farePanel);
+ const fareRoutes={menui_bungku:'Menui → Bungku / Morowali',bungku_menui:'Bungku / Morowali → Menui',menui_kendari:'Menui → Kendari',kendari_menui:'Kendari → Menui'};
+ const fareMsg=t=>{document.getElementById('transportFareMsg').textContent=t};
+ const loadFares=async()=>{
+  const {data,error}=await db.from('menui_ticket_fares').select('route_code,adult_fare,child_fare').order('route_code');
+  if(error){fareMsg('Gagal memuat tarif: '+error.message);return}
+  document.getElementById('transportFareList').innerHTML=(data||[]).map(x=>'<div class="stat"><b>'+fareRoutes[x.route_code]+'</b><span>Dewasa Rp'+Number(x.adult_fare).toLocaleString('id-ID')+' • Anak-anak Rp'+Number(x.child_fare).toLocaleString('id-ID')+'</span><button type="button" data-fare-code="'+x.route_code+'" data-adult="'+x.adult_fare+'" data-child="'+x.child_fare+'">Pilih / Ubah</button></div>').join('');
+ };
+ document.getElementById('transportFareForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=document.getElementById('transportFareSave');btn.disabled=true;
+  try{const code=document.getElementById('transportFareRoute').value;const {error}=await db.from('menui_ticket_fares').update({adult_fare:Number(document.getElementById('transportAdultFare').value),child_fare:Number(document.getElementById('transportChildFare').value),updated_at:new Date().toISOString(),updated_by:user.id}).eq('route_code',code);if(error)throw error;fareMsg('Tarif berhasil diperbarui untuk pesanan berikutnya.');await loadFares();}
+  catch(err){fareMsg('Gagal menyimpan tarif: '+err.message)}finally{btn.disabled=false}
+ });
+ document.getElementById('transportFareList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fare-code]');if(!b)return;
+  document.getElementById('transportFareRoute').value=b.dataset.fareCode;document.getElementById('transportAdultFare').value=b.dataset.adult;document.getElementById('transportChildFare').value=b.dataset.child;fareMsg('Ubah nominal di atas lalu tekan Simpan Tarif.');
+ });
+ loadFares();
+}
+
  $('agencyRecordForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=$('agencySave');btn.disabled=true;btn.textContent='Menyimpan...';
   try{
