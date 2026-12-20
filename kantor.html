@@ -204,16 +204,16 @@ img,svg,video{max-width:100%}
 <form id="loginForm"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" onclick="document.getElementById('loginMsg').textContent='Tombol masuk ditekan. Menyiapkan pemeriksaan akun...';" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
 </section>
 <section id="districtRooms" class="card district-rooms">
- <h2>Ruang Kerja Kecamatan Menui</h2>
- <p class="district-room-intro">Pilih kamar kerja sesuai jabatan. Setiap kamar memiliki akses dan tugas masing-masing.</p>
+ <h2>Daftar Akun & Ruang Kerja Kecamatan Menui</h2>
+ <p class="district-room-intro">Pilih jabatan petugas yang terdaftar untuk masuk ke ruang kerjanya. Daftar ini menampilkan jabatan, bukan username atau kata sandi pribadi.</p>
  <div class="district-room-grid">
-  <button type="button" class="district-room" data-room-role="camat"><span class="room-icon">🏛️</span><strong>Ruang Camat</strong><small>Pimpinan dan pengawasan kecamatan</small></button>
-  <button type="button" class="district-room" data-room-role="sekretaris_kecamatan"><span class="room-icon">📋</span><strong>Ruang Sekretaris Kecamatan</strong><small>Administrasi, surat, agenda, dan koordinasi</small></button>
-  <button type="button" class="district-room" data-room-role="kepala_seksi_kecamatan"><span class="room-icon">🗂️</span><strong>Ruang Kepala Seksi</strong><small>Koordinasi bidang dan tindak lanjut pekerjaan</small></button>
-  <button type="button" class="district-room" data-room-role="operator_kecamatan"><span class="room-icon">💻</span><strong>Ruang Operator Kecamatan</strong><small>Input data dan administrasi sesuai penugasan</small></button>
-  <button type="button" class="district-room" data-room-role="staf_kecamatan"><span class="room-icon">📝</span><strong>Ruang Staf Kecamatan</strong><small>Pelayanan, agenda, dan pekerjaan harian</small></button>
+  <button type="button" class="district-room" data-room-role="camat"><span class="room-icon">🏛️</span><strong>Ruang Camat</strong><small>Akun: Camat · Pilih untuk masuk</small></button>
+  <button type="button" class="district-room" data-room-role="sekretaris_kecamatan"><span class="room-icon">📋</span><strong>Ruang Sekretaris Kecamatan</strong><small>Akun: Sekretaris Kecamatan · Pilih untuk masuk</small></button>
+  <button type="button" class="district-room" data-room-role="kepala_seksi_kecamatan"><span class="room-icon">🗂️</span><strong>Ruang Kepala Seksi</strong><small>Akun: Kepala Seksi · Pilih untuk masuk</small></button>
+  <button type="button" class="district-room" data-room-role="operator_kecamatan"><span class="room-icon">💻</span><strong>Ruang Operator Kecamatan</strong><small>Akun: Operator Kecamatan · Pilih untuk masuk</small></button>
+  <button type="button" class="district-room" data-room-role="staf_kecamatan"><span class="room-icon">📝</span><strong>Ruang Staf Kecamatan</strong><small>Akun: Staf Kecamatan · Pilih untuk masuk</small></button>
  </div>
- <div id="districtRoomHint" class="district-room-hint">Pilih salah satu kamar, kemudian masuk menggunakan akun petugas yang telah disetujui.</div>
+ <div id="districtRoomHint" class="district-room-hint">Pilih salah satu jabatan di atas. Nama jabatan akan dipilih untuk login; gunakan username dan kata sandi akun resmi yang sudah diaktifkan Admin.</div>
 </section>
 <section id="app" class="hidden">
 <div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div><div class="muted" id="roleGuidance"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
