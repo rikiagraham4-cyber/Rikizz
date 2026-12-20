@@ -185,7 +185,8 @@ function renderAgencyWorkspace(){
  agencyModules.innerHTML=agencyMenuItems.map((m,i)=>'<button type="button" class="agency-room-button'+(i===0?' active':'')+'" data-agency-room="'+m[0]+'"><strong>'+esc(m[1])+'</strong><small>'+esc(m[2])+'</small></button>').join('');
  const openAgencyRoom=key=>{
   document.querySelectorAll('[data-agency-room]').forEach(b=>b.classList.toggle('active',b.dataset.agencyRoom===key));
-  document.querySelectorAll('.agency-panel').forEach(p=>p.classList.toggle('agency-panel-active',p.dataset.panel===key));
+  const panelKey=['schedule','operators','complaints','data'].includes(key)?'data':key;
+  document.querySelectorAll('.agency-panel').forEach(p=>p.classList.toggle('agency-panel-active',p.dataset.panel===panelKey));
   if(key==='schedule')$('agencyType').value='jadwal_transportasi';
   if(key==='operators')$('agencyType').value='operator_transportasi';
   if(key==='complaints')$('agencyType').value='pengaduan_instansi';
