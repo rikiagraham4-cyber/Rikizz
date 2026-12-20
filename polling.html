@@ -402,7 +402,26 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
  <article class="tr-item"><h3>🏢 Dinas Perhubungan</h3><p>Kanal koordinasi diarahkan kepada Dinas Perhubungan Kabupaten Morowali. Informasi kontak resmi akan ditambahkan setelah diverifikasi.</p><span class="tr-status">Belum terhubung langsung</span></article>
  <article class="tr-item"><h3>📢 Pengaduan Transportasi</h3><p>Ruang untuk menyampaikan keluhan layanan, keselamatan, jadwal, dan fasilitas transportasi akan dibuka setelah alur tindak lanjut disepakati.</p><span class="tr-status">Dalam persiapan</span></article>
 </div>
-<div class="tr-note"><strong>Perhatian:</strong> Saat ini portal belum terhubung ke sistem Dinas Perhubungan atau sistem penjualan tiket operator. Jangan melakukan pembayaran melalui pihak yang mengatasnamakan portal ini. Pastikan jadwal, tarif, dan keberangkatan dikonfirmasi langsung kepada operator resmi.</div>
+
+<div class="tr-item" style="grid-column:1/-1" id="onlineTicketBooking">
+ <h3>🎫 Formulir Pemesanan Tiket Online</h3>
+ <p>Isi data penumpang untuk membuat permintaan pemesanan. Pemesanan belum menjadi tiket sah sampai pembayaran diperiksa dan dikonfirmasi petugas/operator.</p>
+ <form id="menuiBookingForm" class="tr-grid">
+  <div><label for="bookingRoute">Rute perjalanan</label><select id="bookingRoute" required>
+   <option value="kendari_menui">Kendari → Menui</option><option value="menui_kendari">Menui → Kendari</option>
+   <option value="bungku_menui">Bungku / Morowali → Menui</option><option value="menui_bungku">Menui → Bungku / Morowali</option>
+  </select></div>
+  <div><label for="bookingDate">Tanggal keberangkatan</label><input id="bookingDate" type="date" required></div>
+  <div><label for="bookingName">Nama penumpang utama</label><input id="bookingName" maxlength="100" required placeholder="Nama sesuai identitas"></div>
+  <div><label for="bookingPhone">Nomor WhatsApp / telepon</label><input id="bookingPhone" type="tel" maxlength="18" required placeholder="Contoh: 08xxxxxxxxxx"></div>
+  <div><label for="bookingAdults">Jumlah dewasa</label><input id="bookingAdults" type="number" min="0" max="8" value="1" required></div>
+  <div><label for="bookingChildren">Jumlah anak-anak</label><input id="bookingChildren" type="number" min="0" max="8" value="0" required></div>
+  <div style="position:absolute;left:-10000px" aria-hidden="true"><label>Website</label><input id="bookingWebsite" tabindex="-1" autocomplete="off"></div>
+  <div style="grid-column:1/-1"><button type="submit" id="bookingSubmit">Buat Pemesanan</button></div>
+ </form>
+ <div id="bookingResult" class="tr-note" hidden aria-live="polite"></div>
+ <p class="muted">Pembayaran saat ini dilakukan secara manual setelah instruksi operator diberikan. Jangan transfer ke rekening pribadi yang tidak diverifikasi. Jadwal dan ketersediaan kursi masih perlu dikonfirmasi operator.</p>
+</div>\n<div class="tr-note"><strong>Perhatian:</strong> Saat ini portal belum terhubung ke sistem Dinas Perhubungan atau sistem penjualan tiket operator. Jangan melakukan pembayaran melalui pihak yang mengatasnamakan portal ini. Pastikan jadwal, tarif, dan keberangkatan dikonfirmasi langsung kepada operator resmi.</div>
 <p class="muted">Tahap integrasi berikutnya memerlukan kontak penghubung dinas, data rute dan operator, serta persetujuan penggunaan layanan pemesanan tiket.</p>
 </section>
 <section class="card" id="statistik-menui"><h2>Data Statistik Menui</h2><p class="muted">Ringkasan statistik penduduk, pendidikan, pekerjaan, fasilitas umum, dan perkembangan wilayah.</p><div class="notice">Data statistik terverifikasi belum tersedia di halaman ini. Angka tidak akan ditampilkan sebelum sumber, periode, dan cakupan datanya jelas.</div></section>
@@ -767,5 +786,35 @@ setInterval(load,30000);
  document.body.dataset.view=view;
  document.querySelector('header').dataset.pageTitle=titles[view];
  document.title=titles[view]+' | Suara Menui Kepulauan';
+})();
+</script>
+<script id="menui-ticket-booking">
+(()=>{
+ const form=document.getElementById('menuiBookingForm');if(!form)return;
+ const dateInput=document.getElementById('bookingDate');
+ dateInput.min=new Date().toISOString().slice(0,10);
+ const result=document.getElementById('bookingResult'),button=document.getElementById('bookingSubmit');
+ const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();result.hidden=true;button.disabled=true;button.textContent='Mengirim pemesanan…';
+  try{
+   const payload={
+    route_code:document.getElementById('bookingRoute').value,
+    departure_date:dateInput.value,
+    passenger_name:document.getElementById('bookingName').value.trim(),
+    passenger_phone:document.getElementById('bookingPhone').value.trim(),
+    adult_count:Number(document.getElementById('bookingAdults').value),
+    child_count:Number(document.getElementById('bookingChildren').value),
+    website:document.getElementById('bookingWebsite').value
+   };
+   const {data,error}=await db.functions.invoke('menui-create-ticket-booking',{body:payload});
+   if(error)throw error;
+   if(!data?.success)throw new Error(data?.error||'Pemesanan belum berhasil.');
+   result.hidden=false;
+   result.innerHTML='<strong>Permintaan pemesanan berhasil dicatat.</strong><p>Kode pemesanan: <b>'+data.booking_code+'</b></p><p>'+data.origin+' → '+data.destination+' • '+data.departure_date+'</p><p>Penumpang: '+data.adult_count+' dewasa, '+data.child_count+' anak-anak</p><p>Total sementara: <b>'+rp(data.total_amount)+'</b></p><p>Status: <b>Menunggu pembayaran</b></p><p>'+data.message+'</p><p>Simpan kode pemesanan ini. Tiket PDF dan QR belum diterbitkan sampai pembayaran dikonfirmasi.</p>';
+   form.reset();dateInput.min=new Date().toISOString().slice(0,10);document.getElementById('bookingAdults').value=1;document.getElementById('bookingChildren').value=0;
+  }catch(err){result.hidden=false;result.textContent='Pemesanan gagal: '+(err.message||'Terjadi kesalahan. Silakan coba kembali.');}
+  finally{button.disabled=false;button.textContent='Buat Pemesanan';}
+ });
 })();
 </script></body></html>
