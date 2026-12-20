@@ -32,7 +32,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
 <div class="card"><div class="grid" id="stats"></div></div>
 <div class="card"><div class="nav" id="nav">
-<button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button>
+<button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="reports">Laporan Bulanan</button>
 </div>
 <div id="residents" class="module"><h2>Data Penduduk</h2><div id="residentFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Desa</th><th>Dusun</th><th>Status</th></tr></thead><tbody id="residentRows"></tbody></table></div></div>
 <div id="households" class="module"><h2>Data Kartu Keluarga</h2><div id="householdFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kepala Keluarga</th><th>Desa</th><th>Dusun</th><th>Alamat</th></tr></thead><tbody id="householdRows"></tbody></table></div></div>
@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div id="correspondence" class="module"><h2>Surat Masuk dan Keluar</h2><div id="correspondenceFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Arah</th><th>Nomor</th><th>Perihal</th><th>Tanggal</th></tr></thead><tbody id="correspondenceRows"></tbody></table></div></div>
 <div id="activities" class="module"><h2>Program dan Kegiatan</h2><div id="activityFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Desa</th><th>Tanggal</th><th>Progres</th></tr></thead><tbody id="activityRows"></tbody></table></div></div>
 <div id="finance" class="module"><h2>Keuangan Desa</h2><p class="muted">Hanya Bendahara Desa, Kepala Desa, Camat, dan administrator yang diberi kewenangan dapat membuka bagian ini.</p><div id="financeFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Uraian</th><th>Jumlah</th></tr></thead><tbody id="financeRows"></tbody></table></div></div>
-<div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Akun petugas dibuat lebih dahulu di Supabase Auth, kemudian ditautkan ke jabatan dan desa di sini.</p><div id="staffFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Wilayah</th><th>Status</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
+<div id="reports" class="module"><h2>Laporan Bulanan dan Rekap Kecamatan</h2><p class="muted">Ringkasan dihitung dari data yang dapat diakses oleh akun dan wilayah petugas.</p><div class="row"><div><label>Pilih bulan</label><input id="reportMonth" type="month"></div><div style="align-self:end"><button type="button" id="loadReport">Tampilkan Laporan</button></div></div><div id="reportStats" class="grid" style="margin:14px 0"></div><h3>Rekap per Desa</h3><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Pengajuan Surat</th><th>Surat Selesai</th><th>Kegiatan</th><th>Pemasukan</th><th>Pengeluaran</th></tr></thead><tbody id="reportRows"></tbody></table></div><p class="muted">Nilai keuangan hanya ditampilkan kepada petugas yang memiliki hak akses keuangan.</p></div>\n<div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Akun petugas dibuat lebih dahulu di Supabase Auth, kemudian ditautkan ke jabatan dan desa di sini.</p><div id="staffFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Wilayah</th><th>Status</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
 <div id="appMsg" aria-live="polite"></div>
 </div></section>
 <div class="card"><h3>Perlindungan Data</h3><p class="muted">Data kependudukan, nomor identitas, data keluarga, dan keuangan tidak ditampilkan pada portal masyarakat. Akses dibatasi berdasarkan akun, jabatan, dan wilayah. Jangan membagikan kata sandi atau memasukkan data warga sebelum administrator memastikan akun dan kewenangan petugas.</p></div>
@@ -89,7 +89,7 @@ function buildNav(){
  correspondence:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
  activities:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'],
  finance:['admin_sistem','camat','kepala_desa','bendahara_desa'],
- staff:['admin_sistem','camat','sekretaris_kecamatan']
+ staff:['admin_sistem','camat','sekretaris_kecamatan'],\n reports:['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun']
  };
  b.classList.toggle('hidden',!allowed[tab].includes(profile.role));
  b.onclick=()=>showTab(tab);
@@ -115,7 +115,7 @@ function buildForms(){
  $('newLetter')?.addEventListener('submit',saveLetter);
  $('newCorrespondence')?.addEventListener('submit',saveCorrespondence);
  $('newActivity')?.addEventListener('submit',saveActivity);
- $('newFinance')?.addEventListener('submit',saveFinance);
+ $('newFinance')?.addEventListener('submit',saveFinance);\n $('reportMonth').value=new Date().toISOString().slice(0,7);\n $('loadReport').onclick=loadMonthlyReport;
 }
 function villageForInsert(field){return currentVillage||$(field)?.value||null}
 async function insertRow(table,row){const {error}=await db.from(table).insert(row);if(error)throw error}
@@ -143,6 +143,35 @@ function printOfficeLetter(x){
  w.document.close();
  setTimeout(()=>w.print(),900);
  db.from('office_letters').update({printed_at:new Date().toISOString()}).eq('id',x.id);
+}
+async function loadMonthlyReport(){
+ try{
+  const month=$('reportMonth').value||new Date().toISOString().slice(0,7);
+  const [year,mm]=month.split('-').map(Number);
+  const from=new Date(year,mm-1,1).toISOString();
+  const to=new Date(year,mm,1).toISOString();
+  let lq=db.from('office_letters').select('id,status,village_id').gte('created_at',from).lt('created_at',to);
+  let aq=db.from('office_activities').select('id,village_id').gte('activity_date',from.slice(0,10)).lt('activity_date',to.slice(0,10));
+  if(currentVillage){lq=lq.eq('village_id',currentVillage);aq=aq.eq('village_id',currentVillage)}
+  const [lr,ar]=await Promise.all([lq,aq]);
+  if(lr.error)throw lr.error;if(ar.error)throw ar.error;
+  const financeAllowed=['admin_sistem','camat','kepala_desa','bendahara_desa'].includes(profile.role);
+  let fr={data:[]};
+  if(financeAllowed){
+   let fq=db.from('office_finance_entries').select('village_id,direction,amount').gte('entry_date',from.slice(0,10)).lt('entry_date',to.slice(0,10));
+   if(currentVillage)fq=fq.eq('village_id',currentVillage);
+   fr=await fq;if(fr.error)throw fr.error;
+  }
+  const rows={};
+  villages.filter(v=>!currentVillage||v.id===currentVillage).forEach(v=>rows[v.id]={name:v.name,letters:0,completed:0,activities:0,income:0,outcome:0});
+  (lr.data||[]).forEach(x=>{if(rows[x.village_id]){rows[x.village_id].letters++;if(x.status==='Selesai')rows[x.village_id].completed++}});
+  (ar.data||[]).forEach(x=>{if(rows[x.village_id])rows[x.village_id].activities++});
+  (fr.data||[]).forEach(x=>{if(rows[x.village_id]){if(x.direction==='Pemasukan')rows[x.village_id].income+=Number(x.amount||0);else rows[x.village_id].outcome+=Number(x.amount||0)}});
+  const list=Object.values(rows);
+  const total=list.reduce((a,x)=>({letters:a.letters+x.letters,completed:a.completed+x.completed,activities:a.activities+x.activities,income:a.income+x.income,outcome:a.outcome+x.outcome}),{letters:0,completed:0,activities:0,income:0,outcome:0});
+  $('reportStats').innerHTML=[['Pengajuan Surat',total.letters],['Surat Selesai',total.completed],['Kegiatan',total.activities],...(financeAllowed?[['Pemasukan','Rp '+total.income.toLocaleString('id-ID')],['Pengeluaran','Rp '+total.outcome.toLocaleString('id-ID')]]:[])].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+  $('reportRows').innerHTML=list.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.letters+'</td><td>'+x.completed+'</td><td>'+x.activities+'</td><td>'+(financeAllowed?'Rp '+x.income.toLocaleString('id-ID'):'—')+'</td><td>'+(financeAllowed?'Rp '+x.outcome.toLocaleString('id-ID'):'—')+'</td></tr>').join('')||'<tr><td colspan="6">Belum ada data pada bulan ini.</td></tr>';
+ }catch(e){message('appMsg','Gagal membuat laporan: '+e.message,true)}
 }
 async function advanceLetter(id,next){try{const {error}=await db.from('office_letters').update({status:next,reviewed_by:user.id,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;message('appMsg','Status surat diperbarui menjadi '+next+'.');await refreshAll()}catch(e){message('appMsg',e.message,true)}}
 async function refreshAll(){
