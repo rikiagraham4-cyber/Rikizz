@@ -364,7 +364,7 @@ function buildForms(){
  const correspondenceScope=districtRoles.includes(profile.role)
   ? '<label>Tujuan pencatatan</label><select id="cVillage"><option value="">Kantor Kecamatan</option>'+villageOptions()+'</select><p class="muted">Pilih desa jika surat berkaitan dengan desa. Pilih Kantor Kecamatan untuk surat internal kecamatan.</p>'
   : '<p class="muted">Wilayah pencatatan terkunci pada desa penugasan: <b>'+esc(villages.find(v=>v.id===currentVillage)?.name||'Desa')+'</b>.</p>';
- $('correspondenceFormWrap').innerHTML=[...districtRoles,...[]].includes(profile.role)||['kepala_desa','sekretaris_desa','operator_desa'].includes(profile.role)?'<form id="newCorrespondence" class="card">'+correspondenceScope+'<label>Arah surat</label><select id="cDirection"><option>Masuk</option><option>Keluar</option></select>'+formField('Nomor surat','cNumber','text',false)+formField('Perihal','cSubject')+formField('Pengirim / penerima','cParty','text',false)+'<button>Simpan Surat</button></form>':'<p class="muted">Menu pencatatan surat tidak termasuk kewenangan akun ini.</p>';
+ $('correspondenceFormWrap').innerHTML=(districtRoles.includes(profile.role)||['kepala_desa','sekretaris_desa','operator_desa'].includes(profile.role))?'<form id="newCorrespondence" class="card">'+correspondenceScope+'<label>Arah surat</label><select id="cDirection"><option>Masuk</option><option>Keluar</option></select>'+formField('Nomor surat','cNumber','text',false)+formField('Perihal','cSubject')+formField('Pengirim / penerima','cParty','text',false)+'<button>Simpan Surat</button></form>':'<p class="muted">Menu pencatatan surat tidak termasuk kewenangan akun ini.</p>';
  const activityScope=profile.role==='admin_sistem'?'<label>Desa pelaksana</label><select id="aVillage" required>'+villageOptions()+'</select>':'<p class="muted">Kegiatan akan dicatat untuk Desa '+esc(villages.find(v=>v.id===currentVillage)?.name||'penugasan')+'.</p>';
  $('activityFormWrap').innerHTML=villageWorkRoles.includes(profile.role)?'<form id="newActivity" class="card">'+activityScope+formField('Nama program/kegiatan','aTitle')+formField('Lokasi','aLocation','text',false)+formField('Tanggal','aDate','date',false)+'<label>Deskripsi</label><textarea id="aDesc"></textarea><button>Simpan Kegiatan Desa</button></form>':'<p class="muted">Kecamatan dan BPD menggunakan menu ini untuk pemantauan. Pencatatan kegiatan dilakukan oleh pemerintah desa.</p>';
  $('staffFormWrap').innerHTML=profile.role==='admin_sistem'?'<form id="newStaff" class="card"><h3>Buat Akun Petugas Baru</h3><p class="muted">Buat username dan password langsung di sini. Sistem akan membuat akun login dan mengunci akses berdasarkan penugasan.</p>'+formField('Username (3–30 karakter, tanpa spasi)','sUsername')+formField('Nama lengkap','sName')+formField('Password awal (minimal 8 karakter)','sPassword','password')+'<label>Jabatan / jenis petugas</label><select id="sRole"><option value="camat">Camat</option><option value="sekretaris_kecamatan">Sekretaris Kecamatan</option><option value="kepala_desa">Kepala Desa</option><option value="sekretaris_desa">Sekretaris Desa</option><option value="operator_desa">Operator Desa</option><option value="bendahara_desa">Bendahara Desa</option><option value="bpd">BPD</option><option value="kepala_dusun">Kepala Dusun</option><option value="petugas_dinas">Petugas Dinas</option><option value="admin_sistem">Administrator Sistem</option></select><label>Desa penugasan</label><select id="sVillage"><option value="">Pilih desa jika diperlukan</option>'+villageOptions()+'</select>'+formField('Dusun (khusus Kepala Dusun)','sDusun','text',false)+'<label>Nama Dinas / Instansi (khusus Petugas Dinas)</label><select id="sAgency"><option value="">Pilih instansi</option><option value="Dinas Perhubungan">Dinas Perhubungan</option><option value="Dinas Pendidikan">Dinas Pendidikan</option><option value="Dinas Kelautan dan Perikanan">Dinas Kelautan dan Perikanan</option><option value="Dinas Pariwisata">Dinas Pariwisata</option><option value="Instansi Lain">Instansi Lain</option></select>'+'<button id="createStaffButton" type="submit">Buat Akun dan Kunci Akses</button></form>':'<p class="muted">Pengaturan petugas hanya dapat dilakukan administrator sistem.</p>';
@@ -414,18 +414,29 @@ async function loadMonthlyReport(){
   const [year,mm]=month.split('-').map(Number);
   const from=new Date(year,mm-1,1).toISOString();
   const to=new Date(year,mm,1).toISOString();
-  let lq=db.from('office_letters').select('id,status,village_id').gte('created_at',from).lt('created_at',to);
-  let aq=db.from('office_activities').select('id,village_id').gte('activity_date',from.slice(0,10)).lt('activity_date',to.slice(0,10));
-  if(currentVillage){lq=lq.eq('village_id',currentVillage);aq=aq.eq('village_id',currentVillage)}
-  const [lr,ar]=await Promise.all([lq,aq]);
-  if(lr.error)throw lr.error;if(ar.error)throw ar.error;
+  const canReadLetters=['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'].includes(profile.role);
+  const canReadActivities=['admin_sistem','camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'].includes(profile.role);
   const financeAllowed=['admin_sistem','camat','kepala_desa','bendahara_desa'].includes(profile.role);
-  let fr={data:[]};
-  if(financeAllowed){
-   let fq=db.from('office_finance_entries').select('village_id,direction,amount').gte('entry_date',from.slice(0,10)).lt('entry_date',to.slice(0,10));
-   if(currentVillage)fq=fq.eq('village_id',currentVillage);
-   fr=await fq;if(fr.error)throw fr.error;
+  const jobs=[];
+  if(canReadLetters){
+   let q=db.from('office_letters').select('id,status,village_id').gte('created_at',from).lt('created_at',to);
+   if(currentVillage)q=q.eq('village_id',currentVillage);
+   jobs.push(q.then(x=>({kind:'letters',...x})));
   }
+  if(canReadActivities){
+   let q=db.from('office_activities').select('id,village_id').gte('activity_date',from.slice(0,10)).lt('activity_date',to.slice(0,10));
+   if(currentVillage)q=q.eq('village_id',currentVillage);
+   jobs.push(q.then(x=>({kind:'activities',...x})));
+  }
+  if(financeAllowed){
+   let q=db.from('office_finance_entries').select('village_id,direction,amount').gte('entry_date',from.slice(0,10)).lt('entry_date',to.slice(0,10));
+   if(currentVillage)q=q.eq('village_id',currentVillage);
+   jobs.push(q.then(x=>({kind:'finance',...x})));
+  }
+  const results=await Promise.all(jobs);
+  const resultFor=kind=>results.find(x=>x.kind===kind)||{data:[]};
+  for(const x of results)if(x.error)throw x.error;
+  const lr=resultFor('letters'),ar=resultFor('activities'),fr=resultFor('finance');
   const rows={};
   villages.filter(v=>!currentVillage||v.id===currentVillage).forEach(v=>rows[v.id]={name:v.name,letters:0,completed:0,activities:0,income:0,outcome:0});
   (lr.data||[]).forEach(x=>{if(rows[x.village_id]){rows[x.village_id].letters++;if(x.status==='Selesai')rows[x.village_id].completed++}});
@@ -433,8 +444,12 @@ async function loadMonthlyReport(){
   (fr.data||[]).forEach(x=>{if(rows[x.village_id]){if(x.direction==='Pemasukan')rows[x.village_id].income+=Number(x.amount||0);else rows[x.village_id].outcome+=Number(x.amount||0)}});
   const list=Object.values(rows);
   const total=list.reduce((a,x)=>({letters:a.letters+x.letters,completed:a.completed+x.completed,activities:a.activities+x.activities,income:a.income+x.income,outcome:a.outcome+x.outcome}),{letters:0,completed:0,activities:0,income:0,outcome:0});
-  $('reportStats').innerHTML=[['Pengajuan Surat',total.letters],['Surat Selesai',total.completed],['Kegiatan',total.activities],...(financeAllowed?[['Pemasukan','Rp '+total.income.toLocaleString('id-ID')],['Pengeluaran','Rp '+total.outcome.toLocaleString('id-ID')]]:[])].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
-  $('reportRows').innerHTML=list.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.letters+'</td><td>'+x.completed+'</td><td>'+x.activities+'</td><td>'+(financeAllowed?'Rp '+x.income.toLocaleString('id-ID'):'—')+'</td><td>'+(financeAllowed?'Rp '+x.outcome.toLocaleString('id-ID'):'—')+'</td></tr>').join('')||'<tr><td colspan="6">Belum ada data pada bulan ini.</td></tr>';
+  const stats=[];
+  if(canReadLetters)stats.push(['Pengajuan Surat',total.letters],['Surat Selesai',total.completed]);
+  if(canReadActivities)stats.push(['Kegiatan',total.activities]);
+  if(financeAllowed)stats.push(['Pemasukan','Rp '+total.income.toLocaleString('id-ID')],['Pengeluaran','Rp '+total.outcome.toLocaleString('id-ID')]);
+  $('reportStats').innerHTML=stats.map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')||'<p class="muted">Tidak ada jenis laporan yang diberikan untuk jabatan ini.</p>';
+  $('reportRows').innerHTML=list.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+(canReadLetters?x.letters:'—')+'</td><td>'+(canReadLetters?x.completed:'—')+'</td><td>'+(canReadActivities?x.activities:'—')+'</td><td>'+(financeAllowed?'Rp '+x.income.toLocaleString('id-ID'):'—')+'</td><td>'+(financeAllowed?'Rp '+x.outcome.toLocaleString('id-ID'):'—')+'</td></tr>').join('')||'<tr><td colspan="6">Belum ada data pada bulan ini.</td></tr>';
  }catch(e){message('appMsg','Gagal membuat laporan: '+e.message,true)}
 }
 async function advanceLetter(id,next){try{const {error}=await db.from('office_letters').update({status:next,reviewed_by:user.id,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;message('appMsg','Status surat diperbarui menjadi '+next+'.');await refreshAll()}catch(e){message('appMsg',e.message,true)}}
