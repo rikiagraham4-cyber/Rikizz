@@ -19,7 +19,30 @@ button.secondary{background:#fff0b8;color:#102b46;border:1px solid #e8c34f}
 <main>
 <section id="loginCard" class="card"><h2>Login Operator</h2><p class="muted">Khusus akun Petugas Dinas aktif dengan instansi Dinas Perhubungan. Akun Admin Kecamatan, instansi lain dan masyarakat ditolak.</p><form id="loginForm"><label>Username</label><input id="username" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button style="width:100%;margin-top:12px">Masuk Ruang Operator</button></form><div id="loginMsg" aria-live="polite"></div></section>
 <section id="workspace" class="hidden"><div class="card"><div class="row"><div><h2 id="welcome">Ruang Operator</h2><div class="muted">Akses operasional terbatas • Dinas Perhubungan</div></div><button id="logout" class="secondary">Keluar</button></div></div>
-<div class="card"><p class="muted" id="operatorMenuHint">Pilih satu menu kerja. Setiap menu dibuka sendiri agar data tidak bertumpuk.</p><button type="button" id="operatorRoomBack" class="room-back">← Kembali ke Menu Operator</button><div class="tabs"><button data-tab="orders">Pesanan Tiket</button><button data-tab="stats">Statistik</button><button data-tab="scan">Pindai QR</button><button data-tab="manifest">Manifest</button><button data-tab="archive">Arsip Scan</button><button data-tab="vessels">Data Kapal</button><button data-tab="sailings">Jadwal Kapal</button><button data-tab="schedulepdf">Publikasi Jadwal PDF</button><button data-tab="movements">Lalu Lintas Kapal</button><button data-tab="reports">Rekap Laporan</button><button data-tab="gps">Peta GPS Kapal</button><button data-tab="portoperator">Persetujuan Pelabuhan</button></div>
+<div class="card"><p class="muted" id="operatorMenuHint">Pilih satu menu kerja. Setiap menu dibuka sendiri agar data tidak bertumpuk.</p><button type="button" id="operatorRoomBack" class="room-back">← Kembali ke Menu Operator</button><div class="tabs"><button data-tab="orders">Pesanan Tiket</button><button data-tab="stats">Statistik</button><button data-tab="scan">Pindai QR</button><button data-tab="manifest">Manifest</button><button data-tab="archive">Arsip Scan</button><button data-tab="vessels">Data Kapal</button><button data-tab="sailings">Jadwal Kapal</button><button data-tab="schedulepdf">Publikasi Jadwal PDF</button><button data-tab="movements">Lalu Lintas Kapal</button><button data-tab="reports">Rekap Laporan</button><button data-tab="gps">Peta GPS Kapal</button><button data-tab="attendance">Absensi Karyawan GPS</button><button data-tab="portoperator">Persetujuan Pelabuhan</button></div>
+<section id="attendance" class="panel">
+<h2>Absensi Karyawan Dinas Perhubungan</h2>
+<p class="muted">Kelola data pegawai PNS, PPPK, dan Honorer. Absensi merekam waktu serta koordinat GPS perangkat saat tombol absen ditekan. Izinkan akses lokasi pada browser/HP.</p>
+<div class="card" style="box-shadow:none;background:#f8fbfc">
+<h3>Tambah Data Karyawan</h3>
+<form id="transportEmployeeForm">
+<div class="grid">
+<div><label>Nama lengkap</label><input id="attEmployeeName" required maxlength="150" placeholder="Nama sesuai identitas"></div>
+<div><label>ID Pegawai / NIP / NIPPPK / ID Honorer</label><input id="attEmployeeNumber" required maxlength="60" placeholder="Nomor identitas pegawai"></div>
+<div><label>Status kepegawaian</label><select id="attEmploymentType" required><option value="PNS">PNS</option><option value="PPPK">PPPK</option><option value="HONORER">Honorer</option></select></div>
+<div><label>Jabatan / bagian (opsional)</label><input id="attPosition" maxlength="120" placeholder="Contoh: Staf Administrasi"></div>
+</div><button style="margin-top:12px">Simpan Data Karyawan</button>
+</form><div id="attEmployeeMsg" aria-live="polite"></div>
+</div>
+<div class="card" style="box-shadow:none">
+<h3>Catat Absensi dengan GPS</h3>
+<label>Pilih karyawan</label><select id="attEmployeeSelect"><option value="">Memuat daftar karyawan...</option></select>
+<div class="row" style="margin-top:10px"><button id="attCheckIn">Absen Masuk + GPS</button><button id="attCheckOut" class="secondary">Absen Pulang + GPS</button><button id="attReload" class="secondary">Muat Ulang</button></div>
+<div id="attActionMsg" aria-live="polite"></div>
+<p class="muted">GPS hanya dapat diambil jika izin lokasi diberikan dan halaman dibuka melalui HTTPS. Akurasi mengikuti perangkat dan sinyal. Catatan ini menyimpan koordinat yang dilaporkan browser; bukan bukti anti-pemalsuan GPS.</p>
+</div>
+<div class="card"><div class="row"><div><h3>Rekap Absensi</h3><span class="muted">Daftar absensi karyawan dan koordinat lokasi.</span></div><div><label>Tanggal</label><input id="attWorkDate" type="date"></div></div><button id="attLoadRecords" class="secondary">Tampilkan Rekap</button><div id="attRecordsMsg" aria-live="polite"></div><div id="attRecords" class="tablewrap" style="margin-top:12px"></div></div>
+</section>
 <section id="portoperator" class="panel"><h2>Persetujuan Data Pelabuhan & Operator</h2><p class="muted">Periksa data yang dikirim masyarakat/pengelola. Hanya data berstatus Disetujui yang akan tampil di halaman pengunjung.</p><div class="row"><button id="reloadPortOperator" class="secondary">Muat Ulang Pengajuan</button></div><div id="portOperatorReviewMsg" aria-live="polite"></div><div id="portOperatorReviewList" class="grid" style="margin-top:12px"></div></section>
 <section id="stats" class="panel"><h2>Dashboard Statistik Perhubungan</h2><p class="muted">Ringkasan ini dihitung dari catatan lalu lintas kapal dan jadwal yang tersimpan di sistem. Tekan muat ulang untuk mengambil data terbaru.</p><div class="row"><button id="refreshStats">Muat Ulang Statistik</button><span id="statsUpdated" class="muted"></span></div><div id="statsMsg" aria-live="polite"></div><div id="statsKpis" class="grid" style="margin-top:12px"></div><div class="grid" style="margin-top:12px"><article class="stat"><h3>Aktivitas 6 Bulan Terakhir</h3><div id="statsMonthly"></div></article><article class="stat"><h3>Status Jadwal Kapal</h3><div id="statsSailings"></div></article></div><p class="muted" style="margin-top:10px">Catatan: statistik aktivitas mengikuti input petugas pada menu Lalu Lintas Kapal. Statistik jadwal mengikuti data pada menu Jadwal Kapal. Data ini bukan data otomatis dari sistem pelabuhan/operator kapal.</p></section>
 <section id="orders" class="panel active"><h2>Pesanan Tiket Masuk</h2><p class="muted">Pastikan pembayaran benar-benar diterima sebelum menyetujui tiket.</p><button id="reloadOrders" class="secondary">Muat Ulang</button><div id="orderMsg" aria-live="polite"></div><div id="orderList" class="grid" style="margin-top:12px"></div></section>
@@ -66,7 +89,7 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.
 db.auth.getSession().then(async({data})=>{if(data.session)try{await authorize(data.session.user)}catch(e){showMsg('loginMsg',e.message,true)}});
 $('logout').onclick=async()=>{stopCamera();await db.auth.signOut();location.reload()};
 $('operatorRoomBack').addEventListener('click',()=>{$('workspace').classList.remove('room-open');$('operatorMenuHint').classList.remove('hidden');document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));window.scrollTo({top:0,behavior:'smooth'});});
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{$('workspace').classList.add('room-open');$('operatorMenuHint').classList.add('hidden');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='stats')loadStats();if(b.dataset.tab==='manifest')loadManifest();if(b.dataset.tab==='archive')loadScanArchive();if(b.dataset.tab==='vessels'){loadVessels();loadSailings()}if(b.dataset.tab==='sailings'){loadVessels();loadSailings()}if(b.dataset.tab==='schedulepdf')loadPublicSchedules();if(b.dataset.tab==='movements')loadMovements();if(b.dataset.tab==='gps'){initGpsMap();loadGpsLocations()}if(b.dataset.tab==='portoperator')loadPortOperatorSubmissions();if(b.dataset.tab!=='scan')stopCamera()}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{$('workspace').classList.add('room-open');$('operatorMenuHint').classList.add('hidden');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='stats')loadStats();if(b.dataset.tab==='manifest')loadManifest();if(b.dataset.tab==='archive')loadScanArchive();if(b.dataset.tab==='vessels'){loadVessels();loadSailings()}if(b.dataset.tab==='sailings'){loadVessels();loadSailings()}if(b.dataset.tab==='schedulepdf')loadPublicSchedules();if(b.dataset.tab==='movements')loadMovements();if(b.dataset.tab==='gps'){initGpsMap();loadGpsLocations()}if(b.dataset.tab==='attendance'){loadTransportEmployees();loadAttendanceRecords()}if(b.dataset.tab==='portoperator')loadPortOperatorSubmissions();if(b.dataset.tab!=='scan')stopCamera()}));
 async function loadStats(){
  $('statsKpis').innerHTML='';$('statsMonthly').textContent='Memuat...';$('statsSailings').textContent='Memuat...';$('statsMsg').innerHTML='';
  const since=new Date();since.setMonth(since.getMonth()-5);since.setDate(1);since.setHours(0,0,0,0);
@@ -250,6 +273,71 @@ $('gpsRefresh').onclick=loadGpsLocations;
 $('printMovements').onclick=()=>{if(!window.menuiMovementRows?.length){showMsg('movementMsg','Belum ada data untuk dicetak.',true);return}const w=window.open('','_blank');if(!w){showMsg('movementMsg','Izinkan pop-up untuk mencetak laporan.',true);return}const labels={kapal_masuk:'Kapal Masuk',kapal_keluar:'Kapal Keluar',pengambilan_dt:'Pengambilan DT'};const rows=window.menuiMovementRows.map(x=>'<tr><td>'+new Date(x.activity_at).toLocaleString('id-ID')+'</td><td>'+labels[x.activity_type]+'</td><td>'+esc(x.vessel_name)+' ('+esc(x.vessel_code||'-')+')</td><td>'+(x.activity_type==='pengambilan_dt'?'DT: '+esc(x.dt_reference||'-'):'Asal: '+esc(x.origin||'-')+'; Tujuan: '+esc(x.destination||'-'))+'</td><td>'+esc(x.notes||x.dt_notes||'-')+'</td></tr>').join('');w.document.write('<!doctype html><html lang="id"><meta charset="utf-8"><title>Laporan Lalu Lintas Kapal</title><style>body{font:12px Arial;padding:20px}h2{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:7px;text-align:left}th{background:#eee}@media print{button{display:none}}</style><h2>LAPORAN LALU LINTAS KAPAL<br>DINAS PERHUBUNGAN MENUI KEPULAUAN</h2><p>Dicetak: '+new Date().toLocaleString('id-ID')+'</p><table><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Kapal</th><th>Rute / DT</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table><script>window.onload=()=>window.print()<\/script></html>');w.document.close()};
 
 
+
+
+async function loadTransportEmployees(){
+ const sel=$('attEmployeeSelect');sel.innerHTML='<option value="">Memuat karyawan...</option>';
+ const {data,error}=await db.from('menui_transport_employees').select('id,employee_name,employee_number,employment_type,position_name,is_active').order('employee_name').limit(1000);
+ if(error){sel.innerHTML='<option value="">Gagal memuat data</option>';showMsg('attEmployeeMsg','Gagal memuat karyawan: '+error.message,true);return}
+ window.menuiTransportEmployees=data||[];
+ const active=window.menuiTransportEmployees.filter(x=>x.is_active);
+ sel.innerHTML='<option value="">Pilih karyawan</option>'+active.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.employee_name)+' — '+esc(x.employee_number)+' ('+esc(x.employment_type)+')</option>').join('');
+}
+$('transportEmployeeForm').addEventListener('submit',async e=>{
+ e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;
+ const row={employee_name:$('attEmployeeName').value.trim(),employee_number:$('attEmployeeNumber').value.trim(),employment_type:$('attEmploymentType').value,position_name:$('attPosition').value.trim()||null,created_by:operator.user_id};
+ const {error}=await db.from('menui_transport_employees').insert(row);b.disabled=false;
+ if(error){showMsg('attEmployeeMsg','Gagal menyimpan karyawan: '+error.message,true);return}
+ e.currentTarget.reset();showMsg('attEmployeeMsg','Data karyawan berhasil disimpan.');await loadTransportEmployees();
+});
+function getAttendancePosition(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation)return reject(new Error('Perangkat/browser tidak mendukung GPS.'));
+  navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy}),err=>reject(new Error(err.message||'Izin GPS tidak tersedia.')),{enableHighAccuracy:true,maximumAge:0,timeout:25000});
+ });
+}
+async function saveAttendance(kind){
+ const employeeId=$('attEmployeeSelect').value;
+ if(!employeeId){showMsg('attActionMsg','Pilih karyawan terlebih dahulu.',true);return}
+ const b=kind==='in'?$ ('attCheckIn'):$('attCheckOut');b.disabled=true;
+ showMsg('attActionMsg','Mengambil koordinat GPS perangkat...');
+ try{
+  const p=await getAttendancePosition();
+  const now=new Date().toISOString();
+  const workDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Makassar',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const {data:existing,error:findError}=await db.from('menui_transport_attendance').select('id,check_in_at,check_out_at').eq('employee_id',employeeId).eq('work_date',workDate).maybeSingle();
+  if(findError)throw findError;
+  let result;
+  if(kind==='in'){
+   if(existing?.check_in_at)throw new Error('Karyawan ini sudah melakukan absen masuk hari ini.');
+   const payload={employee_id:employeeId,work_date:workDate,check_in_at:now,check_in_lat:p.lat,check_in_lng:p.lng,check_in_accuracy_m:p.accuracy};
+   result=existing?await db.from('menui_transport_attendance').update(payload).eq('id',existing.id):await db.from('menui_transport_attendance').insert(payload);
+  }else{
+   if(!existing?.check_in_at)throw new Error('Belum ada catatan absen masuk hari ini.');
+   if(existing.check_out_at)throw new Error('Karyawan ini sudah melakukan absen pulang hari ini.');
+   result=await db.from('menui_transport_attendance').update({check_out_at:now,check_out_lat:p.lat,check_out_lng:p.lng,check_out_accuracy_m:p.accuracy}).eq('id',existing.id);
+  }
+  if(result.error)throw result.error;
+  showMsg('attActionMsg',(kind==='in'?'Absen masuk':'Absen pulang')+' berhasil disimpan. Koordinat: '+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+' (akurasi ±'+Math.round(p.accuracy)+' m).');
+  await loadAttendanceRecords();
+ }catch(err){showMsg('attActionMsg','Absensi gagal: '+err.message,true)}
+ finally{b.disabled=false}
+}
+$('attCheckIn').onclick=()=>saveAttendance('in');
+$('attCheckOut').onclick=()=>saveAttendance('out');
+$('attReload').onclick=async()=>{await loadTransportEmployees();await loadAttendanceRecords()};
+$('attLoadRecords').onclick=loadAttendanceRecords;
+async function loadAttendanceRecords(){
+ const date=$('attWorkDate').value||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Makassar'}).format(new Date());
+ $('attWorkDate').value=date;$('attRecords').textContent='Memuat rekap...';$('attRecordsMsg').innerHTML='';
+ const {data,error}=await db.from('menui_transport_attendance').select('id,work_date,check_in_at,check_in_lat,check_in_lng,check_in_accuracy_m,check_out_at,check_out_lat,check_out_lng,check_out_accuracy_m,employee:menui_transport_employees(employee_name,employee_number,employment_type,position_name)').eq('work_date',date).order('check_in_at',{ascending:false});
+ if(error){$('attRecords').textContent='Gagal memuat rekap: '+error.message;return}
+ const rows=data||[];
+ $('attRecords').innerHTML='<table><thead><tr><th>Karyawan</th><th>Masuk</th><th>Lokasi Masuk</th><th>Pulang</th><th>Lokasi Pulang</th></tr></thead><tbody>'+rows.map(x=>{
+  const e=x.employee||{};const coords=(lat,lng,acc)=>lat==null||lng==null?'-':Number(lat).toFixed(6)+', '+Number(lng).toFixed(6)+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+encodeURIComponent(lat+','+lng)+'">Lihat Peta</a><br><small>Akurasi ±'+Math.round(acc||0)+' m</small>';
+  return '<tr><td><b>'+esc(e.employee_name||'-')+'</b><br>'+esc(e.employee_number||'-')+'<br>'+esc(e.employment_type||'-')+'<br>'+esc(e.position_name||'')+'</td><td>'+(x.check_in_at?new Date(x.check_in_at).toLocaleTimeString('id-ID'):'-')+'</td><td>'+coords(x.check_in_lat,x.check_in_lng,x.check_in_accuracy_m)+'</td><td>'+(x.check_out_at?new Date(x.check_out_at).toLocaleTimeString('id-ID'):'Belum absen pulang')+'</td><td>'+coords(x.check_out_lat,x.check_out_lng,x.check_out_accuracy_m)+'</td></tr>'
+ }).join('')||'<tr><td colspan="5">Belum ada absensi pada tanggal ini.</td></tr>'+'</tbody></table>';
+}
 
 async function loadPortOperatorSubmissions(){
  const box=$('portOperatorReviewList');box.textContent='Memuat pengajuan...';$('portOperatorReviewMsg').innerHTML='';
