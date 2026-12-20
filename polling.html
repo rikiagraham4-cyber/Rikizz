@@ -423,7 +423,28 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
  </div>
  <p class="muted" style="font-size:12px;margin:11px 0 0">Nama petugas, nomor kontak operator, alamat loket, dan jam pelayanan belum ditampilkan karena perlu data resmi yang telah dikonfirmasi. Jangan menggunakan nomor atau informasi yang belum terverifikasi.</p>
 </article>
- <article class="tr-item" id="infoLayananPerhubungan">
+<div class="tr-item" style="grid-column:1/-1;margin-top:4px" id="portOperatorPublic">
+ <h3>📋 Data Pelabuhan & Operator yang Disetujui</h3>
+ <p>Informasi di bawah hanya ditampilkan setelah diperiksa dan disetujui petugas Dinas Perhubungan.</p>
+ <div id="approvedPortOperatorList" class="tr-grid" aria-live="polite"><p class="muted">Memuat informasi yang telah disetujui...</p></div>
+ <details style="margin-top:14px;border:1px solid #dce8ed;border-radius:13px;padding:13px;background:#f8fbfc">
+  <summary style="font-weight:800;cursor:pointer;color:#173f56">➕ Ajukan Data Pelabuhan / Operator</summary>
+  <p class="muted" style="margin:9px 0">Isi formulir untuk mengajukan informasi baru atau pembaruan. Data tidak langsung tampil sebelum disetujui operator.</p>
+  <form id="portOperatorSubmissionForm" style="display:grid;gap:9px">
+   <label>Nama pelabuhan<input id="poPortName" required maxlength="140" placeholder="Nama pelabuhan"></label>
+   <label>Lokasi / alamat pelabuhan<input id="poPortLocation" required maxlength="180" placeholder="Desa, kecamatan, patokan lokasi"></label>
+   <label>Nama operator / pengelola<input id="poOperatorName" required maxlength="140" placeholder="Nama operator atau pengelola"></label>
+   <label>Nama kapal yang dilayani (opsional)<input id="poVesselNames" maxlength="500" placeholder="Pisahkan dengan koma jika lebih dari satu"></label>
+   <label>Nomor kontak resmi (opsional)<input id="poContactPhone" maxlength="40" placeholder="Nomor telepon / WhatsApp"></label>
+   <label>Jam pelayanan (opsional)<input id="poServiceHours" maxlength="120" placeholder="Contoh: Senin–Sabtu, 08.00–16.00"></label>
+   <label>Keterangan layanan (opsional)<textarea id="poServiceDescription" maxlength="1200" rows="3" placeholder="Informasi pelayanan, rute, atau fasilitas"></textarea></label>
+   <label>Nama pengaju (opsional)<input id="poSubmitterName" maxlength="100" placeholder="Nama pengaju"></label>
+   <label>Kontak pengaju (opsional)<input id="poSubmitterContact" maxlength="40" placeholder="Kontak untuk konfirmasi operator"></label>
+   <button class="btn" type="submit" id="poSubmitButton">Kirim untuk Persetujuan</button><p id="poSubmitStatus" class="muted" role="status"></p>
+  </form>
+ </details>
+</div>
+<article class="tr-item" id="infoLayananPerhubungan">
  <h3>🏢 Informasi Layanan Perhubungan</h3>
  <p>Temukan informasi dasar pelayanan transportasi laut di wilayah Menui Kepulauan. Pilih bagian di bawah untuk melihat keterangan layanan.</p>
  <div class="service-info-list" style="display:grid;gap:10px;margin-top:14px">
@@ -903,4 +924,24 @@ setInterval(load,30000);
   finally{button.disabled=false;button.textContent='Buat Pemesanan';}
  });
 })();
-</script></body></html>
+</script>
+<script id="port-operator-public-workflow">
+const poDb=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+const poEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadApprovedPortOperators(){
+ const box=document.getElementById('approvedPortOperatorList');if(!box)return;
+ const {data,error}=await poDb.from('menui_port_operator_submissions').select('port_name,port_location,operator_name,vessel_names,contact_phone,service_hours,service_description').eq('status','disetujui').order('port_name').limit(100);
+ if(error){box.innerHTML='<p class="muted">Informasi belum dapat dimuat. Silakan coba lagi nanti.</p>';return;}
+ if(!data?.length){box.innerHTML='<p class="muted">Belum ada data pelabuhan/operator yang disetujui untuk ditampilkan.</p>';return;}
+ box.innerHTML=data.map(x=>'<article class="tr-item"><h4 style="margin:0 0 7px;color:#173f56">'+poEsc(x.port_name)+'</h4><p><b>Lokasi:</b> '+poEsc(x.port_location)+'</p><p><b>Operator:</b> '+poEsc(x.operator_name)+'</p>'+(x.vessel_names?'<p><b>Kapal:</b> '+poEsc(x.vessel_names)+'</p>':'')+(x.contact_phone?'<p><b>Kontak:</b> '+poEsc(x.contact_phone)+'</p>':'')+(x.service_hours?'<p><b>Jam layanan:</b> '+poEsc(x.service_hours)+'</p>':'')+(x.service_description?'<p>'+poEsc(x.service_description)+'</p>':'')+'</article>').join('');
+}
+document.getElementById('portOperatorSubmissionForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const b=document.getElementById('poSubmitButton'),status=document.getElementById('poSubmitStatus');b.disabled=true;status.textContent='Mengirim pengajuan...';
+ const val=id=>document.getElementById(id).value.trim();
+ const row={port_name:val('poPortName'),port_location:val('poPortLocation'),operator_name:val('poOperatorName'),vessel_names:val('poVesselNames')||null,contact_phone:val('poContactPhone')||null,service_hours:val('poServiceHours')||null,service_description:val('poServiceDescription')||null,submitter_name:val('poSubmitterName')||null,submitter_contact:val('poSubmitterContact')||null};
+ try{const {error}=await poDb.from('menui_port_operator_submissions').insert(row);if(error)throw error;e.target.reset();status.textContent='Pengajuan berhasil dikirim. Status: Menunggu Persetujuan. Informasi akan tampil setelah disetujui operator.';}
+ catch(err){status.textContent='Pengajuan belum terkirim: '+(err.message||'Terjadi kesalahan.');}finally{b.disabled=false;}
+});
+loadApprovedPortOperators();
+</script>
+</body></html>
