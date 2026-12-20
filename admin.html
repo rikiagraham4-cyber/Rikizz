@@ -104,7 +104,8 @@ async function load(){
  const {data,error}=await db.rpc('admin_get_menui_votes');
  if(error){el('message').textContent=error.message;el('login').classList.remove('hidden');el('data').classList.add('hidden');return}
  el('login').classList.add('hidden');el('data').classList.remove('hidden');
- allVotes=Array.isArray(data)?data:[];\n await loadCommunityModeration();
+ allVotes=Array.isArray(data)?data:[];
+ await loadCommunityModeration();
  const y=allVotes.filter(v=>v.pilihan==='SETUJU').length,n=allVotes.filter(v=>v.pilihan==='TIDAK SETUJU').length,z=allVotes.filter(v=>v.pilihan==='NETRAL').length;
  const pct=c=>allVotes.length?Math.round(c/allVotes.length*100):0;
  el('totalStat').textContent=allVotes.length;
@@ -147,7 +148,9 @@ function exportCsv(){
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='rincian-responden-polling-menui.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
 }
-el('communityRefresh')?.addEventListener('click',loadCommunityModeration);\nel('communityPosts')?.addEventListener('click',moderateCommunityItem);\nel('communityAspirations')?.addEventListener('click',moderateCommunityItem);
+el('communityRefresh')?.addEventListener('click',loadCommunityModeration);
+el('communityPosts')?.addEventListener('click',moderateCommunityItem);
+el('communityAspirations')?.addEventListener('click',moderateCommunityItem);
 el('communityAspirations')?.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-progress-save]');if(!b)return;
  const id=Number(b.dataset.progressSave),card=b.closest('article');
@@ -158,7 +161,8 @@ el('communityAspirations')?.addEventListener('click',async e=>{
  if(error){el('message').textContent='Perkembangan gagal disimpan: '+error.message;b.disabled=false;b.textContent='Simpan perkembangan';return;}
  logActivity('Perkembangan aspirasi','Aspirasi #'+id+' → '+progress);
  await loadCommunityModeration();
-});\nasync function moderateCommunityItem(e){const b=e.target.closest('button[data-community-table]');if(!b)return;b.disabled=true;const table=b.dataset.communityTable,id=Number(b.dataset.communityId),next=b.dataset.communityNext;const {error}=await db.from(table).update({status:next,reviewed_at:new Date().toISOString()}).eq('id',id);if(error){el('message').textContent='Moderasi gagal: '+error.message;b.disabled=false;return;}logActivity('Moderasi '+(table==='menui_posts'?'kabar':'aspirasi'), 'Kiriman #'+id+' → '+next);await loadCommunityModeration();}\nel('searchRespondent').addEventListener('input',renderRows);
+});
+async function moderateCommunityItem(e){const b=e.target.closest('button[data-community-table]');if(!b)return;b.disabled=true;const table=b.dataset.communityTable,id=Number(b.dataset.communityId),next=b.dataset.communityNext;const {error}=await db.from(table).update({status:next,reviewed_at:new Date().toISOString()}).eq('id',id);if(error){el('message').textContent='Moderasi gagal: '+error.message;b.disabled=false;return;}logActivity('Moderasi '+(table==='menui_posts'?'kabar':'aspirasi'), 'Kiriman #'+id+' → '+next);await loadCommunityModeration();}\nel('searchRespondent').addEventListener('input',renderRows);
 el('filterChoice').addEventListener('change',renderRows);
 el('exportCsv').addEventListener('click',exportCsv);
 el('rows').addEventListener('click',async e=>{
