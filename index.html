@@ -122,12 +122,25 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 .ai-panel.open{display:flex}.ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;background:linear-gradient(120deg,#073b55,#087eaa);color:white}.ai-head strong{display:block}.ai-head small{color:#d8eef5}.ai-close{width:34px;height:34px;padding:0;background:#ffffff20;color:white;font-size:20px}
 .ai-messages{flex:1;overflow:auto;padding:13px;background:#f4f8fa;display:flex;flex-direction:column;gap:10px}.ai-bubble{max-width:88%;padding:10px 12px;border-radius:14px;background:white;border:1px solid #e1eaf0;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.ai-bubble.user{align-self:flex-end;background:#e5f4f2;border-color:#cce9e3}.ai-bubble.bot{align-self:flex-start}.ai-compose{padding:11px;border-top:1px solid #e3edf1;background:white}.ai-compose form{display:flex;gap:8px;align-items:flex-end}.ai-compose textarea{flex:1;min-width:0;min-height:43px;max-height:100px;margin:0;padding:10px;border-radius:12px;resize:vertical;font:14px/1.4 system-ui}.ai-send{width:76px;padding:12px 8px;background:#0f766e;color:white}.ai-disclaimer{font-size:10px;color:#71838d;margin:7px 2px 0;line-height:1.4}
 @media(max-width:480px){.ai-launch{right:12px;bottom:12px}.ai-panel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(560px,calc(100dvh - 92px))}}
+
+.community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.community-link{display:block;padding:12px 9px;border:1px solid #d8e7ed;border-radius:13px;background:linear-gradient(135deg,#f1f8fc,#f0faf8);color:#075985;text-decoration:none;text-align:center;font-weight:800;font-size:13px}
+.community-form{border:1px solid #e1ebef;background:#f9fcfd;border-radius:15px;padding:14px;margin:13px 0}
+.community-form label{display:block;font-weight:700;font-size:13px;margin-top:9px}
+.community-form input,.community-form select,.community-form textarea{width:100%;padding:12px;border:1px solid #cfdee5;border-radius:10px;font:inherit;margin:5px 0 8px;background:#fff}
+.community-list-item{padding:13px 0;border-bottom:1px solid #e8eef1}
+.community-list-item:last-child{border:0}
+.community-list-item h3{margin:0 0 5px;font-size:16px;color:#12465d}
+.community-meta{font-size:11px;color:#71838d;margin-bottom:6px}
+.community-body{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.community-status{font-size:12px;color:#647987}
+@media(max-width:420px){.community-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header><div class="wrap"><nav style="display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px"><a href="./" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Pengunjung</a><a href="./admin.html" style="color:white;border:1px solid #ffffff80;padding:7px 12px;border-radius:9px;text-decoration:none">Admin</a></nav><div class="welcome-note" role="note"><strong>Terima kasih telah mengunjungi website kami.</strong><span>Website Suara Menui Kepulauan menjaga kerahasiaan data pribadi responden. Data pribadi tidak ditampilkan kepada publik dan hanya dapat diakses oleh admin yang berwenang. Hasil polling publik disajikan dalam bentuk rekapitulasi. Untuk statistik kunjungan, sistem mencatat halaman, jenis perangkat, dan perkiraan kota/provinsi dari layanan geolokasi pihak ketiga. Alamat IP mentah tidak disimpan oleh website; penyedia geolokasi dapat memproses IP untuk memperkirakan lokasi. Lokasi tidak selalu akurat.</span></div>
 <span class="tag">🌊 POLLING ASPIRASI MASYARAKAT</span><h1>Suara Menui<br>Kepulauan</h1><p>Ruang partisipasi terbuka untuk menyampaikan pendapat mengenai rencana survei seismik 3D di perairan Menui Kepulauan.</p><p style="font-size:12px;margin-top:18px;color:#d8f2f7">Terbuka • Sukarela • Tiga pilihan pendapat • Satu NIK satu suara</p></div></header>
 <main>
-<section class="visitor-menu" id="visitor-menu" aria-label="Menu pengunjung"><h2>Menu Pengunjung</h2><p>Tekan tombol untuk langsung menuju bagian yang ingin dibuka.</p><div class="visitor-menu-grid"><a href="#consent-section">🗳️ Isi Polling</a><a href="#hasil">📊 Hasil Polling</a><a href="#desa-section">🏘️ Partisipasi Desa</a><a href="#grafik-section">📈 Grafik & Laporan</a><a href="#alasan-section">💬 Alasan Masyarakat</a><a href="#bagikan">🔗 Bagikan & QR Code</a><a href="#panduan">ℹ️ Panduan & Informasi</a><a href="#unduh-aplikasi">📲 Unduh Aplikasi</a></div></section>
+<section class="visitor-menu" id="visitor-menu" aria-label="Menu pengunjung"><h2>Menu Pengunjung</h2><p>Tekan tombol untuk langsung menuju bagian yang ingin dibuka.</p><div class="visitor-menu-grid"><a href="#consent-section">🗳️ Isi Polling</a><a href="#hasil">📊 Hasil Polling</a><a href="#desa-section">🏘️ Partisipasi Desa</a><a href="#grafik-section">📈 Grafik & Laporan</a><a href="#alasan-section">💬 Alasan Masyarakat</a><a href="#bagikan">🔗 Bagikan & QR Code</a><a href="#panduan">ℹ️ Panduan & Informasi</a><a href="#unduh-aplikasi">📲 Unduh Aplikasi</a><a href="#kabar-menui">📰 Kabar Menui</a><a href="#aspirasi-menui">📣 Aspirasi</a><a href="#peta-menui">🗺️ Desa Menui</a></div></section>
 
 <section class="card" id="unduh-aplikasi">
 <h2>Unduh Aplikasi Suara Menui</h2>
@@ -152,7 +165,41 @@ html{scroll-behavior:smooth;scroll-padding-top:14px}.visitor-menu{background:#ff
 <button type="button" class="send" id="sharePoll">Bagikan polling</button>
 <p class="muted" id="shareStatus" role="status">Anda dapat membagikan tautan melalui WhatsApp, Facebook, atau aplikasi lain.</p><div class="qr-wrap" style="margin-top:18px"><div id="pollQr" class="qr-box" aria-label="QR Code tautan polling">QR Code dimuat...</div><div style="flex:1;min-width:190px"><b>Scan untuk membuka polling</b><p class="muted">Arahkan kamera HP ke QR Code ini untuk membuka halaman polling. Bagikan tautan secara netral kepada warga.</p><button type="button" class="refresh" id="downloadQr" style="margin-top:4px">Simpan QR Code</button></div></div>
 </section>
-<section class="card" id="consent-section">
+
+<section class="card" id="kabar-menui">
+<h2>📰 Kabar Menui</h2>
+<p class="muted">Informasi, pengumuman, kegiatan, budaya, wisata, dan potensi daerah. Kiriman masyarakat akan diperiksa admin sebelum tampil di halaman ini.</p>
+<div class="community-form">
+<h3 style="margin:0;color:#12465d">Kirim berita atau informasi</h3>
+<form id="postForm">
+<label for="postTitle">Judul informasi</label><input id="postTitle" maxlength="140" minlength="5" required placeholder="Contoh: Kegiatan gotong royong desa">
+<label for="postCategory">Kategori</label><select id="postCategory" required><option>Informasi</option><option>Pengumuman</option><option>Kegiatan</option><option>Budaya</option><option>Wisata</option><option>Potensi Daerah</option></select>
+<label for="postAuthor">Nama pengirim (boleh dikosongkan)</label><input id="postAuthor" maxlength="80" placeholder="Nama atau Warga Menui">
+<label for="postBody">Isi informasi</label><textarea id="postBody" minlength="20" maxlength="5000" required placeholder="Tuliskan informasi dengan jelas. Pastikan dapat dipertanggungjawabkan."></textarea>
+<button class="send" id="postSubmit" type="submit">Kirim untuk ditinjau admin</button><p id="postStatus" class="community-status" role="status"></p>
+</form></div>
+<div id="publicPosts" aria-live="polite"><p class="muted">Memuat kabar Menui...</p></div>
+</section>
+<section class="card" id="aspirasi-menui">
+<h2>📣 Aspirasi Masyarakat</h2>
+<p class="muted">Sampaikan usulan atau laporan untuk kemajuan Menui. Aspirasi akan ditinjau admin sebelum dipublikasikan. Jangan tuliskan NIK, nomor telepon, alamat rumah, atau data pribadi sensitif.</p>
+<div class="community-form">
+<form id="aspirationForm">
+<label for="aspCategory">Topik aspirasi</label><select id="aspCategory"><option>Pembangunan</option><option>Lingkungan</option><option>Pendidikan</option><option>Kesehatan</option><option>Perikanan</option><option>Pelayanan Publik</option><option>Umum</option></select>
+<label for="aspVillage">Desa</label><select id="aspVillage" required><option value="">Pilih desa</option><option>Buranga</option><option>Kofalagadi</option><option>Morompaitonga</option><option>Ngapaea</option><option>Padalaa</option><option>Padei Darat</option><option>Padei Laut</option><option>Samarengga</option><option>Tafagapi</option><option>Terebino</option><option>Torukuno</option><option>Ulunambo</option><option>Ulunipa</option><option>Wawongkolono</option></select>
+<label for="aspName">Nama (opsional)</label><input id="aspName" maxlength="80" placeholder="Nama Anda, jika ingin dicantumkan">
+<label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="aspAnonymous" type="checkbox" checked style="width:18px;margin:0"> Tampilkan sebagai Warga Menui (tanpa nama)</label>
+<label for="aspMessage">Isi aspirasi</label><textarea id="aspMessage" minlength="10" maxlength="3000" required placeholder="Jelaskan usulan atau laporan secara santun dan jelas..."></textarea>
+<button class="send" id="aspSubmit" type="submit">Kirim aspirasi</button><p id="aspStatus" class="community-status" role="status"></p>
+</form></div>
+<div id="publicAspirations" aria-live="polite"><p class="muted">Memuat aspirasi...</p></div>
+</section>
+<section class="card" id="peta-menui">
+<h2>🗺️ Direktori Desa Menui</h2>
+<p class="muted">Daftar 14 desa/kelurahan sebagai tahap awal direktori digital. Peta titik lokasi dan fasilitas akan dilengkapi setelah koordinat diverifikasi agar tidak menampilkan lokasi yang keliru.</p>
+<div class="coverage-grid"><div class="coverage-item"><b>Buranga</b><span>Desa</span></div><div class="coverage-item"><b>Kofalagadi</b><span>Desa</span></div><div class="coverage-item"><b>Morompaitonga</b><span>Desa</span></div><div class="coverage-item"><b>Ngapaea</b><span>Desa</span></div><div class="coverage-item"><b>Padalaa</b><span>Desa</span></div><div class="coverage-item"><b>Padei Darat</b><span>Desa</span></div><div class="coverage-item"><b>Padei Laut</b><span>Desa</span></div><div class="coverage-item"><b>Samarengga</b><span>Desa</span></div><div class="coverage-item"><b>Tafagapi</b><span>Desa</span></div><div class="coverage-item"><b>Terebino</b><span>Desa</span></div><div class="coverage-item"><b>Torukuno</b><span>Desa</span></div><div class="coverage-item"><b>Ulunambo</b><span>Kelurahan</span></div><div class="coverage-item"><b>Ulunipa</b><span>Desa</span></div><div class="coverage-item"><b>Wawongkolono</b><span>Desa</span></div></div>
+</section>
+\n<section class="card" id="consent-section">
 <h2>Persetujuan Pemilik NIK</h2>
 <p>Sebelum melanjutkan, pastikan Anda adalah pemilik NIK yang akan digunakan dan telah membaca penjelasan berikut.</p>
 <div class="notice">
@@ -300,7 +347,32 @@ async function startVisitorTracking(){
 }
 
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
+
+async function loadCommunityContent(){
+ const posts=$('publicPosts'),asp=$('publicAspirations');
+ if(!posts||!asp)return;
+ const [p,a]=await Promise.all([
+  db.from('menui_posts').select('id,title,category,body,submitter_name,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(20),
+  db.from('menui_aspirations').select('id,category,village,message,display_name,is_anonymous,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(20)
+ ]);
+ posts.innerHTML=p.error?'<p class="muted">Kabar belum dapat dimuat. Silakan coba lagi nanti.</p>':(p.data||[]).map(x=>'<article class="community-list-item"><h3>'+safe(x.title)+'</h3><div class="community-meta">'+safe(x.category)+' • '+safe(x.submitter_name||'Warga Menui')+' • '+new Date(x.created_at).toLocaleDateString('id-ID')+'</div><div class="community-body">'+safe(x.body)+'</div></article>').join('')||'<p class="muted">Belum ada kabar yang diterbitkan. Kiriman yang lolos peninjauan admin akan tampil di sini.</p>';
+ asp.innerHTML=a.error?'<p class="muted">Aspirasi belum dapat dimuat. Silakan coba lagi nanti.</p>':(a.data||[]).map(x=>'<article class="community-list-item"><h3>'+safe(x.category)+' • '+safe(x.village)+'</h3><div class="community-meta">'+safe(x.is_anonymous?'Warga Menui':x.display_name)+' • '+new Date(x.created_at).toLocaleDateString('id-ID')+'</div><div class="community-body">'+safe(x.message)+'</div></article>').join('')||'<p class="muted">Belum ada aspirasi yang diterbitkan.</p>';
+}
+$('postForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('postSubmit'),status=$('postStatus');btn.disabled=true;btn.textContent='Mengirim...';
+ const author=$('postAuthor').value.trim();
+ const {error}=await db.from('menui_posts').insert({title:$('postTitle').value.trim(),category:$('postCategory').value,body:$('postBody').value.trim(),submitter_name:author||'Warga Menui'});
+ if(error){status.textContent='Belum berhasil dikirim: '+error.message;}else{$('postForm').reset();status.textContent='Terima kasih. Kiriman diterima dan menunggu pemeriksaan admin sebelum ditampilkan.';}
+ btn.disabled=false;btn.textContent='Kirim untuk ditinjau admin';
+});
+$('aspirationForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('aspSubmit'),status=$('aspStatus');btn.disabled=true;btn.textContent='Mengirim...';
+ const anonymous=$('aspAnonymous').checked,author=$('aspName').value.trim();
+ const {error}=await db.from('menui_aspirations').insert({category:$('aspCategory').value,village:$('aspVillage').value,message:$('aspMessage').value.trim(),display_name:anonymous?'Warga Menui':(author||'Warga Menui'),is_anonymous:anonymous});
+ if(error){status.textContent='Belum berhasil dikirim: '+error.message;}else{$('aspirationForm').reset();$('aspAnonymous').checked=true;status.textContent='Terima kasih. Aspirasi diterima dan menunggu pemeriksaan admin sebelum ditampilkan.';}
+ btn.disabled=false;btn.textContent='Kirim aspirasi';
+});
+\nfunction message(s,bad=false){$('msg').style.display='block';$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=s}
 async function load(){
  $('refresh').disabled=true;
  $('total').textContent='Total suara: memuat...';$('yes').textContent='—';$('no').textContent='—';$('neutral').textContent='—';$('yesPct').textContent='—%';$('noPct').textContent='—%';$('neutralPct').textContent='—%';
