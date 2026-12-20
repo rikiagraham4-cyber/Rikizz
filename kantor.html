@@ -49,7 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 }
 @media(max-width:540px){main{padding:0 10px}.card{padding:15px;border-radius:15px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.nav button{width:100%;margin:0;padding:10px 7px;font-size:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-</head>
+<style id="agency-room-style">.agency-room-note{background:#edf6f7;border:1px solid #d8e9e9;border-radius:12px;padding:12px;color:#245469;font-size:13px}.agency-room-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}</style></head>
 <body>
 <header><div class="wrap"><a href="./" style="color:white;text-decoration:none;font-size:13px">← Portal Masyarakat</a><div class="pill" style="background:#ffffff22;color:white;margin-top:18px">PORTAL RESMI INTERNAL • AKSES TERBATAS</div><h1>Menui Kepulauan<br>Portal Pemerintahan</h1><p>Layanan administrasi desa dan kecamatan dalam satu platform.</p></div></header>
 <main>
@@ -107,8 +107,42 @@ async function loadApp(u){
  $('welcome').textContent='Selamat datang, '+p.full_name;
  const vn=villages.find(x=>x.id===p.village_id)?.name;
  $('roleLabel').textContent=roleNames[p.role]+' • '+(p.agency_name||vn||'Wilayah Kecamatan Menui Kepulauan');
- buildForms();buildNav();if(p.role==='petugas_dinas'){$('nav').closest('.card').classList.add('hidden');$('stats').innerHTML='<div class="stat"><b>Ruang Dinas</b><span>'+esc(p.agency_name||'Instansi')+'</span></div>';message('appMsg','Akun dan identitas instansi sudah aktif. Ruang data dinas khusus belum dibuka karena perlu dibuatkan tabel dan aturan akses khusus instansi. Akun ini belum dapat melihat data desa atau dinas lain.');return;}await refreshAll();
+ buildForms();buildNav();if(p.role==='petugas_dinas'){renderAgencyWorkspace();return;}await refreshAll();
 }
+
+function renderAgencyWorkspace(){
+ const agency=profile.agency_name||'Instansi';
+ $('nav').closest('.card').classList.add('hidden');
+ $('stats').innerHTML='<div class="stat"><b>Ruang Kerja Instansi</b><span>'+esc(agency)+'</span></div><div class="stat"><b>Terpisah</b><span>Data hanya untuk instansi ini</span></div>';
+ const catalog={
+  'Dinas Perhubungan':[['jadwal_transportasi','Jadwal kapal / perahu'],['informasi_tiket','Informasi pemesanan tiket'],['operator_transportasi','Operator dan pelabuhan'],['pengaduan_instansi','Pengaduan transportasi']],
+  'Dinas Pendidikan':[['sekolah','Data sekolah'],['program_pendidikan','Program pendidikan'],['kegiatan_pendidikan','Kegiatan pendidikan'],['pengaduan_instansi','Pengaduan pendidikan']],
+  'Dinas Kelautan dan Perikanan':[['data_nelayan','Data / kelompok nelayan'],['program_perikanan','Program perikanan'],['potensi_kelautan','Potensi kelautan'],['pengaduan_instansi','Pengaduan kelautan dan perikanan']],
+  'Dinas Pariwisata':[['objek_wisata','Objek wisata'],['promosi_wisata','Promosi wisata'],['agenda_wisata','Agenda wisata'],['pengaduan_instansi','Masukan pariwisata']]
+ };
+ const options=catalog[agency]||[['pengaduan_instansi','Pengaduan / catatan instansi']];
+ const room=document.createElement('section');room.className='card';room.id='agencyWorkspace';
+ room.innerHTML='<span class="pill">RUANG INSTANSI KHUSUS</span><h2 style="margin-top:10px">'+esc(agency)+'</h2><p class="muted">Seluruh catatan di bawah ini terikat pada instansi '+esc(agency)+'. Petugas instansi lain tidak dapat membacanya.</p><div class="grid" id="agencyModules"></div><form id="agencyRecordForm" class="card"><h3>Tambah Data / Informasi</h3><label>Jenis data</label><select id="agencyType">'+options.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+'</option>').join('')+'</select><label>Judul</label><input id="agencyTitle" required maxlength="180" placeholder="Masukkan judul"><label>Lokasi / wilayah</label><input id="agencyLocation" maxlength="180" placeholder="Lokasi jika ada"><label>Tanggal kegiatan / berlaku</label><input id="agencyDate" type="date"><label>Status</label><select id="agencyStatus"><option>Aktif</option><option>Draft</option><option>Diproses</option><option>Selesai</option><option>Arsip</option></select><label>Keterangan</label><textarea id="agencyDetails" placeholder="Keterangan atau rincian informasi"></textarea><button type="submit" id="agencySave">Simpan ke Ruang Instansi</button></form><h3>Data Instansi</h3><div id="agencyRecordList" class="grid"></div><p class="agency-room-note">Catatan: menu ini merupakan ruang pencatatan internal. Pemesanan tiket, pembayaran, dan integrasi resmi ke sistem dinas/operator belum aktif sampai ada kerja sama serta kanal resmi.</p>';
+ $('app').appendChild(room);
+ $('agencyModules').innerHTML=options.map(o=>'<div class="stat"><b style="font-size:15px">'+esc(o[1])+'</b><span>Menu kerja instansi</span></div>').join('');
+ $('agencyRecordForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('agencySave');btn.disabled=true;btn.textContent='Menyimpan...';
+  try{
+   const {error}=await db.from('office_agency_records').insert({agency_name:agency,record_type:$('agencyType').value,title:$('agencyTitle').value.trim(),details:$('agencyDetails').value.trim()||null,location:$('agencyLocation').value.trim()||null,event_date:$('agencyDate').value||null,status:$('agencyStatus').value,created_by:user.id});
+   if(error)throw error;
+   message('appMsg','Data berhasil disimpan di ruang '+agency+'.');e.target.reset();await loadAgencyRecords();
+  }catch(err){message('appMsg','Gagal menyimpan: '+err.message,true)}
+  finally{btn.disabled=false;btn.textContent='Simpan ke Ruang Instansi'}
+ });
+ loadAgencyRecords();
+}
+async function loadAgencyRecords(){
+ const {data,error}=await db.from('office_agency_records').select('id,record_type,title,details,location,event_date,status,created_at').eq('agency_name',profile.agency_name).order('created_at',{ascending:false}).limit(100);
+ if(error){message('appMsg','Gagal memuat data instansi: '+error.message,true);return}
+ const names={jadwal_transportasi:'Jadwal kapal / perahu',informasi_tiket:'Informasi tiket',operator_transportasi:'Operator / pelabuhan',sekolah:'Data sekolah',program_pendidikan:'Program pendidikan',kegiatan_pendidikan:'Kegiatan pendidikan',data_nelayan:'Data nelayan',program_perikanan:'Program perikanan',potensi_kelautan:'Potensi kelautan',objek_wisata:'Objek wisata',promosi_wisata:'Promosi wisata',agenda_wisata:'Agenda wisata',pengaduan_instansi:'Pengaduan / masukan'};
+ $('agencyRecordList').innerHTML=(data||[]).map(x=>'<div class="stat"><span>'+esc(names[x.record_type]||x.record_type)+' • '+esc(x.status)+'</span><b style="font-size:16px;margin:5px 0">'+esc(x.title)+'</b><span>'+esc(x.location||'Lokasi belum diisi')+(x.event_date?' • '+esc(x.event_date):'')+'</span><p class="muted">'+esc(x.details||'Tidak ada keterangan tambahan')+'</p></div>').join('')||'<div class="stat"><span>Belum ada data. Silakan tambahkan catatan pertama.</span></div>';
+}
+
 function buildNav(){
  document.querySelectorAll('#nav button').forEach(b=>{
  const tab=b.dataset.tab;
