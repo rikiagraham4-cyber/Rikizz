@@ -257,6 +257,7 @@ if(districtFlow&&!selectedOfficeRole)$('loginCard')?.classList.add('hidden');
 if(districtFlow&&selectedOfficeRole){
  $('districtRooms')?.querySelectorAll('[data-room-role]').forEach(btn=>btn.classList.toggle('active',btn.dataset.roomRole===selectedOfficeRole));
  $('loginCard')?.classList.remove('hidden');
+ if($('changeDistrictRole'))$('changeDistrictRole').style.display='block';
 }
 if(districtFlow){
  const back=$('changeDistrictRole');
@@ -282,6 +283,7 @@ $('districtRooms')?.querySelectorAll('[data-room-role]').forEach(btn=>btn.addEve
  $('loginMsg').innerHTML='';
  $('loginCard').classList.add('district-login-selected');
  $('loginCard').classList.remove('hidden');
+ if($('changeDistrictRole'))$('changeDistrictRole').style.display='block';
  $('loginCard').scrollIntoView({behavior:'smooth',block:'center'});
  window.setTimeout(()=>$('email').focus({preventScroll:true}),450);
 }));
