@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f6f8;color:#15384a;font:15px/1.55 system-ui,Arial,sans-serif}
 header{background:linear-gradient(125deg,#082f49,#075985,#0e8295);color:#fff;padding:25px 18px 65px}
@@ -618,7 +618,32 @@ function printOfficeLetter(x){
  const village=villages.find(v=>v.id===x.village_id)?.name||'Pemerintah Desa';
  const w=window.open('','_blank','width=850,height=950');
  if(!w){message('appMsg','Izinkan pop-up browser untuk mencetak surat.',true);return}
- w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'+esc(x.letter_type)+'</title><style>body{font:15px/1.6 Georgia,serif;color:#111;margin:42px}h2{text-align:center;text-transform:uppercase;font-size:18px;margin:0}p{margin:7px 0}.line{text-align:center;border-bottom:3px double #111;margin:10px 0 24px}.center{text-align:center}.number{text-decoration:underline}.content{margin:28px 28px}.qr{display:flex;justify-content:space-between;align-items:end;margin-top:50px}.qr img{width:120px;height:120px}.small{font:11px Arial;color:#555}</style></head><body><h2>PEMERINTAH KABUPATEN MOROWALI</h2><h2>KECAMATAN MENUI KEPULAUAN</h2><h2>'+esc(village.toUpperCase())+'</h2><div class="line"></div><h2>'+esc(x.letter_type.toUpperCase())+'</h2><p class="center number">Nomor: '+esc(x.letter_number)+'</p><div class="content"><p>Yang bertanda tangan di bawah ini, Pemerintah '+esc(village)+', menerangkan bahwa permohonan surat dengan data sebagai berikut telah diproses melalui sistem administrasi.</p><p>Nama pemohon: <b>'+esc(x.applicant_name)+'</b></p><p>Keperluan: '+esc(x.purpose||'-')+'</p><p>Surat ini diterbitkan setelah melalui tahapan pemeriksaan dan persetujuan pejabat yang berwenang.</p></div><div class="qr"><div><p>Dokumen diterbitkan secara elektronik.</p><p>Tanggal: '+new Date(x.issued_at||Date.now()).toLocaleDateString('id-ID')+'</p><p class="small">Pindai QR untuk memeriksa status keaslian surat.</p><p class="small">Catatan: format ini merupakan template awal. Lengkapi kop, dasar hukum, dan tanda tangan pejabat sesuai format resmi desa.</p></div><div class="center"><img src="'+qr+'" alt="QR verifikasi"><div class="small">Verifikasi dokumen</div></div></div></body></html>');
+ w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'+esc(x.letter_type)+'</title><style>body{font:15px/1.6 Georgia,serif;color:#111;margin:42px}h2{text-align:center;text-transform:uppercase;font-size:18px;margin:0}p{margin:7px 0}.line{text-align:center;border-bottom:3px double #111;margin:10px 0 24px}.center{text-align:center}.number{text-decoration:underline}.content{margin:28px 28px}.qr{display:flex;justify-content:space-between;align-items:end;margin-top:50px}.qr img{width:120px;height:120px}.small{font:11px Arial;color:#555}</style></head><body><h2>PEMERINTAH KABUPATEN MOROWALI</h2><h2>KECAMATAN MENUI KEPULAUAN</h2><h2>'+esc(village.toUpperCase())+'</h2><div class="line"></div><h2>'+esc(x.letter_type.toUpperCase())+'</h2><p class="center number">Nomor: '+esc(x.letter_number)+'</p><div class="content"><p>Yang bertanda tangan di bawah ini, Pemerintah '+esc(village)+', menerangkan bahwa permohonan surat dengan data sebagai berikut telah diproses melalui sistem administrasi.</p><p>Nama pemohon: <b>'+esc(x.applicant_name)+'</b></p><p>Keperluan: '+esc(x.purpose||'-')+'</p><p>Surat ini diterbitkan setelah melalui tahapan pemeriksaan dan persetujuan pejabat yang berwenang.</p></div><div class="qr"><div><p>Dokumen diterbitkan secara elektronik.</p><p>Tanggal: '+new Date(x.issued_at||Date.now()).toLocaleDateString('id-ID')+'</p><p class="small">Pindai QR untuk memeriksa status keaslian surat.</p><p class="small">Catatan: format ini merupakan template awal. Lengkapi kop, dasar hukum, dan tanda tangan pejabat sesuai format resmi desa.</p></div><div class="center"><img src="'+qr+'" alt="QR verifikasi"><div class="small">Verifikasi dokumen</div></div></div><script>
+(()=> {
+ let promptEvent=null;
+ const btn=document.createElement('button');
+ btn.type='button';btn.textContent='＋ Pasang Menui Digital';
+ btn.setAttribute('aria-label','Pasang Menui Digital di perangkat');
+ btn.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:12px 17px;background:#0b526c;color:#fff;font:700 13px system-ui;box-shadow:0 5px 20px #102b4633;cursor:pointer';
+ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){return;}
+ document.body.appendChild(btn);
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;btn.textContent='＋ Pasang Aplikasi';});
+ window.addEventListener('appinstalled',()=>{btn.remove();promptEvent=null;});
+ btn.addEventListener('click',async()=>{
+  if(promptEvent){
+   promptEvent.prompt();
+   try{await promptEvent.userChoice;}catch(_){}
+   promptEvent=null;
+   return;
+  }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(ios
+   ?'Untuk memasang Menui Digital di iPhone: tekan tombol Bagikan, pilih “Add to Home Screen” atau “Tambahkan ke Layar Utama”, lalu tekan Tambah.'
+   :'Untuk memasang Menui Digital: buka menu browser (⋮ di Chrome atau … di Edge), lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”.');
+ });
+})();
+</script>
+</body></html>');
  w.document.close();
  setTimeout(()=>w.print(),900);
  db.from('office_letters').update({printed_at:new Date().toISOString()}).eq('id',x.id);
