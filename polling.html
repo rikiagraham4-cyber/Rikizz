@@ -413,11 +413,32 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
  <a class="transport-access-card transport-access-operator" href="./operator-perhubungan.html">
   <span class="transport-access-icon">⚓</span><span><b>Operator Perhubungan</b><small>Masuk khusus petugas untuk mengelola tiket, pembayaran, manifest, jadwal, dan operasional kapal.</small></span><strong>Masuk →</strong>
  </a>
- <a class="transport-access-card transport-access-public" href="#jadwalTransportasi">
+ <a class="transport-access-card transport-access-public" href="#menuPengunjungPerhubungan">
   <span class="transport-access-icon">👥</span><span><b>Pengunjung / Masyarakat</b><small>Lihat jadwal kapal, tarif, pesan tiket online, cek tiket, dan informasi layanan.</small></span><strong>Lihat Layanan →</strong>
  </a>
 </div>
+<section id="menuPengunjungPerhubungan" class="tr-item" style="margin:14px 0 18px;border:1px solid #cbdde7;background:linear-gradient(135deg,#f7fbff,#edf6f7)">
+ <h3 style="font-size:1.12rem;color:#123b53">👥 Menu Pengunjung / Masyarakat</h3>
+ <p style="margin:5px 0 13px">Silakan pilih layanan yang ingin digunakan. Semua menu berikut dapat dibuka tanpa akun masyarakat.</p>
+ <div class="public-transport-menu">
+  <a href="./polling.html?view=transportasi"><span>📊</span><b>Ringkasan Perhubungan</b><small>Informasi umum layanan transportasi.</small></a>
+  <a href="./polling.html?view=transportasi&room=jadwal"><span>🚢</span><b>Jadwal Kapal</b><small>Lihat jadwal dan informasi keberangkatan.</small></a>
+  <a href="./polling.html?view=transportasi&room=tarif"><span>💰</span><b>Tarif Tiket</b><small>Periksa tarif perjalanan yang dipublikasikan.</small></a>
+  <a href="./polling.html?view=transportasi&room=pelabuhan"><span>⚓</span><b>Pelabuhan & Operator</b><small>Lihat informasi pelabuhan dan operator.</small></a>
+  <a href="./polling.html?view=transportasi&room=tiket"><span>🎫</span><b>Pemesanan Tiket</b><small>Ajukan pemesanan tiket secara online.</small></a>
+  <a href="./verifikasi-tiket.html"><span>🔎</span><b>Cek Tiket / QR</b><small>Periksa status dan keabsahan tiket.</small></a>
+  <a href="./polling.html?view=transportasi&room=pengaduan"><span>📢</span><b>Pengaduan Transportasi</b><small>Kirim keluhan atau laporan pelayanan.</small></a>
+ </div>
+</section>
 <style>
+#transportasi-menui .public-transport-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#transportasi-menui .public-transport-menu a{display:grid;grid-template-columns:42px 1fr;column-gap:10px;align-items:center;padding:13px;border:1px solid #d7e4eb;border-radius:13px;background:#fff;color:#173f56;text-decoration:none;box-shadow:0 3px 10px #17364a0a}
+#transportasi-menui .public-transport-menu a>span{grid-row:span 2;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e8f3fa;font-size:22px}
+#transportasi-menui .public-transport-menu b{font-size:14px}
+#transportasi-menui .public-transport-menu small{font-size:11px;line-height:1.4;color:#637381;margin-top:3px}
+#transportasi-menui .public-transport-menu a:active{transform:scale(.99);background:#f0f7fb}
+@media(max-width:560px){#transportasi-menui .public-transport-menu{grid-template-columns:1fr}}
+#transportasi-menui[data-room-open="true"]>#menuPengunjungPerhubungan{display:none}
 #transportasi-menui .transport-access-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 20px}
 #transportasi-menui .transport-access-card{display:flex;align-items:center;gap:12px;padding:16px;border-radius:15px;text-decoration:none;border:1px solid #e2bd43;box-shadow:0 5px 16px #102b4618;min-height:108px}
 #transportasi-menui .transport-access-operator{background:linear-gradient(130deg,#0b2545,#15558a);color:#fff}
@@ -430,7 +451,7 @@ body[data-view] header:after{content:attr(data-page-title);display:block;color:#
 @media(max-width:620px){#transportasi-menui .transport-access-choice{grid-template-columns:1fr}#transportasi-menui .transport-access-card{min-height:90px}}
 #transportasi-menui[data-room-open="true"]>.transport-access-choice{display:none}
 </style>
-<nav class="transport-submenu" aria-label="Submenu Dinas Perhubungan"><a href="./polling.html?view=transportasi">🏠 Ringkasan Perhubungan</a><a href="./polling.html?view=transportasi&room=jadwal">📅 Jadwal Kapal</a><a href="./polling.html?view=transportasi&room=tarif">💰 Tarif Tiket</a><a href="./polling.html?view=transportasi&room=pelabuhan">⚓ Pelabuhan & Operator</a><a href="./polling.html?view=transportasi&room=tiket">🎫 Pemesanan Tiket</a><a href="./verifikasi-tiket.html">🔎 Cek Tiket / QR</a><a href="./polling.html?view=transportasi&room=pengaduan">📢 Pengaduan Transportasi</a></nav>
+
 <section class="tr-item" id="ringkasanDataPerhubungan" style="grid-column:1/-1;margin:14px 0;background:linear-gradient(135deg,#f7fbff,#edf6f7);border-color:#cbdde7">
  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
   <div><h3 style="font-size:1.12rem;color:#123b53">📊 Ringkasan Layanan Perhubungan</h3><p class="muted" style="margin-top:5px">Informasi singkat layanan transportasi yang dapat diakses masyarakat Menui Kepulauan.</p></div>
