@@ -19,6 +19,43 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .table-wrap{overflow:auto}.hidden{display:none!important}.msg{padding:11px;border-radius:9px;background:#eef9f4;color:#17634b;margin-top:10px}.msg.err{background:#fff0f0;color:#a12635}
 .module{display:none}.module.active{display:block}.pill{display:inline-block;background:#e8f5f7;color:#075985;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:700}
 @media(max-width:540px){.card{padding:16px}.row{display:grid;grid-template-columns:1fr}th,td{padding:8px 6px}}
+
+/* MENUI DIGITAL: tata letak adaptif HP dan laptop */
+html{width:100%;overflow-x:hidden}
+img,video,iframe{max-width:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+@media(max-width:640px){
+  body{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+  header{padding:18px 14px 52px}
+  main{width:100%;max-width:100%;padding-left:12px;padding-right:12px}
+  .wrap{width:100%;padding-left:12px;padding-right:12px}
+  .card{padding:15px;border-radius:14px}
+  h1{font-size:clamp(24px,7vw,32px)}
+  h2{font-size:19px}
+  button,.btn{min-height:44px;max-width:100%}
+  input,select,textarea{font-size:16px;min-height:44px}
+  .row{gap:8px}
+  .row>*{min-width:0}
+  .nav,.admin-nav{gap:7px}
+  .nav button,.nav a,.admin-nav button,.admin-nav a{min-height:46px;padding:10px 9px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{min-width:0;padding:11px}
+  .stat strong,.stat b{font-size:21px}
+  .staff-table-wrap,.table-wrap,.table-responsive{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  table{max-width:none}
+}
+@media(min-width:900px){
+  body{min-width:320px}
+  main{max-width:1180px}
+  .wrap{max-width:1180px}
+  .card{padding:22px}
+  button,.btn{transition:transform .15s ease,box-shadow .15s ease}
+  button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px #12384b18}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style>
 <style id="menui-office-polish">
 :root{--office-navy:#102b46;--office-teal:#168b88;--office-line:#e2ebef}
