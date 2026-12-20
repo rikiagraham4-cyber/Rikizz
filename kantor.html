@@ -161,10 +161,10 @@ if(agency==='Dinas Perhubungan'){
  const ticketMsg=t=>{document.getElementById('ticketOrderMessage').textContent=t};
  const loadTicketOrders=async()=>{
   const box=document.getElementById('ticketOrderList');box.innerHTML='Memuat pesanan…';
-  const {data,error}=await db.from('menui_ticket_orders').select('id,booking_code,origin,destination,departure_date,passenger_name,passenger_phone,adult_count,child_count,total_amount,payment_status,booking_status,verification_token,created_at').order('created_at',{ascending:false}).limit(100);
+  const {data,error}=await db.from('menui_ticket_orders').select('id,booking_code,origin,destination,departure_date,passenger_name,passenger_phone,passenger_domicile,adult_count,child_count,total_amount,payment_status,booking_status,verification_token,created_at').order('created_at',{ascending:false}).limit(100);
   if(error){box.textContent='Tidak dapat memuat pesanan: '+error.message;return;}
   if(!data?.length){box.textContent='Belum ada pemesanan tiket.';return;}
-  box.innerHTML=data.map(x=>'<article class="stat"><b>'+esc(x.booking_code)+' • '+esc(x.origin)+' → '+esc(x.destination)+'</b><span>'+esc(x.departure_date)+' | '+esc(x.passenger_name)+' | '+esc(x.passenger_phone)+'</span><span>'+x.adult_count+' dewasa, '+x.child_count+' anak-anak • Rp'+Number(x.total_amount).toLocaleString('id-ID')+'</span><span>Status: '+esc(x.payment_status)+' / '+esc(x.booking_status)+'</span>'+(x.payment_status==='paid'?'<button type="button" data-ticket-pdf="'+x.id+'">Unduh Tiket PDF</button>':'<button type="button" data-ticket-confirm="'+x.id+'">Konfirmasi Pembayaran</button>')+'</article>').join('');
+  box.innerHTML=data.map(x=>'<article class="stat"><b>'+esc(x.booking_code)+' • '+esc(x.origin)+' → '+esc(x.destination)+'</b><span>'+esc(x.departure_date)+' | '+esc(x.passenger_name)+' | '+esc(x.passenger_phone)+'</span><span>Domisili: '+esc(x.passenger_domicile||'-')+'</span><span>'+x.adult_count+' dewasa, '+x.child_count+' anak-anak • Rp'+Number(x.total_amount).toLocaleString('id-ID')+'</span><span>Status: '+esc(x.payment_status)+' / '+esc(x.booking_status)+'</span>'+(x.payment_status==='paid'?'<button type="button" data-ticket-pdf="'+x.id+'">Unduh Tiket PDF</button>':'<button type="button" data-ticket-confirm="'+x.id+'">Konfirmasi Pembayaran</button>')+'</article>').join('');
  };
  document.getElementById('reloadTicketOrders').addEventListener('click',loadTicketOrders);
  document.getElementById('ticketOrderList').addEventListener('click',async e=>{
@@ -180,7 +180,7 @@ if(agency==='Dinas Perhubungan'){
   }
   if(pdfBtn){
    const id=pdfBtn.dataset.ticketPdf;
-   const {data,error}=await db.from('menui_ticket_orders').select('booking_code,origin,destination,departure_date,passenger_name,adult_count,child_count,total_amount,verification_token,payment_status').eq('id',id).single();
+   const {data,error}=await db.from('menui_ticket_orders').select('booking_code,origin,destination,departure_date,passenger_name,passenger_domicile,adult_count,child_count,total_amount,verification_token,payment_status').eq('id',id).single();
    if(error||!data?.verification_token){ticketMsg('Data tiket belum lengkap atau belum dibayar.');return;}
    if(!window.jspdf?.jsPDF||!window.QRCode){ticketMsg('Komponen PDF/QR belum termuat. Muat ulang halaman.');return;}
    const verifyUrl='https://rikiagraham4-cyber.github.io/Rikizz/verifikasi-tiket.html?t='+encodeURIComponent(data.verification_token);
@@ -192,6 +192,7 @@ if(agency==='Dinas Perhubungan'){
     doc.setFontSize(10);doc.text('Status pembayaran: TERKONFIRMASI',105,29,{align:'center'});
     doc.setFontSize(12);doc.text('Kode pemesanan: '+data.booking_code,18,45);
     doc.text('Nama penumpang: '+data.passenger_name,18,57);
+    doc.text('Domisili: '+(data.passenger_domicile||'-'),18,63);
     doc.text('Rute: '+data.origin+' - '+data.destination,18,69);
     doc.text('Tanggal berangkat: '+data.departure_date,18,81);
     doc.text('Jumlah penumpang: '+data.adult_count+' dewasa, '+data.child_count+' anak-anak',18,93);
