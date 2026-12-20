@@ -20,6 +20,35 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .module{display:none}.module.active{display:block}.pill{display:inline-block;background:#e8f5f7;color:#075985;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:700}
 @media(max-width:540px){.card{padding:16px}.row{display:grid;grid-template-columns:1fr}th,td{padding:8px 6px}}
 </style>
+<style id="menui-office-polish">
+:root{--office-navy:#102b46;--office-teal:#168b88;--office-line:#e2ebef}
+@media screen{
+ body{background:linear-gradient(180deg,#edf3f6,#f7f9fa 55%,#eef3f5);color:#17364a;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+ header{background:radial-gradient(circle at 88% 12%,#2b8f91 0,transparent 27%),linear-gradient(125deg,#102b46,#174967 72%);padding:24px 18px 58px;box-shadow:0 8px 24px #153b4c12}
+ header h1{font-size:clamp(27px,5.5vw,42px);letter-spacing:-.8px}
+ main{max-width:1120px;margin:-38px auto 30px;padding:0 16px}
+ .card{background:#fff;border:1px solid var(--office-line);border-radius:17px;padding:20px;margin-bottom:14px;box-shadow:0 8px 25px #153b4c0a}
+ .card h2{color:#123b53;letter-spacing:-.35px}
+ label{color:#34586a}
+ input,select,textarea{border:1px solid #d4e1e7;border-radius:11px;background:#fbfdfe}
+ input:focus,select:focus,textarea:focus{outline:0;border-color:#168b88;box-shadow:0 0 0 3px #168b8818}
+ button,.btn{border-radius:11px;background:linear-gradient(120deg,#126c72,#168b88);box-shadow:0 3px 9px #168b8814}
+ button.secondary{background:#edf3f6;color:#214b60;border:1px solid #dce7ec;box-shadow:none}
+ button.danger{background:#ad4650}
+ .nav{gap:8px;padding:4px 0 12px}
+ .nav button{border:1px solid #dce7ec;border-radius:11px;background:#eff5f7;color:#234e62;padding:10px 13px}
+ .nav button.active{background:linear-gradient(120deg,#123e5a,#168b88);color:white;border-color:transparent}
+ .stat{background:linear-gradient(145deg,#f2f8fa,#f0f8f5);border:1px solid #e0eaed;border-radius:13px}
+ .stat b{color:#126b73}
+ .table-wrap{max-width:100%;overflow:auto;border:1px solid #e5edf0;border-radius:11px}
+ table{border-collapse:separate;border-spacing:0}
+ th{background:#f0f6f8;color:#35586a}
+ th,td{border-bottom:1px solid #e8eef1}
+ .pill{background:#e8f4f2;color:#176c68}
+ .msg{border-radius:11px}
+}
+@media(max-width:540px){main{padding:0 10px}.card{padding:15px;border-radius:15px}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.nav button{width:100%;margin:0;padding:10px 7px;font-size:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 <header><div class="wrap"><a href="./" style="color:white;text-decoration:none;font-size:13px">← Portal Masyarakat</a><div class="pill" style="background:#ffffff22;color:white;margin-top:18px">PORTAL RESMI INTERNAL • AKSES TERBATAS</div><h1>Menui Kepulauan<br>Portal Pemerintahan</h1><p>Layanan administrasi desa dan kecamatan dalam satu platform.</p></div></header>
