@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075985"><title>Verifikasi Arsip - Menui Digital</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f8;color:#15384a;font:15px/1.55 system-ui,Arial,sans-serif}.wrap{max-width:650px;margin:40px auto;padding:16px}.card{background:white;border:1px solid #dce8ed;border-radius:18px;padding:24px;box-shadow:0 8px 25px #16394b0b}h1{font-size:25px;margin:0 0 8px;color:#075985}.code{font-size:20px;font-weight:800;overflow-wrap:anywhere}.status{padding:12px;border-radius:10px;background:#eaf7ef;color:#17643d}.err{background:#fff0f0;color:#a12635}.muted{color:#687f8b;font-size:13px}button{border:0;border-radius:10px;padding:12px 15px;background:#075985;color:white;font-weight:700;cursor:pointer}
+</style>
+</head><body><main class="wrap"><section class="card"><h1>Verifikasi Arsip Digital</h1><p class="muted">Layanan pemeriksaan kode arsip Menui Digital. Pemeriksaan ini hanya menampilkan status pencatatan dan unit penyimpanan; file dan isi dokumen tetap privat.</p><div id="result">Memeriksa kode arsip...</div><p><a href="./index.html">Kembali ke halaman utama</a></p></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+ const box=document.getElementById('result'),code=(new URLSearchParams(location.search).get('kode')||'').trim().toUpperCase();
+ if(!code){box.innerHTML='<div class="status err">Kode arsip tidak ditemukan pada tautan.</div>';return}
+ try{
+  const client=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+  const {data,error}=await client.rpc('verify_office_archive',{p_code:code});
+  if(error)throw error;
+  const row=Array.isArray(data)?data[0]:null;
+  if(!row){box.innerHTML='<div class="status err">Kode tidak ditemukan. Periksa kembali kode pada kartu arsip.</div><p class="code">'+code+'</p>';return}
+  const date=new Date(row.created_at).toLocaleString('id-ID');
+  box.innerHTML='<div class="status">Kode arsip tercatat dalam sistem Menui Digital.</div><p class="code">'+row.archive_code+'</p><p><b>Unit penyimpanan:</b> '+String(row.target_name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p><p><b>Tanggal pencatatan:</b> '+date+'</p><p class="muted">Status ini membuktikan bahwa kode arsip tercatat. Pemeriksaan publik tidak membuka file, judul, identitas pengunggah, atau isi dokumen.</p>';
+ }catch(e){box.innerHTML='<div class="status err">Verifikasi sementara gagal. Coba kembali beberapa saat lagi.</div>'}
+})();
+</script></body></html>
