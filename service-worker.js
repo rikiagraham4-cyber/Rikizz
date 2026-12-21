@@ -1,4 +1,4 @@
-const CACHE_NAME = "menui-digital-shell-v6";
+const CACHE_NAME = "menui-digital-shell-v7";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg"];
 
 self.addEventListener("install", event => {
