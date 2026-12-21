@@ -862,9 +862,10 @@ function renderVillageHome(){
   let back=target.querySelector('[data-back-to-village-home]');
   if(!back){
    back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Kembali ke Ruang Kerja Sekretaris Desa';back.setAttribute('data-back-to-village-home','');
-   back.addEventListener('click',()=>{target.classList.remove('active');home.classList.remove('hidden');if(profile?.role==='sekretaris_desa'){$('stats')?.closest('.card')?.classList.remove('hidden');$('dataProtectionCard')?.classList.remove('hidden');}home.scrollIntoView({behavior:'smooth',block:'start'});});
+   back.addEventListener('click',()=>{target.classList.remove('active');home.classList.remove('hidden');if(profile?.role==='sekretaris_desa'){$('stats')?.closest('.card')?.classList.remove('hidden');$('dataProtectionCard')?.classList.remove('hidden');const header=$('welcome')?.closest('.card');header?.classList.remove('hidden');const logout=$('logout');if(logout&&header&&!header.contains(logout))header.querySelector('.row')?.appendChild(logout);}home.scrollIntoView({behavior:'smooth',block:'start'});});
    target.insertBefore(back,target.firstChild);
   }
+  if(profile?.role==='sekretaris_desa'){const logout=$('logout');if(logout&&logout.parentElement!==target)target.insertBefore(logout,back.nextSibling);}
   target.scrollIntoView({behavior:'smooth',block:'start'});
  }));
 }
@@ -1716,7 +1717,7 @@ function renderRoleHouseHome(){
 
 
 function showCorrespondenceView(view){const registry=view==='registry';$('letterApplicationsPanel')?.classList.toggle('hidden',registry);$('correspondence')?.classList.toggle('hidden',!registry);document.querySelectorAll('[data-letter-view]').forEach(b=>{const active=b.dataset.letterView===view;b.classList.toggle('active',active);b.classList.toggle('secondary',!active);});}
-function showTab(tab){if(tab==='correspondence')tab='letters';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(profile?.role==='sekretaris_desa'){const statsCard=$('stats')?.closest('.card');statsCard?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');}if(tab==='letters'){showCorrespondenceView('applications');const n=$('letterNoticeText');if(n)n.textContent=n.dataset.latest||'Belum ada pemberitahuan baru. Status pengajuan akan diperbarui otomatis.';}}
+function showTab(tab){if(tab==='correspondence')tab='letters';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(profile?.role==='sekretaris_desa'){const statsCard=$('stats')?.closest('.card');statsCard?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');}if(tab==='letters'){showCorrespondenceView('applications');const n=$('letterNoticeText');if(n)n.textContent=n.dataset.latest||'Belum ada pemberitahuan baru. Status pengajuan akan diperbarui otomatis.';}}
 document.querySelectorAll('[data-letter-view]').forEach(b=>b.addEventListener('click',()=>showCorrespondenceView(b.dataset.letterView)));
 function buildForms(){
  const canManageResidents=profile.role==='operator_desa';
