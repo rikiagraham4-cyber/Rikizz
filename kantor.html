@@ -865,7 +865,7 @@ function renderAgencyWorkspace(){
  agencyOriginalNodes.forEach(el=>generalPanel.appendChild(el));
  agencyPanels.appendChild(generalPanel);
  room.appendChild(agencyPanels);
- const agencyMenuItems=agency==='Dinas Perhubungan'
+ const agencyMenuItems=agency==='Dinas Perhubungan' && profile.role==='petugas_dinas'
   ? [
     ['orders','Pesanan Tiket','Pantau pemesanan dan pembayaran'],
     ['fares','Pengaturan Tarif','Atur tarif empat rute'],
@@ -876,7 +876,9 @@ function renderAgencyWorkspace(){
     ['data','Data Instansi','Arsip dan informasi lainnya'],
     ['archive','Arsip Digital','Dokumen internal instansi'],['circulars','Surat Edaran & Instruksi','Arahan resmi dari Kecamatan']
    ]
-  : [['agency-complaints','Pengaduan Masuk','Laporan masyarakat yang ditugaskan'],...options.map(o=>[o[0],o[1],'Buka ruang kerja']),['archive','Arsip Digital','Dokumen internal instansi']];
+  : agency==='Dinas Perhubungan'
+   ? [['schedule','Jadwal Kapal','Catat informasi jadwal'],['operators','Operator & Pelabuhan','Kelola catatan operator'],['complaints','Pengaduan','Catat keluhan transportasi'],['agency-complaints','Pengaduan Masuk','Laporan masyarakat yang ditugaskan'],['data','Data Instansi','Arsip dan informasi lainnya'],['archive','Arsip Digital','Dokumen internal instansi'],['circulars','Surat Edaran & Instruksi','Arahan resmi dari Kecamatan']]
+   : [['agency-complaints','Pengaduan Masuk','Laporan masyarakat yang ditugaskan'],...options.map(o=>[o[0],o[1],'Buka ruang kerja']),['archive','Arsip Digital','Dokumen internal instansi']];
  agencyModules.className='agency-room-grid';
  agencyModules.innerHTML=agencyMenuItems.map((m,i)=>'<button type="button" class="agency-room-button'+(i===0?' active':'')+'" data-agency-room="'+m[0]+'"><strong>'+esc(m[1])+'</strong><small>'+esc(m[2])+'</small></button>').join('');
  const openAgencyRoom=key=>{
@@ -892,7 +894,7 @@ function renderAgencyWorkspace(){
   room.scrollIntoView({behavior:'smooth',block:'start'});
  };
  agencyModules.addEventListener('click',e=>{const b=e.target.closest('[data-agency-room]');if(b)openAgencyRoom(b.dataset.agencyRoom)});
- openAgencyRoom(agency==='Dinas Perhubungan'?'orders':(options[0]?.[0]||'data'));
+ openAgencyRoom(agency==='Dinas Perhubungan'&&profile.role==='petugas_dinas'?'orders':(agency==='Dinas Perhubungan'?'schedule':(options[0]?.[0]||'data')));
 
 const agencyComplaintPanel=document.createElement('section');
 agencyComplaintPanel.className='card agency-panel';
@@ -929,7 +931,7 @@ async function loadAgencyComplaints(){
 document.getElementById('agencyComplaintRefresh').addEventListener('click',loadAgencyComplaints);
 loadAgencyComplaints();
 
-if(agency==='Dinas Perhubungan'){
+if(agency==='Dinas Perhubungan' && profile.role==='petugas_dinas'){
  const farePanel=document.createElement('section');farePanel.className='card';farePanel.id='transportFareManager';
  farePanel.innerHTML='<h3>Pengaturan Tarif Tiket</h3><p class="muted">Ubah tarif dewasa dan anak-anak untuk empat rute. Perubahan berlaku untuk pesanan baru.</p><form id="transportFareForm"><label>Rute</label><select id="transportFareRoute"><option value="menui_bungku">Menui → Bungku / Morowali</option><option value="bungku_menui">Bungku / Morowali → Menui</option><option value="menui_kendari">Menui → Kendari</option><option value="kendari_menui">Kendari → Menui</option></select><label>Tarif dewasa (Rp)</label><input id="transportAdultFare" type="number" min="0" step="1000" required><label>Tarif anak-anak (Rp)</label><input id="transportChildFare" type="number" min="0" step="1000" required><button type="submit" id="transportFareSave">Simpan Tarif</button></form><div id="transportFareList" class="grid" style="margin-top:12px"></div><p class="muted" id="transportFareMsg" aria-live="polite"></p>';
  farePanel.classList.add('agency-panel');farePanel.dataset.panel='fares';agencyPanels.appendChild(farePanel);
@@ -1026,7 +1028,7 @@ if(agency==='Dinas Perhubungan'){
     : await db.from('office_agency_records').insert({...payload,created_by:user.id});
    if(result.error)throw result.error;
    message('appMsg',recordId?'Perubahan data berhasil disimpan.':'Data berhasil disimpan di ruang '+agency+'.');
-   e.target.reset();$('agencyRecordId').value='';$('agencyFormHeading').textContent='Tambah Data / Informasi';await loadAgencyRecords();
+   e.target.reset();$('agencyRecordId').value='';$('agencyFormHeading').textContent='Tambah Data / Informasi';$('agencySave').textContent='Simpan ke Ruang Instansi';await loadAgencyRecords();
   }catch(err){message('appMsg','Gagal menyimpan: '+err.message,true)}
   finally{btn.disabled=false;btn.textContent='Simpan ke Ruang Instansi'}
  });
