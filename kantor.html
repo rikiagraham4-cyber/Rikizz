@@ -1644,6 +1644,11 @@ officeAttendance:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa'
 };
 document.querySelectorAll('#nav button').forEach(b=>{
   const roles=allowed[b.dataset.tab]||[];
+  if(b.dataset.tab==='correspondence'){
+   b.classList.add('hidden');
+   b.onclick=()=>{showTab('letters');showCorrespondenceView('registry');};
+   return;
+  }
   b.classList.toggle('hidden',!roles.includes(profile.role));
   b.onclick=()=>showTab(b.dataset.tab);
  });
