@@ -953,7 +953,21 @@ async function loadMonthlyReport(){
   $('reportRows').innerHTML=list.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+(canReadLetters?x.letters:'—')+'</td><td>'+(canReadLetters?x.completed:'—')+'</td><td>'+(canReadActivities?x.activities:'—')+'</td><td>'+(financeAllowed?'Rp '+x.income.toLocaleString('id-ID'):'—')+'</td><td>'+(financeAllowed?'Rp '+x.outcome.toLocaleString('id-ID'):'—')+'</td></tr>').join('')||'<tr><td colspan="6">Belum ada data pada bulan ini.</td></tr>';
  }catch(e){message('appMsg','Gagal membuat laporan: '+e.message,true)}
 }
-async function advanceLetter(id,next){try{const {error}=await db.from('office_letters').update({status:next,reviewed_by:user.id,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;message('appMsg','Status surat diperbarui menjadi '+next+'.');await refreshAll()}catch(e){message('appMsg',e.message,true)}}
+async function advanceLetter(id,next){
+ const allowed=profile?.role==='sekretaris_desa'?{Pengajuan:'Verifikasi'}:profile?.role==='kepala_desa'?{Verifikasi:'Persetujuan',Persetujuan:'Selesai'}:{};
+ try{
+  const {data:letter,error:readError}=await db.from('office_letters').select('id,status,letter_type').eq('id',id).maybeSingle();
+  if(readError)throw readError;
+  if(!letter)throw new Error('Surat tidak ditemukan atau akun tidak memiliki akses.');
+  if(allowed[letter.status]!==next)throw new Error('Tahapan ini bukan kewenangan jabatan Anda atau status surat sudah berubah.');
+  if(next==='Selesai'&&!confirm('Terbitkan surat '+letter.letter_type+' sekarang? Setelah diterbitkan, dokumen dapat dicetak dan diverifikasi melalui QR.'))return;
+  const {data:updated,error}=await db.from('office_letters').update({status:next,reviewed_by:user.id,updated_at:new Date().toISOString()}).eq('id',id).eq('status',letter.status).select('id').maybeSingle();
+  if(error)throw error;
+  if(!updated)throw new Error('Status surat tidak berubah. Muat ulang daftar dan periksa kembali.');
+  message('appMsg','Status surat berhasil diperbarui menjadi '+next+'.');
+  await refreshAll();
+ }catch(e){message('appMsg','Perubahan status gagal: '+(e.message||'Kesalahan sistem'),true)}
+}
 async function loadAdminUsers(){
  const {data,error}=await db.from('office_staff').select('user_id,username,full_name,role,village_id,dusun,agency_name,is_active').order('full_name').limit(500);
  if(error){message('appMsg','Daftar pengguna gagal dimuat: '+error.message,true);return;}
@@ -1033,7 +1047,15 @@ async function refreshAll(){
  $('stats').innerHTML=statItems.map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
  $('residentRows').innerHTML=r.map(x=>'<tr><td>'+esc(x.full_name)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.dusun||'-')+'</td><td>'+esc(x.status)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada data.</td></tr>';
  $('householdRows').innerHTML=h.map(x=>'<tr><td>'+esc(x.head_name)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.dusun||'-')+'</td><td>'+esc(x.address||'-')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada data.</td></tr>';
- $('letterRows').innerHTML=l.map(x=>{const next={Pengajuan:'Verifikasi',Verifikasi:'Persetujuan',Persetujuan:'Selesai'}[x.status];const action=['admin_sistem','kepala_desa','sekretaris_desa'].includes(profile.role)&&next?'<button type="button" data-letter-action="'+x.id+'" data-next="'+next+'">'+next+'</button>':'';const print=x.status==='Selesai'?'<button type="button" class="secondary" data-print-letter="'+x.id+'">Cetak PDF + QR</button>':'';return '<tr><td>'+esc(x.applicant_name)+'</td><td>'+esc(x.letter_type)+'</td><td>'+esc(x.status)+'</td><td><span class="pill">'+(x.requested_by?'Petugas':'Online')+'</span></td><td>'+esc(x.letter_number||'Menunggu nomor')+'</td><td>'+new Date(x.created_at).toLocaleDateString('id-ID')+'</td><td>'+action+' '+print+'</td></tr>'}).join('')||'<tr><td colspan="7">Belum ada pengajuan.</td></tr>';
+ $('letterRows').innerHTML=l.map(x=>{
+  let action='';
+  if(profile.role==='sekretaris_desa'&&x.status==='Pengajuan')action='<button type="button" data-letter-action="'+x.id+'" data-next="Verifikasi">Verifikasi Berkas</button>';
+  if(profile.role==='kepala_desa'&&x.status==='Verifikasi')action='<button type="button" data-letter-action="'+x.id+'" data-next="Persetujuan">Setujui Surat</button>';
+  if(profile.role==='kepala_desa'&&x.status==='Persetujuan')action='<button type="button" data-letter-action="'+x.id+'" data-next="Selesai">Terbitkan Surat</button>';
+  const print=x.status==='Selesai'?'<button type="button" class="secondary" data-print-letter="'+x.id+'">Cetak PDF + QR</button>':'';
+  const statusLabel={Pengajuan:'Menunggu verifikasi',Verifikasi:'Menunggu persetujuan Kepala Desa',Persetujuan:'Disetujui · Siap diterbitkan',Selesai:'Selesai · Surat terbit'}[x.status]||x.status;
+  return '<tr><td>'+esc(x.applicant_name)+'</td><td>'+esc(x.letter_type)+'</td><td><span class="pill">'+esc(x.status)+'</span><br><small>'+esc(statusLabel)+'</small></td><td><span class="pill">'+(x.requested_by?'Petugas':'Online')+'</span></td><td>'+esc(x.letter_number||'Menunggu nomor')+'</td><td>'+new Date(x.created_at).toLocaleDateString('id-ID')+'</td><td>'+action+' '+print+'</td></tr>';
+ }).join('')||'<tr><td colspan="7">Belum ada pengajuan.</td></tr>';
  document.querySelectorAll('[data-letter-action]').forEach(b=>b.addEventListener('click',()=>advanceLetter(b.dataset.letterAction,b.dataset.next)));
  const myTasks=c.filter(x=>currentVillage&&x.assigned_village_id===currentVillage&&x.direction==='Masuk'&&x.follow_up_status!=='Selesai');
  $('correspondenceNotifications').classList.toggle('hidden',!myTasks.length);
