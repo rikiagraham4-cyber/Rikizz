@@ -212,6 +212,23 @@ img,svg,video{max-width:100%}
  </div>
  <div id="districtRoomHint" class="district-room-hint">Pilih salah satu jabatan di atas. Nama jabatan akan dipilih untuk login; gunakan username dan kata sandi akun resmi yang sudah diaktifkan Admin.</div>
 </section>
+<section id="villageRooms" class="card district-rooms hidden">
+ <h2 id="villageRoomsTitle">Daftar Akun & Ruang Kerja Pemerintah Desa</h2>
+ <p class="district-room-intro">Pilih jabatan sesuai akun resmi yang telah didaftarkan administrator. Setiap petugas hanya dapat masuk ke desa dan ruang kerja sesuai penugasannya.</p>
+ <div class="district-room-grid">
+  <button type="button" class="district-room" data-room-role="kepala_desa"><span class="room-icon">🏛️</span><strong>Ruang Kepala Desa</strong><small>Pimpinan dan persetujuan</small></button>
+  <button type="button" class="district-room" data-room-role="sekretaris_desa"><span class="room-icon">📋</span><strong>Ruang Sekretaris Desa</strong><small>Administrasi dan surat-menyurat</small></button>
+  <button type="button" class="district-room" data-room-role="operator_desa"><span class="room-icon">💻</span><strong>Ruang Operator Desa</strong><small>Pengelolaan data dan layanan</small></button>
+  <button type="button" class="district-room" data-room-role="bendahara_desa"><span class="room-icon">💰</span><strong>Ruang Bendahara Desa</strong><small>Administrasi dan laporan keuangan</small></button>
+  <button type="button" class="district-room" data-room-role="kaur_desa"><span class="room-icon">🗂️</span><strong>Ruang Kaur Desa</strong><small>Urusan pemerintahan desa</small></button>
+  <button type="button" class="district-room" data-room-role="kasi_desa"><span class="room-icon">📝</span><strong>Ruang Kasi Desa</strong><small>Pelaksanaan bidang dan kegiatan</small></button>
+  <button type="button" class="district-room" data-room-role="kepala_dusun"><span class="room-icon">🏘️</span><strong>Ruang Kepala Dusun</strong><small>Pelayanan wilayah dusun</small></button>
+  <button type="button" class="district-room" data-room-role="bpd"><span class="room-icon">⚖️</span><strong>Ruang BPD</strong><small>Pengawasan dan aspirasi desa</small></button>
+  <button type="button" class="district-room" data-room-role="rt_rw"><span class="room-icon">🤝</span><strong>Ruang Ketua RT / RW</strong><small>Pelayanan lingkungan</small></button>
+  <button type="button" class="district-room" data-room-role="staf_desa"><span class="room-icon">🧾</span><strong>Ruang Staf Desa</strong><small>Tugas administrasi sesuai penugasan</small></button>
+ </div>
+ <div id="villageRoomHint" class="district-room-hint">Pilih salah satu jabatan untuk menampilkan halaman login.</div>
+</section>
 <section id="loginCard" class="card hidden">
 <h2>Masuk Petugas</h2><p class="muted" id="loginScope">Gunakan akun petugas yang telah didaftarkan oleh administrator. Pendaftaran akun tidak dibuka untuk umum.</p>
 <form id="loginForm" onsubmit="event.preventDefault();"><label>Username</label><input id="email" type="text" autocomplete="username" placeholder="Masukkan username" required><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" onclick="document.getElementById('loginMsg').textContent='Tombol masuk ditekan. Menyiapkan pemeriksaan akun...';" style="width:100%;margin-top:12px">Masuk ke Portal</button></form><div id="loginMsg" aria-live="polite"></div>
@@ -297,34 +314,43 @@ const requestedVillage=pageParams.get('desa');
 let selectedOfficeRole=pageParams.get('jabatan')||'';
 window.addEventListener('district-room-selected',function(event){selectedOfficeRole=event.detail.role;});
 const districtFlow=!requestedVillage&&!!$('districtRooms');
-if(requestedVillage)$('districtRooms')?.classList.add('hidden');
-if(districtFlow&&!selectedOfficeRole)$('loginCard')?.classList.add('hidden');
-if(districtFlow&&selectedOfficeRole){
- $('districtRooms')?.querySelectorAll('[data-room-role]').forEach(btn=>btn.classList.toggle('active',btn.dataset.roomRole===selectedOfficeRole));
+const villageFlow=!!requestedVillage&&!!$('villageRooms');
+const activeRoomSection=villageFlow?$('villageRooms'):$('districtRooms');
+if(requestedVillage){
+ $('districtRooms')?.classList.add('hidden');
+ $('villageRooms')?.classList.remove('hidden');
+ $('villageRoomsTitle').textContent='Daftar Akun & Ruang Kerja Pemerintah Desa '+requestedVillage;
+}
+if((districtFlow||villageFlow)&&!selectedOfficeRole)$('loginCard')?.classList.add('hidden');
+if((districtFlow||villageFlow)&&selectedOfficeRole){
+ activeRoomSection?.querySelectorAll('[data-room-role]').forEach(btn=>btn.classList.toggle('active',btn.dataset.roomRole===selectedOfficeRole));
  $('loginCard')?.classList.remove('hidden');
  if($('changeDistrictRole'))$('changeDistrictRole').style.display='block';
 }
-if(districtFlow){
+if(districtFlow||villageFlow){
  const back=$('changeDistrictRole');
  if(back){
   back.style.display=selectedOfficeRole?'block':'none';
   back.addEventListener('click',()=>{
    selectedOfficeRole='';
-   $('districtRooms')?.querySelectorAll('[data-room-role]').forEach(x=>x.classList.remove('active'));
-   $('districtRoomHint').textContent='Silakan pilih salah satu jabatan di atas untuk menampilkan login.';
+   activeRoomSection?.querySelectorAll('[data-room-role]').forEach(x=>x.classList.remove('active'));
+   const hint=$(villageFlow?'villageRoomHint':'districtRoomHint');
+   if(hint)hint.textContent='Silakan pilih salah satu jabatan untuk menampilkan login.';
    $('loginMsg').innerHTML='';
    $('email').value='';$('password').value='';
    $('loginCard').classList.add('hidden');
    back.style.display='none';
-   $('districtRooms').scrollIntoView({behavior:'smooth',block:'start'});
+   activeRoomSection?.scrollIntoView({behavior:'smooth',block:'start'});
   });
  }
 }
-$('districtRooms')?.querySelectorAll('[data-room-role]').forEach(btn=>btn.addEventListener('click',()=>{
+activeRoomSection?.querySelectorAll('[data-room-role]').forEach(btn=>btn.addEventListener('click',()=>{
  selectedOfficeRole=btn.dataset.roomRole;
- $('districtRooms').querySelectorAll('[data-room-role]').forEach(x=>x.classList.toggle('active',x===btn));
- $('districtRoomHint').textContent='Kamar dipilih: '+(roleNames[selectedOfficeRole]||btn.innerText.trim())+'. Silakan masukkan username dan kata sandi akun jabatan ini.';
- $('loginScope').textContent='Login khusus '+(roleNames[selectedOfficeRole]||selectedOfficeRole)+'. Gunakan akun resmi yang sudah didaftarkan Admin.';
+ activeRoomSection.querySelectorAll('[data-room-role]').forEach(x=>x.classList.toggle('active',x===btn));
+ const title=roleNames[selectedOfficeRole]||btn.innerText.trim();
+ const hint=$(villageFlow?'villageRoomHint':'districtRoomHint');
+ if(hint)hint.textContent='Kamar dipilih: '+title+'. Silakan masukkan username dan kata sandi akun jabatan ini.';
+ $('loginScope').textContent='Login khusus '+title+(requestedVillage?' di Desa '+requestedVillage:' Kecamatan Menui')+'. Gunakan akun resmi yang sudah didaftarkan Admin.';
  $('loginMsg').innerHTML='';
  $('loginCard').classList.add('district-login-selected');
  $('loginCard').classList.remove('hidden');
