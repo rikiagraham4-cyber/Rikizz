@@ -594,14 +594,15 @@ function renderAgencyWorkspace(){
     ['schedule','Jadwal Kapal','Catat jadwal keberangkatan'],
     ['operators','Operator & Pelabuhan','Kelola data kapal dan operator'],
     ['complaints','Pengaduan','Catat keluhan transportasi'],
+    ['agency-complaints','Pengaduan Masuk','Laporan masyarakat yang ditugaskan'],
     ['data','Data Instansi','Arsip dan informasi lainnya']
    ]
-  : options.map(o=>[o[0],o[1],'Buka ruang kerja']);
+  : [['agency-complaints','Pengaduan Masuk','Laporan masyarakat yang ditugaskan'],...options.map(o=>[o[0],o[1],'Buka ruang kerja'])];
  agencyModules.className='agency-room-grid';
  agencyModules.innerHTML=agencyMenuItems.map((m,i)=>'<button type="button" class="agency-room-button'+(i===0?' active':'')+'" data-agency-room="'+m[0]+'"><strong>'+esc(m[1])+'</strong><small>'+esc(m[2])+'</small></button>').join('');
  const openAgencyRoom=key=>{
   document.querySelectorAll('[data-agency-room]').forEach(b=>b.classList.toggle('active',b.dataset.agencyRoom===key));
-  const panelKey=['schedule','operators','complaints','data'].includes(key)?'data':key;
+  const panelKey=key==='agency-complaints'?'agency-complaints':(['schedule','operators','complaints','data'].includes(key)?'data':key);
   document.querySelectorAll('.agency-panel').forEach(p=>p.classList.toggle('agency-panel-active',p.dataset.panel===panelKey));
   if(key==='schedule')$('agencyType').value='jadwal_transportasi';
   if(key==='operators')$('agencyType').value='operator_transportasi';
@@ -610,6 +611,34 @@ function renderAgencyWorkspace(){
  };
  agencyModules.addEventListener('click',e=>{const b=e.target.closest('[data-agency-room]');if(b)openAgencyRoom(b.dataset.agencyRoom)});
  openAgencyRoom(agency==='Dinas Perhubungan'?'orders':(options[0]?.[0]||'data'));
+
+const agencyComplaintPanel=document.createElement('section');
+agencyComplaintPanel.className='card agency-panel';
+agencyComplaintPanel.dataset.panel='agency-complaints';
+agencyComplaintPanel.innerHTML='<h3>📣 Pengaduan Masyarakat untuk '+esc(agency)+'</h3><p class="muted">Hanya laporan yang ditugaskan oleh Administrator Sistem kepada instansi ini yang ditampilkan.</p><button type="button" id="agencyComplaintRefresh">Muat Ulang Pengaduan</button><div id="agencyComplaintMessage" class="muted" aria-live="polite"></div><div id="agencyComplaintList" class="grid"></div>';
+agencyPanels.appendChild(agencyComplaintPanel);
+async function loadAgencyComplaints(){
+ const box=document.getElementById('agencyComplaintList'),msg=document.getElementById('agencyComplaintMessage');
+ if(!box||!msg)return;
+ box.textContent='Memuat pengaduan yang ditugaskan...';msg.textContent='';
+ const {data,error}=await db.rpc('department_get_complaints');
+ if(error){box.textContent='Tidak dapat memuat pengaduan: '+error.message;return;}
+ const items=Array.isArray(data?.items)?data.items:[];
+ msg.textContent='Instansi: '+(data.agency||agency)+' • '+Number(data.total||0)+' laporan • '+Number(data.open||0)+' masih ditangani • '+Number(data.done||0)+' selesai.';
+ if(!items.length){box.innerHTML='<div class="stat">Belum ada pengaduan yang ditugaskan kepada instansi ini.</div>';return;}
+ box.innerHTML=items.map((x,i)=>'<article class="stat"><b>'+esc(x.category)+' · '+esc(x.village_name)+'</b><span>Kode: '+esc(x.tracking_code)+' • '+new Date(x.created_at).toLocaleString('id-ID')+'</span><span>Lokasi: '+esc(x.location_detail)+'</span><p>'+esc(x.description)+'</p><label>Status<select id="agencyComplaintStatus'+i+'">'+['Diterima','Ditinjau','Diproses','Selesai','Ditolak'].map(st=>'<option '+(x.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select></label><label>Catatan tindak lanjut<input id="agencyComplaintNote'+i+'" maxlength="500" value="'+esc(x.follow_up_note||'')+'" placeholder="Catatan perkembangan atau penyelesaian"></label><button type="button" data-agency-complaint-save="'+i+'">Simpan Tindak Lanjut</button></article>').join('');
+ box.querySelectorAll('[data-agency-complaint-save]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const i=Number(btn.dataset.agencyComplaintSave),item=items[i];btn.disabled=true;
+  const {data:ok,error:updateError}=await db.rpc('department_update_complaint',{p_code:item.tracking_code,p_status:document.getElementById('agencyComplaintStatus'+i).value,p_note:document.getElementById('agencyComplaintNote'+i).value.trim()||null});
+  btn.disabled=false;
+  if(updateError){msg.textContent='Gagal menyimpan tindak lanjut: '+updateError.message;return;}
+  if(ok!==true){msg.textContent='Pengaduan tidak ditemukan atau bukan tugas instansi ini.';return;}
+  msg.textContent='Tindak lanjut '+item.tracking_code+' berhasil diperbarui.';
+  await loadAgencyComplaints();
+ }));
+}
+document.getElementById('agencyComplaintRefresh').addEventListener('click',loadAgencyComplaints);
+loadAgencyComplaints();
 
 if(agency==='Dinas Perhubungan'){
  const farePanel=document.createElement('section');farePanel.className='card';farePanel.id='transportFareManager';
