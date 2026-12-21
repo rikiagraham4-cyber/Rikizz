@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075985">
+<title>Pengajuan Surat Online | Menui Digital</title>
+<link rel="stylesheet" href="./menui-ui.css?v=20261221">
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf2f6,#f8fafb);color:#17384a;font:15px/1.55 system-ui,Arial,sans-serif}.wrap{max-width:760px;margin:28px auto;padding:14px}.card{background:#fff;border:1px solid #dce8ed;border-radius:20px;padding:22px;box-shadow:0 12px 34px #12394b12}.brand{color:#0b7188;font-weight:800;letter-spacing:.08em;font-size:12px}.icon{width:54px;height:54px;border-radius:16px;background:#e4f3f6;display:grid;place-items:center;font-size:27px;margin:14px 0}h1{font-size:27px;line-height:1.2;margin:0 0 8px}p{color:#657b87}.field{margin:16px 0}label{display:block;font-weight:750;margin-bottom:7px}input,select,textarea{width:100%;padding:13px;border:1px solid #c9dbe3;border-radius:12px;font:inherit;background:white;color:#17384a}textarea{min-height:105px;resize:vertical}button{width:100%;border:0;border-radius:12px;padding:14px;background:#075985;color:white;font-weight:800;font-size:15px;cursor:pointer;min-height:48px}button:disabled{opacity:.6;cursor:wait}.hint{font-size:12px;color:#71838d}.notice{padding:12px 14px;border-radius:12px;background:#eef7fb;color:#28566b;font-size:13px}.error{padding:13px;border-radius:11px;background:#fff0f0;color:#9b2532;margin-top:15px}.success{margin-top:18px;padding:18px;border:1px solid #b9dfca;background:#f0faf4;border-radius:14px}.code{font-size:22px;font-weight:900;letter-spacing:.1em;overflow-wrap:anywhere;color:#075985;padding:12px;background:#fff;border:1px dashed #8ab8c8;border-radius:10px;text-align:center}.secondary{background:#e8f2f6;color:#075985;margin-top:9px}a{color:#087eaa;text-decoration:none;font-weight:700}.hidden{display:none}.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+</style>
+</head>
+<body>
+<main class="wrap"><section class="card">
+<div class="brand">MENUI DIGITAL · LAYANAN PUBLIK</div><div class="icon">📝</div>
+<h1>Pengajuan Surat Desa Online</h1>
+<p>Isi formulir dengan data yang benar. Permohonan akan diteruskan ke kantor desa yang dipilih untuk diperiksa petugas.</p>
+<div class="notice">Pengajuan online belum berarti surat langsung diterbitkan. Petugas desa akan memeriksa berkas dan dapat menghubungi pemohon bila diperlukan. Jangan mengirim NIK atau foto KTP melalui formulir ini.</div>
+<form id="applyForm" novalidate>
+<div class="field"><label for="village">Pilih desa</label><select id="village" required><option value="">-- Pilih desa tujuan --</option>
+<option>Buranga</option><option>Kofalagadi</option><option>Morompaitonga</option><option>Ngapaea</option><option>Padalaa</option><option>Padei Darat</option><option>Padei Laut</option><option>Samarengga</option><option>Tafagapi</option><option>Terebino</option><option>Torukuno</option><option>Ulunambo</option><option>Ulunipa</option><option>Wawongkolono</option>
+</select></div>
+<div class="field"><label for="name">Nama lengkap pemohon</label><input id="name" maxlength="120" autocomplete="name" placeholder="Masukkan nama lengkap" required></div>
+<div class="field"><label for="type">Jenis surat</label><select id="type" required><option value="">-- Pilih jenis surat --</option>
+<option>Surat Keterangan Domisili</option><option>Surat Keterangan Usaha</option><option>Surat Keterangan Tidak Mampu</option><option>Surat Pengantar</option><option>Surat Keterangan Kelahiran</option><option>Surat Keterangan Kematian</option><option>Surat Keterangan Belum Menikah</option><option>Surat Keterangan Pindah</option><option>Surat Keterangan Ahli Waris</option><option>Surat Keterangan Penghasilan</option>
+</select></div>
+<div class="field"><label for="purpose">Keperluan surat</label><textarea id="purpose" maxlength="500" minlength="10" placeholder="Jelaskan untuk keperluan apa surat digunakan (10–500 karakter)" required></textarea></div>
+<div class="trap" aria-hidden="true"><label for="website">Jangan isi kolom ini</label><input id="website" tabindex="-1" autocomplete="off"></div>
+<button id="submitButton" type="submit">Kirim Pengajuan Surat</button>
+</form>
+<div id="errorBox" class="error hidden" role="alert"></div>
+<div id="successBox" class="success hidden" aria-live="polite"></div>
+<p class="hint">Simpan kode pelacakan setelah pengajuan berhasil. Kode tersebut diperlukan untuk memeriksa status surat.</p>
+<p><a href="./">← Kembali ke Beranda Menui Digital</a> · <a href="./lacak-surat.html">Lacak surat</a></p>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const SUPABASE_URL='https://vunoxzeeigqlokdjmglb.supabase.co';
+ const SUPABASE_KEY='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
+ const form=document.getElementById('applyForm');
+ const button=document.getElementById('submitButton');
+ const errorBox=document.getElementById('errorBox');
+ const successBox=document.getElementById('successBox');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ form.addEventListener('submit',async function(e){
+  e.preventDefault();errorBox.classList.add('hidden');successBox.classList.add('hidden');
+  const village=document.getElementById('village').value;
+  const name=document.getElementById('name').value.trim();
+  const type=document.getElementById('type').value;
+  const purpose=document.getElementById('purpose').value.trim();
+  const website=document.getElementById('website').value;
+  if(!village||name.length<3||!type||purpose.length<10||purpose.length>500){
+   errorBox.textContent='Periksa kembali isian. Nama minimal 3 karakter dan keperluan 10–500 karakter.';errorBox.classList.remove('hidden');return;
+  }
+  button.disabled=true;button.textContent='Mengirim pengajuan…';
+  try{
+   if(!window.supabase)throw new Error('Layanan belum siap dimuat. Muat ulang halaman beberapa saat lagi.');
+   const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+   const {data,error}=await client.rpc('submit_public_office_letter',{
+    p_village_name:village,p_applicant_name:name,p_letter_type:type,p_purpose:purpose,p_website:website
+   });
+   if(error)throw error;
+   const record=Array.isArray(data)?data[0]:data;
+   if(!record||!record.tracking_code)throw new Error('Pengajuan belum memperoleh kode pelacakan. Silakan coba kembali.');
+   const code=record.tracking_code;
+   successBox.innerHTML='<h2 style="margin:0 0 8px;color:#176344">Pengajuan berhasil dikirim</h2><p style="margin:0 0 10px">Simpan kode pelacakan ini. Kode hanya ditampilkan sekarang, jadi jangan tutup halaman sebelum menyimpannya.</p><div class="code">'+esc(code)+'</div><button type="button" id="copyCode" class="secondary">Salin Kode Pelacakan</button><a href="./lacak-surat.html?kode='+encodeURIComponent(code)+'" style="display:block;text-align:center;margin-top:13px">Periksa status pengajuan →</a>';
+   successBox.classList.remove('hidden');form.reset();
+   document.getElementById('copyCode').addEventListener('click',async function(){
+    try{await navigator.clipboard.writeText(code);this.textContent='Kode berhasil disalin';}
+    catch(_){window.prompt('Salin kode pelacakan ini:',code);}
+   });
+  }catch(err){errorBox.textContent=err.message||'Pengajuan gagal dikirim. Silakan coba lagi.';errorBox.classList.remove('hidden');}
+  finally{button.disabled=false;button.textContent='Kirim Pengajuan Surat';}
+ });
+})();
+</script>
+</body></html>
