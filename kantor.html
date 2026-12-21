@@ -827,7 +827,7 @@ function renderVillageHome(){
  };
  const c=catalog[role];if(!c){home.classList.add('hidden');return;}if(other)other.classList.add('hidden');
  const names={tasks:'Koordinasi Tugas Perangkat',letters:'Pemeriksaan Pengajuan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat',reports:'Rekap Laporan Desa',serviceMonitor:'Monitoring Pelayanan Desa',officeAttendance:'Rekap Kehadiran Aparatur',archive:'Arsip Digital Resmi',circulars:'Surat Edaran dan Instruksi',evaluations:'Evaluasi Administrasi',activities:'Monitoring Program dan Kegiatan',residents:'Data Penduduk',households:'Data Kartu Keluarga',fieldReports:'Laporan Dusun dan Lingkungan',finance:'Buku Keuangan',programFinance:'Realisasi Keuangan Program',programMonitor:'Pemantauan Program',programEvidence:'Dokumentasi Program'};
- const descriptions={tasks:'Bagikan tugas, tetapkan tenggat, pantau pekerjaan, dan periksa hasil perangkat desa.',letters:'Periksa kelengkapan permohonan, verifikasi berkas, lalu teruskan kepada Kepala Desa untuk keputusan.',correspondence:'Catat surat masuk/keluar, disposisi internal, dan tindak lanjut administrasi.',agendas:'Susun jadwal rapat, kegiatan, undangan, dan notulen koordinasi pemerintahan desa.',reports:'Himpun laporan perangkat dan siapkan rekap berkala untuk Kepala Desa.',serviceMonitor:'Tinjau laporan pelayanan, jumlah layanan, dan pekerjaan yang masih tertunda.',officeAttendance:'Tinjau rekap kehadiran aparatur sebagai bahan administrasi dan laporan.',archive:'Simpan, kelompokkan, cari, dan unduh dokumen resmi pemerintahan desa.',circulars:'Catat instruksi Kecamatan dan pantau bukti tindak lanjut perangkat.',evaluations:'Catat hasil pemeriksaan administrasi, rekomendasi, dan status penyelesaian.',activities:'Pantau administrasi serta perkembangan program/kegiatan tanpa mencatat transaksi keuangan.',fieldReports:'Terima, periksa, dan rekap laporan dari Kepala Dusun serta petugas lingkungan.',residents:'Input dan pembaruan data warga merupakan tugas utama Operator Desa.',households:'Input dan pembaruan data KK merupakan tugas utama Operator Desa.',finance:'Pencatatan transaksi merupakan tugas Bendahara Desa.',programFinance:'Administrasi transaksi program merupakan tugas Bendahara Desa.',programMonitor:'Tinjau perkembangan program sesuai kewenangan.',programEvidence:'Periksa bukti kegiatan.'};
+ const descriptions={tasks:'Bagikan tugas, tetapkan tenggat, pantau pekerjaan, dan periksa hasil perangkat desa.',letters:'Periksa kelengkapan permohonan, verifikasi berkas, lalu teruskan kepada Kepala Desa untuk keputusan.',correspondence:'Catat surat masuk/keluar, disposisi internal, dan tindak lanjut administrasi.',agendas:'Susun jadwal rapat, kegiatan, undangan, dan notulen koordinasi pemerintahan desa.',reports:'Himpun laporan perangkat dan siapkan rekap berkala untuk Kepala Desa.',serviceMonitor:'Tinjau laporan pelayanan, jumlah layanan, dan pekerjaan yang masih tertunda.',officeAttendance:'Lakukan absensi masuk dan pulang melalui GPS kantor desa serta periksa catatan kehadiran yang tersedia.',archive:'Simpan, kelompokkan, cari, dan unduh dokumen resmi pemerintahan desa.',circulars:'Catat instruksi Kecamatan dan pantau bukti tindak lanjut perangkat.',evaluations:'Catat hasil pemeriksaan administrasi, rekomendasi, dan status penyelesaian.',activities:'Pantau administrasi serta perkembangan program/kegiatan tanpa mencatat transaksi keuangan.',fieldReports:'Terima, periksa, dan rekap laporan dari Kepala Dusun serta petugas lingkungan.',residents:'Input dan pembaruan data warga merupakan tugas utama Operator Desa.',households:'Input dan pembaruan data KK merupakan tugas utama Operator Desa.',finance:'Pencatatan transaksi merupakan tugas Bendahara Desa.',programFinance:'Administrasi transaksi program merupakan tugas Bendahara Desa.',programMonitor:'Tinjau perkembangan program sesuai kewenangan.',programEvidence:'Periksa bukti kegiatan.'};
  const visible=c.tabs.filter(id=>{const b=$('nav').querySelector('button[data-tab="'+id+'"]');return b&&!b.classList.contains('hidden')});
  home.classList.remove('hidden');
  if(role==='sekretaris_desa'){
@@ -836,7 +836,7 @@ function renderVillageHome(){
    {title:'Koordinasi Perangkat Desa',ids:['tasks']},
    {title:'Agenda, Rapat dan Notulen',ids:['agendas']},
    {title:'Monitoring Pelayanan Masyarakat',ids:['serviceMonitor']},
-   {title:'Pemeriksaan Laporan Dusun dan Operator',ids:['fieldReports']},
+   {title:'Pemeriksaan Laporan Dusun dan Lingkungan',ids:['fieldReports']},
    {title:'Absensi Sekretaris Desa',ids:['officeAttendance']},
    {title:'Rekap dan Pelaporan kepada Kepala Desa',ids:['reports']},
    {title:'Arsip dan Dokumentasi Resmi',ids:['archive']}
@@ -1553,6 +1553,13 @@ function initTaskCenter(){
 }
 
 function initFieldReportCenter(){
+ const isSecretary=profile?.role==='sekretaris_desa';
+ const reportForm=$('fieldReportForm');
+ if(isSecretary){
+  reportForm?.classList.add('hidden');
+  const heading=$('fieldReports')?.querySelector('h2');if(heading)heading.textContent='Pemeriksaan Laporan Dusun dan Lingkungan';
+  const intro=$('fieldReports')?.querySelector('p.muted');if(intro)intro.textContent='Periksa laporan yang dikirim Kepala Dusun dan petugas lingkungan, berikan catatan tindak lanjut, dan pantau status penyelesaiannya. Pencatatan laporan lapangan dilakukan oleh petugas wilayah.';
+ }
  const narrowScope=['kepala_dusun','rt_rw'].includes(profile.role);
  const limitedScope=['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kaur_desa','kasi_desa','staf_desa','rt_rw'].includes(profile.role);
  const dusun=$('fieldReportDusun');
@@ -1640,7 +1647,7 @@ document.querySelectorAll('#nav button').forEach(b=>{
   b.onclick=()=>showTab(b.dataset.tab);
  });
  if(profile.role==='sekretaris_desa'){
-  const secretaryLabels={tasks:'Koordinasi Tugas Perangkat',letters:'Pemeriksaan Pengajuan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat',reports:'Rekap Laporan Desa',serviceMonitor:'Monitoring Pelayanan Desa',fieldReports:'Laporan Dusun dan Lingkungan',officeAttendance:'Absensi Sekretaris Desa',archive:'Arsip Digital Resmi'};
+  const secretaryLabels={tasks:'Koordinasi Tugas Perangkat',letters:'Pemeriksaan Pengajuan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat',reports:'Rekap Laporan Desa',serviceMonitor:'Monitoring Pelayanan Desa',fieldReports:'Pemeriksaan Laporan Dusun dan Lingkungan',officeAttendance:'Absensi Sekretaris Desa',archive:'Arsip Digital Resmi'};
   Object.entries(secretaryLabels).forEach(([tab,label])=>{const b=document.querySelector('#nav button[data-tab="'+tab+'"]');if(b)b.textContent=label;});
   const navCard=document.getElementById('nav')?.closest('.card');
   if(navCard)navCard.classList.add('hidden');
