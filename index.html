@@ -87,12 +87,6 @@ button,a,input,select,textarea{touch-action:manipulation}
 
 
 /* Setiap rumah layanan memiliki identitas visual tersendiri */
-.house-room:nth-child(1){background:linear-gradient(145deg,#fff1bd,#f3d36e);border-color:#e4bd4e}
-.house-room:nth-child(2){background:linear-gradient(145deg,#dcecff,#a9c9f3);border-color:#8eb4e7;color:#153b66}
-.house-room:nth-child(3){background:linear-gradient(145deg,#dcf5e7,#a8dfbf);border-color:#8bc9a5;color:#174b32}
-.house-room:nth-child(4){background:linear-gradient(145deg,#e9e1ff,#c9b8f3);border-color:#b6a0e8;color:#392568}
-.house-room:nth-child(5){background:linear-gradient(145deg,#ffe3d7,#f4bba4);border-color:#e9a58b;color:#6d3020}
-.house-room:nth-child(6){background:linear-gradient(145deg,#d9f4f2,#a6ded7);border-color:#83c9c1;color:#164c4a}
 #desaMenui+nav .item{position:relative;overflow:hidden;border-left:5px solid var(--village-accent,#6b9caa);background:linear-gradient(125deg,var(--village-soft,#f1f7f8),#fff 75%)}
 #desaMenui+nav .item .icon{background:var(--village-soft,#eaf2f4)}
 #desaMenui+nav .item:nth-child(1){--village-accent:#c08b32;--village-soft:#fff2d6}
@@ -176,47 +170,21 @@ img,svg,video{max-width:100%}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <style id="menui-house-visitor-design">
-.house-guide{margin:20px 0 26px;padding:18px;background:linear-gradient(145deg,#fff,#f4f8fa);border:1px solid #dce7eb;border-radius:22px;box-shadow:0 12px 30px #15384a0d}
-.house-heading{text-align:center;margin:0 auto 16px;max-width:620px}
-.house-kicker{font-size:10px;letter-spacing:2px;font-weight:900;color:#927019}
-.house-heading h2{margin:5px 0;color:#12334b;font-size:clamp(22px,5vw,30px)}
-.house-heading p{margin:0;color:#718493;font-size:13px}
-.house-roof{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:8px auto 0;padding:18px 12px 20px;max-width:680px;color:#fff;text-align:center;background:linear-gradient(130deg,#123b58,#1a6875);clip-path:polygon(50% 0,100% 40%,100% 100%,0 100%,0 40%);min-height:116px}
-.house-roof span{font-size:27px}.house-roof strong{font-size:12px;letter-spacing:1px}.house-roof small{font-size:10px;color:#d8ebed}
-.house-rooms{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;border:3px solid #d8e2e5;border-top:0;border-radius:0 0 17px 17px;background:#edf2f3}
-.house-room{display:flex;align-items:center;gap:10px;min-width:0;min-height:102px;padding:12px 10px;border:1px solid #e3c66e;border-radius:14px;background:linear-gradient(145deg,#ffefb5,#f5d56e);color:#47360d;text-decoration:none;box-shadow:0 4px 10px #8e6b1a16;transition:transform .15s,box-shadow .15s}
-.house-room:hover{transform:translateY(-2px);box-shadow:0 7px 15px #8e6b1a26}
-.house-room:focus-visible{outline:3px solid #0b6680;outline-offset:3px}
-.room-symbol{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#fff8df;font-size:20px}
-.house-room b{display:block;font-size:13px;color:#3e300c}.house-room small{display:block;margin-top:4px;font-size:10px;line-height:1.4;color:#68551d}
-.house-room em{margin-left:auto;flex:none;font-size:10px;font-style:normal;font-weight:900;color:#5b4307}
-.house-note{max-width:680px;margin:12px auto 0;text-align:center;color:#718493;font-size:11px}
-@media(max-width:390px){.house-guide{padding:13px}.house-rooms{padding:8px;gap:7px}.house-room{padding:9px 7px;gap:7px;min-height:112px;align-items:flex-start}.room-symbol{width:31px;height:31px;font-size:17px}.house-room em{display:none}.house-room small{font-size:9px}}
-@media(min-width:800px){.house-guide{padding:24px}.house-rooms{gap:13px;padding:16px}.house-room{min-height:112px;padding:15px}.house-room small{font-size:11px}}
+@media(max-width:390px){}
+@media(min-width:800px){}
 </style>
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
 <div class="eyebrow">SISTEM INFORMASI KECAMATAN</div>
 <h1>Menui Digital<br>Kecamatan Menui Kepulauan</h1>
-<p class="subtitle">Satu kawasan layanan dengan rumah kerja berbeda untuk Kecamatan, 14 Pemerintah Desa, dan setiap Dinas. Setiap rumah memiliki identitas, warna, dan tugasnya sendiri.</p>
+<p class="subtitle">Portal layanan digital Kecamatan Menui Kepulauan yang menghubungkan kantor kecamatan, 14 Pemerintah Desa, dan instansi terkait.</p>
 </div></header>
 <main>
 <section class="welcome">
 <div class="welcome-icon">🏝️</div>
 <div><strong>Selamat datang di Menui Digital</strong><p>Silakan pilih kantor atau desa yang ingin dibuka. Cakupan layanan hanya Kecamatan Menui Kepulauan.</p></div>
 </section>
-<section class="house-guide" aria-labelledby="houseTitle">
-<div class="house-heading"><span class="house-kicker">SELAMAT DATANG</span><h2 id="houseTitle">Rumah Layanan Menui</h2><p>Anggap Menui Digital seperti rumah bersama. Pilih ruangan sesuai keperluan Anda.</p></div>
-<div class="house-roof"><span>🏡</span><strong>RUMAH BERSAMA MASYARAKAT MENUI</strong><small>Terbuka · Melayani · Terhubung</small></div>
-<div class="house-rooms">
-<a class="house-room" href="#menuKecamatan"><span class="room-symbol">🌤️</span><span><b>Teras</b><small>Selamat datang, pengumuman, kabar kecamatan dan informasi terbaru.</small></span><em>Masuk ›</em></a>
-<a class="house-room" href="#menuPublik"><span class="room-symbol">🛋️</span><span><b>Kamar Tamu</b><small>Informasi publik, pengaduan, aspirasi dan poling masyarakat.</small></span><em>Masuk ›</em></a>
-<a class="house-room" href="#desaMenui"><span class="room-symbol">🏠</span><span><b>Ruang Tengah</b><small>Hubungan Kecamatan dengan 14 Pemerintah Desa dan layanan wilayah.</small></span><em>Masuk ›</em></a>
-<a class="house-room" href="./kantor.html?portal=kecamatan"><span class="room-symbol">🔐</span><span><b>Kamar Tidur / Ruang Pribadi</b><small>Ruang kerja petugas yang terlindungi: login, tugas, laporan dan layanan internal.</small></span><em>Masuk ›</em></a>
-<a class="house-room" href="./kantor.html?portal=kecamatan"><span class="room-symbol">📚</span><span><b>Dapur Dokumen</b><small>Arsip resmi: unggah dan unduh Word, Excel, PDF serta dokumen pendukung.</small></span><em>Masuk ›</em></a>
-<a class="house-room" href="#menuPublik"><span class="room-symbol">🌿</span><span><b>Halaman & Beranda</b><small>Transportasi, potensi wilayah, kegiatan desa dan kabar masyarakat.</small></span><em>Jelajahi ›</em></a>
-</div><div class="house-note">Tombol kuning adalah pintu masuk setiap ruangan. Untuk dokumen internal, silakan masuk menggunakan akun petugas yang berwenang.</div></section>
 <div class="section-head" id="menuKecamatan"><h2>Kantor dan layanan kecamatan</h2><span>3 menu</span></div>
 <nav class="menu" aria-label="Kantor dan layanan kecamatan">
 <a class="item featured" href="./kantor.html?portal=kecamatan"><span class="icon">🏛️</span><span><b>Kantor Camat Menui</b><small>Portal administrasi dan koordinasi kecamatan</small></span><span class="arrow">›</span></a>
