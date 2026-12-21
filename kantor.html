@@ -817,26 +817,21 @@ function renderLeadershipWorkspace(){
 }
 
 function renderVillageHome(){
- const title='Pusat Layanan Desa';
- const subtitle='Pilih ruang kerja sesuai tugas. Menu yang tampil mengikuti jabatan dan hak akses akun.';
- const nav=$('nav');
- const allowed=[...nav.querySelectorAll('button:not(.hidden)')];
- const labels={
-  fieldReports:['Laporan Lingkungan','Laporan kondisi dan kebutuhan dusun','▤'],
-  residents:['Data Penduduk','Pendataan dan pembaruan data warga','♧'],
-  households:['Kartu Keluarga','Data keluarga dan alamat','⌂'],
-  letters:['Pelayanan Surat','Pengajuan, verifikasi, dan penyelesaian surat','✉'],
-  correspondence:['Surat Masuk / Keluar','Pencatatan dan tindak lanjut persuratan','▤'],
-  activities:['Program & Kegiatan','Agenda dan pelaksanaan kegiatan desa','◈'],
-  finance:['Keuangan Desa','Pencatatan dan pemantauan keuangan sesuai kewenangan','▥'],
-  reports:['Laporan Desa','Rekap dan pelaporan kegiatan','▧'],
-  officeAttendance:['Absensi Pegawai','Kehadiran aparatur desa','◷'],
-  archive:['Arsip Digital','Dokumen surat, laporan, dan keputusan desa','▤'],
-  circulars:['Surat Edaran & Instruksi','Arahan resmi dari Kecamatan dan tindak lanjut','✉']
+ const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
+ const catalog={
+ sekretaris_desa:{title:'Ruang Sekretaris Desa',desc:'Administrasi pemerintahan, persuratan, koordinasi perangkat, dan pelaporan desa.',tabs:['tasks','letters','correspondence','agendas','reports','serviceMonitor','officeAttendance','archive','circulars','evaluations']},
+ operator_desa:{title:'Ruang Operator Data Desa',desc:'Pendataan, pembaruan data, dan dukungan administrasi pelayanan.',tabs:['residents','households','letters','fieldReports','archive']},
+ bendahara_desa:{title:'Ruang Bendahara Desa',desc:'Pencatatan transaksi dan administrasi pertanggungjawaban keuangan.',tabs:['finance','programFinance','reports','archive','tasks']},
+ bpd:{title:'Ruang Kerja BPD',desc:'Pengawasan pemerintahan desa dan penyaluran aspirasi masyarakat.',tabs:['programMonitor','programEvidence','programFinance','reports','fieldReports']},
+ kepala_dusun:{title:'Ruang Kepala Dusun',desc:'Pelayanan warga dan pelaporan kondisi wilayah dusun penugasan.',tabs:['fieldReports','residents','agendas','circulars']}
  };
- $('leadershipHome').classList.remove('hidden');
- $('leadershipHome').innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA PEMERINTAH DESA</span><h2 style="margin:5px 0 2px">'+title+'</h2><p class="muted" style="margin:0">'+subtitle+'</p></div></div><div class="leadership-shortcuts">'+allowed.map(b=>{const x=labels[b.dataset.tab]||[b.textContent.trim(),'Buka ruang kerja sesuai penugasan','▦'];return '<button type="button" class="leadership-shortcut" data-village-tab="'+b.dataset.tab+'"><strong>'+x[2]+' &nbsp;'+x[0]+'</strong><small>'+x[1]+'</small></button>'}).join('')+'</div><div class="leadership-note">Data yang dapat dibuka dibatasi berdasarkan jabatan, desa, dan penugasan akun. Jaga kerahasiaan data pribadi warga.</div>';
- $('leadershipHome').querySelectorAll('[data-village-tab]').forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.villageTab);document.getElementById(b.dataset.villageTab)?.scrollIntoView({behavior:'smooth',block:'start'});}));
+ const c=catalog[role];if(!c){home.classList.add('hidden');return;}if(other)other.classList.add('hidden');
+ const names={tasks:'Koordinasi Tugas',letters:'Administrasi Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat',reports:'Rekap dan Laporan',serviceMonitor:'Rekap Pelayanan',officeAttendance:'Kehadiran Aparatur',archive:'Arsip Resmi',circulars:'Instruksi Kecamatan',evaluations:'Evaluasi Administrasi',residents:'Data Penduduk',households:'Data Kartu Keluarga',fieldReports:'Laporan Lingkungan',finance:'Buku Keuangan',programFinance:'Realisasi Keuangan Program',programMonitor:'Pemantauan Program',programEvidence:'Dokumentasi Program'};
+ const descriptions={tasks:'Pembagian dan tindak lanjut pekerjaan',letters:'Pemeriksaan berkas pelayanan surat',correspondence:'Pencatatan dan tindak lanjut persuratan',agendas:'Jadwal rapat dan koordinasi',reports:'Rekap administrasi dan laporan berkala',serviceMonitor:'Pemeriksaan laporan pelayanan',officeAttendance:'Administrasi catatan kehadiran',archive:'Pengelolaan dokumen resmi',circulars:'Tindak lanjut surat edaran',evaluations:'Catatan pemeriksaan dan tindak lanjut',residents:'Input dan pembaruan data warga',households:'Input dan pembaruan data keluarga',fieldReports:'Pencatatan laporan lingkungan',finance:'Pencatatan transaksi desa',programFinance:'Catatan keuangan program',programMonitor:'Tinjau perkembangan program',programEvidence:'Periksa bukti kegiatan'};
+ const visible=c.tabs.filter(id=>{const b=$('nav').querySelector('button[data-tab="'+id+'"]');return b&&!b.classList.contains('hidden')});
+ home.classList.remove('hidden');
+ home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA KHUSUS</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div><div class="leadership-shortcuts">'+visible.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small></button>').join('')+'</div><div class="leadership-note">Menu mengikuti jabatan dan hak akses. Data dibatasi pada desa serta wilayah penugasan akun.</div>';
+ home.querySelectorAll('[data-village-tab]').forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.villageTab);document.getElementById(b.dataset.villageTab)?.scrollIntoView({behavior:'smooth',block:'start'});}));
 }
 function renderLimitedWorkspace(){
  const district=['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'].includes(profile.role);
@@ -1592,30 +1587,27 @@ async function loadFieldReports(){
 
 function buildNav(){
  const allowed={
-  villageMonitor:['camat','sekretaris_kecamatan'],
-  programMonitor:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kaur_desa','kasi_desa','staf_desa'],
-  programFinance:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd'],
-  programEvidence:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kaur_desa','kasi_desa','staf_desa'],
-  serviceMonitor:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
-  fieldReports:['kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw'],
-  residents:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun'],
-  households:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa'],
-  letters:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
-  correspondence:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
-  activities:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'],
-  finance:['camat','kepala_desa','bendahara_desa'],
-  staff:['admin_sistem','camat','sekretaris_kecamatan'],
-  reports:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd'],
-  districtPerformance:['camat','sekretaris_kecamatan'],
-  evaluations:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
-  agendas:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
-  tasks:['camat','sekretaris_kecamatan','sekretaris_desa','kepala_desa','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'],
-  circulars:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
-  archive:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
-  officeAttendance:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun'],
-   securityMonitor:['admin_sistem']
- };
- document.querySelectorAll('#nav button').forEach(b=>{
+villageMonitor:['camat','sekretaris_kecamatan'],
+programMonitor:['camat','sekretaris_kecamatan','kepala_desa','bpd'],
+programFinance:['camat','sekretaris_kecamatan','kepala_desa','bendahara_desa','bpd'],
+programEvidence:['camat','sekretaris_kecamatan','kepala_desa','bpd'],
+serviceMonitor:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa'],
+fieldReports:['kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw'],
+residents:['kepala_desa','operator_desa','kepala_dusun'],households:['kepala_desa','operator_desa'],
+letters:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
+correspondence:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
+activities:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','bpd','kepala_dusun','kasi_desa'],
+finance:['kepala_desa','bendahara_desa'],staff:['admin_sistem','camat','sekretaris_kecamatan'],
+reports:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','bendahara_desa','bpd'],
+districtPerformance:['camat','sekretaris_kecamatan'],
+evaluations:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','kaur_desa','kasi_desa','staf_desa'],
+agendas:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
+tasks:['camat','sekretaris_kecamatan','sekretaris_desa','kepala_desa','bendahara_desa','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'],
+circulars:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
+archive:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
+officeAttendance:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa'],securityMonitor:['admin_sistem']
+};
+document.querySelectorAll('#nav button').forEach(b=>{
   const roles=allowed[b.dataset.tab]||[];
   b.classList.toggle('hidden',!roles.includes(profile.role));
   b.onclick=()=>showTab(b.dataset.tab);
