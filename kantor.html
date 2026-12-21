@@ -827,46 +827,55 @@ function renderLeadershipWorkspace(){
 function renderVillageHome(){
  const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
  const catalog={
- sekretaris_desa:{title:'Ruang Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, pemantauan pelayanan, dan pelaporan kepada Kepala Desa. Tidak menjadi petugas utama input penduduk/KK dan tidak mengelola transaksi keuangan.',tabs:['letters','correspondence','tasks','agendas','serviceMonitor','fieldReports','officeAttendance','reports','archive']},
- operator_desa:{title:'Ruang Operator Data Desa',desc:'Pendataan, pembaruan data, dan dukungan administrasi pelayanan.',tabs:['residents','households','letters','fieldReports','archive']},
- bendahara_desa:{title:'Ruang Bendahara Desa',desc:'Pencatatan transaksi dan administrasi pertanggungjawaban keuangan.',tabs:['finance','programFinance','reports','archive','tasks']},
- bpd:{title:'Ruang Kerja BPD',desc:'Pengawasan pemerintahan desa dan penyaluran aspirasi masyarakat.',tabs:['programMonitor','programEvidence','programFinance','reports','fieldReports']},
- kepala_dusun:{title:'Ruang Kepala Dusun',desc:'Pelayanan warga dan pelaporan kondisi wilayah dusun penugasan.',tabs:['fieldReports','residents','agendas','circulars']}
+  sekretaris_desa:{title:'Ruang Kerja Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, agenda, dan pelaporan kepada Kepala Desa.',tabs:['letters','correspondence','tasks','agendas','serviceMonitor','fieldReports','officeAttendance','reports','archive']},
+  operator_desa:{title:'Ruang Operator Data Desa',desc:'Pendataan, pembaruan data, dan dukungan administrasi pelayanan.',tabs:['residents','households','letters','fieldReports','archive']},
+  bendahara_desa:{title:'Ruang Bendahara Desa',desc:'Pencatatan transaksi dan administrasi pertanggungjawaban keuangan.',tabs:['finance','programFinance','reports','archive','tasks']},
+  bpd:{title:'Ruang Kerja BPD',desc:'Pengawasan pemerintahan desa dan penyaluran aspirasi masyarakat.',tabs:['programMonitor','programEvidence','programFinance','reports','fieldReports']},
+  kepala_dusun:{title:'Ruang Kepala Dusun',desc:'Pelayanan warga dan pelaporan kondisi wilayah dusun penugasan.',tabs:['fieldReports','residents','agendas','circulars']}
  };
  const c=catalog[role];if(!c){home.classList.add('hidden');return;}if(other)other.classList.add('hidden');
- const names={tasks:'Koordinasi Tugas Perangkat',letters:'Pemeriksaan Pengajuan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat',reports:'Rekap Laporan Desa',serviceMonitor:'Monitoring Pelayanan Desa',officeAttendance:'Rekap Kehadiran Aparatur',archive:'Arsip Digital Resmi',circulars:'Surat Edaran dan Instruksi',evaluations:'Evaluasi Administrasi',activities:'Monitoring Program dan Kegiatan',residents:'Data Penduduk',households:'Data Kartu Keluarga',fieldReports:'Laporan Dusun dan Lingkungan',finance:'Buku Keuangan',programFinance:'Realisasi Keuangan Program',programMonitor:'Pemantauan Program',programEvidence:'Dokumentasi Program'};
- const descriptions={tasks:'Bagikan tugas, tetapkan tenggat, pantau pekerjaan, dan periksa hasil perangkat desa.',letters:'Periksa kelengkapan permohonan, verifikasi berkas, lalu teruskan kepada Kepala Desa untuk keputusan.',correspondence:'Catat surat masuk/keluar, disposisi internal, dan tindak lanjut administrasi.',agendas:'Susun jadwal rapat, kegiatan, undangan, dan notulen koordinasi pemerintahan desa.',reports:'Himpun laporan perangkat dan siapkan rekap berkala untuk Kepala Desa.',serviceMonitor:'Tinjau laporan pelayanan, jumlah layanan, dan pekerjaan yang masih tertunda.',officeAttendance:'Lakukan absensi masuk dan pulang melalui GPS kantor desa serta periksa catatan kehadiran yang tersedia.',archive:'Simpan, kelompokkan, cari, dan unduh dokumen resmi pemerintahan desa.',circulars:'Catat instruksi Kecamatan dan pantau bukti tindak lanjut perangkat.',evaluations:'Catat hasil pemeriksaan administrasi, rekomendasi, dan status penyelesaian.',activities:'Pantau administrasi serta perkembangan program/kegiatan tanpa mencatat transaksi keuangan.',fieldReports:'Terima, periksa, dan rekap laporan dari Kepala Dusun serta petugas lingkungan.',residents:'Input dan pembaruan data warga merupakan tugas utama Operator Desa.',households:'Input dan pembaruan data KK merupakan tugas utama Operator Desa.',finance:'Pencatatan transaksi merupakan tugas Bendahara Desa.',programFinance:'Administrasi transaksi program merupakan tugas Bendahara Desa.',programMonitor:'Tinjau perkembangan program sesuai kewenangan.',programEvidence:'Periksa bukti kegiatan.'};
- const visible=c.tabs.filter(id=>{const module=document.getElementById(id);return !!module&&module.classList.contains('module');});
+ const names={tasks:'Koordinasi Tugas Perangkat',letters:'Pemeriksaan Pengajuan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat Desa',reports:'Laporan kepada Kepala Desa',serviceMonitor:'Monitoring Pelayanan Masyarakat',officeAttendance:'Absensi Sekretaris Desa',archive:'Arsip dan Dokumentasi Resmi',circulars:'Surat Edaran dan Instruksi',residents:'Data Penduduk',households:'Data Kartu Keluarga',fieldReports:'Pemeriksaan Laporan Dusun',finance:'Buku Keuangan',programFinance:'Realisasi Keuangan Program',programMonitor:'Pemantauan Program',programEvidence:'Dokumentasi Program'};
+ const descriptions={tasks:'Buat tugas perangkat, tentukan tenggat, pantau perkembangan, dan periksa hasil pekerjaan.',letters:'Buka pengajuan warga, periksa persyaratan, verifikasi, dan teruskan sesuai alur persetujuan.',correspondence:'Catat surat yang diterima dan diterbitkan desa, lalu pantau disposisi serta tindak lanjutnya.',agendas:'Lihat jadwal rapat dan kegiatan desa serta pantau pelaksanaannya.',reports:'Himpun rekap administrasi dan siapkan laporan berkala untuk Kepala Desa.',serviceMonitor:'Periksa rekap pelayanan, laporan layanan, dan pekerjaan yang masih tertunda.',officeAttendance:'Lakukan absensi masuk dan pulang serta lihat riwayat kehadiran akun sendiri.',archive:'Simpan, cari, buka, dan unduh dokumen resmi desa.',fieldReports:'Periksa laporan Kepala Dusun dan petugas lingkungan serta catat tindak lanjut.',residents:'Khusus petugas Operator Desa; bukan tugas input utama Sekretaris.',households:'Khusus petugas Operator Desa; bukan tugas input utama Sekretaris.',finance:'Khusus Bendahara Desa; tidak ditampilkan sebagai alat kerja Sekretaris.',programFinance:'Khusus Bendahara Desa; tidak ditampilkan sebagai alat kerja Sekretaris.',programMonitor:'Tinjau perkembangan program sesuai kewenangan.',programEvidence:'Periksa bukti kegiatan.'};
+ const isSecretary=role==='sekretaris_desa';
+ const visible=c.tabs.filter(id=>id==='correspondence'?!!document.getElementById('letters')?.classList.contains('module'):(()=>{const m=document.getElementById(id);return !!m&&m.classList.contains('module')})());
  home.classList.remove('hidden');
- if(role==='sekretaris_desa'){
+ if(isSecretary){
   const groups=[
    {title:'Persuratan dan Disposisi',ids:['letters','correspondence']},
    {title:'Koordinasi Perangkat Desa',ids:['tasks']},
-   {title:'Agenda, Rapat dan Notulen',ids:['agendas']},
-   {title:'Monitoring Pelayanan Masyarakat',ids:['serviceMonitor']},
-   {title:'Pemeriksaan Laporan Dusun dan Lingkungan',ids:['fieldReports']},
-   {title:'Absensi Sekretaris Desa',ids:['officeAttendance']},
-   {title:'Rekap dan Pelaporan kepada Kepala Desa',ids:['reports']},
-   {title:'Arsip dan Dokumentasi Resmi',ids:['archive']}
+   {title:'Agenda dan Rapat Desa',ids:['agendas']},
+   {title:'Pelayanan Masyarakat',ids:['serviceMonitor']},
+   {title:'Laporan Dusun dan Lingkungan',ids:['fieldReports']},
+   {title:'Kehadiran Sekretaris',ids:['officeAttendance']},
+   {title:'Pelaporan kepada Kepala Desa',ids:['reports']},
+   {title:'Arsip Resmi Desa',ids:['archive']}
   ];
-  const content=groups.map(g=>{const ids=g.ids.filter(id=>visible.includes(id));if(!ids.length)return '';return '<section class="leadership-group"><h3>'+g.title+'</h3><div class="leadership-shortcuts">'+ids.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small></button>').join('')+'</div></section>';}).join('');
-  home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA SEKRETARIS DESA</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Alur kerja: perangkat desa, operator, dan Kepala Dusun menyampaikan data/laporan → Sekretaris memeriksa, mengoordinasikan, dan merekap → Kepala Desa menerima laporan serta mengambil keputusan sesuai kewenangan. Ruang ini hanya menampilkan desa penugasan akun.</div>';
+  const content=groups.map(g=>{const ids=g.ids.filter(id=>visible.includes(id));if(!ids.length)return '';return '<section class="leadership-group"><h3>'+g.title+'</h3><div class="leadership-shortcuts">'+ids.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small><span class="muted">Buka ruang kerja →</span></button>').join('')+'</div></section>';}).join('');
+  home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA SEKRETARIS DESA</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Alur kerja: perangkat desa, Operator, dan Kepala Dusun menyampaikan data/laporan → Sekretaris memeriksa, mengoordinasikan, dan merekap → Kepala Desa menerima laporan serta mengambil keputusan. Pilih alat kerja di atas untuk masuk ke halaman tugasnya.</div>';
  }else{
   home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA KHUSUS</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div><div class="leadership-shortcuts">'+visible.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small></button>').join('')+'</div><div class="leadership-note">Menu mengikuti jabatan dan hak akses. Data dibatasi pada desa serta wilayah penugasan akun.</div>';
  }
- if(role==='sekretaris_desa'){const statsCard=$('stats')?.closest('.card');statsCard?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');const logout=$('logout');const head=home.querySelector('.leadership-head');if(logout&&head&&!head.contains(logout))head.appendChild(logout);}
+ if(isSecretary){
+  $('stats')?.closest('.card')?.classList.add('hidden');
+  $('dataProtectionCard')?.classList.add('hidden');
+  $('welcome')?.closest('.card')?.classList.add('hidden');
+  $('roleHouseHome')?.classList.add('hidden');
+  const logout=$('logout'),head=home.querySelector('.leadership-head');
+  if(logout&&head&&!head.contains(logout))head.appendChild(logout);
+ }
  home.querySelectorAll('[data-village-tab]').forEach(b=>b.addEventListener('click',()=>{
-  const tab=b.dataset.villageTab,target=document.getElementById(tab);
-  if(!target||!target.classList.contains('module')){console.error('Ruang kerja tidak ditemukan:',tab);return;}
+  const requested=b.dataset.villageTab,moduleId=requested==='correspondence'?'letters':requested,target=document.getElementById(moduleId);
+  if(!target||!target.classList.contains('module')){console.error('Ruang kerja tidak ditemukan:',requested);return;}
   home.classList.add('hidden');
-  showTab(tab);
+  showTab(moduleId);
+  if(requested==='correspondence')showCorrespondenceView('registry');
   let back=target.querySelector('[data-back-to-village-home]');
   if(!back){
    back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Kembali ke Ruang Kerja Sekretaris Desa';back.setAttribute('data-back-to-village-home','');
-   back.addEventListener('click',()=>{document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));home.classList.remove('hidden');if(profile?.role==='sekretaris_desa'){$('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');const logout=$('logout');const head=home.querySelector('.leadership-head');if(logout&&head&&!head.contains(logout))head.appendChild(logout);}home.scrollIntoView({behavior:'smooth',block:'start'});});
+   back.addEventListener('click',()=>{document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));home.classList.remove('hidden');if(isSecretary){$('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');const logout=$('logout'),head=home.querySelector('.leadership-head');if(logout&&head&&!head.contains(logout))head.appendChild(logout);}home.scrollIntoView({behavior:'smooth',block:'start'});});
    target.insertBefore(back,target.firstChild);
   }
-  if(profile?.role==='sekretaris_desa'){const logout=$('logout');if(logout&&logout.parentElement!==target)target.insertBefore(logout,back.nextSibling);}
+  if(isSecretary){const logout=$('logout');if(logout&&logout.parentElement!==target)target.insertBefore(logout,back.nextSibling);}
   target.scrollIntoView({behavior:'smooth',block:'start'});
  }));
 }
@@ -1718,7 +1727,7 @@ function renderRoleHouseHome(){
 
 
 function showCorrespondenceView(view){const registry=view==='registry';$('letterApplicationsPanel')?.classList.toggle('hidden',registry);$('correspondence')?.classList.toggle('hidden',!registry);document.querySelectorAll('[data-letter-view]').forEach(b=>{const active=b.dataset.letterView===view;b.classList.toggle('active',active);b.classList.toggle('secondary',!active);});}
-function showTab(tab){if(tab==='correspondence')tab='letters';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));const isSecretary=profile?.role==='sekretaris_desa'||/sekretaris desa/i.test($('roleLabel')?.textContent||'');if(isSecretary){const statsCard=$('stats')?.closest('.card');statsCard?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');$('leadershipHome')?.classList.add('hidden');}if(tab==='letters'){showCorrespondenceView('applications');const n=$('letterNoticeText');if(n)n.textContent=n.dataset.latest||'Belum ada pemberitahuan baru. Status pengajuan akan diperbarui otomatis.';}}
+function showTab(tab){const requested=tab;if(tab==='correspondence')tab='letters';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));const isSecretary=profile?.role==='sekretaris_desa'||/sekretaris desa/i.test($('roleLabel')?.textContent||'');if(isSecretary){$('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');$('leadershipHome')?.classList.add('hidden');}if(tab==='letters'){showCorrespondenceView(requested==='correspondence'?'registry':'applications');const n=$('letterNoticeText');if(n)n.textContent=n.dataset.latest||'Belum ada pemberitahuan baru. Status pengajuan akan diperbarui otomatis.';}}
 document.querySelectorAll('[data-letter-view]').forEach(b=>b.addEventListener('click',()=>showCorrespondenceView(b.dataset.letterView)));
 function buildForms(){
  const canManageResidents=profile.role==='operator_desa';
