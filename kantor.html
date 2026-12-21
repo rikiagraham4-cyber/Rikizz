@@ -757,6 +757,13 @@ async function loadApp(u){
  applyHouseIdentity(selectedVillage?.name||(!districtRoles.includes(p.role)?villages.find(x=>x.id===p.village_id)?.name:null),roleNames[p.role]||p.role);
   void trackSecurity('page_view');
  $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
+ if(p.role==='sekretaris_desa'){
+  $('districtRooms')?.classList.add('hidden');
+  $('villageRooms')?.classList.add('hidden');
+  $('loginCard')?.classList.add('hidden');
+  document.querySelector('header a[href="./"]')?.classList.add('hidden');
+  document.querySelector('header .pill')?.classList.add('hidden');
+ }
  if(p.role==='camat'){ $('presenceCard').classList.remove('hidden'); void startPresence(); }
  const assignedName=villages.find(x=>x.id===p.village_id)?.name;
  const viewName=selectedVillage?.name||assignedName;
