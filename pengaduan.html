@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12394b"><title>Pusat Pengaduan Masyarakat | Menui Digital</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#173246;background:#f2f6f8}*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(120deg,#12394b,#176b83);color:#fff;padding:25px 18px 34px}.wrap{max-width:920px;margin:auto}.top a{color:#d8f3fb;text-decoration:none}.top h1{font-size:clamp(25px,5vw,36px);margin:18px 0 8px}.top p{margin:0;color:#e0f3f8;line-height:1.6}.content{max-width:920px;margin:-15px auto 40px;padding:0 14px}.card{background:#fff;border:1px solid #e1e9ee;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 8px 26px #19394b0a}.card h2{margin:0 0 7px;font-size:20px}.muted,.hint{color:#657987;font-size:13px;line-height:1.55}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-weight:650;font-size:14px;margin-bottom:6px}input,select,textarea{width:100%;padding:12px 13px;border:1px solid #cbd8df;border-radius:11px;font:inherit;background:#fff;color:#173246}textarea{min-height:120px;resize:vertical}.field{margin-top:14px}button,.btn{border:0;border-radius:11px;background:#126a83;color:#fff;font-weight:700;padding:12px 17px;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center}button:disabled{opacity:.6;cursor:wait}.secondary{background:#eaf2f5;color:#17475a}.result{display:none;margin-top:16px;padding:14px;border-radius:12px;background:#eaf7f1;border:1px solid #b7e2cc}.code{font-size:22px;font-weight:800;letter-spacing:1.5px;word-break:break-all;color:#126348}.error{color:#a12d2d}.status{font-weight:750;display:inline-block;padding:5px 10px;border-radius:30px;background:#eaf2f5}.foot{text-align:center;color:#748590;font-size:12px;padding:20px}@media(max-width:620px){.grid{grid-template-columns:1fr}.card{padding:16px}.top{padding:20px 16px 30px}}
+</style></head><body>
+<header class="top"><div class="wrap"><a href="./">← Kembali ke Menui Digital</a><h1>Pusat Pengaduan Masyarakat</h1><p>Sampaikan laporan tentang fasilitas umum dan pelayanan di wilayah Kecamatan Menui Kepulauan. Setiap laporan memperoleh kode pelacakan.</p></div></header>
+<main class="content">
+<section class="card"><h2>📝 Kirim Pengaduan</h2><p class="muted">Isi informasi secukupnya agar laporan dapat ditindaklanjuti. Nama dan kontak bersifat opsional.</p>
+<form id="complaintForm">
+<div class="grid">
+<div class="field"><label for="village">Desa *</label><select id="village" required><option value="">Pilih desa</option><option>Buranga</option><option>Kofalagadi</option><option>Morompaitonga</option><option>Ngapaea</option><option>Padalaa</option><option>Padei Darat</option><option>Padei Laut</option><option>Samarengga</option><option>Tafagapi</option><option>Terebino</option><option>Torukuno</option><option>Ulunambo</option><option>Ulunipa</option><option>Wawongkolono</option></select></div>
+<div class="field"><label for="category">Jenis pengaduan *</label><select id="category" required><option value="">Pilih kategori</option><option>Jalan dan jembatan</option><option>Listrik dan penerangan</option><option>Air bersih dan sanitasi</option><option>Pelayanan kantor</option><option>Kesehatan</option><option>Pendidikan</option><option>Lingkungan dan sampah</option><option>Transportasi laut</option><option>Fasilitas umum</option><option>Lainnya</option></select></div>
+</div>
+<div class="field"><label for="location">Lokasi kejadian *</label><input id="location" maxlength="180" required placeholder="Contoh: Jalan utama dekat balai desa"></div>
+<div class="field"><label for="description">Uraian pengaduan *</label><textarea id="description" minlength="15" maxlength="1500" required placeholder="Jelaskan masalah, kondisi, dan dampaknya (15–1.500 karakter)."></textarea></div>
+<div class="grid">
+<div class="field"><label for="contactName">Nama pelapor (opsional)</label><input id="contactName" maxlength="100" placeholder="Nama Anda"></div>
+<div class="field"><label for="contactMethod">Nomor HP / cara dihubungi (opsional)</label><input id="contactMethod" maxlength="120" placeholder="Nomor WhatsApp atau kontak lain"></div>
+</div>
+<div class="field"><label style="display:flex;gap:9px;align-items:flex-start;font-weight:500"><input id="consent" type="checkbox" required style="width:auto;margin-top:3px"> Saya menyatakan laporan ini benar dan bersedia informasi yang saya isi digunakan untuk tindak lanjut pengaduan.</label></div>
+<p class="hint">Jangan mengirim NIK, foto KTP, kata sandi, atau data pribadi sensitif. Laporan dibatasi maksimal 5 kali per alamat jaringan dalam 30 menit. Kategori unit tujuan merupakan saran awal dan dapat disesuaikan petugas.</p>
+<div class="field"><button id="sendBtn" type="submit">Kirim Pengaduan</button></div>
+<div id="formMessage" class="hint" role="status" aria-live="polite"></div>
+<div id="successBox" class="result" role="status"><strong>Pengaduan berhasil diterima.</strong><p class="muted">Simpan kode berikut untuk memeriksa perkembangan laporan.</p><div id="newCode" class="code"></div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"><button id="copyCode" type="button" class="secondary">Salin Kode</button><button id="trackNew" type="button">Lacak Pengaduan</button></div></div>
+</form></section>
+<section class="card" id="tracking"><h2>🔎 Lacak Pengaduan</h2><p class="muted">Masukkan kode pelacakan yang diperoleh setelah mengirim laporan.</p><form id="trackForm"><div class="grid"><div><label for="trackCode">Kode pelacakan</label><input id="trackCode" required placeholder="Masukkan kode pengaduan"></div><div style="align-self:end"><button type="submit">Periksa Status</button></div></div></form><div id="trackMessage" class="hint" role="status" aria-live="polite"></div><div id="trackResult" class="result"></div></section>
+</main><footer class="foot">Menui Digital · Kecamatan Menui Kepulauan · Kabupaten Morowali, Sulawesi Tengah</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lastCode='';
+$('complaintForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('sendBtn').disabled=true;$('formMessage').textContent='Mengirim laporan...';$('successBox').style.display='none';
+ try{
+  const {data,error}=await db.rpc('submit_public_complaint',{p_village_name:$('village').value,p_category:$('category').value,p_location_detail:$('location').value.trim(),p_description:$('description').value.trim(),p_contact_name:$('contactName').value.trim()||null,p_contact_method:$('contactMethod').value.trim()||null});
+  if(error)throw error;
+  lastCode=String(data||'');if(!lastCode)throw new Error('Kode pelacakan tidak diterima. Silakan coba lagi.');
+  $('newCode').textContent=lastCode;$('successBox').style.display='block';$('formMessage').textContent='Laporan tersimpan. Simpan kode pelacakan Anda.';$('complaintForm').reset();
+ }catch(err){$('formMessage').textContent=err.message||'Pengaduan belum berhasil dikirim. Coba kembali.';$('formMessage').className='hint error';}
+ finally{$('sendBtn').disabled=false;}
+});
+$('copyCode').addEventListener('click',async()=>{if(!lastCode)return;try{await navigator.clipboard.writeText(lastCode);$('copyCode').textContent='Kode tersalin';}catch(e){$('copyCode').textContent='Salin manual: '+lastCode;}});
+$('trackNew').addEventListener('click',()=>{$('trackCode').value=lastCode;$('tracking').scrollIntoView({behavior:'smooth'});$('trackForm').requestSubmit();});
+$('trackForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('trackMessage').textContent='Memeriksa status...';$('trackResult').style.display='none';
+ const {data,error}=await db.rpc('track_public_complaint',{p_code:$('trackCode').value.trim()});
+ if(error){$('trackMessage').textContent='Status belum dapat diperiksa: '+error.message;return;}
+ if(!data){$('trackMessage').textContent='Kode tidak ditemukan. Periksa kembali kode pelacakan.';return;}
+ const d=data;
+ $('trackResult').innerHTML='<p><b>Kode:</b> '+esc(d.tracking_code)+'</p><p><b>Desa:</b> '+esc(d.village_name)+'</p><p><b>Kategori:</b> '+esc(d.category)+'</p><p><b>Unit tujuan awal:</b> '+esc(d.assigned_unit)+'</p><p><b>Status:</b> <span class="status">'+esc(d.status)+'</span></p><p><b>Dikirim:</b> '+new Date(d.created_at).toLocaleString('id-ID')+'</p>'+(d.follow_up_note?'<p><b>Catatan tindak lanjut:</b> '+esc(d.follow_up_note)+'</p>':'');
+ $('trackResult').style.display='block';$('trackMessage').textContent='';
+});
+</script></body></html>
