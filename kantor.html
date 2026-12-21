@@ -2148,9 +2148,11 @@ async function refreshAll(){
    ? [['Program & Kegiatan',a.length],['Wilayah Pemantauan',currentVillage?1:villages.length]]
    : profile.role==='kepala_dusun'
     ? [['Penduduk Dusun',r.length],['Kegiatan Desa',a.length]]
-    : profile.role==='camat'||profile.role==='sekretaris_kecamatan'
-     ? [['Penduduk Terdata',populationTotal],['Surat Desa',l.length],['Kegiatan Desa',a.length],['Desa Dipantau',populationSummary.length]]
-     : [['Penduduk',r.length],['Data KK',h.length],['Pengajuan Surat',l.length],['Kegiatan',a.length]];
+    : profile.role==='sekretaris_desa'
+     ? [['Surat Masuk',c.filter(x=>x.direction==='Masuk').length],['Surat Keluar',c.filter(x=>x.direction==='Keluar').length],['Pengajuan Surat',l.length],['Disposisi Berjalan',c.filter(x=>!!x.assigned_unit&&x.follow_up_status!=='Selesai').length]]
+     : profile.role==='camat'||profile.role==='sekretaris_kecamatan'
+      ? [['Penduduk Terdata',populationTotal],['Surat Desa',l.length],['Kegiatan Desa',a.length],['Desa Dipantau',populationSummary.length]]
+      : [['Penduduk',r.length],['Data KK',h.length],['Pengajuan Surat',l.length],['Kegiatan',a.length]];
  $('stats').innerHTML=statItems.map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
  updateLetterPendingBadge(l);
  const householdById=new Map(h.map(x=>[x.id,x]));
