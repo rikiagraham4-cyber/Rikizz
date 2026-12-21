@@ -521,7 +521,8 @@ function renderLeadershipWorkspace(){
   ['districtPerformance','Laporan Kinerja Kecamatan','Rekap bulanan desa dan dinas','▤'],
   ['officeAttendance','Absensi Pegawai','Pantau kehadiran pegawai','◷'],
   ['staff','Petugas Kecamatan','Lihat penugasan dan status petugas','♙'],
-  ['archive','Arsip Digital','Simpan dan temukan dokumen kecamatan','▤']
+  ['archive','Arsip Digital','Simpan dan temukan dokumen kecamatan','▤'],
+  ['circulars','Surat Edaran & Instruksi','Kirim arahan dan pantau tindak lanjut desa / dinas','✉']
  ]:[
   ['residents','Data Penduduk','Kelola data penduduk desa','♧'],
   ['households','Kartu Keluarga','Kelola data keluarga','⌂'],
@@ -531,7 +532,8 @@ function renderLeadershipWorkspace(){
   ['finance','Keuangan Desa','Pantau catatan keuangan sesuai kewenangan','▥'],
   ['reports','Laporan Desa','Lihat rekap bulanan dan pelaksanaan','▧'],
   ['officeAttendance','Absensi Pegawai','Pantau kehadiran aparatur desa','◷'],
-  ['archive','Arsip Digital','Simpan dan temukan dokumen desa','▤']
+  ['archive','Arsip Digital','Simpan dan temukan dokumen desa','▤'],
+  ['circulars','Surat Edaran & Instruksi','Baca arahan resmi dan laporkan tindak lanjut','✉']
  ];
  const nav=$('nav');
  const allowed=items.filter(x=>{const b=nav.querySelector('[data-tab="'+x[0]+'"]');return b&&!b.classList.contains('hidden')});
