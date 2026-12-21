@@ -1023,10 +1023,13 @@ async function compareDistrictPerformance(period){
  box.innerHTML='<h3>Perbandingan dengan Periode Sebelumnya</h3><p class="muted">Menghitung perbandingan...</p>';
  try{
   const fromDate=new Date(period.from+'T00:00:00Z');
-  const toDate=new Date(period.to+'T00:00:00Z');
-  const days=Math.round((toDate-fromDate)/86400000);
   const prevTo=period.from;
-  const prevFrom=new Date(fromDate.getTime()-days*86400000).toISOString().slice(0,10);
+  const prevDate=new Date(fromDate.getTime());
+  const type=$('districtPerformanceType')?.value||'monthly';
+  if(type==='monthly')prevDate.setUTCMonth(prevDate.getUTCMonth()-1);
+  else if(type==='quarterly')prevDate.setUTCMonth(prevDate.getUTCMonth()-3);
+  else prevDate.setUTCFullYear(prevDate.getUTCFullYear()-1);
+  const prevFrom=prevDate.toISOString().slice(0,10);
   const {data,error}=await db.rpc('district_get_performance_report',{p_from:prevFrom,p_to:prevTo});
   if(error)throw error;
   const current=window.districtPerformanceCurrentTotals||{};
