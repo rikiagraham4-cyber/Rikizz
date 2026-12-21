@@ -56,6 +56,14 @@ button,a,input,select,textarea{touch-action:manipulation}
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+/* Tema rumah kantor berubah mengikuti desa atau kecamatan yang dipilih */
+header{background:var(--house-gradient,linear-gradient(125deg,#082f49,#075985,#0e8295))}
+button,.btn{--house-button:var(--house-accent,#075985)}
+button:not(.secondary):not(.danger),.btn:not(.secondary):not(.danger){background:var(--house-accent,#075985);border-color:var(--house-accent,#075985)}
+.pill{border-color:var(--house-accent,#075985)}
+.house-identity{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;margin-top:12px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff18;color:#fff;font-size:12px;font-weight:800}
+
 </style>
 <style id="menui-office-polish">
 :root{--office-navy:#102b46;--office-teal:#168b88;--office-line:#e2ebef}
@@ -313,6 +321,39 @@ window.addEventListener('unhandledrejection',e=>{const box=document.getElementBy
 const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
 const $=id=>document.getElementById(id);
 const pageParams=new URLSearchParams(location.search);
+
+function applyHouseIdentity(villageName,roleName){
+ const palette={
+  'Buranga':['#a86f18','#fff2d8','linear-gradient(125deg,#70450d,#c08a2c,#e3b95c)'],
+  'Kofalagadi':['#2877a5','#e5f3fb','linear-gradient(125deg,#164568,#2877a5,#65b3d7)'],
+  'Morompaitonga':['#27805f','#e4f5ec','linear-gradient(125deg,#14543e,#27805f,#66b98e)'],
+  'Ngapaea':['#8056a8','#f1eafb','linear-gradient(125deg,#4b326c,#8056a8,#b99ad9)'],
+  'Padalaa':['#b85e42','#fff0e9','linear-gradient(125deg,#753b2c,#b85e42,#e39a79)'],
+  'Padei Darat':['#397d8c','#e7f5f6','linear-gradient(125deg,#20505c,#397d8c,#72b8c0)'],
+  'Padei Laut':['#a1842e','#fbf4df','linear-gradient(125deg,#65551d,#a1842e,#d6bd65)'],
+  'Samarengga':['#4569a5','#eaf0fc','linear-gradient(125deg,#263d6b,#4569a5,#8ba9df)'],
+  'Tafagapi':['#54814a','#edf5e9','linear-gradient(125deg,#31512b,#54814a,#9dc28e)'],
+  'Terebino':['#a65379','#f9eaf1','linear-gradient(125deg,#68334d,#a65379,#d58eae)'],
+  'Torukuno':['#6d8540','#f0f4e5','linear-gradient(125deg,#46572b,#6d8540,#a9bd72)'],
+  'Ulunambo':['#367fa9','#e7f3fa','linear-gradient(125deg,#1e4c69,#367fa9,#7bb9d8)'],
+  'Ulunipa':['#9b6b40','#f8eee3','linear-gradient(125deg,#604126,#9b6b40,#d2a77d)'],
+  'Wawongkolono':['#24776e','#e4f4f0','linear-gradient(125deg,#164b47,#24776e,#67b8a8)']
+ };
+ const district=['#075985','#e4f3f8','linear-gradient(125deg,#082f49,#075985,#0e8295)'];
+ const chosen=palette[villageName]||district;
+ document.documentElement.style.setProperty('--house-accent',chosen[0]);
+ document.documentElement.style.setProperty('--house-soft',chosen[1]);
+ document.documentElement.style.setProperty('--house-gradient',chosen[2]);
+ document.body.dataset.house=villageName?'desa':'kecamatan';
+ const heading=document.querySelector('header h1');
+ const sub=document.querySelector('header p');
+ if(heading)heading.innerHTML=villageName?'Rumah Pemerintahan<br>Desa '+String(villageName).replace(/[&<>"]/g,''):'Rumah Pemerintahan<br>Kecamatan Menui Kepulauan';
+ if(sub)sub.textContent=villageName?'Ruang kerja resmi Pemerintah Desa '+villageName+' · Akses dan data mengikuti penugasan akun.':'Ruang kerja koordinasi Kecamatan Menui Kepulauan · Pemantauan 14 Pemerintah Desa.';
+ let identity=document.getElementById('houseIdentity');
+ if(!identity){identity=document.createElement('div');identity.id='houseIdentity';identity.className='house-identity';document.querySelector('header .wrap')?.appendChild(identity);}
+ identity.textContent=(villageName?'🏡 Rumah Desa '+villageName:'🏛️ Rumah Kecamatan Menui')+(roleName?' · '+roleName:'');
+}
+
 const requestedVillage=pageParams.get('desa');
 let selectedOfficeRole=pageParams.get('jabatan')||'';
 window.addEventListener('district-room-selected',function(event){selectedOfficeRole=event.detail.role;});
@@ -700,6 +741,7 @@ async function loadApp(u){
  if(selectedVillage&&!villageRoles.includes(p.role)&&!districtRoles.includes(p.role)){void trackSecurity('access_denied','','Akun mencoba membuka portal desa tanpa penugasan.');await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akun ini bukan petugas pemerintah desa atau kecamatan.',true);return}
  if(selectedVillage&&villageRoles.includes(p.role)&&p.village_id!==selectedVillage.id){void trackSecurity('access_denied','','Akun mencoba membuka desa di luar penugasannya.');await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Akses ditolak. Akun ini tidak ditugaskan pada Desa '+selectedVillage.name+'.',true);return}
  currentVillage=selectedVillage&&districtRoles.includes(p.role)?selectedVillage.id:p.village_id;
+ applyHouseIdentity(selectedVillage?.name||(!districtRoles.includes(p.role)?villages.find(x=>x.id===p.village_id)?.name:null),roleNames[p.role]||p.role);
   void trackSecurity('page_view');
  $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
  void startPresence();
