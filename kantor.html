@@ -1657,46 +1657,8 @@ function renderRoleHouseHome(){
  const visible=c.tasks.filter(t=>{const b=document.querySelector('#nav button[data-tab="'+t[2]+'"]');return b&&!b.classList.contains('hidden')});
  el.innerHTML='<h2>🏠 '+c.title+'</h2><p class="muted">'+c.desc+'</p><div class="grid">'+visible.map(t=>'<div class="house-task"><b>'+t[0]+'</b><span class="muted">'+t[1]+'</span><div class="house-shortcuts"><button type="button" data-house-tab="'+t[2]+'">Buka ruang</button></div></div>').join('')+'</div>';
  el.querySelectorAll('[data-house-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.houseTab)));
- renderHouseWorkTools(el);
 }
 
-
-function renderHouseWorkTools(el){
- const kits={
-  camat:[['Pemantauan 14 desa','villageMonitor'],['Pengawasan program desa','programMonitor'],['Evaluasi dan tindak lanjut','evaluations'],['Laporan pelayanan','serviceMonitor'],['Surat dan disposisi','correspondence'],['Agenda kecamatan','agendas'],['Laporan kinerja','reports']],
-  sekretaris_kecamatan:[['Administrasi surat','correspondence'],['Agenda dan rapat','agendas'],['Rekap pelayanan desa','serviceMonitor'],['Arsip dokumen','archive'],['Tugas pegawai','tasks'],['Laporan kecamatan','reports']],
-  operator_kecamatan:[['Surat dan pencatatan','correspondence'],['Agenda kerja','agendas'],['Daftar tugas','tasks'],['Arsip dokumen','archive']],
-  staf_kecamatan:[['Daftar tugas','tasks'],['Agenda kerja','agendas'],['Surat dinas','correspondence'],['Arsip dokumen','archive']],
-  kepala_seksi_kecamatan:[['Daftar tugas seksi','tasks'],['Agenda kegiatan','agendas'],['Surat dinas','correspondence'],['Evaluasi pekerjaan','evaluations']],
-  kepala_desa:[['Data penduduk','residents'],['Data kartu keluarga','households'],['Persetujuan surat desa','letters'],['Pengawasan dusun','fieldReports'],['Program pembangunan','programMonitor'],['Keuangan desa','finance'],['Arsip resmi','archive'],['Laporan desa','reports']],
-  sekretaris_desa:[['Administrasi surat desa','letters'],['Surat masuk dan keluar','correspondence'],['Data penduduk','residents'],['Data kartu keluarga','households'],['Program dan kegiatan','programMonitor'],['Arsip resmi','archive'],['Laporan pelayanan','serviceMonitor'],['Agenda desa','agendas']],
-  operator_desa:[['Input data penduduk','residents'],['Data kartu keluarga','households'],['Pengajuan dan administrasi surat','letters'],['Laporan dusun','fieldReports'],['Kegiatan desa','activities'],['Arsip digital','archive']],
-  bendahara_desa:[['Buku kas desa','finance'],['Realisasi anggaran program','programFinance'],['Bukti kegiatan','programEvidence'],['Laporan keuangan','reports'],['Arsip bukti transaksi','archive']],
-  bpd:[['Pemantauan program','programMonitor'],['Laporan dusun','fieldReports'],['Dokumentasi kegiatan','programEvidence'],['Laporan desa','reports'],['Agenda kegiatan','agendas']],
-  kepala_dusun:[['Laporan lingkungan','fieldReports'],['Data penduduk wilayah','residents'],['Kegiatan desa','activities'],['Agenda dusun','agendas'],['Surat edaran','circulars']],
-  kaur_desa:[['Surat dan disposisi','correspondence'],['Arsip dokumen','archive'],['Program desa','programMonitor'],['Agenda kerja','agendas'],['Tugas dan evaluasi','evaluations']],
-  kasi_desa:[['Program bidang','programMonitor'],['Bukti pelaksanaan','programEvidence'],['Laporan lingkungan','fieldReports'],['Agenda kegiatan','agendas'],['Tugas dan evaluasi','evaluations']],
-  staf_desa:[['Daftar tugas','evaluations'],['Agenda kerja','agendas'],['Arsip dokumen','archive'],['Program desa','programMonitor']],
-  rt_rw:[['Laporan lingkungan','fieldReports'],['Agenda warga','agendas'],['Surat edaran','circulars']],
-  kepala_dinas_perhubungan:[['Surat dinas','correspondence'],['Agenda dinas','agendas'],['Arsip dinas','archive'],['Tugas dan evaluasi','evaluations']],
-  kepala_dinas:[['Surat dinas','correspondence'],['Agenda dinas','agendas'],['Arsip dinas','archive'],['Evaluasi kinerja','evaluations']],
-  sekretaris_dinas:[['Surat dan administrasi','correspondence'],['Agenda dinas','agendas'],['Arsip dokumen','archive'],['Evaluasi dan laporan','evaluations']],
-  operator_dinas:[['Pencatatan surat','correspondence'],['Agenda kerja','agendas'],['Arsip dokumen','archive']],
-  staf_dinas:[['Surat penugasan','correspondence'],['Agenda kerja','agendas'],['Arsip dokumen','archive']],
-  petugas_dinas:[['Surat penugasan','correspondence'],['Agenda kerja','agendas'],['Arsip dokumen','archive']],
-  admin_sistem:[['Pengelolaan akun petugas','staff'],['Pemantauan keamanan','securityMonitor']]
- };
- const tools=kits[profile?.role]||[];
- const cards=tools.map(([name,tab])=>{
-  const nav=document.querySelector('#nav button[data-tab="'+tab+'"]');
-  const module=document.getElementById(tab);
-  const ready=!!(nav&&module&&!nav.classList.contains('hidden'));
-  return '<div class="house-task"><b>'+name+'</b><span class="muted">'+(ready?'Peralatan tersedia dan dapat dibuka.':'Belum aktif untuk akun atau ruang ini.')+'</span><div class="house-shortcuts">'+(ready?'<button type="button" data-tool-tab="'+tab+'">Gunakan alat</button>':'<span class="pill">Perlu pemeriksaan akses</span>')+'</div></div>';
- }).join('');
- if(!tools.length)return;
- el.insertAdjacentHTML('beforeend','<section class="house-tools"><h3>🧰 Peralatan Kerja Rumah Ini</h3><p class="muted">Setiap alat membuka modul kerja yang sesuai dengan jabatan dan hak akses akun.</p><div class="grid">'+cards+'</div></section>');
- el.querySelectorAll('[data-tool-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.toolTab)));
-}
 
 function showTab(tab){document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='letters'){const n=$('letterNoticeText');if(n)n.textContent=n.dataset.latest||'Belum ada pemberitahuan baru. Status pengajuan akan diperbarui otomatis.';}}
 function buildForms(){
