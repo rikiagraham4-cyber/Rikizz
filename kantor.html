@@ -2041,6 +2041,16 @@ async function loadMonthlyReport(){
   $('reportRows').innerHTML=list.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+(canReadLetters?x.letters:'—')+'</td><td>'+(canReadLetters?x.completed:'—')+'</td><td>'+(canReadActivities?x.activities:'—')+'</td><td>'+(financeAllowed?'Rp '+x.income.toLocaleString('id-ID'):'—')+'</td><td>'+(financeAllowed?'Rp '+x.outcome.toLocaleString('id-ID'):'—')+'</td></tr>').join('')||'<tr><td colspan="6">Belum ada data pada bulan ini.</td></tr>';
  }catch(e){message('appMsg','Gagal membuat laporan: '+e.message,true)}
 }
+function openSecretaryLetterReview(x){
+ if(profile?.role!=='sekretaris_desa')return;
+ const panel=$('secretaryLetterReview'),body=$('secretaryLetterReviewBody');if(!panel||!body)return;
+ const statusText={Pengajuan:'Menunggu pemeriksaan Sekretaris Desa',Verifikasi:'Sudah diverifikasi · menunggu persetujuan Kepala Desa',Persetujuan:'Disetujui · menunggu penerbitan Kepala Desa',Selesai:'Surat telah diterbitkan',Ditolak:'Pengajuan ditolak'}[x.status]||x.status||'Status belum tersedia';
+ const canVerify=x.status==='Pengajuan';
+ body.innerHTML='<div class="grid"><div class="stat"><b>'+esc(x.applicant_name||'-')+'</b><span>Nama pemohon</span></div><div class="stat"><b>'+esc(x.letter_type||'-')+'</b><span>Jenis surat</span></div><div class="stat"><b>'+esc(x.status||'-')+'</b><span>Status proses</span></div><div class="stat"><b>'+new Date(x.created_at).toLocaleString('id-ID')+'</b><span>Tanggal pengajuan</span></div></div><h4>Keperluan yang disampaikan pemohon</h4><div class="card" style="white-space:pre-wrap">'+esc(x.purpose||'Pemohon belum mengisi uraian keperluan.')+'</div><h4>Hasil pemeriksaan</h4><p>'+esc(statusText)+'</p><p class="muted">Periksa kesesuaian nama pemohon, jenis surat, tujuan penggunaan, dan kelengkapan persyaratan berdasarkan dokumen yang diterima kantor desa. Lampiran tidak ditampilkan jika belum diunggah.</p>'+(canVerify?'<button type="button" id="verifySelectedLetter">Verifikasi Berkas dan Teruskan ke Kepala Desa</button><p class="muted">Status akan berubah dari Pengajuan menjadi Verifikasi.</p>':'<p class="muted">Tidak ada tindakan verifikasi yang menunggu Sekretaris pada status ini.</p>');
+ panel.classList.remove('hidden');$('verifySelectedLetter')?.addEventListener('click',()=>advanceLetter(x.id,'Verifikasi'));panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('closeSecretaryLetterReview')?.addEventListener('click',()=>{$('secretaryLetterReview')?.classList.add('hidden');});
+
 async function advanceLetter(id,next){
  const allowed=profile?.role==='sekretaris_desa'?{Pengajuan:'Verifikasi'}:profile?.role==='kepala_desa'?{Verifikasi:'Persetujuan',Persetujuan:'Selesai'}:{};
  try{
