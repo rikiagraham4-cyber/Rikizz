@@ -837,7 +837,7 @@ function setupOfficeAttendance(){
    if(btn)btn.disabled=false;
   };
   $('attendanceRequestRefresh').onclick=loadAttendanceRequests;
-  await loadAttendanceRequests();
+  loadAttendanceRequests();
  }
  $('attendanceCheckIn').onclick=()=>markAttendance('check_in');
  $('attendanceCheckOut').onclick=()=>markAttendance('check_out');
