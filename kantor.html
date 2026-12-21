@@ -1660,7 +1660,10 @@ document.querySelectorAll('#nav button').forEach(b=>{
  }[profile.role]||'residents';
  const target=[...document.querySelectorAll('#nav button')].find(b=>b.dataset.tab===preferred&&!b.classList.contains('hidden'))
   ||[...document.querySelectorAll('#nav button')].find(b=>!b.classList.contains('hidden'));
- if(target)showTab(target.dataset.tab);
+ if(profile.role==='sekretaris_desa'){
+  document.querySelectorAll('.module').forEach(x=>x.classList.remove('active'));
+  $('leadershipHome')?.classList.remove('hidden');
+ }else if(target)showTab(target.dataset.tab);
 }
 
 function renderRoleHouseHome(){
