@@ -876,7 +876,7 @@ function archiveTarget(){
 }
 async function loadArchive(){
  const box=$('archiveList');if(!box)return;$('archiveMessage').textContent='Memuat arsip...';
- const {data,error}=await db.from('office_documents').select('id,title,category,description,target_type,target_name,file_path,file_name,mime_type,file_size,uploaded_by,uploader_name,created_at').order('created_at',{ascending:false}).limit(150);
+ const {data,error}=await db.from('office_documents').select('id,archive_code,title,category,description,target_type,target_name,file_path,file_name,mime_type,file_size,uploaded_by,uploader_name,created_at').order('created_at',{ascending:false}).limit(150);
  if(error){$('archiveMessage').textContent='Gagal memuat arsip: '+error.message;box.innerHTML='';return}
  const items=Array.isArray(data)?data:[],q=$('archiveSearch').value.trim().toLowerCase();
  const filtered=items.filter(x=>(x.title+' '+x.category+' '+x.target_name+' '+(x.description||'')).toLowerCase().includes(q));
@@ -884,6 +884,20 @@ async function loadArchive(){
  $('archiveMessage').textContent=filtered.length+' dokumen ditampilkan (maksimal 150 terbaru).';
  if(!filtered.length){box.innerHTML='<div class="card"><p class="muted">Belum ada dokumen arsip yang cocok.</p></div>';return}
  box.innerHTML=filtered.map(x=>'<article class="card"><div class="row"><span class="pill">'+esc(x.category)+'</span><span class="muted">'+(x.file_size/1048576).toFixed(2)+' MB</span></div><h3>'+esc(x.title)+'</h3><p class="muted">Tujuan: '+esc(x.target_type==='kecamatan'?'Kecamatan':x.target_type==='desa'?'Desa':'Dinas')+' · '+esc(x.target_name)+'</p>'+(x.description?'<p>'+esc(x.description)+'</p>':'')+'<p class="muted">'+esc(x.file_name)+' · Diunggah '+new Date(x.created_at).toLocaleString('id-ID')+' oleh '+esc(x.uploader_name)+'</p><div class="row"><button type="button" data-archive-open="'+x.id+'">Buka / Unduh</button>'+(x.uploaded_by===user.id?'<button type="button" class="secondary" data-archive-delete="'+x.id+'">Hapus</button>':'')+'</div></article>').join('');
+ box.querySelectorAll('[data-archive-qr]').forEach(b=>b.onclick=async()=>{
+  const doc=filtered.find(x=>x.id===b.dataset.archiveQr);if(!doc)return;
+  if(!window.QRCode||!QRCode.toDataURL){alert('Pustaka QR belum termuat. Muat ulang halaman dan coba kembali.');return}
+  b.disabled=true;
+  try{
+   const verifyUrl=new URL('./verifikasi-arsip.html',location.href);verifyUrl.searchParams.set('kode',doc.archive_code);
+   const qr=await QRCode.toDataURL(verifyUrl.href,{width:280,margin:2,errorCorrectionLevel:'M'});
+   const w=window.open('','_blank');if(!w)throw new Error('Izinkan pop-up untuk mencetak kartu arsip.');
+   const safeTitle=esc(doc.title),safeCode=esc(doc.archive_code),safeTarget=esc(doc.target_name),date=new Date(doc.created_at).toLocaleString('id-ID');
+   w.document.write('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kartu Arsip '+safeCode+'</title><style>body{font:15px Arial;color:#17384a;padding:28px;max-width:680px;margin:auto}.card{border:2px solid #0b6680;border-radius:16px;padding:24px;text-align:center}img{width:220px;height:220px}h1{font-size:22px}small{color:#526b78}.code{font-weight:bold;letter-spacing:1px;font-size:18px}</style><div class="card"><h1>KARTU ARSIP DIGITAL</h1><p>'+safeTitle+'</p><p class="code">'+safeCode+'</p><p>Unit penyimpanan: '+safeTarget+'</p><p>Tanggal tercatat: '+date+'</p><img src="'+qr+'" alt="QR Verifikasi"><p><small>Pindai QR untuk memeriksa bahwa kode arsip tercatat di Menui Digital. File tetap privat dan tidak dibuka melalui QR.</small></p></div><script>window.onload=function(){window.print()}<\/script></html>');
+   w.document.close();
+  }catch(err){alert(err.message||'Kartu arsip tidak dapat dibuat.')}
+  b.disabled=false;
+ });
  box.querySelectorAll('[data-archive-open]').forEach(b=>b.onclick=async()=>{b.disabled=true;const doc=filtered.find(x=>x.id===b.dataset.archiveOpen);const {data,error}=await db.storage.from('office-archives').createSignedUrl(doc.file_path,120);if(error)alert('File tidak dapat dibuka: '+error.message);else window.location.assign(data.signedUrl);b.disabled=false});
  box.querySelectorAll('[data-archive-delete]').forEach(b=>b.onclick=async()=>{const doc=filtered.find(x=>x.id===b.dataset.archiveDelete);if(!confirm('Hapus dokumen '+doc.title+'? Tindakan ini tidak dapat dibatalkan.'))return;b.disabled=true;const removed=await db.storage.from('office-archives').remove([doc.file_path]);if(removed.error){alert('File gagal dihapus: '+removed.error.message);b.disabled=false;return}const {error}=await db.rpc('office_archive_delete_document',{p_id:doc.id});if(error)alert('File sudah dihapus, tetapi metadata arsip belum terhapus: '+error.message);await loadArchive()});
 }
