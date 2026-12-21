@@ -1006,7 +1006,7 @@ function buildNav(){
   residents:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun'],
   households:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa'],
   letters:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
-  correspondence:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
+  correspondence:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
   activities:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun'],
   finance:['camat','kepala_desa','bendahara_desa'],
   staff:['admin_sistem','camat','sekretaris_kecamatan'],
@@ -1072,34 +1072,58 @@ async function saveLetter(e){e.preventDefault();try{await insertRow('office_lett
 async function saveCorrespondence(e){e.preventDefault();try{const districtRoles=['admin_sistem','camat','sekretaris_kecamatan'];const villageId=districtRoles.includes(profile.role)?($('cVillage').value||null):currentVillage;if(!districtRoles.includes(profile.role)&&!villageId)throw new Error('Akun belum memiliki desa penugasan.');await insertRow('office_correspondence',{village_id:villageId,direction:$('cDirection').value,reference_number:$('cNumber').value||null,subject:$('cSubject').value,sender_or_recipient:$('cParty').value||null,created_by:user.id});message('appMsg','Surat berhasil dicatat pada wilayah yang ditentukan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
 async function saveDisposition(id){const allowed=['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa'];if(!allowed.includes(profile?.role)){message('appMsg','Akun ini tidak memiliki kewenangan disposisi surat.',true);return;}const row=await db.from('office_correspondence').select('id,direction').eq('id',id).maybeSingle();if(row.error){message('appMsg',row.error.message,true);return;}if(!row.data||row.data.direction!=='Masuk'){message('appMsg','Disposisi hanya dapat diberikan pada surat masuk.',true);return;}const note=window.prompt('Isi arahan disposisi untuk surat ini:');if(note===null)return;if(!note.trim()){message('appMsg','Arahan disposisi tidak boleh kosong.',true);return;}const {error}=await db.from('office_correspondence').update({disposition:note.trim(),status:'Didisposisikan'}).eq('id',id);if(error){message('appMsg','Disposisi gagal disimpan: '+error.message,true);return;}message('appMsg','Disposisi surat berhasil disimpan.');await refreshAll();}
 async function assignCorrespondenceFollowUp(id){
- if(!['camat','sekretaris_kecamatan'].includes(profile?.role)){message('appMsg','Hanya pimpinan kecamatan yang dapat meneruskan tugas.',true);return;}
- const choices=villages.map((v,i)=>(i+1)+'. '+v.name).join('\\n');
- const answer=window.prompt('Pilih desa tujuan dengan mengetik nomornya:\\n'+choices);
- if(answer===null)return;
- const index=Number(answer)-1;const target=villages[index];
- if(!target){message('appMsg','Nomor desa tidak valid.',true);return;}
- const {error}=await db.from('office_correspondence').update({assigned_unit:target.name,assigned_village_id:target.id,assigned_at:new Date().toISOString(),follow_up_status:'Menunggu Tindak Lanjut'}).eq('id',id);
+ if(!['camat','sekretaris_kecamatan'].includes(profile?.role)){message('appMsg','Hanya Camat atau Sekretaris Kecamatan yang dapat meneruskan tugas.',true);return;}
+ const kind=window.prompt('Tujuan disposisi:\\n1. Pemerintah Desa\\n2. Dinas / Instansi\\nKetik 1 atau 2:');
+ if(kind===null)return;
+ let targetType='',villageId=null,agencyName=null,unitName='';
+ if(kind.trim()==='1'){
+  const choices=villages.map((v,i)=>(i+1)+'. '+v.name).join('\\n');
+  const answer=window.prompt('Pilih desa tujuan dengan mengetik nomornya:\\n'+choices);
+  if(answer===null)return;const target=villages[Number(answer)-1];
+  if(!target){message('appMsg','Nomor desa tidak valid.',true);return;}
+  targetType='desa';villageId=target.id;unitName=target.name;
+ }else if(kind.trim()==='2'){
+  const agencies=['Dinas Perhubungan','Dinas Pendidikan','Dinas Kelautan dan Perikanan','Dinas Pariwisata'];
+  const answer=window.prompt('Pilih dinas tujuan:\\n'+agencies.map((x,i)=>(i+1)+'. '+x).join('\\n'));
+  if(answer===null)return;agencyName=agencies[Number(answer)-1];
+  if(!agencyName){message('appMsg','Nomor dinas tidak valid.',true);return;}
+  targetType='dinas';unitName=agencyName;
+ }else{message('appMsg','Pilihan tujuan tidak valid.',true);return;}
+ let assigneeId=null;
+ try{
+  let staffQuery=db.from('office_staff').select('user_id,full_name,role,scope_type,village_id,agency_name').eq('is_active',true);
+  staffQuery=targetType==='desa'?staffQuery.eq('scope_type','desa').eq('village_id',villageId):staffQuery.eq('scope_type','dinas').eq('agency_name',agencyName);
+  const {data:staff}=await staffQuery.order('full_name').limit(50);
+  if(staff?.length){
+   const pick=window.prompt('Petugas tujuan (opsional). Ketik nomor untuk memilih petugas tertentu, atau kosongkan untuk seluruh unit:\\n'+staff.map((x,i)=>(i+1)+'. '+x.full_name+' — '+x.role).join('\\n'));
+   if(pick===null)return;
+   if(pick.trim()){const selected=staff[Number(pick)-1];if(!selected){message('appMsg','Nomor petugas tidak valid.',true);return;}assigneeId=selected.user_id;}
+  }
+ }catch(e){console.warn('Daftar petugas tujuan tidak tersedia; disposisi tetap ke unit.',e)}
+ const instruction=window.prompt('Isi arahan / tugas yang harus dikerjakan oleh '+unitName+':');
+ if(instruction===null)return;if(!instruction.trim()){message('appMsg','Arahan disposisi wajib diisi.',true);return;}
+ const due=window.prompt('Batas waktu tindak lanjut (YYYY-MM-DD). Kosongkan jika tidak ada batas waktu:');
+ if(due===null)return;
+ if(due.trim()&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(due.trim())){message('appMsg','Format batas waktu harus YYYY-MM-DD.',true);return;}
+ const {error}=await db.rpc('district_assign_correspondence',{p_id:id,p_target_type:targetType,p_village_id:villageId,p_agency_name:agencyName,p_assignee_id:assigneeId,p_instruction:instruction.trim(),p_due_date:due.trim()||null});
  if(error){message('appMsg','Gagal meneruskan tugas: '+error.message,true);return;}
- message('appMsg','Tugas berhasil diteruskan ke Pemerintah Desa '+target.name+'.');await refreshAll();
+ message('appMsg','Disposisi berhasil diteruskan kepada '+unitName+(assigneeId?' dan petugas yang dipilih':'')+'.');await refreshAll();
 }
 async function updateCorrespondenceFollowUp(id){
- const allowed=['kepala_desa','sekretaris_desa','operator_desa'];
- if(!allowed.includes(profile?.role)){message('appMsg','Akun ini tidak memiliki kewenangan memperbarui tindak lanjut.',true);return;}
- const status=window.prompt('Status tindak lanjut: ketik Sedang Diproses atau Selesai');
+ const status=window.prompt('Status tindak lanjut:\\n1. Sedang Diproses\\n2. Selesai\\nKetik 1 atau 2:');
  if(status===null)return;
- const normalized=status.trim().toLowerCase()==='selesai'?'Selesai':status.trim().toLowerCase()==='sedang diproses'?'Sedang Diproses':'';
- if(!normalized){message('appMsg','Pilih status Sedang Diproses atau Selesai.',true);return;}
- const note=window.prompt('Catatan hasil tindak lanjut / perkembangan:');
+ const normalized=status.trim()==='1'?'Sedang Diproses':status.trim()==='2'?'Selesai':'';
+ if(!normalized){message('appMsg','Pilihan status tidak valid.',true);return;}
+ const note=window.prompt('Catatan perkembangan / hasil tindak lanjut:');
  if(note===null)return;if(!note.trim()){message('appMsg','Catatan tindak lanjut wajib diisi.',true);return;}
- const payload={follow_up_status:normalized,follow_up_note:note.trim(),followed_up_by:user.id,followed_up_at:new Date().toISOString()};
- const {error}=await db.from('office_correspondence').update(payload).eq('id',id);
+ const {error}=await db.rpc('office_submit_correspondence_followup',{p_id:id,p_status:normalized,p_note:note.trim()});
  if(error){message('appMsg','Gagal menyimpan tindak lanjut: '+error.message,true);return;}
- message('appMsg','Tindak lanjut berhasil diperbarui.');await refreshAll();
+ message('appMsg','Tindak lanjut berhasil dikirim ke Kecamatan.');await refreshAll();
 }
 async function saveActivity(e){e.preventDefault();try{const villageId=villageForInsert('aVillage');if(!villageId)throw new Error('Pilih desa pelaksana kegiatan.');await insertRow('office_activities',{village_id:villageId,title:$('aTitle').value,location:$('aLocation').value||null,activity_date:$('aDate').value||null,description:$('aDesc').value||null,created_by:user.id});message('appMsg','Kegiatan berhasil dicatat untuk desa penugasan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
 async function saveFinance(e){e.preventDefault();try{const villageId=villageForInsert('fVillage');if(!villageId)throw new Error('Pilih desa untuk pencatatan keuangan.');await insertRow('office_finance_entries',{village_id:villageId,entry_date:$('fDate').value||new Date().toISOString().slice(0,10),direction:$('fDirection').value,category:$('fCategory').value,amount:Number($('fAmount').value),description:$('fDesc').value||null,created_by:user.id});message('appMsg','Catatan keuangan tersimpan untuk desa penugasan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
 async function loadCorrespondenceRows(){
- let q=db.from('office_correspondence').select('id,direction,reference_number,subject,received_at,village_id,disposition,status,assigned_unit,assigned_village_id,assigned_at,follow_up_note,follow_up_status,followed_up_at').order('received_at',{ascending:false}).limit(150);
+ let q=db.from('office_correspondence').select('id,direction,reference_number,subject,received_at,village_id,disposition,status,assigned_unit,assigned_scope_type,assigned_agency_name,assigned_staff_id,assignment_instruction,due_date,assigned_village_id,assigned_at,follow_up_note,follow_up_status,followed_up_at').order('received_at',{ascending:false}).limit(150);
  if(currentVillage)q=q.or('village_id.eq.'+currentVillage+',assigned_village_id.eq.'+currentVillage);
  const {data,error}=await q;if(error)throw error;return data||[];
 }
@@ -1467,10 +1491,10 @@ async function refreshAll(){
   const code=b.dataset.copyCode;
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);message('appMsg','Kode pelacakan berhasil disalin. Berikan kode ini kepada pemohon.');}else{window.prompt('Salin kode pelacakan ini untuk diberikan kepada pemohon:',code)}}catch(e){window.prompt('Salin kode pelacakan ini:',code)}
  }));
- const myTasks=c.filter(x=>currentVillage&&x.assigned_village_id===currentVillage&&x.direction==='Masuk'&&x.follow_up_status!=='Selesai');
+ const myTasks=c.filter(x=>x.direction==='Masuk'&&x.assigned_unit&&x.follow_up_status!=='Selesai'&&(currentVillage?x.assigned_village_id===currentVillage:(profile.scope_type==='dinas'?x.assigned_agency_name===profile.agency_name:true)));
  $('correspondenceNotifications').classList.toggle('hidden',!myTasks.length);
  $('correspondenceNotifications').innerHTML=myTasks.length?'<strong>🔔 Tugas disposisi baru: '+myTasks.length+'</strong><p>Surat dari kecamatan menunggu tindak lanjut desa ini.</p>'+myTasks.map(x=>'<div style="padding:8px 0;border-top:1px solid #e5e7eb"><b>'+esc(x.subject)+'</b><br><small>Status: '+esc(x.follow_up_status||'Menunggu Tindak Lanjut')+' · '+esc(x.received_at||'')+'</small></div>').join(''):''; 
- $('correspondenceRows').innerHTML=c.map(x=>{const canDispose=['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa'].includes(profile.role)&&x.direction==='Masuk';const canAssign=['camat','sekretaris_kecamatan'].includes(profile.role)&&x.direction==='Masuk'&&!!x.disposition;const canUpdate=['kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa','staf_desa'].includes(profile.role)&&!!x.assigned_unit;let action=canDispose?'<button type="button" data-disposition="'+x.id+'">Beri Disposisi</button>':'';if(canAssign)action+=' <button type="button" class="secondary" data-assign-followup="'+x.id+'">Teruskan Tugas</button>';if(canUpdate)action+=' <button type="button" class="secondary" data-update-followup="'+x.id+'">Perbarui Tindak Lanjut</button>';const progress=x.follow_up_status||'Belum Ditindaklanjuti';return '<tr><td>'+esc(x.direction)+'</td><td>'+esc(x.reference_number||'-')+'</td><td>'+esc(x.subject)+'</td><td>'+esc(x.received_at)+'</td><td><span class="pill">'+esc(x.status||'Baru')+'</span><br><small>'+esc(progress)+'</small></td><td>'+esc(x.disposition||'Belum ada arahan')+'<br><small>Tujuan: '+esc(x.assigned_unit||'Belum diteruskan')+'</small><br><small>Catatan: '+esc(x.follow_up_note||'-')+'</small></td><td>'+action+'</td></tr>'}).join('')||'<tr><td colspan="7">Belum ada surat.</td></tr>';document.querySelectorAll('[data-disposition]').forEach(b=>b.addEventListener('click',()=>saveDisposition(b.dataset.disposition)));document.querySelectorAll('[data-assign-followup]').forEach(b=>b.addEventListener('click',()=>assignCorrespondenceFollowUp(b.dataset.assignFollowup)));document.querySelectorAll('[data-update-followup]').forEach(b=>b.addEventListener('click',()=>updateCorrespondenceFollowUp(b.dataset.updateFollowup)));
+ $('correspondenceRows').innerHTML=c.map(x=>{const canDispose=['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa'].includes(profile.role)&&x.direction==='Masuk';const canAssign=['camat','sekretaris_kecamatan'].includes(profile.role)&&x.direction==='Masuk'&&!!x.disposition;const canUpdate=(['kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa','staf_desa'].includes(profile.role)||String(profile.scope_type||'')==='dinas')&&!!x.assigned_unit&&(!x.assigned_staff_id||x.assigned_staff_id===user.id);let action=canDispose?'<button type="button" data-disposition="'+x.id+'">Beri Disposisi</button>':'';if(canAssign)action+=' <button type="button" class="secondary" data-assign-followup="'+x.id+'">Teruskan Tugas</button>';if(canUpdate)action+=' <button type="button" class="secondary" data-update-followup="'+x.id+'">Perbarui Tindak Lanjut</button>';const progress=x.follow_up_status||'Belum Ditindaklanjuti';return '<tr><td>'+esc(x.direction)+'</td><td>'+esc(x.reference_number||'-')+'</td><td>'+esc(x.subject)+'</td><td>'+esc(x.received_at)+'</td><td><span class="pill">'+esc(x.status||'Baru')+'</span><br><small>'+esc(progress)+'</small></td><td>'+esc(x.disposition||'Belum ada arahan')+'<br><small>Tujuan: '+esc(x.assigned_unit||'Belum diteruskan')+(x.assigned_staff_id?' · Petugas khusus':'')+'</small><br><small>Arahan: '+esc(x.assignment_instruction||x.disposition||'-')+'</small><br><small>Batas waktu: '+esc(x.due_date||'Tidak ditentukan')+'</small><br><small>Catatan hasil: '+esc(x.follow_up_note||'-')+'</small></td><td>'+action+'</td></tr>'}).join('')||'<tr><td colspan="7">Belum ada surat.</td></tr>';document.querySelectorAll('[data-disposition]').forEach(b=>b.addEventListener('click',()=>saveDisposition(b.dataset.disposition)));document.querySelectorAll('[data-assign-followup]').forEach(b=>b.addEventListener('click',()=>assignCorrespondenceFollowUp(b.dataset.assignFollowup)));document.querySelectorAll('[data-update-followup]').forEach(b=>b.addEventListener('click',()=>updateCorrespondenceFollowUp(b.dataset.updateFollowup)));
  $('activityRows').innerHTML=a.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(vname(x.village_id))+'</td><td>'+esc(x.activity_date||'-')+'</td><td>'+esc(x.progress??'-')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada kegiatan.</td></tr>';
  $('financeRows').innerHTML=f.map(x=>'<tr><td>'+esc(x.entry_date)+'</td><td>'+esc(x.direction)+'</td><td>'+esc(x.category+' '+(x.description||''))+'</td><td>Rp '+Number(x.amount).toLocaleString('id-ID')+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada catatan keuangan.</td></tr>';
  if(['admin_sistem','camat','sekretaris_kecamatan'].includes(profile.role)){
