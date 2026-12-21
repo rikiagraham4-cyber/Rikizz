@@ -1038,7 +1038,7 @@ function startLetterRealtime(){
  let channel=db.channel('office-letters-'+user.id);
  channel=channel.on('postgres_changes',{event:'INSERT',schema:'public',table:'office_letters'},payload=>{
   const row=payload.new||{};if(currentVillage&&row.village_id!==currentVillage)return;
-  if(row.status==='Pengajuan'&&['sekretaris_desa','camat','sekretaris_kecamatan'].includes(profile.role))showLetterNotification('Pengajuan surat baru diterima: '+(row.applicant_name||'Pemohon'),row);
+  if(row.status==='Pengajuan'&&['sekretaris_desa','operator_desa','camat','sekretaris_kecamatan'].includes(profile.role))showLetterNotification('Pengajuan surat baru diterima: '+(row.applicant_name||'Pemohon'),row);
   void refreshAll();
  }).on('postgres_changes',{event:'UPDATE',schema:'public',table:'office_letters'},payload=>{
   const row=payload.new||{};if(currentVillage&&row.village_id!==currentVillage)return;
