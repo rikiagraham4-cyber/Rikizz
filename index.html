@@ -149,6 +149,25 @@ img,svg,video{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<style id="menui-house-visitor-design">
+.house-guide{margin:20px 0 26px;padding:18px;background:linear-gradient(145deg,#fff,#f4f8fa);border:1px solid #dce7eb;border-radius:22px;box-shadow:0 12px 30px #15384a0d}
+.house-heading{text-align:center;margin:0 auto 16px;max-width:620px}
+.house-kicker{font-size:10px;letter-spacing:2px;font-weight:900;color:#927019}
+.house-heading h2{margin:5px 0;color:#12334b;font-size:clamp(22px,5vw,30px)}
+.house-heading p{margin:0;color:#718493;font-size:13px}
+.house-roof{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:8px auto 0;padding:18px 12px 20px;max-width:680px;color:#fff;text-align:center;background:linear-gradient(130deg,#123b58,#1a6875);clip-path:polygon(50% 0,100% 40%,100% 100%,0 100%,0 40%);min-height:116px}
+.house-roof span{font-size:27px}.house-roof strong{font-size:12px;letter-spacing:1px}.house-roof small{font-size:10px;color:#d8ebed}
+.house-rooms{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;border:3px solid #d8e2e5;border-top:0;border-radius:0 0 17px 17px;background:#edf2f3}
+.house-room{display:flex;align-items:center;gap:10px;min-width:0;min-height:102px;padding:12px 10px;border:1px solid #e3c66e;border-radius:14px;background:linear-gradient(145deg,#ffefb5,#f5d56e);color:#47360d;text-decoration:none;box-shadow:0 4px 10px #8e6b1a16;transition:transform .15s,box-shadow .15s}
+.house-room:hover{transform:translateY(-2px);box-shadow:0 7px 15px #8e6b1a26}
+.house-room:focus-visible{outline:3px solid #0b6680;outline-offset:3px}
+.room-symbol{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#fff8df;font-size:20px}
+.house-room b{display:block;font-size:13px;color:#3e300c}.house-room small{display:block;margin-top:4px;font-size:10px;line-height:1.4;color:#68551d}
+.house-room em{margin-left:auto;flex:none;font-size:10px;font-style:normal;font-weight:900;color:#5b4307}
+.house-note{max-width:680px;margin:12px auto 0;text-align:center;color:#718493;font-size:11px}
+@media(max-width:390px){.house-guide{padding:13px}.house-rooms{padding:8px;gap:7px}.house-room{padding:9px 7px;gap:7px;min-height:112px;align-items:flex-start}.room-symbol{width:31px;height:31px;font-size:17px}.house-room em{display:none}.house-room small{font-size:9px}}
+@media(min-width:800px){.house-guide{padding:24px}.house-rooms{gap:13px;padding:16px}.house-room{min-height:112px;padding:15px}.house-room small{font-size:11px}}
+</style>
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
@@ -167,7 +186,7 @@ img,svg,video{max-width:100%}
 <a class="item" href="./polling.html?view=transportasi"><span class="icon">⛴️</span><span><b>Dinas Perhubungan</b><small>Informasi transportasi, tiket, operator dan pengaduan</small></span><span class="arrow">›</span></a>
 <a class="item" href="./jadwal-kapal.html"><span class="icon">📄</span><span><b>Jadwal Kapal (PDF)</b><small>Lihat dan unduh jadwal kapal yang diumumkan</small></span><span class="arrow">›</span></a>
 </nav>
-<div class="section-head"><h2>14 Pemerintah Desa</h2><span>14 desa Menui Kepulauan</span></div>
+<div class="section-head" id="desaMenui"><h2>14 Pemerintah Desa</h2><span>14 desa Menui Kepulauan</span></div>
 <nav class="menu" aria-label="Daftar 14 pemerintah desa">
 <a class="item" href="./kantor.html?desa=Buranga"><span class="icon">🏘️</span><span><b>Desa Buranga</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
 <a class="item" href="./kantor.html?desa=Kofalagadi"><span class="icon">🏘️</span><span><b>Desa Kofalagadi</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
@@ -185,7 +204,7 @@ img,svg,video{max-width:100%}
 <a class="item" href="./kantor.html?desa=Wawongkolono"><span class="icon">🏘️</span><span><b>Desa Wawongkolono</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
 </nav>
 
-<div class="section-head"><h2>Menu lainnya</h2><span>5 menu</span></div>
+<div class="section-head" id="menuPublik"><h2>Menu lainnya</h2><span>5 menu</span></div>
 <nav class="menu" aria-label="Menu lainnya">
 <a class="item featured" href="./lacak-surat.html"><span class="icon">🔎</span><span><b>Pelacakan Surat Desa</b><small>Periksa status pengajuan surat menggunakan kode dari petugas desa</small></span><span class="arrow">›</span></a>
 <a class="item featured" href="./ajukan-surat.html"><span class="icon">📝</span><span><b>Pengajuan Surat Online</b><small>Ajukan surat ke kantor desa tanpa datang terlebih dahulu</small></span><span class="arrow">›</span></a>
