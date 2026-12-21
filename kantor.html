@@ -244,9 +244,10 @@ img,svg,video{max-width:100%}
 <div class="card"><div class="grid" id="stats"></div></div>
 <div id="leadershipHome" class="card leadership-home hidden"></div>
 <div class="card"><div class="nav" id="nav">
-<button data-tab="villageMonitor">Pemantauan Desa</button><button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="securityMonitor">Pemantauan & Keamanan</button><button data-tab="officeAttendance">Absensi GPS</button><button data-tab="reports">Laporan Bulanan</button><button data-tab="districtPerformance">Laporan Kinerja Kecamatan</button><button data-tab="evaluations">Evaluasi & Tindak Lanjut</button><button data-tab="archive">Arsip Digital</button><button data-tab="agendas">Agenda & Kalender</button><button data-tab="circulars">Surat Edaran & Instruksi</button><button data-tab="tasks">Tugas Pegawai Kecamatan</button>
+<button data-tab="villageMonitor">Pemantauan Desa</button><button data-tab="programMonitor">Monitoring Program 14 Desa</button><button data-tab="residents">Penduduk</button><button data-tab="households">KK</button><button data-tab="letters">Surat Desa</button><button data-tab="correspondence">Surat Masuk/Keluar</button><button data-tab="activities">Program & Kegiatan</button><button data-tab="finance">Keuangan</button><button data-tab="staff">Petugas</button><button data-tab="securityMonitor">Pemantauan & Keamanan</button><button data-tab="officeAttendance">Absensi GPS</button><button data-tab="reports">Laporan Bulanan</button><button data-tab="districtPerformance">Laporan Kinerja Kecamatan</button><button data-tab="evaluations">Evaluasi & Tindak Lanjut</button><button data-tab="archive">Arsip Digital</button><button data-tab="agendas">Agenda & Kalender</button><button data-tab="circulars">Surat Edaran & Instruksi</button><button data-tab="tasks">Tugas Pegawai Kecamatan</button>
 </div>
 <div id="villageMonitor" class="module"><h2>Pemantauan Pemerintahan Desa</h2><p class="muted">Ringkasan jumlah penduduk per desa. Halaman kecamatan hanya menampilkan angka agregat, bukan rincian identitas pribadi warga.</p><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Total</th><th>Aktif</th><th>Pindah</th><th>Meninggal</th></tr></thead><tbody id="villageMonitorRows"><tr><td colspan="5">Memuat ringkasan desa...</td></tr></tbody></table></div></div>
+<div id="programMonitor" class="module"><h2>Monitoring Program Kerja Kecamatan & 14 Desa</h2><p class="muted">Kecamatan menetapkan rencana program. Pemerintah desa memperbarui progres dan bukti kegiatan, lalu mengajukan pemeriksaan. Nilai anggaran di sini merupakan rencana/informasi program, bukan bukti realisasi keuangan.</p><section id="districtProgramCreate" class="card hidden"><h3>Tetapkan Program Desa</h3><form id="villageProgramCreateForm"><div class="grid"><div><label for="programVillage">Desa</label><select id="programVillage" required><option value="">Pilih desa...</option></select></div><div><label for="programCategory">Bidang Program</label><select id="programCategory"><option>Infrastruktur</option><option>Pelayanan Publik</option><option>Pendidikan</option><option>Kesehatan</option><option>Ekonomi</option><option>Lingkungan</option><option>Pemberdayaan</option><option>Lainnya</option></select></div><div><label for="programTitle">Nama Program</label><input id="programTitle" maxlength="180" required></div><div><label for="programFunding">Sumber Pendanaan (opsional)</label><input id="programFunding" maxlength="180" placeholder="Contoh: Dana Desa / APBD / Swadaya"></div><div><label for="programBudget">Rencana Anggaran (Rp, opsional)</label><input id="programBudget" type="number" min="0" step="1000"></div><div><label for="programStart">Tanggal Mulai</label><input id="programStart" type="date" required></div><div><label for="programEnd">Target Selesai</label><input id="programEnd" type="date" required></div></div><label for="programDescription">Uraian dan hasil yang diharapkan</label><textarea id="programDescription" rows="3" maxlength="3000" required></textarea><button type="submit" id="programCreateButton">Tetapkan Program</button><p id="programCreateMessage" class="muted" role="status"></p></form></section><div class="row" style="align-items:end;margin:12px 0"><div><label for="programStatusFilter">Filter Status</label><select id="programStatusFilter"><option value="">Semua Status</option><option>Belum Dimulai</option><option>Dalam Proses</option><option>Diajukan</option><option>Disetujui</option><option>Perlu Perbaikan</option></select></div><button type="button" id="programRefresh" class="secondary">Muat Ulang</button><button type="button" id="programPrint">Cetak / Simpan PDF</button></div><div id="programSummary" class="grid"></div><div id="villageProgramRows" class="grid"><p class="muted">Memuat program...</p></div></div>
 <div id="residents" class="module"><h2>Data Penduduk</h2><div id="residentFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Desa</th><th>Dusun</th><th>Status</th></tr></thead><tbody id="residentRows"></tbody></table></div></div>
 <div id="households" class="module"><h2>Data Kartu Keluarga</h2><div id="householdFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kepala Keluarga</th><th>Desa</th><th>Dusun</th><th>Alamat</th></tr></thead><tbody id="householdRows"></tbody></table></div></div>
 <div id="letters" class="module"><h2>Pelayanan Surat Desa</h2><div id="letterNotice" class="card" role="status" aria-live="polite" style="border-left:4px solid #0b7188;margin:12px 0;padding:14px"><b>Notifikasi Pelayanan Surat</b><p id="letterNoticeText" class="muted" style="margin:6px 0 0">Menyiapkan pemantauan pengajuan surat…</p></div><div id="letterFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Pemohon</th><th>Jenis Surat</th><th>Status</th><th>Asal</th><th>Nomor Surat</th><th>Tanggal</th><th>Tindakan</th></tr></thead><tbody id="letterRows"></tbody></table></div></div>
@@ -417,6 +418,67 @@ document.addEventListener('visibilitychange',()=>{
   presenceRequest('offline').catch(()=>{});
  }
 });
+
+function initVillageProgramCenter(){
+ const manager=profile?.scope_type==='kecamatan'&&['camat','sekretaris_kecamatan'].includes(profile.role);
+ const villageRoles=['kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kaur_desa','kasi_desa','staf_desa'];
+ const villageCanUpdate=profile?.scope_type==='desa'&&['kepala_desa','sekretaris_desa','operator_desa'].includes(profile.role);
+ if(!manager&&!villageRoles.includes(profile?.role))return;
+ $('districtProgramCreate')?.classList.toggle('hidden',!manager);
+ if(manager){
+  const sel=$('programVillage');
+  sel.innerHTML='<option value="">Pilih desa...</option>'+villages.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.name)+'</option>').join('');
+  $('villageProgramCreateForm').onsubmit=async e=>{
+   e.preventDefault();const btn=$('programCreateButton');btn.disabled=true;
+   const payload={village_id:sel.value,title:$('programTitle').value.trim(),category:$('programCategory').value,description:$('programDescription').value.trim(),funding_source:$('programFunding').value.trim()||null,budget_estimate:$('programBudget').value===''?null:Number($('programBudget').value),period_start:$('programStart').value,period_end:$('programEnd').value,created_by:profile.user_id};
+   const {error}=await db.from('office_village_programs').insert(payload);
+   $('programCreateMessage').textContent=error?'Gagal menetapkan program: '+error.message:'Program berhasil ditetapkan.';
+   if(!error){e.currentTarget.reset();await loadVillagePrograms();}
+   btn.disabled=false;
+  };
+ }
+ $('programRefresh').onclick=loadVillagePrograms;
+ $('programStatusFilter').onchange=loadVillagePrograms;
+ $('programPrint').onclick=()=>{
+  const content=$('villageProgramRows').innerHTML;
+  const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk mencetak laporan.');return;}
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Monitoring Program 14 Desa</title><style>body{font:14px Arial;padding:24px;color:#222}h2{margin-bottom:4px}.card{border:1px solid #ccc;border-radius:8px;padding:12px;margin:10px 0}.muted{color:#555}button,input,textarea,select{display:none!important}</style></head><body><h2>Kecamatan Menui Kepulauan</h2><h3>Monitoring Program Kerja Kecamatan & 14 Desa</h3>'+content+'<p class="muted">Cetakan monitoring program. Rencana anggaran bukan realisasi keuangan.</p></body></html>');
+  w.document.close();w.focus();w.print();
+ };
+}
+async function loadVillagePrograms(){
+ const host=$('villageProgramRows');if(!host||!profile)return;
+ const manager=profile?.scope_type==='kecamatan'&&['camat','sekretaris_kecamatan'].includes(profile.role);
+ const villageRoles=['kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kaur_desa','kasi_desa','staf_desa'];
+ if(!manager&&!villageRoles.includes(profile.role))return;
+ host.innerHTML='<p class="muted">Memuat program...</p>';
+ let query=db.from('office_village_programs').select('id,village_id,title,category,description,funding_source,budget_estimate,period_start,period_end,progress_percent,progress_note,evidence_note,status,review_note,created_at').order('period_start',{ascending:false}).limit(300);
+ if(profile.scope_type==='desa')query=query.eq('village_id',profile.village_id);
+ const filter=$('programStatusFilter')?.value;if(filter)query=query.eq('status',filter);
+ const {data,error}=await query;
+ if(error){host.innerHTML='<p class="muted">Program belum dapat dimuat: '+esc(error.message)+'</p>';return;}
+ const names=new Map(villages.map(v=>[v.id,v.name]));
+ const canUpdate=profile.scope_type==='desa'&&['kepala_desa','sekretaris_desa','operator_desa'].includes(profile.role);
+ const canReview=manager;
+ host.innerHTML=(data||[]).map(x=>'<article class="card"><div class="row"><b>'+esc(x.title)+'</b><span class="pill">'+esc(x.status)+'</span></div><p><b>Desa:</b> '+esc(names.get(x.village_id)||'Desa')+' · <b>Bidang:</b> '+esc(x.category)+'</p><p>'+esc(x.description)+'</p><p><b>Periode:</b> '+esc(x.period_start)+' s.d. '+esc(x.period_end)+'<br><b>Sumber dana:</b> '+esc(x.funding_source||'Belum dicantumkan')+'<br><b>Rencana anggaran:</b> '+(x.budget_estimate===null?'Belum dicantumkan':'Rp '+Number(x.budget_estimate).toLocaleString('id-ID'))+'<br><b>Progres:</b> '+Number(x.progress_percent)+'%</p>'+(x.progress_note?'<p><b>Laporan desa:</b> '+esc(x.progress_note)+'</p>':'')+(x.evidence_note?'<p><b>Bukti kegiatan:</b> '+esc(x.evidence_note)+'</p>':'')+(x.review_note?'<p><b>Catatan Kecamatan:</b> '+esc(x.review_note)+'</p>':'')+(canUpdate&&x.status!=='Disetujui'?'<label for="vProg_'+x.id+'">Progres (%)</label><input id="vProg_'+x.id+'" type="number" min="0" max="100" value="'+Number(x.progress_percent)+'"><label for="vNote_'+x.id+'">Laporan perkembangan</label><textarea id="vNote_'+x.id+'" rows="2" maxlength="3000">'+esc(x.progress_note||'')+'</textarea><label for="vEvidence_'+x.id+'">Dokumentasi / nomor dokumen / tautan</label><textarea id="vEvidence_'+x.id+'" rows="2" maxlength="3000">'+esc(x.evidence_note||'')+'</textarea><button type="button" data-vprog-save="'+x.id+'">Simpan Progres</button> <button type="button" class="secondary" data-vprog-send="'+x.id+'">Ajukan Pemeriksaan</button>':'')+(canReview&&x.status==='Diajukan'?'<label for="vReview_'+x.id+'">Catatan pemeriksaan Kecamatan</label><textarea id="vReview_'+x.id+'" rows="2" maxlength="2000"></textarea><button type="button" data-vprog-review="'+x.id+'" data-decision="Disetujui">Setujui</button> <button type="button" class="secondary" data-vprog-review="'+x.id+'" data-decision="Perlu Perbaikan">Minta Perbaikan</button>':'')+'</article>').join('')||'<p class="muted">Belum ada program yang tercatat pada wilayah ini.</p>';
+ host.querySelectorAll('[data-vprog-save],[data-vprog-send]').forEach(btn=>btn.onclick=async()=>{
+  const id=btn.dataset.vprogSave||btn.dataset.vprogSend,send=!!btn.dataset.vprogSend,pct=Number($('vProg_'+id).value),note=$('vNote_'+id).value.trim(),evidence=$('vEvidence_'+id).value.trim();
+  if(!Number.isInteger(pct)||pct<0||pct>100){alert('Progres harus 0 sampai 100 persen.');return;}
+  if(send&&note.length<3){alert('Laporan perkembangan wajib diisi sebelum diajukan.');return;}
+  btn.disabled=true;
+  const {error}=await db.from('office_village_programs').update({progress_percent:pct,progress_note:note,evidence_note:evidence||null,status:send?'Diajukan':'Dalam Proses'}).eq('id',id).eq('village_id',profile.village_id);
+  if(error)alert('Gagal memperbarui progres: '+error.message);
+  btn.disabled=false;if(!error)await loadVillagePrograms();
+ });
+ host.querySelectorAll('[data-vprog-review]').forEach(btn=>btn.onclick=async()=>{
+  const id=btn.dataset.vprogReview,note=$('vReview_'+id).value.trim();if(note.length<3){alert('Catatan pemeriksaan minimal 3 karakter.');return;}
+  btn.disabled=true;const {error}=await db.from('office_village_programs').update({status:btn.dataset.decision,review_note:note,reviewed_by:profile.user_id,reviewed_at:new Date().toISOString()}).eq('id',id).eq('status','Diajukan');
+  if(error)alert('Pemeriksaan gagal: '+error.message);btn.disabled=false;if(!error)await loadVillagePrograms();
+ });
+ const rows=data||[],total=rows.length,submitted=rows.filter(x=>x.status==='Diajukan').length,approved=rows.filter(x=>x.status==='Disetujui').length;
+ $('programSummary').innerHTML=[['Program',total],['Menunggu Pemeriksaan',submitted],['Disetujui',approved],['Perlu Perbaikan',rows.filter(x=>x.status==='Perlu Perbaikan').length]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+}
+
 async function start(){
  let session=null;
  try{
@@ -505,7 +567,7 @@ async function loadApp(u){
   kepala_dusun:'Membantu pelayanan dan pendataan warga pada dusun penugasan.', kaur_desa:'Mengelola urusan administrasi desa sesuai bidang.', kasi_desa:'Mengkoordinasikan kegiatan dan pelayanan sesuai bidang.', staf_desa:'Mendukung pekerjaan administrasi dan pelayanan desa.', rt_rw:'Membantu pendataan dan pelayanan warga pada lingkungan penugasan.', kepala_dinas:'Memimpin dan memantau program serta kinerja dinas.', sekretaris_dinas:'Administrasi, agenda, surat, dan pelaporan dinas.', operator_dinas:'Input dan pembaruan data ruang kerja dinas.', staf_dinas:'Melaksanakan pekerjaan sesuai bidang dan penugasan.', kepala_dinas_perhubungan:'Memimpin dan memantau program Dinas Perhubungan.'
  };
  $('roleGuidance').textContent=guidance[p.role]||'Ruang kerja sesuai penugasan akun.';
- buildForms();buildNav();initTaskCenter();loadOfficeTasks();initEvaluationCenter();loadEvaluations();initAgendaCenter();loadAgendas();initArchiveCenter();loadArchive();initCircularCenter();loadCirculars();if(villageRoles.includes(p.role)&&!['kepala_desa','kaur_desa','kasi_desa','staf_desa','rt_rw'].includes(p.role))renderVillageHome();if(['camat','kepala_desa'].includes(p.role))renderLeadershipWorkspace();if(p.role==='admin_sistem'){$('app').classList.add('admin-mode');$('nav').closest('.card').classList.add('admin-menu-card');$('nav').insertAdjacentHTML('beforebegin','<h3 class="admin-menu-title">MENU ADMINISTRATOR</h3><p class="muted" style="margin:0 0 12px">Pusat pengelolaan akun pengguna dan hak akses.</p>');const accountButton=$('nav').querySelector('[data-tab="staff"]');if(accountButton)accountButton.textContent='Manajemen Akun & Pengguna';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id==='staff'));$('stats').innerHTML='<div class="stat"><b>Manajemen Akun</b><span>Tambah, pantau, dan atur penugasan pengguna</span></div>';$('roleGuidance').textContent='Administrator hanya mengelola akun pengguna. Tidak memiliki akses ke ruang kerja Kecamatan maupun Desa.';await loadAdminUsers();await loadAdminSecurity();window.setInterval(()=>{if(profile?.role==='admin_sistem'&&$('securityMonitor')?.classList.contains('active'))loadAdminSecurity()},30000);return;}setupOfficeAttendance();if(['petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'].includes(p.role)){renderAgencyWorkspace();return;} if(['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kaur_desa','kasi_desa','staf_desa','rt_rw'].includes(p.role)){renderLimitedWorkspace();return;}await refreshAll();startLetterRealtime();
+ buildForms();buildNav();initVillageProgramCenter();loadVillagePrograms();initTaskCenter();loadOfficeTasks();initEvaluationCenter();loadEvaluations();initAgendaCenter();loadAgendas();initArchiveCenter();loadArchive();initCircularCenter();loadCirculars();if(villageRoles.includes(p.role)&&!['kepala_desa','kaur_desa','kasi_desa','staf_desa','rt_rw'].includes(p.role))renderVillageHome();if(['camat','kepala_desa'].includes(p.role))renderLeadershipWorkspace();if(p.role==='admin_sistem'){$('app').classList.add('admin-mode');$('nav').closest('.card').classList.add('admin-menu-card');$('nav').insertAdjacentHTML('beforebegin','<h3 class="admin-menu-title">MENU ADMINISTRATOR</h3><p class="muted" style="margin:0 0 12px">Pusat pengelolaan akun pengguna dan hak akses.</p>');const accountButton=$('nav').querySelector('[data-tab="staff"]');if(accountButton)accountButton.textContent='Manajemen Akun & Pengguna';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id==='staff'));$('stats').innerHTML='<div class="stat"><b>Manajemen Akun</b><span>Tambah, pantau, dan atur penugasan pengguna</span></div>';$('roleGuidance').textContent='Administrator hanya mengelola akun pengguna. Tidak memiliki akses ke ruang kerja Kecamatan maupun Desa.';await loadAdminUsers();await loadAdminSecurity();window.setInterval(()=>{if(profile?.role==='admin_sistem'&&$('securityMonitor')?.classList.contains('active'))loadAdminSecurity()},30000);return;}setupOfficeAttendance();if(['petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'].includes(p.role)){renderAgencyWorkspace();return;} if(['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kaur_desa','kasi_desa','staf_desa','rt_rw'].includes(p.role)){renderLimitedWorkspace();return;}await refreshAll();startLetterRealtime();
 }
 
 function renderLeadershipWorkspace(){
@@ -1248,6 +1310,7 @@ function initTaskCenter(){
 function buildNav(){
  const allowed={
   villageMonitor:['camat','sekretaris_kecamatan'],
+  programMonitor:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kaur_desa','kasi_desa','staf_desa'],
   residents:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun'],
   households:['admin_sistem','kepala_desa','sekretaris_desa','operator_desa'],
   letters:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
