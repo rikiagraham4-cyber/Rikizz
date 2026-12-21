@@ -914,7 +914,7 @@ async function loadDistrictPerformanceReport(staffRows,attendanceRows,month,star
  host.innerHTML='<tr><td colspan="8">Menghitung indikator...</td></tr>';
  const [taskRes,leaveRes]=await Promise.all([
   db.from('office_tasks').select('assigned_to,status,created_at,completed_at').gte('created_at',startDate).lt('created_at',endDate).limit(2000),
-  db.from('office_attendance_requests').select('employee_user_id,request_type,start_date,end_date,status').lte('start_date',endDate).gte('end_date',startDate).limit(1000)
+  db.from('office_attendance_requests').select('employee_user_id,request_type,start_date,end_date,status').lt('start_date',endDate).gte('end_date',startDate).limit(1000)
  ]);
  if(taskRes.error||leaveRes.error){host.innerHTML='<tr><td colspan="8">'+esc(taskRes.error?.message||leaveRes.error?.message||'Data rapor tidak dapat dimuat.')+'</td></tr>';$('performanceReportNote').textContent='Periksa hak akses data tugas dan pengajuan izin.';return;}
  const tasks=taskRes.data||[],leaves=leaveRes.data||[];
