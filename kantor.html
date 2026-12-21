@@ -779,36 +779,41 @@ async function loadApp(u){
 
 function renderLeadershipWorkspace(){
  const isDistrict=profile.role==='camat';
- const title=isDistrict?'Pusat Kendali Kecamatan':'Pusat Kendali Pemerintahan Desa';
- const subtitle=isDistrict?'Pantau perkembangan desa dan tindak lanjut pelayanan Kecamatan Menui Kepulauan.':'Pantau pelayanan, administrasi, pembangunan, dan tata kelola desa penugasan.';
- const items=isDistrict?[
-  ['villageMonitor','Pemantauan Desa','Ringkasan perkembangan dan data agregat','▦'],
-  ['letters','Pengajuan Surat Desa','Pantau proses pelayanan surat','✉'],
-  ['correspondence','Surat Masuk / Keluar','Administrasi surat kecamatan dan desa','▤'],
-  ['activities','Program & Kegiatan','Pantau pelaksanaan kegiatan desa','◈'],
-  ['reports','Laporan Bulanan','Rekap administrasi dan perkembangan desa','▥'],
-  ['districtPerformance','Laporan Kinerja Kecamatan','Rekap bulanan desa dan dinas','▤'],
-  ['officeAttendance','Absensi Pegawai','Pantau kehadiran pegawai','◷'],
-  ['staff','Petugas Kecamatan','Lihat penugasan dan status petugas','♙'],
-  ['archive','Arsip Digital','Simpan dan temukan dokumen kecamatan','▤'],
-  ['circulars','Surat Edaran & Instruksi','Kirim arahan dan pantau tindak lanjut desa / dinas','✉']
- ]:[
-  ['residents','Data Penduduk','Kelola data penduduk desa','♧'],
-  ['households','Kartu Keluarga','Kelola data keluarga','⌂'],
-  ['letters','Pelayanan Surat','Verifikasi dan selesaikan pengajuan surat','✉'],
-  ['correspondence','Surat Masuk / Keluar','Tertib administrasi persuratan','▤'],
-  ['activities','Program & Pembangunan','Pantau program dan kegiatan desa','◈'],
-  ['finance','Keuangan Desa','Pantau catatan keuangan sesuai kewenangan','▥'],
-  ['reports','Laporan Desa','Lihat rekap bulanan dan pelaksanaan','▧'],
-  ['officeAttendance','Absensi Pegawai','Pantau kehadiran aparatur desa','◷'],
-  ['archive','Arsip Digital','Simpan dan temukan dokumen desa','▤'],
-  ['circulars','Surat Edaran & Instruksi','Baca arahan resmi dan laporkan tindak lanjut','✉']
+ const title=isDistrict?'Pusat Kendali Kecamatan':'Ruang Kendali Pemerintahan Desa';
+ const subtitle=isDistrict?'Pantau perkembangan 14 desa, koordinasi pelayanan, dan tindak lanjut Kecamatan Menui Kepulauan.':'Kendalikan penyelenggaraan pemerintahan, pelayanan, pembangunan, dan administrasi pada desa penugasan Anda.';
+ const districtGroups=[
+  {heading:'Pemantauan Wilayah',items:[['villageMonitor','Pemantauan 14 Desa','Ringkasan perkembangan dan data agregat','▦'],['districtPerformance','Rapor Kinerja Kecamatan','Rekap kinerja desa dan dinas','▤']]},
+  {heading:'Koordinasi dan Pelayanan',items:[['letters','Pengajuan Surat Desa','Pantau proses pelayanan surat','✉'],['correspondence','Surat Masuk / Keluar','Administrasi dan disposisi surat','▤'],['circulars','Surat Edaran & Instruksi','Kirim arahan dan pantau tindak lanjut','✉']]},
+  {heading:'Pengawasan dan Administrasi',items:[['activities','Program & Kegiatan','Pantau pelaksanaan kegiatan desa','◈'],['reports','Laporan Bulanan','Rekap administrasi dan perkembangan','▥'],['officeAttendance','Absensi Pegawai','Pantau kehadiran pegawai','◷'],['staff','Petugas Kecamatan','Lihat penugasan dan status petugas','♙'],['archive','Arsip Digital','Simpan dan temukan dokumen kecamatan','▤']]}
  ];
+ const villageGroups=[
+  {heading:'Kepemimpinan dan Tata Kelola',items:[['evaluations','Arahan & Tindak Lanjut','Berikan arahan dan periksa penyelesaian pekerjaan','✓'],['agendas','Agenda Pemerintahan Desa','Atur rapat, kegiatan, dan jadwal kerja','▦'],['officeAttendance','Kehadiran Aparatur Desa','Periksa catatan kehadiran kantor desa','◷']]},
+  {heading:'Pelayanan dan Administrasi Warga',items:[['residents','Data Penduduk Desa','Tinjau data warga sesuai kewenangan','♧'],['households','Data Kartu Keluarga','Periksa data keluarga desa','⌂'],['letters','Persetujuan Pelayanan Surat','Periksa dan putuskan pengajuan surat','✉'],['correspondence','Surat Masuk / Keluar','Pantau surat dan tindak lanjut administrasi','▤'],['serviceMonitor','Laporan Pelayanan Desa','Tinjau rekap pelayanan bulanan desa','▥'],['fieldReports','Laporan Dusun & Lingkungan','Terima dan tindak lanjuti laporan wilayah','⚑']]},
+  {heading:'Pembangunan dan Keuangan Desa',items:[['programMonitor','Program Pembangunan Desa','Periksa rencana, progres, dan status program','◈'],['programFinance','Keuangan Program Desa','Periksa pencairan, pengeluaran, dan saldo catatan','▤'],['programEvidence','Dokumentasi Pembangunan Desa','Tinjau bukti sebelum, proses, dan hasil pekerjaan','▧'],['finance','Buku Keuangan Desa','Tinjau pencatatan keuangan sesuai kewenangan','▥'],['activities','Kegiatan Pemerintahan Desa','Pantau pelaksanaan kegiatan desa','◉']]},
+  {heading:'Pelaporan dan Dokumen Resmi',items:[['reports','Laporan Desa','Periksa dan siapkan laporan perkembangan desa','▧'],['archive','Arsip dan Dokumen Resmi','Temukan surat, laporan, dan dokumen desa','▤'],['circulars','Surat Edaran Kecamatan','Baca arahan resmi dan laporkan tindak lanjut','✉']]}
+ ];
+ const groups=isDistrict?districtGroups:villageGroups;
  const nav=$('nav');
- const allowed=items.filter(x=>{const b=nav.querySelector('[data-tab="'+x[0]+'"]');return b&&!b.classList.contains('hidden')});
- $('leadershipHome').classList.remove('hidden');
- $('leadershipHome').innerHTML='<div class="leadership-head"><div class="leadership-mark">'+(isDistrict?'⌂':'🏛')+'</div><div><span class="pill">'+(isDistrict?'PIMPINAN KECAMATAN':'PIMPINAN DESA')+'</span><h2 style="margin:5px 0 2px">'+title+'</h2><p class="muted" style="margin:0">'+subtitle+'</p></div></div><div class="leadership-shortcuts">'+allowed.map(x=>'<button type="button" class="leadership-shortcut" data-leadership-tab="'+x[0]+'"><strong>'+x[3]+' &nbsp;'+x[1]+'</strong><small>'+x[2]+'</small></button>').join('')+'</div><div class="leadership-note">'+(isDistrict?'Pemantauan kecamatan menggunakan ringkasan data sesuai kebijakan akses. Rincian identitas penduduk tetap mengikuti hak akses khusus.':'Ruang ini hanya untuk desa yang tercantum pada penugasan akun. Gunakan menu sesuai tugas dan pastikan data diperiksa sebelum disimpan.')+'</div>';
- $('leadershipHome').querySelectorAll('[data-leadership-tab]').forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.leadershipTab);document.getElementById(b.dataset.leadershipTab)?.scrollIntoView({behavior:'smooth',block:'start'});}));
+ const html=groups.map(group=>{
+  const visible=group.items.filter(item=>{const b=nav.querySelector('[data-tab="'+item[0]+'"]');return b&&!b.classList.contains('hidden')});
+  if(!visible.length)return '';
+  return '<section class="leadership-group"><h3>'+group.heading+'</h3><div class="leadership-shortcuts">'+visible.map(item=>'<button type="button" class="leadership-shortcut" data-leadership-tab="'+item[0]+'"><strong>'+item[3]+' &nbsp;'+item[1]+'</strong><small>'+item[2]+'</small></button>').join('')+'</div></section>';
+ }).join('');
+ const home=$('leadershipHome');
+ home.classList.remove('hidden');
+ home.innerHTML='<div class="leadership-head"><div class="leadership-mark">'+(isDistrict?'⌂':'🏛')+'</div><div><span class="pill">'+(isDistrict?'PIMPINAN KECAMATAN':'PIMPINAN DESA')+'</span><h2 style="margin:5px 0 2px">'+title+'</h2><p class="muted" style="margin:0">'+subtitle+'</p></div></div>'+html+'<div class="leadership-note">'+(isDistrict?'Pemantauan kecamatan mencakup 14 desa dan instansi sesuai kewenangan.':'Ruang ini hanya mengelola desa pada penugasan akun. Data lintas desa dan daftar pengguna aktif Kecamatan tidak tersedia di ruang Kepala Desa.')+'</div>';
+ home.querySelectorAll('[data-leadership-tab]').forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.leadershipTab);document.getElementById(b.dataset.leadershipTab)?.scrollIntoView({behavior:'smooth',block:'start'});}));
+ if(!isDistrict){
+  const localTitles={programMonitor:'Program Pembangunan Desa',programFinance:'Keuangan Program Desa',programEvidence:'Dokumentasi Pembangunan Desa',serviceMonitor:'Laporan Pelayanan Desa'};
+  Object.entries(localTitles).forEach(([id,label])=>{const h=document.querySelector('#'+id+' h2');if(h)h.textContent=label;});
+  const localDescriptions={
+   programMonitor:'Pantau program yang ditetapkan untuk desa ini. Perbarui progres dan ajukan pemeriksaan sesuai kewenangan.',
+   programFinance:'Periksa catatan pencairan dan pengeluaran program desa. Saldo merupakan hasil pencatatan sistem, bukan verifikasi rekening bank.',
+   programEvidence:'Tinjau foto atau PDF kondisi sebelum pekerjaan, proses pembangunan, dan hasil akhir program desa.',
+   serviceMonitor:'Tinjau laporan pelayanan bulanan yang disampaikan oleh petugas desa. Angka berdasarkan laporan yang tercatat.'
+  };
+  Object.entries(localDescriptions).forEach(([id,description])=>{const p=document.querySelector('#'+id+' > p.muted');if(p)p.textContent=description;});
+ }
 }
 
 function renderVillageHome(){
