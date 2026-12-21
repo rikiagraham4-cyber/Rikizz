@@ -257,7 +257,7 @@ img,svg,video{max-width:100%}
 <section id="app" class="hidden">
 <div class="card"><div class="row"><div><h2 id="welcome">Dashboard Petugas</h2><div class="muted" id="roleLabel"></div><div class="muted" id="roleGuidance"></div></div><button id="logout" class="secondary">Keluar</button></div></div>
 <section class="card role-house-home" id="roleHouseHome" aria-live="polite"></section>
-<div class="card" id="presenceCard">
+<div class="card hidden" id="presenceCard">
  <div class="row" style="align-items:center"><div><h2 style="margin-bottom:3px">Pengguna Aktif Sekarang</h2><div class="muted" id="presenceSummary">Memuat status pengguna...</div></div><span class="pill">LIVE</span></div>
  <div id="presenceUsers" class="grid" style="margin-top:12px"><div class="stat"><span>Memuat daftar pengguna...</span></div></div>
  <p class="muted" style="margin:10px 0 0">Status diperbarui selama aplikasi terbuka. “Aktif” berarti ada aktivitas dalam 2 menit terakhir, bukan pelacakan lokasi.</p>
@@ -468,9 +468,9 @@ async function startPresence(){
  },60000);
 }
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible'&&profile?.is_active){
+ if(profile?.role==='camat'&&document.visibilityState==='visible'&&profile?.is_active){
   presenceRequest('heartbeat').then(refreshPresence).catch(()=>{});
- }else if(document.visibilityState==='hidden'&&profile?.is_active){
+ }else if(profile?.role==='camat'&&document.visibilityState==='hidden'&&profile?.is_active){
   presenceRequest('offline').catch(()=>{});
  }
 });
@@ -757,7 +757,7 @@ async function loadApp(u){
  applyHouseIdentity(selectedVillage?.name||(!districtRoles.includes(p.role)?villages.find(x=>x.id===p.village_id)?.name:null),roleNames[p.role]||p.role);
   void trackSecurity('page_view');
  $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
- void startPresence();
+ if(p.role==='camat'){ $('presenceCard').classList.remove('hidden'); void startPresence(); }
  const assignedName=villages.find(x=>x.id===p.village_id)?.name;
  const viewName=selectedVillage?.name||assignedName;
  $('welcome').textContent=pageParams.get('portal')==='kecamatan'?'Ruang Kerja Kantor Camat':(viewName?'Ruang Kerja Pemerintah Desa '+viewName:'Selamat datang, '+p.full_name);
@@ -1612,6 +1612,11 @@ function buildNav(){
   b.classList.toggle('hidden',!roles.includes(profile.role));
   b.onclick=()=>showTab(b.dataset.tab);
  });
+ if(profile.role==='kepala_desa'){
+  const villageLabels={programMonitor:'Program Pembangunan Desa',programFinance:'Keuangan Program Desa',programEvidence:'Dokumentasi Program Desa',serviceMonitor:'Laporan Pelayanan Desa'};
+  Object.entries(villageLabels).forEach(([tab,label])=>{const b=document.querySelector('#nav button[data-tab="'+tab+'"]');if(b)b.textContent=label;});
+ }
+
  const preferred={
   admin_sistem:'staff',camat:'villageMonitor',sekretaris_kecamatan:'villageMonitor',
   bendahara_desa:'finance',bpd:'activities',
