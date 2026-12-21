@@ -761,7 +761,8 @@ async function loadApp(u){
   $('districtRooms')?.classList.add('hidden');
   $('villageRooms')?.classList.add('hidden');
   $('loginCard')?.classList.add('hidden');
-  document.querySelector('header a[href="./"]')?.classList.add('hidden');
+  const portalBack=document.querySelector('header a[href="./"]');
+  if(portalBack){portalBack.classList.remove('hidden');portalBack.textContent='← Kembali ke Portal Masyarakat';portalBack.style.display='inline-block';}
   document.querySelector('header .pill')?.classList.add('hidden');
  }
  if(p.role==='camat'){ $('presenceCard').classList.remove('hidden'); void startPresence(); }
