@@ -819,7 +819,7 @@ function renderLeadershipWorkspace(){
 function renderVillageHome(){
  const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
  const catalog={
- sekretaris_desa:{title:'Ruang Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, pemantauan pelayanan, dan pelaporan kepada Kepala Desa. Tidak menjadi petugas utama input penduduk/KK dan tidak mengelola transaksi keuangan.',tabs:['letters','correspondence','tasks','agendas','serviceMonitor','fieldReports','reports','archive']},
+ sekretaris_desa:{title:'Ruang Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, pemantauan pelayanan, dan pelaporan kepada Kepala Desa. Tidak menjadi petugas utama input penduduk/KK dan tidak mengelola transaksi keuangan.',tabs:['letters','correspondence','tasks','agendas','serviceMonitor','fieldReports','officeAttendance','reports','archive']},
  operator_desa:{title:'Ruang Operator Data Desa',desc:'Pendataan, pembaruan data, dan dukungan administrasi pelayanan.',tabs:['residents','households','letters','fieldReports','archive']},
  bendahara_desa:{title:'Ruang Bendahara Desa',desc:'Pencatatan transaksi dan administrasi pertanggungjawaban keuangan.',tabs:['finance','programFinance','reports','archive','tasks']},
  bpd:{title:'Ruang Kerja BPD',desc:'Pengawasan pemerintahan desa dan penyaluran aspirasi masyarakat.',tabs:['programMonitor','programEvidence','programFinance','reports','fieldReports']},
@@ -837,6 +837,7 @@ function renderVillageHome(){
    {title:'Agenda, Rapat dan Notulen',ids:['agendas']},
    {title:'Monitoring Pelayanan Masyarakat',ids:['serviceMonitor']},
    {title:'Pemeriksaan Laporan Dusun dan Operator',ids:['fieldReports']},
+   {title:'Absensi Sekretaris Desa',ids:['officeAttendance']},
    {title:'Rekap dan Pelaporan kepada Kepala Desa',ids:['reports']},
    {title:'Arsip dan Dokumentasi Resmi',ids:['archive']}
   ];
@@ -1627,7 +1628,7 @@ document.querySelectorAll('#nav button').forEach(b=>{
   b.onclick=()=>showTab(b.dataset.tab);
  });
  if(profile.role==='sekretaris_desa'){
-  const secretaryLabels={tasks:'Koordinasi Tugas Perangkat',letters:'Pemeriksaan Pengajuan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat',reports:'Rekap Laporan Desa',serviceMonitor:'Monitoring Pelayanan Desa',fieldReports:'Laporan Dusun dan Lingkungan',archive:'Arsip Digital Resmi'};
+  const secretaryLabels={tasks:'Koordinasi Tugas Perangkat',letters:'Pemeriksaan Pengajuan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat',reports:'Rekap Laporan Desa',serviceMonitor:'Monitoring Pelayanan Desa',fieldReports:'Laporan Dusun dan Lingkungan',officeAttendance:'Absensi Sekretaris Desa',archive:'Arsip Digital Resmi'};
   Object.entries(secretaryLabels).forEach(([tab,label])=>{const b=document.querySelector('#nav button[data-tab="'+tab+'"]');if(b)b.textContent=label;});
   const navCard=document.getElementById('nav')?.closest('.card');
   if(navCard)navCard.classList.add('hidden');
