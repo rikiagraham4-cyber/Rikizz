@@ -846,7 +846,19 @@ function renderVillageHome(){
  }else{
   home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA KHUSUS</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div><div class="leadership-shortcuts">'+visible.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small></button>').join('')+'</div><div class="leadership-note">Menu mengikuti jabatan dan hak akses. Data dibatasi pada desa serta wilayah penugasan akun.</div>';
  }
- home.querySelectorAll('[data-village-tab]').forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.villageTab);document.getElementById(b.dataset.villageTab)?.scrollIntoView({behavior:'smooth',block:'start'});}));
+ home.querySelectorAll('[data-village-tab]').forEach(b=>b.addEventListener('click',()=>{
+  const tab=b.dataset.villageTab,target=document.getElementById(tab);
+  if(!target||!target.classList.contains('module')){console.error('Ruang kerja tidak ditemukan:',tab);return;}
+  home.classList.add('hidden');
+  showTab(tab);
+  let back=target.querySelector('[data-back-to-village-home]');
+  if(!back){
+   back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Kembali ke Ruang Kerja Sekretaris Desa';back.setAttribute('data-back-to-village-home','');
+   back.addEventListener('click',()=>{target.classList.remove('active');home.classList.remove('hidden');home.scrollIntoView({behavior:'smooth',block:'start'});});
+   target.insertBefore(back,target.firstChild);
+  }
+  target.scrollIntoView({behavior:'smooth',block:'start'});
+ }));
 }
 function renderLimitedWorkspace(){
  const district=['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'].includes(profile.role);
