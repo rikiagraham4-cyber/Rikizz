@@ -254,7 +254,7 @@ img,svg,video{max-width:100%}
 <div id="activities" class="module"><h2>Program dan Kegiatan</h2><div id="activityFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Desa</th><th>Tanggal</th><th>Progres</th></tr></thead><tbody id="activityRows"></tbody></table></div></div>
 <div id="finance" class="module"><h2>Keuangan Desa</h2><p class="muted">Hanya Bendahara Desa, Kepala Desa, Camat, dan administrator yang diberi kewenangan dapat membuka bagian ini.</p><div id="financeFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Uraian</th><th>Jumlah</th></tr></thead><tbody id="financeRows"></tbody></table></div></div>
 <div id="reports" class="module"><h2>Laporan Bulanan dan Rekap Kecamatan</h2><p class="muted">Ringkasan dihitung dari data yang dapat diakses oleh akun dan wilayah petugas.</p><div class="row"><div><label>Pilih bulan</label><input id="reportMonth" type="month"></div><div style="align-self:end"><button type="button" id="loadReport">Tampilkan Laporan</button></div></div><div id="reportStats" class="grid" style="margin:14px 0"></div><h3>Rekap per Desa</h3><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Pengajuan Surat</th><th>Surat Selesai</th><th>Kegiatan</th><th>Pemasukan</th><th>Pengeluaran</th></tr></thead><tbody id="reportRows"></tbody></table></div><p class="muted">Nilai keuangan hanya ditampilkan kepada petugas yang memiliki hak akses keuangan.</p></div>
-<div id="districtPerformance" class="module"><h2>Pusat Laporan Kinerja Kecamatan</h2><p class="muted">Rekap bulanan lintas 14 desa dan dinas. Laporan menampilkan jumlah pekerjaan dan status penyelesaian, bukan identitas pelapor atau rincian keuangan.</p><div class="row"><div><label>Pilih bulan laporan</label><input id="districtPerformanceMonth" type="month"></div><div style="align-self:end"><button type="button" id="loadDistrictPerformance">Tampilkan Laporan</button></div></div><div id="districtPerformanceMessage" class="muted" role="status" style="margin:12px 0">Pilih bulan, lalu tampilkan laporan.</div><div style="margin:10px 0"><button type="button" id="printDistrictPerformance">Cetak / Simpan PDF</button></div><div id="districtPerformanceStats" class="grid" style="margin:14px 0"></div><h3>Rekap Kinerja per Desa</h3><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Surat</th><th>Surat Selesai</th><th>Kegiatan</th><th>Pengaduan</th><th>Pengaduan Selesai</th></tr></thead><tbody id="districtPerformanceVillageRows"><tr><td colspan="6">Belum dimuat.</td></tr></tbody></table></div><h3 style="margin-top:20px">Rekap Kinerja per Dinas / Instansi</h3><div class="table-wrap"><table><thead><tr><th>Instansi</th><th>Catatan Kerja</th><th>Catatan Selesai</th><th>Pengaduan</th><th>Masih Berjalan</th><th>Pengaduan Selesai</th></tr></thead><tbody id="districtPerformanceAgencyRows"><tr><td colspan="6">Belum dimuat.</td></tr></table></div><p class="muted">Angka dihitung dari data yang benar-benar tercatat pada sistem selama bulan yang dipilih. Data kosong berarti belum ada pencatatan, bukan otomatis berarti instansi tidak bekerja.</p></div><div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Akun petugas dibuat lebih dahulu di Supabase Auth, kemudian ditautkan ke jabatan dan desa di sini.</p><div id="staffFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama / Username</th><th>Jabatan</th><th>Penugasan</th><th>Status</th><th>Aksi Admin</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
+<div id="districtPerformance" class="module"><h2>Pusat Laporan Kinerja Kecamatan</h2><p class="muted">Rekap lintas 14 desa dan dinas. Pilih laporan bulanan, triwulanan, atau tahunan. Laporan menampilkan jumlah pekerjaan dan status penyelesaian, bukan identitas pelapor atau rincian keuangan.</p><div class="row"><div><label>Jenis periode</label><select id="districtPerformanceType"><option value="monthly">Bulanan</option><option value="quarterly">Triwulanan</option><option value="yearly">Tahunan</option></select></div><div><label>Tahun</label><input id="districtPerformanceYear" type="number" min="2020" max="2100" step="1"></div><div id="districtPerformanceMonthWrap"><label>Bulan</label><input id="districtPerformanceMonth" type="month"></div><div id="districtPerformanceQuarterWrap" class="hidden"><label>Triwulan</label><select id="districtPerformanceQuarter"><option value="1">Triwulan I (Jan–Mar)</option><option value="2">Triwulan II (Apr–Jun)</option><option value="3">Triwulan III (Jul–Sep)</option><option value="4">Triwulan IV (Okt–Des)</option></select></div><div style="align-self:end"><button type="button" id="loadDistrictPerformance">Tampilkan Laporan</button></div></div><div id="districtPerformanceMessage" class="muted" role="status" style="margin:12px 0">Pilih periode, lalu tampilkan laporan.</div><div class="pill" id="districtPerformancePeriodLabel" style="margin:4px 0 10px">Belum ada periode laporan dimuat</div><div style="margin:10px 0"><button type="button" id="printDistrictPerformance">Cetak / Simpan PDF</button></div><div id="districtPerformanceStats" class="grid" style="margin:14px 0"></div><h3>Rekap Kinerja per Desa</h3><div class="table-wrap"><table><thead><tr><th>Desa</th><th>Surat</th><th>Surat Selesai</th><th>Kegiatan</th><th>Pengaduan</th><th>Pengaduan Selesai</th></tr></thead><tbody id="districtPerformanceVillageRows"><tr><td colspan="6">Belum dimuat.</td></tr></tbody></table></div><h3 style="margin-top:20px">Rekap Kinerja per Dinas / Instansi</h3><div class="table-wrap"><table><thead><tr><th>Instansi</th><th>Catatan Kerja</th><th>Catatan Selesai</th><th>Pengaduan</th><th>Masih Berjalan</th><th>Pengaduan Selesai</th></tr></thead><tbody id="districtPerformanceAgencyRows"><tr><td colspan="6">Belum dimuat.</td></tr></table></div><p class="muted">Angka dihitung dari data yang benar-benar tercatat pada sistem selama bulan yang dipilih. Data kosong berarti belum ada pencatatan, bukan otomatis berarti instansi tidak bekerja.</p></div><div id="staff" class="module"><h2>Petugas dan Hak Akses</h2><p class="muted">Akun petugas dibuat lebih dahulu di Supabase Auth, kemudian ditautkan ke jabatan dan desa di sini.</p><div id="staffFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Nama / Username</th><th>Jabatan</th><th>Penugasan</th><th>Status</th><th>Aksi Admin</th></tr></thead><tbody id="staffRows"></tbody></table></div></div>
 <div id="securityMonitor" class="module"><h2>Pemantauan & Keamanan Aplikasi</h2><p class="muted">Pantau akun, aktivitas login, kunjungan portal petugas, dan tanda aktivitas mencurigakan. Data teknis seperti IP dan perangkat bukan bukti identitas pribadi. Indikator aktif 5 menit berarti ada aktivitas terbaru, bukan jaminan sesi masih terbuka.</p><div class="grid" id="securityStats"></div><div class="row" style="margin:12px 0"><button type="button" id="securityReload">Perbarui Pemantauan</button></div><h3>Aktivitas Terbaru</h3><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aktivitas</th><th>Halaman</th><th>IP</th><th>Perangkat</th></tr></thead><tbody id="securityRows"><tr><td colspan="6">Memuat aktivitas...</td></tr></tbody></table></div></div><div id="officeAttendance" class="module"><h2>Absensi Pegawai Berbasis GPS</h2><p class="muted">Absen masuk dan pulang hanya dapat dilakukan di sekitar titik resmi kantor sesuai radius yang ditetapkan. Aktifkan lokasi presisi pada HP.</p><div id="attendanceSiteSetup" class="card hidden"><h3>Pengaturan Titik Lokasi Kantor</h3><p class="muted">Berdiri di depan kantor, tekan Ambil Lokasi Saya, lalu simpan titik GPS. Titik lokasi dan radius akan menjadi acuan absensi.</p><div id="attendanceSiteFields"></div><div class="row"><div><label>Nama kantor</label><input id="attendanceOfficeName" placeholder="Nama kantor"></div><div><label>Radius absensi (meter)</label><input id="attendanceRadius" type="number" min="10" max="500" value="50"></div></div><button type="button" id="attendanceCapture">Ambil Lokasi Saya</button> <button type="button" id="attendanceSaveSite" class="secondary" disabled>Simpan Titik Kantor</button><div id="attendanceSiteMsg" aria-live="polite"></div></div><div class="card"><h3>Absensi Hari Ini</h3><p id="attendanceAssignedOffice" class="muted"></p><div class="row"><button type="button" id="attendanceCheckIn">Absen Masuk</button><button type="button" id="attendanceCheckOut" class="secondary">Absen Pulang</button></div><div id="attendanceActionMsg" aria-live="polite"></div></div><div class="card"><h3>Riwayat Kehadiran</h3><button type="button" class="secondary" id="attendanceReload">Muat Ulang</button><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Kantor</th><th>Masuk</th><th>Pulang</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="5">Memuat data...</td></tr></tbody></table></div></div></div><div id="appMsg" aria-live="polite"></div><div id="letterToast" role="status" aria-live="assertive" style="display:none;position:fixed;z-index:9999;right:16px;bottom:18px;max-width:min(360px,calc(100vw - 32px));background:#12394b;color:white;padding:14px 16px;border-radius:14px;box-shadow:0 10px 30px #0003"></div>
 </div></section>
 <div class="card"><h3>Perlindungan Data</h3><p class="muted">Data kependudukan, nomor identitas, data keluarga, dan keuangan tidak ditampilkan pada portal masyarakat. Akses dibatasi berdasarkan akun, jabatan, dan wilayah. Jangan membagikan kata sandi atau memasukkan data warga sebelum administrator memastikan akun dan kewenangan petugas.</p></div>
@@ -888,7 +888,7 @@ function buildForms(){
  $('newFinance')?.addEventListener('submit',saveFinance);
  $('reportMonth').value=new Date().toISOString().slice(0,7);
  $('loadReport').onclick=loadMonthlyReport;
- $('districtPerformanceMonth').value=new Date().toISOString().slice(0,7);$('loadDistrictPerformance').onclick=loadDistrictPerformance;$('printDistrictPerformance').onclick=printDistrictPerformance;
+ $('districtPerformanceMonth').value=new Date().toISOString().slice(0,7);$('districtPerformanceYear').value=new Date().getFullYear();$('districtPerformanceType').value='monthly';$('districtPerformanceType').onchange=updateDistrictPerformancePeriodControls;updateDistrictPerformancePeriodControls();$('loadDistrictPerformance').onclick=loadDistrictPerformance;$('printDistrictPerformance').onclick=printDistrictPerformance;
 }
 function villageForInsert(field){const selected=$(field)?.value||null;return profile?.role==='admin_sistem'?(selected||currentVillage||null):(currentVillage||selected)}
 async function insertRow(table,row){const {error}=await db.from(table).insert(row);if(error)throw error}
@@ -950,10 +950,38 @@ function printOfficeLetter(x){
 }
 
 
+function getDistrictPerformancePeriod(){
+ const type=$('districtPerformanceType')?.value||'monthly';
+ const year=Number($('districtPerformanceYear')?.value||new Date().getFullYear());
+ if(!Number.isInteger(year)||year<2020||year>2100)throw new Error('Tahun laporan harus antara 2020 dan 2100.');
+ let from,to,label;
+ if(type==='monthly'){
+  const value=$('districtPerformanceMonth')?.value||new Date().toISOString().slice(0,7);
+  const parts=value.split('-').map(Number),y=parts[0],m=parts[1];
+  if(!y||!m||m<1||m>12)throw new Error('Pilih bulan laporan yang benar.');
+  from=y+'-'+String(m).padStart(2,'0')+'-01';
+  const next=new Date(y,m,1);to=next.getFullYear()+'-'+String(next.getMonth()+1).padStart(2,'0')+'-01';
+  label=new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+ }else if(type==='quarterly'){
+  const q=Number($('districtPerformanceQuarter')?.value||1);
+  if(![1,2,3,4].includes(q))throw new Error('Pilih triwulan yang benar.');
+  const first=(q-1)*3;
+  from=year+'-'+String(first+1).padStart(2,'0')+'-01';
+  const next=new Date(year,first+3,1);to=next.getFullYear()+'-'+String(next.getMonth()+1).padStart(2,'0')+'-01';
+  label='Triwulan '+['I','II','III','IV'][q-1]+' Tahun '+year;
+ }else{
+  from=year+'-01-01';to=(year+1)+'-01-01';label='Tahun '+year;
+ }
+ return {from,to,label};
+}
+function updateDistrictPerformancePeriodControls(){
+ const type=$('districtPerformanceType')?.value||'monthly';
+ $('districtPerformanceMonthWrap')?.classList.toggle('hidden',type!=='monthly');
+ $('districtPerformanceQuarterWrap')?.classList.toggle('hidden',type!=='quarterly');
+}
 function printDistrictPerformance(){
- const month=$('districtPerformanceMonth')?.value||'';
- if(!$('districtPerformanceStats')?.innerHTML||!month){message('districtPerformanceMessage','Tampilkan laporan terlebih dahulu sebelum mencetak.',true);return}
- const period=new Date(month+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+ const period=$('districtPerformancePeriodLabel')?.textContent||'';
+ if(!$('districtPerformanceStats')?.innerHTML||!period){message('districtPerformanceMessage','Tampilkan laporan terlebih dahulu sebelum mencetak.',true);return}
  const stats=$('districtPerformanceStats').innerHTML;
  const villageRows=$('districtPerformanceVillageRows').innerHTML;
  const agencyRows=$('districtPerformanceAgencyRows').innerHTML;
@@ -963,16 +991,15 @@ function printDistrictPerformance(){
  w.document.close();
 }
 async function loadDistrictPerformance(){
- const month=$('districtPerformanceMonth')?.value||new Date().toISOString().slice(0,7);
- const [year,mm]=month.split('-').map(Number);
- if(!year||!mm){message('districtPerformanceMessage','Pilih bulan laporan yang benar.',true);return}
- const from=year+'-'+String(mm).padStart(2,'0')+'-01';
- const next=new Date(year,mm,1);
- const to=next.getFullYear()+'-'+String(next.getMonth()+1).padStart(2,'0')+'-01';
+ let period;
+ try{period=getDistrictPerformancePeriod()}catch(e){message('districtPerformanceMessage',e.message,true);return}
  const button=$('loadDistrictPerformance');button.disabled=true;button.textContent='Memuat...';
+ $('districtPerformanceStats').innerHTML='';
+ $('districtPerformanceVillageRows').innerHTML='<tr><td colspan="6">Memuat data...</td></tr>';
+ $('districtPerformanceAgencyRows').innerHTML='<tr><td colspan="6">Memuat data...</td></tr>';
  message('districtPerformanceMessage','Mengambil rekap resmi dari basis data...');
  try{
-  const {data,error}=await db.rpc('district_get_performance_report',{p_from:from,p_to:to});
+  const {data,error}=await db.rpc('district_get_performance_report',{p_from:period.from,p_to:period.to});
   if(error)throw error;
   const totals=data?.totals||{};
   const fmt=n=>Number(n||0).toLocaleString('id-ID');
@@ -982,8 +1009,10 @@ async function loadDistrictPerformance(){
   $('districtPerformanceVillageRows').innerHTML=villages.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.letters)+'</td><td>'+fmt(x.letters_done)+'</td><td>'+fmt(x.activities)+'</td><td>'+fmt(x.complaints)+'</td><td>'+fmt(x.complaints_done)+'</td></tr>').join('')||'<tr><td colspan="6">Belum ada catatan untuk periode ini.</td></tr>';
   const agencies=data?.agencies||[];
   $('districtPerformanceAgencyRows').innerHTML=agencies.map(x=>'<tr><td>'+esc(x.agency)+'</td><td>'+fmt(x.records)+'</td><td>'+fmt(x.records_done)+'</td><td>'+fmt(x.complaints)+'</td><td>'+fmt(x.complaints_open)+'</td><td>'+fmt(x.complaints_done)+'</td></tr>').join('')||'<tr><td colspan="6">Belum ada catatan kerja dinas atau pengaduan yang ditugaskan pada periode ini.</td></tr>';
-  message('districtPerformanceMessage','Laporan berhasil dimuat untuk '+new Date(year,mm-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'.');
- }catch(e){message('districtPerformanceMessage','Gagal memuat laporan: '+(e.message||'Kesalahan tidak diketahui.'),true)}
+  $('districtPerformancePeriodLabel').textContent=period.label;
+  $('districtPerformancePeriodLabel').dataset.loaded='true';
+  message('districtPerformanceMessage','Laporan berhasil dimuat untuk '+period.label+'.');
+ }catch(e){$('districtPerformancePeriodLabel').textContent='';$('districtPerformancePeriodLabel').dataset.loaded='';message('districtPerformanceMessage','Gagal memuat laporan: '+(e.message||'Kesalahan tidak diketahui.'),true)}
  finally{button.disabled=false;button.textContent='Tampilkan Laporan'}
 }
 async function loadMonthlyReport(){
