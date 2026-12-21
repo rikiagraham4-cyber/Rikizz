@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075985">
+<title>Pelacakan Surat Desa | Menui Digital</title>
+<link rel="stylesheet" href="./menui-ui.css?v=20261221">
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf2f6,#f8fafb);color:#17384a;font:15px/1.55 system-ui,Arial,sans-serif}.wrap{max-width:680px;margin:38px auto;padding:14px}.card{background:#fff;border:1px solid #dce8ed;border-radius:20px;padding:23px;box-shadow:0 12px 34px #12394b12}.brand{color:#0b7188;font-weight:800;letter-spacing:.08em;font-size:12px}.icon{width:54px;height:54px;border-radius:16px;background:#e4f3f6;display:grid;place-items:center;font-size:27px;margin:14px 0}h1{font-size:27px;line-height:1.2;margin:0 0 8px}p{color:#657b87}.field{margin:20px 0 12px}label{display:block;font-weight:700;margin-bottom:7px}input{width:100%;padding:15px;border:1px solid #c9dbe3;border-radius:12px;font:700 17px system-ui;letter-spacing:.08em;text-transform:uppercase}button{width:100%;border:0;border-radius:12px;padding:14px;background:#075985;color:white;font-weight:800;font-size:15px;cursor:pointer}.hint{font-size:12px;color:#71838d}.result{margin-top:20px;border:1px solid #dbe8ed;border-radius:14px;padding:17px}.status{display:inline-block;padding:6px 11px;background:#e6f5ee;color:#176344;border-radius:20px;font-weight:800;font-size:13px}.row{padding:10px 0;border-bottom:1px solid #edf1f3}.row:last-child{border:0}.row small{display:block;color:#71838d}.row b{overflow-wrap:anywhere}.error{padding:13px;border-radius:11px;background:#fff0f0;color:#9b2532;margin-top:15px}.hidden{display:none}a{color:#087eaa;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="card">
+<div class="brand">MENUI DIGITAL · LAYANAN PUBLIK</div>
+<div class="icon">📄</div>
+<h1>Pelacakan Pengajuan Surat Desa</h1>
+<p>Masukkan kode pelacakan yang diberikan petugas desa untuk melihat perkembangan pengajuan surat Anda.</p>
+<form id="trackForm">
+<div class="field"><label for="trackingCode">Kode pelacakan</label><input id="trackingCode" name="trackingCode" maxlength="32" minlength="8" autocomplete="off" placeholder="CONTOH: A1B2C3D4..." required></div>
+<button id="trackButton" type="submit">Periksa Status Surat</button>
+</form>
+<div id="errorBox" class="error hidden" role="alert"></div>
+<div id="resultBox" class="result hidden" aria-live="polite"></div>
+<p class="hint">Jaga kerahasiaan kode pelacakan. Halaman ini hanya menampilkan status dan informasi terbatas, bukan data pribadi lengkap pemohon.</p>
+<p><a href="./">← Kembali ke Beranda Menui Digital</a></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+const form=document.getElementById('trackForm');
+const input=document.getElementById('trackingCode');
+const errorBox=document.getElementById('errorBox');
+const resultBox=document.getElementById('resultBox');
+const button=document.getElementById('trackButton');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=v=>v?new Date(v).toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'}):'Belum tersedia';
+async function track(code){
+ errorBox.classList.add('hidden');resultBox.classList.add('hidden');button.disabled=true;button.textContent='Memeriksa…';
+ try{
+  const {data,error}=await db.rpc('track_office_letter',{p_code:code});
+  if(error)throw error;
+  if(!data||!data.length)throw new Error('Kode tidak ditemukan. Periksa kembali kode dari petugas desa.');
+  const x=data[0];
+  const labels={Pengajuan:'Menunggu pemeriksaan berkas',Verifikasi:'Sedang diverifikasi Sekretaris Desa',Persetujuan:'Menunggu penerbitan Kepala Desa',Selesai:'Surat telah diterbitkan'};
+  resultBox.innerHTML='<div class="status">'+esc(labels[x.status]||x.status)+'</div>'+
+   '<div class="row"><small>Jenis surat</small><b>'+esc(x.letter_type)+'</b></div>'+
+   '<div class="row"><small>Nama pemohon</small><b>'+esc(x.applicant_initial||'Pemohon')+'</b></div>'+
+   '<div class="row"><small>Desa</small><b>'+esc(x.village_name)+'</b></div>'+
+   '<div class="row"><small>Status terakhir</small><b>'+esc(x.status)+'</b><br><small>'+esc(x.status_description)+'</small></div>'+
+   '<div class="row"><small>Tanggal pengajuan</small><b>'+esc(date(x.submitted_at))+'</b></div>'+
+   (x.issued_at?'<div class="row"><small>Tanggal diterbitkan</small><b>'+esc(date(x.issued_at))+'</b></div>':'')+
+   (x.letter_number?'<div class="row"><small>Nomor surat</small><b>'+esc(x.letter_number)+'</b></div>':'');
+  resultBox.classList.remove('hidden');
+ }catch(e){errorBox.textContent=e.message||'Terjadi kendala saat memeriksa surat.';errorBox.classList.remove('hidden')}
+ finally{button.disabled=false;button.textContent='Periksa Status Surat'}
+}
+form.addEventListener('submit',e=>{e.preventDefault();const code=input.value.trim().replace(/\s+/g,'').toUpperCase();if(code.length<8){errorBox.textContent='Masukkan kode pelacakan yang benar.';errorBox.classList.remove('hidden');return}track(code)});
+const q=new URLSearchParams(location.search).get('kode');if(q){input.value=q.toUpperCase();track(input.value)}
+</script>
+</body>
+</html>
