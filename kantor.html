@@ -867,8 +867,9 @@ function renderVillageHome(){
   const requested=b.dataset.villageTab,moduleId=requested,target=document.getElementById(moduleId);
   if(!target||!target.classList.contains('module')){console.error('Ruang kerja tidak ditemukan:',requested);return;}
   home.classList.add('hidden');
-  showTab(moduleId);
-  target.classList.add('active');target.hidden=false;target.style.display='block';
+  const opened=showTab(moduleId);
+  if(!opened){home.classList.remove('hidden');return;}
+  target.classList.remove('hidden');target.classList.add('active');target.hidden=false;target.style.setProperty('display','block','important');
   if(requested==='correspondence')document.querySelectorAll('[data-letter-view]').forEach(t=>{const active=t.dataset.letterView==='registry';t.classList.toggle('active',active);t.classList.toggle('secondary',!active);});
   let back=target.querySelector('[data-back-to-village-home]');
   if(!back){
@@ -1728,7 +1729,7 @@ function renderRoleHouseHome(){
 
 
 function showCorrespondenceView(view){const registry=view==='registry';showTab(registry?'correspondence':'letters');document.querySelectorAll('[data-letter-view]').forEach(b=>{const active=b.dataset.letterView===(registry?'registry':'applications');b.classList.toggle('active',active);b.classList.toggle('secondary',!active);});}
-function showTab(tab){document.querySelectorAll('.module').forEach(x=>{const active=x.id===tab;x.classList.toggle('active',active);x.hidden=!active;x.style.display=active?'block':'none';});document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));const isSecretary=profile?.role==='sekretaris_desa'||/sekretaris desa/i.test($('roleLabel')?.textContent||'');if(isSecretary){$('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');$('leadershipHome')?.classList.add('hidden');}if(tab==='letters'){const n=$('letterNoticeText');if(n)n.textContent=n.dataset.latest||'Belum ada pemberitahuan baru. Status pengajuan akan diperbarui otomatis.';}}
+function showTab(tab){const target=document.getElementById(tab);if(!target||!target.classList.contains('module')){console.error('Modul ruang kerja tidak ditemukan:',tab);return false;}document.querySelectorAll('.module').forEach(x=>{const active=x===target;x.classList.toggle('active',active);if(active)x.classList.remove('hidden');x.hidden=!active;x.style.setProperty('display',active?'block':'none','important');});document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));const isSecretary=profile?.role==='sekretaris_desa'||/sekretaris desa/i.test($('roleLabel')?.textContent||'');if(isSecretary){$('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');$('leadershipHome')?.classList.add('hidden');}if(tab==='letters'){const n=$('letterNoticeText');if(n)n.textContent=n.dataset.latest||'Belum ada pemberitahuan baru. Status pengajuan akan diperbarui otomatis.';}return true;}
 document.querySelectorAll('[data-letter-view]').forEach(b=>b.addEventListener('click',()=>showCorrespondenceView(b.dataset.letterView)));
 function buildForms(){
  const canManageResidents=profile.role==='operator_desa';
