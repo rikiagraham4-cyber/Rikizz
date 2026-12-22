@@ -102,82 +102,125 @@ create policy "users create conversations"
 on public.messenger_conversations for insert to authenticated
 with check (created_by = (select auth.uid()));
 
-drop policy if exists "members read conversation membership" on public.messenger_conversation_members;
-create policy "members read conversation membership"
-on public.messenger_conversation_members for select to authenticated
-using (
-  exists (
-    select 1 from public.messenger_conversation_members mine
-    where mine.conversation_id = conversation_id
-      and mine.user_id = (select auth.uid())
-  )
-);
+-- Private helper functions avoid recursive RLS checks on the membership table.
+-- They are not exposed through the public Data API and always bind decisions to auth.uid().
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+
+create or replace function private.messenger_is_member(p_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select (select auth.uid()) is not null
+    and exists (
+      select 1
+      from public.messenger_conversation_members m
+      where m.conversation_id = p_conversation_id
+        and m.user_id = (select auth.uid())
+    );
+$$;
+
+create or replace function private.messenger_is_creator(p_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select (select auth.uid()) is not null
+    and exists (
+      select 1
+      from public.messenger_conversations c
+      where c.id = p_conversation_id
+        and c.created_by = (select auth.uid())
+    );
+$$;
+
+create or replace function private.messenger_is_blocked(p_other_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select (select auth.uid()) is not null
+    and exists (
+      select 1
+      from public.messenger_user_blocks b
+      where (b.blocker_id = (select auth.uid()) and b.blocked_id = p_other_user_id)
+         or (b.blocker_id = p_other_user_id and b.blocked_id = (select auth.uid()))
+    );
+$$;
+
+create or replace function private.messenger_can_send(p_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select (select auth.uid()) is not null
+    and private.messenger_is_member(p_conversation_id)
+    and not exists (
+      select 1
+      from public.messenger_conversation_members other_member
+      join public.messenger_user_blocks b
+        on (b.blocker_id = (select auth.uid()) and b.blocked_id = other_member.user_id)
+        or (b.blocker_id = other_member.user_id and b.blocked_id = (select auth.uid()))
+      where other_member.conversation_id = p_conversation_id
+        and other_member.user_id <> (select auth.uid())
+    );
+$$;
+
+revoke all on function private.messenger_is_member(uuid) from public;
+revoke all on function private.messenger_is_creator(uuid) from public;
+revoke all on function private.messenger_is_blocked(uuid) from public;
+revoke all on function private.messenger_can_send(uuid) from public;
+grant execute on function private.messenger_is_member(uuid) to authenticated;
+grant execute on function private.messenger_is_creator(uuid) to authenticated;
+grant execute on function private.messenger_is_blocked(uuid) to authenticated;
+grant execute on function private.messenger_can_send(uuid) to authenticated;
+
+drop policy if exists "members read their conversations" on public.messenger_conversations;
+create policy "members read their conversations"
+on public.messenger_conversations for select to authenticated
+using (private.messenger_is_member(id));
 
 drop policy if exists "conversation creator adds members" on public.messenger_conversation_members;
 create policy "conversation creator adds members"
 on public.messenger_conversation_members for insert to authenticated
 with check (
-  exists (
-    select 1 from public.messenger_conversations c
-    where c.id = conversation_id and c.created_by = (select auth.uid())
-  )
-  and not exists (
-    select 1 from public.messenger_user_blocks b
-    where (b.blocker_id = (select auth.uid()) and b.blocked_id = user_id)
-       or (b.blocker_id = user_id and b.blocked_id = (select auth.uid()))
-  )
+  private.messenger_is_creator(conversation_id)
+  and not private.messenger_is_blocked(user_id)
 );
+
+drop policy if exists "members read conversation membership" on public.messenger_conversation_members;
+create policy "members read conversation membership"
+on public.messenger_conversation_members for select to authenticated
+using (private.messenger_is_member(conversation_id));
 
 drop policy if exists "members update own read marker" on public.messenger_conversation_members;
 create policy "members update own read marker"
 on public.messenger_conversation_members for update to authenticated
-using (user_id = (select auth.uid()))
-with check (user_id = (select auth.uid()));
+using (user_id = (select auth.uid()) and private.messenger_is_member(conversation_id))
+with check (user_id = (select auth.uid()) and private.messenger_is_member(conversation_id));
 
 drop policy if exists "members read messages" on public.messenger_messages;
 create policy "members read messages"
 on public.messenger_messages for select to authenticated
-using (
-  exists (
-    select 1 from public.messenger_conversation_members m
-    where m.conversation_id = conversation_id and m.user_id = (select auth.uid())
-  )
-);
+using (private.messenger_is_member(conversation_id));
 
 drop policy if exists "members send messages when not blocked" on public.messenger_messages;
 create policy "members send messages when not blocked"
 on public.messenger_messages for insert to authenticated
 with check (
   sender_id = (select auth.uid())
-  and exists (
-    select 1 from public.messenger_conversation_members mine
-    where mine.conversation_id = conversation_id and mine.user_id = (select auth.uid())
-  )
-  and not exists (
-    select 1
-    from public.messenger_conversation_members other_member
-    join public.messenger_user_blocks b
-      on (b.blocker_id = (select auth.uid()) and b.blocked_id = other_member.user_id)
-      or (b.blocker_id = other_member.user_id and b.blocked_id = (select auth.uid()))
-    where other_member.conversation_id = conversation_id
-      and other_member.user_id <> (select auth.uid())
-  )
+  and private.messenger_can_send(conversation_id)
 );
-
-drop policy if exists "users read blocks they created" on public.messenger_user_blocks;
-create policy "users read blocks they created"
-on public.messenger_user_blocks for select to authenticated
-using (blocker_id = (select auth.uid()));
-
-drop policy if exists "users block others" on public.messenger_user_blocks;
-create policy "users block others"
-on public.messenger_user_blocks for insert to authenticated
-with check (blocker_id = (select auth.uid()));
-
-drop policy if exists "users unblock others" on public.messenger_user_blocks;
-create policy "users unblock others"
-on public.messenger_user_blocks for delete to authenticated
-using (blocker_id = (select auth.uid()));
 
 -- Enable Postgres Changes for live chat delivery. This does not make rows public;
 -- row visibility remains controlled by the RLS policies above.
