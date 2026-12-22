@@ -977,25 +977,83 @@ function renderVillageHome(){
   const logout=$('logout'),head=home.querySelector('.leadership-head');
   if(logout&&head&&!head.contains(logout))head.appendChild(logout);
  }
- home.querySelectorAll('[data-village-tab]').forEach(b=>b.addEventListener('click',()=>{
-  const requested=b.dataset.villageTab,moduleId=requested,target=document.getElementById(moduleId);
-  if(!target||!target.classList.contains('module')){console.error('Ruang kerja tidak ditemukan:',requested);return;}
-  home.classList.add('hidden');
-  const opened=showTab(moduleId);
-  if(!opened){home.classList.remove('hidden');return;}
-  target.classList.remove('hidden');target.classList.add('active');target.hidden=false;target.style.setProperty('display','block','important');
-  if(requested==='correspondence')document.querySelectorAll('[data-letter-view]').forEach(t=>{const active=t.dataset.letterView==='registry';t.classList.toggle('active',active);t.classList.toggle('secondary',!active);});
-  if(requested==='bukuKasUmum')void loadBkuLedger();
-  let back=target.querySelector('[data-back-to-village-home]');
-  if(!back){
-   back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Kembali ke '+(role==='operator_desa'?'Dashboard Operator Desa':role==='sekretaris_desa'?'Ruang Kerja Sekretaris Desa':'Ruang Kerja');back.setAttribute('data-back-to-village-home','');
-   back.addEventListener('click',()=>{document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));home.classList.remove('hidden');if(isSecretary){$('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');const logout=$('logout'),head=home.querySelector('.leadership-head');if(logout&&head&&!head.contains(logout))head.appendChild(logout);}home.scrollIntoView({behavior:'smooth',block:'start'});});
-   target.insertBefore(back,target.firstChild);
-  }
-  if(isSecretary){const logout=$('logout');if(logout&&logout.parentElement!==target)target.insertBefore(logout,back.nextSibling);}
-  target.scrollIntoView({behavior:'smooth',block:'start'});
- }));
-}
+ // Navigasi ruang kerja memakai event delegation agar tombol yang dibuat dinamis
+ // tetap berfungsi dan selalu membuka modul yang tepat.
+ if(home.dataset.workspaceNavigationReady!=='true'){
+  home.dataset.workspaceNavigationReady='true';
+  home.addEventListener('click',event=>{
+   const button=event.target.closest('[data-village-tab]');
+   if(!button||!home.contains(button))return;
+   event.preventDefault();
+   event.stopPropagation();
+   const moduleId=button.dataset.villageTab;
+   const target=document.getElementById(moduleId);
+   if(!target||!target.classList.contains('module')){
+    console.error('Ruang kerja tidak ditemukan:',moduleId);
+    return;
+   }
+   // Tutup beranda petugas dan semua modul lain secara eksplisit.
+   home.classList.add('hidden');
+   document.querySelectorAll('.module').forEach(module=>{
+    module.classList.remove('active');
+    module.hidden=true;
+    module.style.setProperty('display','none','important');
+   });
+   const opened=showTab(moduleId);
+   if(!opened){
+    home.classList.remove('hidden');
+    return;
+   }
+   target.classList.remove('hidden');
+   target.classList.add('active');
+   target.hidden=false;
+   target.style.setProperty('display','block','important');
+   // Ruang Bendahara menampilkan alat kerja, bukan ringkasan dashboard umum.
+   if(role==='bendahara_desa'){
+    $('stats')?.closest('.card')?.classList.add('hidden');
+    $('dataProtectionCard')?.classList.add('hidden');
+    $('welcome')?.closest('.card')?.classList.add('hidden');
+    $('roleHouseHome')?.classList.add('hidden');
+   }
+   if(moduleId==='correspondence')document.querySelectorAll('[data-letter-view]').forEach(tab=>{
+    const active=tab.dataset.letterView==='registry';
+    tab.classList.toggle('active',active);
+    tab.classList.toggle('secondary',!active);
+   });
+   if(moduleId==='bukuKasUmum')void loadBkuLedger();
+   let back=target.querySelector('[data-back-to-village-home]');
+   if(!back){
+    back=document.createElement('button');
+    back.type='button';
+    back.className='secondary';
+    back.textContent='← Kembali ke '+(role==='operator_desa'?'Dashboard Operator Desa':role==='sekretaris_desa'?'Ruang Kerja Sekretaris Desa':'Ruang Kerja Bendahara Desa');
+    back.setAttribute('data-back-to-village-home','');
+    back.addEventListener('click',()=>{
+     document.querySelectorAll('.module').forEach(module=>{
+      module.classList.remove('active');
+      module.hidden=true;
+      module.style.setProperty('display','none','important');
+     });
+     home.classList.remove('hidden');
+     if(isSecretary){
+      $('stats')?.closest('.card')?.classList.add('hidden');
+      $('dataProtectionCard')?.classList.add('hidden');
+      $('welcome')?.closest('.card')?.classList.add('hidden');
+      $('roleHouseHome')?.classList.add('hidden');
+      const logout=$('logout'),head=home.querySelector('.leadership-head');
+      if(logout&&head&&!head.contains(logout))head.appendChild(logout);
+     }
+     home.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    target.insertBefore(back,target.firstChild);
+   }
+   if(isSecretary){
+    const logout=$('logout');
+    if(logout&&logout.parentElement!==target)target.insertBefore(logout,back.nextSibling);
+   }
+   target.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+ }
 function renderLimitedWorkspace(){
  const district=['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'].includes(profile.role);
  const place=district?'Kecamatan Menui Kepulauan':(villages.find(v=>v.id===profile.village_id)?.name||'Desa penugasan');
