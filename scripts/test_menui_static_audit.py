@@ -52,6 +52,26 @@ class StaticAuditTests(unittest.TestCase):
         self.assertIn("const host=$('villageProgramFinanceRows')", source)
         self.assertIn("$('financeRows').innerHTML=f.map", source)
 
+    def test_missing_local_file_reference_is_reported(self):
+        result, report = self.run_audit(
+            '<a href="./halaman-yang-tidak-ada.html">Buka</a>'
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Rujukan lokal tidak ditemukan", report)
+
+    def test_existing_local_file_reference_passes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "admin.html").write_text('<link rel="stylesheet" href="./app.css">', encoding="utf-8")
+            (root / "app.css").write_text("body{margin:0}", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT)], cwd=root,
+                capture_output=True, text=True, check=False,
+            )
+            report = (root / "menui-static-audit.md").read_text(encoding="utf-8")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Temuan: 0", report)
+
     def test_missing_admin_room_is_reported(self):
         result, report = self.run_audit(
             '<button data-room="ruang-hilang">Buka</button>'
