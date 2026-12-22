@@ -66,9 +66,9 @@ function notice(t){$('formNotice').textContent=t}
 async function prepareNewsImage(file){
  if(!file)return null;
  if(!file.type.startsWith('image/'))throw new Error('Format foto tidak didukung.');
- const objectUrl=URL.createObjectURL(file);
- try{
-  const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Foto tidak dapat dibaca di HP.'));im.src=objectUrl;});
+ const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca di HP.'));reader.readAsDataURL(file);});
+ const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Foto tidak dapat dibaca di HP.'));im.src=dataUrl;});
+ {
   const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Pengolah foto tidak tersedia di browser.');
@@ -76,7 +76,7 @@ async function prepareNewsImage(file){
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
   if(!blob)throw new Error('Foto gagal diperkecil. Pilih foto lain.');
   return new File([blob],(file.name.replace(/\.[^.]+$/,'')||'berita')+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
- }finally{URL.revokeObjectURL(objectUrl);}
+ }
 }
 function render(){const q=$('newsQuery').value.trim().toLocaleLowerCase('id');const filtered=items.filter(p=>[p.title,p.body,p.category,p.submitter_name].some(v=>String(v||'').toLocaleLowerCase('id').includes(q)));$('newsList').innerHTML=filtered.length?filtered.map(p=>'<article class="newsitem">'+(p.media_url?'<img loading="lazy" src="'+esc(p.media_url)+'" alt="Foto berita">':'<div class="symbol" style="display:grid;place-items:center;background:#edf4f6;border-radius:10px;font-size:28px">📰</div>')+'<div><h3>'+esc(p.title)+'</h3><div class="meta">'+esc(p.category)+' · '+esc(p.submitter_name)+' · '+new Date(p.created_at).toLocaleString('id-ID')+'</div><p>'+esc(p.body)+'</p><div class="actions"><span class="'+(p.status==='pending'?'pending':'approved')+'">'+(p.status==='pending'?'Menunggu pemeriksaan':'Diterbitkan')+'</span>'+(session&&p.author_id===session.user.id?'<button class="delete" data-delete="'+p.id+'" data-path="'+esc(p.media_path||'')+'">Hapus berita saya</button>':'')+'</div></div></article>').join(''):'<div class="empty">Tidak ada berita yang cocok dengan pencarian.</div>';$('newsList').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>removeNews(b.dataset.delete,b.dataset.path)));}
 async function load(){if(!db){$('newsList').innerHTML='<div class="empty">Pustaka database belum tersedia.</div>';return;}const {data:{session:sess}}=await db.auth.getSession();session=sess;const pub=await db.from('menui_posts').select('id,title,category,body,submitter_name,status,created_at,author_id,media_url,media_path').eq('status','approved').order('created_at',{ascending:false}).limit(100);if(pub.error){$('newsList').innerHTML='<div class="empty">Berita belum dapat dimuat: '+esc(pub.error.message)+'</div>';return;}let own=[];if(session){const r=await db.from('menui_posts').select('id,title,category,body,submitter_name,status,created_at,author_id,media_url,media_path').eq('author_id',session.user.id).eq('status','pending').order('created_at',{ascending:false}).limit(50);if(!r.error)own=r.data||[];}$('newsName').value=session?.user?.user_metadata?.full_name||session?.user?.user_metadata?.display_name||'';const map=new Map();[...(own||[]),...(pub.data||[])].forEach(p=>map.set(p.id,p));items=[...map.values()].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));render();}
