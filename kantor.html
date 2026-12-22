@@ -235,6 +235,7 @@ img,svg,video{max-width:100%}
 <style id="district-login-focus">
 #loginCard.district-login-selected{outline:2px solid #168b88;box-shadow:0 0 0 5px #168b881c,0 12px 30px #163b5018;transition:box-shadow .2s ease,outline .2s ease}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <header><div class="wrap"><a href="./" style="color:white;text-decoration:none;font-size:13px">← Portal Masyarakat</a><div class="pill" style="background:#ffffff22;color:white;margin-top:18px">PORTAL RESMI INTERNAL • AKSES TERBATAS</div><h1>Menui Kepulauan<br>Portal Pemerintahan</h1><p>Layanan administrasi desa dan kecamatan dalam satu platform.</p></div></header>
@@ -981,6 +982,62 @@ function renderLeadershipWorkspace(){
  }
 }
 
+
+function installOperatorDocumentTools(){
+ if(profile?.role!=='operator_desa')return;
+ const modules=[
+  ['residents','Data Penduduk'],['households','Data Kartu Keluarga'],
+  ['mutations','Mutasi Penduduk'],['letters','Pelayanan Surat'],
+  ['correspondence','Surat Masuk dan Keluar'],['activities','Data Kegiatan Desa'],
+  ['reports','Laporan Administrasi']
+ ];
+ modules.forEach(([id,label])=>{
+  const module=document.getElementById(id);
+  if(!module||module.querySelector('[data-operator-export]'))return;
+  const heading=module.querySelector('h2');
+  if(!heading)return;
+  const tools=document.createElement('div');
+  tools.className='row';
+  tools.style.cssText='margin:10px 0 14px;gap:8px;flex-wrap:wrap';
+  tools.innerHTML='<button type="button" class="secondary" data-operator-export="excel">⬇ Excel</button><button type="button" class="secondary" data-operator-export="word">⬇ Word</button>';
+  heading.insertAdjacentElement('afterend',tools);
+  tools.querySelector('[data-operator-export="excel"]').addEventListener('click',()=>exportOperatorTable(id,label,'excel'));
+  tools.querySelector('[data-operator-export="word"]').addEventListener('click',()=>exportOperatorTable(id,label,'word'));
+ });
+}
+function exportOperatorTable(moduleId,title,format){
+ const module=document.getElementById(moduleId);
+ const table=module?.querySelector('.table-wrap table');
+ if(!table||!table.querySelector('tr')){message('appMsg','Belum ada tabel data untuk diekspor pada menu '+title+'. Muat data terlebih dahulu.',true);return;}
+ const rows=Array.from(table.querySelectorAll('tr')).map(row=>Array.from(row.querySelectorAll('th,td')).map(cell=>cell.innerText.trim()));
+ const clean=rows.filter(row=>row.some(cell=>cell));
+ const stamp=new Date().toISOString().slice(0,10);
+ const safe=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ if(format==='excel'){
+  if(window.XLSX){
+   const sheet=window.XLSX.utils.aoa_to_sheet(clean);
+   const book=window.XLSX.utils.book_new();
+   window.XLSX.utils.book_append_sheet(book,sheet,'Data');
+   window.XLSX.writeFile(book,safe+'-'+stamp+'.xlsx');
+  }else{
+   const csv='\uFEFF'+clean.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=safe+'-'+stamp+'.csv';a.click();URL.revokeObjectURL(url);
+  }
+  message('appMsg','Ekspor Excel '+title+' berhasil disiapkan.');
+  return;
+ }
+ const html='<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title><style>body{font:12pt Calibri,Arial;margin:28px}h1{font-size:18pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #777;padding:6px;text-align:left}th{background:#eaf1f5}</style></head><body><h1>'+title+' · Desa Wawongkolono</h1><p>Tanggal ekspor: '+new Date().toLocaleDateString('id-ID')+'</p><table>'+clean.map((row,index)=>'<tr>'+row.map(cell=>index===0?'<th>'+escapeOperatorExport(cell)+'</th>':'<td>'+escapeOperatorExport(cell)+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
+ const blob=new Blob([html],{type:'application/msword;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=safe+'-'+stamp+'.doc';a.click();URL.revokeObjectURL(url);
+ message('appMsg','Dokumen Word '+title+' berhasil disiapkan.');
+}
+function escapeOperatorExport(value){
+ return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 function renderVillageHome(){
  const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
  home?.classList.remove('bendahara-workspace');
@@ -1108,6 +1165,7 @@ function renderVillageHome(){
    target.scrollIntoView({behavior:'smooth',block:'start'});
   });
  });
+ installOperatorDocumentTools();
 }
 function renderLimitedWorkspace(){
  const district=['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'].includes(profile.role);
@@ -2599,7 +2657,7 @@ async function loadCorrespondenceRows(){
  }
 }
 async function loadRows(table,fields,order='created_at'){
- let q=db.from(table).select(fields).order(order,{ascending:false}).limit(100);
+ let q=db.from(table).select(fields).order(order,{ascending:false}).limit(profile?.role==='operator_desa'?1000:100);
  if(currentVillage)q=q.eq('village_id',currentVillage);
  const {data,error}=await q;if(error)throw error;return data||[];
 }
