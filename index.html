@@ -301,9 +301,10 @@ main{margin-top:-30px}
   <form class="google-search" id="menuiGoogleSearch" role="search"><span>🔎</span><input id="menuiSearchInput" type="search" placeholder="Cari informasi Menui atau Google..." aria-label="Cari informasi"><button type="submit" aria-label="Cari">Cari</button></form>
   <nav class="social-actions" aria-label="Navigasi cepat">
     <a href="./index.html" aria-label="Beranda" title="Beranda">⌂</a>
-    <a href="#pengumumanMenui" aria-label="Notifikasi pengumuman" title="Notifikasi">♧<i>!</i></a>
-    <a href="#videoMenui" aria-label="Video Menui" title="Video">▷</a>
-    <a href="./messenger.html" aria-label="Messenger" title="Messenger">💬</a>
+    <a href="./pemerintah.html" aria-label="Pemerintah" title="Pemerintah">🏛️</a>
+    <a href="./hiburan.html" aria-label="Hiburan" title="Hiburan">🎬</a>
+    <a href="./status.html" aria-label="Status" title="Status">◉</a>
+    <a href="./messenger.html" aria-label="Chat" title="Chat">💬</a>
     <a class="admin-circle" href="./admin.html" aria-label="Halaman Admin" title="Admin">🔐</a>
   </nav>
 </div>
@@ -316,11 +317,24 @@ main{margin-top:-30px}
 <div class="welcome-icon">🏝️</div>
 <div><strong>Selamat datang di Menui Digital</strong><p>Silakan pilih kantor atau desa yang ingin dibuka. Cakupan layanan hanya Kecamatan Menui Kepulauan.</p></div>
 </section>
+<section class="menui-social-hub" aria-label="Menu sosial Menui">
+ <a href="./pemerintah.html"><span>🏛️</span><b>Pemerintah</b><small>Informasi dan layanan resmi</small><em>›</em></a>
+ <a href="./hiburan.html"><span>🎬</span><b>Hiburan</b><small>Video pendek dan YouTube</small><em>›</em></a>
+ <a href="./status.html"><span>◉</span><b>Status</b><small>Foto dan video 24 jam</small><em>›</em></a>
+ <a href="./messenger.html"><span>💬</span><b>Chat</b><small>Pesan pribadi warga</small><em>›</em></a>
+</section>
+<style>
+.menui-social-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 16px}
+.menui-social-hub a{display:grid;grid-template-columns:38px minmax(0,1fr) 14px;align-items:center;gap:2px 9px;padding:12px;background:#fff;border:1px solid #e4ebef;border-radius:13px;text-decoration:none;color:#18364a;box-shadow:0 4px 14px #19394b08}
+.menui-social-hub a>span{grid-row:span 2;width:36px;height:36px;display:grid;place-items:center;background:#edf4f7;border-radius:11px;font-size:19px}
+.menui-social-hub b{font-size:13px;color:#102b46}.menui-social-hub small{font-size:10px;color:#718493}.menui-social-hub em{grid-column:3;grid-row:1/3;font-style:normal;color:#91a5af;font-size:19px}
+@media(min-width:700px){.menui-social-hub{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
 <section class="social-stories" aria-label="Status wilayah Menui">
  <div class="social-section-title"><div><b>Status Menui</b><small>Kabar singkat dari wilayah kita</small></div><span>● TERKINI</span></div>
  <div class="story-strip">
-  <a class="story story-add" href="./admin.html"><span>＋</span><b>Buat status</b></a>
-  <a class="story" href="./kantor.html?portal=kecamatan"><span class="story-ring">🏛️</span><b>Kecamatan</b></a>
+  <a class="story story-add" href="./status.html"><span>＋</span><b>Buat status</b></a>
+  <a class="story" href="./status.html"><span class="story-ring">🏛️</span><b>Status Menui</b></a>
   <a class="story" href="./kantor.html?desa=Wawongkolono"><span class="story-ring">🏘️</span><b>Wawongkolono</b></a>
   <a class="story" href="./polling.html?view=transportasi"><span class="story-ring">⛴️</span><b>Perhubungan</b></a>
   <a class="story" href="./pengaduan.html"><span class="story-ring">📣</span><b>Suara warga</b></a>
