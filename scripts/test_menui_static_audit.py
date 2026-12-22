@@ -112,7 +112,7 @@ class StaticAuditTests(unittest.TestCase):
     def test_operator_desa_workspace_matches_core_tupoksi(self):
         kantor = SCRIPT.parent.parent / "kantor.html"
         source = kantor.read_text(encoding="utf-8")
-        operator = source.split("operator_desa:{title:", 1)[1].split("},\\n  bendahara_desa:", 1)[0]
+        operator = source.split("operator_desa:{title:", 1)[1].split("  bendahara_desa:", 1)[0]
         for tab in ("residents", "households", "letters", "correspondence",
                     "activities", "reports", "archive", "officeAttendance", "tasks"):
             self.assertIn("'" + tab + "'", operator)
