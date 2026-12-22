@@ -2120,7 +2120,7 @@ document.querySelectorAll('#nav button').forEach(b=>{
 }
 
 function renderRoleHouseHome(){
- const dedicatedRoles=['admin_sistem','camat','kepala_desa','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kaur_desa','kasi_desa','staf_desa','rt_rw','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'];
+ const dedicatedRoles=['admin_sistem','camat','kepala_desa','bendahara_desa','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kaur_desa','kasi_desa','staf_desa','rt_rw','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'];
  if(dedicatedRoles.includes(profile?.role)){const home=$('roleHouseHome');if(home)home.classList.add('hidden');return;}
  const configs={
   camat:{title:'Ruang Pimpinan Kecamatan',desc:'Pantau pelayanan 14 desa, program pembangunan, laporan, evaluasi, dan tindak lanjut.',tasks:[['Pemantauan wilayah','Lihat perkembangan pelayanan dan data ringkasan desa.','villageMonitor'],['Program pembangunan','Pantau progres, anggaran, dan dokumentasi program.','programMonitor'],['Evaluasi dan laporan','Tinjau laporan, evaluasi, serta tindak lanjut.','evaluations'] ]},
