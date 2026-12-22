@@ -2657,7 +2657,7 @@ async function loadCorrespondenceRows(){
  }
 }
 async function loadRows(table,fields,order='created_at'){
- let q=db.from(table).select(fields).order(order,{ascending:false}).limit(100);
+ let q=db.from(table).select(fields).order(order,{ascending:false}).limit(profile?.role==='operator_desa'?1000:100);
  if(currentVillage)q=q.eq('village_id',currentVillage);
  const {data,error}=await q;if(error)throw error;return data||[];
 }
