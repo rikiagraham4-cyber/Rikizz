@@ -118,6 +118,9 @@ class StaticAuditTests(unittest.TestCase):
                     "activities", "reports", "archive", "officeAttendance", "tasks"):
             self.assertIn("'" + tab + "'", operator)
         self.assertNotIn("'fieldReports'", operator)
+        self.assertIn("Absensi Operator", source)
+        self.assertIn("Dashboard Operator Desa", operator)
+        self.assertIn("role==='operator_desa'?'Dashboard Operator Desa'", source)
         self.assertIn("operator_desa", source.split("tasks:[", 1)[0])
         # Operator does not receive unrelated finance, payroll, or village oversight menus.
         self.assertIn("payroll:['bendahara_desa','kepala_desa','sekretaris_desa','staf_desa'", source)
