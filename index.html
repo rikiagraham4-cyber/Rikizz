@@ -440,6 +440,49 @@ main{margin-top:-30px}
  .social-actions>a{flex-basis:68px!important;width:68px!important;min-width:68px!important;height:69px!important}
 }
 </style>
+
+<style id="menui-laptop-icon-polish">
+/* Laptop/desktop: ikon aplikasi tampil penuh, seimbang, dan mudah diklik */
+@media(min-width:900px){
+ .social-topbar{
+   grid-template-columns:minmax(145px,auto) minmax(220px,1fr) minmax(0,auto)!important;
+   gap:18px!important;
+   align-items:center!important;
+ }
+ .social-actions{
+   width:auto!important;
+   max-width:none!important;
+   overflow:visible!important;
+   justify-content:flex-end!important;
+   gap:9px!important;
+   padding:5px 0 9px!important;
+ }
+ .social-actions>a{
+   flex:0 0 64px!important;
+   width:64px!important;
+   min-width:64px!important;
+   height:70px!important;
+   min-height:70px!important;
+   border-radius:16px!important;
+   font-size:24px!important;
+ }
+ .social-actions>a::after{font-size:9px}
+ .hero-inner{width:min(1200px,100%)}
+}
+@media(min-width:641px) and (max-width:899px){
+ .social-topbar{
+   grid-template-columns:minmax(130px,auto) minmax(180px,1fr)!important;
+   gap:12px!important;
+ }
+ .social-actions{
+   grid-column:1/-1!important;
+   width:100%!important;
+   max-width:none!important;
+   justify-content:flex-start!important;
+ }
+ .social-actions>a{flex-basis:68px!important;width:68px!important;min-width:68px!important}
+}
+</style>
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
