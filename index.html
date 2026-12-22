@@ -173,6 +173,26 @@ img,svg,video{max-width:100%}
 @media(max-width:390px){}
 @media(min-width:800px){}
 </style>
+
+<style id="menui-long-navigation">
+/* Menu utama dibuat memanjang agar mudah disentuh di HP maupun laptop */
+.menu.menu-long{grid-template-columns:1fr;gap:10px}
+.menu.menu-long .item{width:100%;min-height:88px;padding:17px 18px;border-radius:15px}
+.menu.menu-long .item .icon{width:46px;height:46px;font-size:22px}
+.menu.menu-long .item b{font-size:14px}
+.menu.menu-long .item small{font-size:12px;line-height:1.5}
+.village-picker{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px 13px;align-items:center;padding:17px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 17px #19394b09}
+.village-picker-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:#e8f3f2;font-size:24px}
+.village-picker-copy b{display:block;color:var(--navy);font-size:15px}
+.village-picker-copy small{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.45}
+.village-picker select{grid-column:1/-1;width:100%;min-height:49px;padding:11px 13px;border:1px solid #cbd9df;border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-size:15px}
+.village-enter{grid-column:1/-1;width:100%;min-height:49px;border:0;border-radius:11px;background:var(--navy);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer}
+.village-enter:disabled{background:#aab8c0;cursor:not-allowed}
+.village-enter span{margin-left:8px;font-size:19px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:641px){.village-picker{grid-template-columns:52px minmax(0,1fr) minmax(220px,310px);padding:20px}.village-picker select{grid-column:auto}.village-enter{grid-column:1/-1}.menu.menu-long .item{min-height:94px}}
+</style>
+
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
@@ -185,33 +205,45 @@ img,svg,video{max-width:100%}
 <div class="welcome-icon">🏝️</div>
 <div><strong>Selamat datang di Menui Digital</strong><p>Silakan pilih kantor atau desa yang ingin dibuka. Cakupan layanan hanya Kecamatan Menui Kepulauan.</p></div>
 </section>
-<div class="section-head" id="menuKecamatan"><h2>Kantor dan layanan kecamatan</h2><span>4 menu</span></div>
-<nav class="menu" aria-label="Kantor dan layanan kecamatan">
-<a class="item featured" href="./kantor.html?portal=kecamatan"><span class="icon">🏛️</span><span><b>Kantor Camat Menui</b><small>Portal administrasi dan koordinasi kecamatan</small></span><span class="arrow">›</span></a>
-<a class="item" href="./polling.html?view=transportasi"><span class="icon">⛴️</span><span><b>Dinas Perhubungan</b><small>Informasi transportasi, tiket, operator dan pengaduan</small></span><span class="arrow">›</span></a>
-<a class="item" href="./jadwal-kapal.html"><span class="icon">📄</span><span><b>Jadwal Kapal (PDF)</b><small>Lihat dan unduh jadwal kapal yang diumumkan</small></span><span class="arrow">›</span></a>
-<a class="item" href="./dukcapil-kecamatan.html"><span class="icon">🪪</span><span><b>Dukcapil Kecamatan Menui</b><small>Layanan administrasi kependudukan dan pengiriman data warga melalui portal resmi</small></span><span class="arrow">›</span></a>
-</nav>
-<div class="section-head" id="desaMenui"><h2>14 Pemerintah Desa</h2><span>14 desa Menui Kepulauan</span></div>
-<nav class="menu" aria-label="Daftar 14 pemerintah desa">
-<a class="item" href="./kantor.html?desa=Buranga"><span class="icon">🏘️</span><span><b>Desa Buranga</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Kofalagadi"><span class="icon">🏘️</span><span><b>Desa Kofalagadi</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Morompaitonga"><span class="icon">🏘️</span><span><b>Desa Morompaitonga</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Ngapaea"><span class="icon">🏘️</span><span><b>Desa Ngapaea</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Padalaa"><span class="icon">🏘️</span><span><b>Desa Padalaa</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Padei%20Darat"><span class="icon">🏘️</span><span><b>Desa Padei Darat</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Padei%20Laut"><span class="icon">🏘️</span><span><b>Desa Padei Laut</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Samarengga"><span class="icon">🏘️</span><span><b>Desa Samarengga</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Tafagapi"><span class="icon">🏘️</span><span><b>Desa Tafagapi</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Terebino"><span class="icon">🏘️</span><span><b>Desa Terebino</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Torukuno"><span class="icon">🏘️</span><span><b>Desa Torukuno</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Ulunambo"><span class="icon">🏘️</span><span><b>Desa Ulunambo</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Ulunipa"><span class="icon">🏘️</span><span><b>Desa Ulunipa</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
-<a class="item" href="./kantor.html?desa=Wawongkolono"><span class="icon">🏘️</span><span><b>Desa Wawongkolono</b><small>Portal petugas pemerintah desa</small></span><span class="arrow">›</span></a>
+<div class="section-head" id="menuKecamatan"><h2>Kantor Camat Menui</h2><span>Portal kecamatan</span></div>
+<nav class="menu menu-long" aria-label="Kantor Camat Menui">
+<a class="item featured" href="./kantor.html?portal=kecamatan"><span class="icon">🏛️</span><span><b>Kantor Camat Menui</b><small>Masuk ke ruang kerja dan layanan administrasi Kantor Camat Menui Kepulauan</small></span><span class="arrow">›</span></a>
 </nav>
 
+<div class="section-head"><h2>Dinas dan layanan instansi</h2><span>Instansi Kecamatan Menui</span></div>
+<nav class="menu menu-long" aria-label="Dinas dan layanan instansi">
+<a class="item" href="./polling.html?view=transportasi"><span class="icon">⛴️</span><span><b>Dinas Perhubungan</b><small>Masuk ke layanan transportasi, pengelolaan operator, tiket, pelabuhan, dan pengaduan perhubungan</small></span><span class="arrow">›</span></a>
+<a class="item" href="./jadwal-kapal.html"><span class="icon">📄</span><span><b>Jadwal Kapal (PDF)</b><small>Lihat dan unduh jadwal kapal yang diumumkan oleh operator</small></span><span class="arrow">›</span></a>
+<a class="item" href="./dukcapil-kecamatan.html"><span class="icon">🪪</span><span><b>Dukcapil Kecamatan Menui</b><small>Informasi layanan administrasi kependudukan dan akses menuju portal resmi pengiriman data warga</small></span><span class="arrow">›</span></a>
+</nav>
+
+<div class="section-head" id="desaMenui"><h2>Pemerintah Desa dan Kelurahan</h2><span>14 wilayah administrasi</span></div>
+<section class="village-picker" aria-label="Pilih desa atau kelurahan">
+<div class="village-picker-icon">🏘️</div>
+<div class="village-picker-copy"><b>Pilih Desa/Kelurahan</b><small>Pilih satu wilayah untuk masuk ke portal petugas pemerintah setempat.</small></div>
+<label class="sr-only" for="pilihWilayah">Pilih wilayah</label>
+<select id="pilihWilayah">
+<option value="">— Pilih desa atau kelurahan —</option>
+<option value="Buranga">Desa Buranga</option>
+<option value="Kofalagadi">Desa Kofalagadi</option>
+<option value="Morompaitonga">Desa Morompaitonga</option>
+<option value="Ngapaea">Desa Ngapaea</option>
+<option value="Padalaa">Desa Padalaa</option>
+<option value="Padei Darat">Desa Padei Darat</option>
+<option value="Padei Laut">Desa Padei Laut</option>
+<option value="Samarengga">Desa Samarengga</option>
+<option value="Tafagapi">Desa Tafagapi</option>
+<option value="Terebino">Desa Terebino</option>
+<option value="Torukuno">Desa Torukuno</option>
+<option value="Ulunambo">Kelurahan Ulunambo</option>
+<option value="Ulunipa">Desa Ulunipa</option>
+<option value="Wawongkolono">Desa Wawongkolono</option>
+</select>
+<button class="village-enter" id="masukWilayah" type="button" disabled>Masuk ke portal wilayah <span aria-hidden="true">›</span></button>
+</section>
+
 <div class="section-head" id="menuPublik"><h2>Menu lainnya</h2><span>5 menu</span></div>
-<nav class="menu" aria-label="Menu lainnya">
+<nav class="menu menu-long" aria-label="Menu lainnya">
 <a class="item featured" href="./lacak-surat.html"><span class="icon">🔎</span><span><b>Pelacakan Surat Desa</b><small>Periksa status pengajuan surat menggunakan kode dari petugas desa</small></span><span class="arrow">›</span></a>
 <a class="item featured" href="./ajukan-surat.html"><span class="icon">📝</span><span><b>Pengajuan Surat Online</b><small>Ajukan surat ke kantor desa tanpa datang terlebih dahulu</small></span><span class="arrow">›</span></a>
 <a class="item featured" href="./pengaduan.html"><span class="icon">📣</span><span><b>Pusat Pengaduan Masyarakat</b><small>Laporkan masalah fasilitas umum dan pelayanan di wilayah Menui</small></span><span class="arrow">›</span></a>
@@ -249,4 +281,18 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
  });
 })();
 </script>
+
+<script id="menui-village-picker">
+(()=> {
+ const select=document.getElementById('pilihWilayah');
+ const button=document.getElementById('masukWilayah');
+ if(!select||!button)return;
+ select.addEventListener('change',()=>{button.disabled=!select.value;});
+ button.addEventListener('click',()=>{
+  if(!select.value)return;
+  location.href='./kantor.html?desa='+encodeURIComponent(select.value);
+ });
+})();
+</script>
+
 </body></html>
