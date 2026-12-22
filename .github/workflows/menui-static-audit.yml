@@ -22,6 +22,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Test audit engine
+        run: python3 -m unittest scripts/test_menui_static_audit.py -v
       - name: Run read-only static audit
         run: python3 scripts/menui_static_audit.py
       - name: Upload audit report
