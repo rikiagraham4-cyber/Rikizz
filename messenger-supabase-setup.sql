@@ -255,7 +255,7 @@ begin
       and schemaname = 'public'
       and tablename = 'messenger_messages'
   ) then
-    alter publication supabase_realtime add table public.messenger_messages;
+    execute 'alter publication supabase_realtime add table public.messenger_messages';
   end if;
 end $$;
 
