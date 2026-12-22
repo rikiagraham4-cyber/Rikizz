@@ -1252,8 +1252,8 @@ function setupOfficeAttendance(){
  $('attendanceVillage')?.addEventListener('change',refreshSiteName);
  refreshSiteName();
  const type=profile.scope_type==='kecamatan'?'kecamatan':'desa';
- const assignedVillageName=villages.find(v=>v.id===profile.village_id)?.name||'';
- const siteName=type==='kecamatan'?'Kantor Camat Menui Kepulauan':(assignedVillageName==='Ulunambo'?'Kantor Kelurahan Ulunambo':'Kantor Desa '+assignedVillageName);
+ const siteAssignedVillageName=villages.find(v=>v.id===profile.village_id)?.name||'';
+ const siteName=type==='kecamatan'?'Kantor Camat Menui Kepulauan':(siteAssignedVillageName==='Ulunambo'?'Kantor Kelurahan Ulunambo':'Kantor Desa '+siteAssignedVillageName);
  if(profile.role!=='admin_sistem')$('attendanceOfficeName').value=siteName;
  if($('villageAttendanceMonth'))$('villageAttendanceMonth').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'}).slice(0,7);
  $('attendanceAssignedOffice').textContent='Penugasan: '+(type==='kecamatan'?'Kantor Camat Menui Kepulauan':siteName)+'.';
