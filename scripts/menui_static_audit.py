@@ -2,7 +2,7 @@
 """Read-only Menui Digital static audit. Never edits application files."""
 from pathlib import Path
 from html.parser import HTMLParser
-import re, subprocess, tempfile, json, sys
+import re, subprocess, tempfile, sys
 
 ROOT = Path(".")
 SKIP = {".git", "node_modules", ".github", "supabase"}
@@ -32,9 +32,9 @@ for path in HTML_FILES:
         if count > 1:
             issues.append(("MEDIUM", str(path), f"ID HTML duplikat: {ident} ({count} kali)"))
 
-    for number, match in enumerate(re.finditer(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", source, re.I), 1):
+    for number, match in enumerate(re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", source, re.I), 1):
         attrs, js = match.group(1), match.group(2)
-        if re.search(r"\\bsrc\\s*=", attrs, re.I) or not js.strip():
+        if re.search(r"\bsrc\s*=", attrs, re.I) or not js.strip():
             continue
         checked_scripts += 1
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tmp:
@@ -44,11 +44,11 @@ for path in HTML_FILES:
         Path(temp_path).unlink(missing_ok=True)
         if result.returncode:
             detail = (result.stderr or result.stdout).strip().splitlines()[-1:]
-            issues.append(("HIGH", str(path), f"Inline JavaScript #{number} gagal syntax check: {' '.join(detail)}"))
+            issues.append(("HIGH", str(path), "Inline JavaScript #" + str(number) + " gagal syntax check: " + " ".join(detail)))
 
     if path.name == "admin.html":
         for room in parser.room_buttons:
-            if not re.search(r'id=["\\']' + re.escape(room) + r'["\\']', source):
+            if not re.search(r'id=["\']' + re.escape(room) + r'["\']', source):
                 issues.append(("HIGH", str(path), f"Menu data-room tidak memiliki ruang dengan id={room}"))
 
 report = [
@@ -64,7 +64,7 @@ report = [
 ]
 if issues:
     for severity, file, detail in issues:
-        report.append(f"- **{severity}** — `{file}`: {detail}")
+        report.append(f"- **{severity}** — {file}: {detail}")
 else:
     report.append("Tidak ditemukan duplikasi ID, referensi ruang admin yang hilang, atau kesalahan sintaks pada skrip inline yang diperiksa.")
 report += [
@@ -75,7 +75,7 @@ report += [
     "- Tidak memverifikasi tombol melalui browser maupun alur kerja end-to-end.",
     "- Semua temuan perlu ditinjau manusia sebelum perubahan diterapkan.",
 ]
-Path("menui-static-audit.md").write_text("\\n".join(report) + "\\n", encoding="utf-8")
-print("\\n".join(report))
+Path("menui-static-audit.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+print("\n".join(report))
 high = sum(1 for x in issues if x[0] == "HIGH")
 sys.exit(1 if high else 0)
