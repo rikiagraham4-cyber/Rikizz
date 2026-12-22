@@ -24,7 +24,7 @@ Supabase Phone Auth membutuhkan penyedia SMS yang dikonfigurasi. Menambahkan tom
 
 1. Tinjau isi `messenger-supabase-setup.sql`.
 2. Setelah pemilik proyek menyetujui, jalankan SQL tersebut di SQL Editor proyek Supabase.
-3. Periksa hasil RLS/advisors dan uji dengan dua akun uji berbeda.
+3. Pada Realtime Settings, matikan Allow public access agar kanal privat dapat benar-benar dibatasi oleh RLS.\n4. Periksa hasil RLS/advisors dan uji dengan dua akun uji berbeda.
 4. Pastikan akun A hanya membaca percakapan tempat A menjadi anggota; akun B tidak boleh membaca percakapan lain.
 5. Setelah uji lolos, baru hubungkan daftar percakapan, kirim pesan, tanda sudah dibaca, dan status online ke antarmuka.
 
@@ -39,4 +39,4 @@ Supabase Phone Auth membutuhkan penyedia SMS yang dikonfigurasi. Menambahkan tom
 5. Blokir dan pelaporan pengguna.
 6. Notifikasi pesan baru.
 
-Status online hanya ditampilkan sesuai pengaturan privasi pengguna. Nomor HP tidak ditampilkan kepada lawan bicara dan pencarian lewat nomor HP tetap nonaktif secara default.
+Status online hanya ditampilkan di percakapan bersama dan sesuai pengaturan privasi pengguna. Nomor HP tidak ditampilkan kepada lawan bicara dan pencarian lewat nomor HP tetap nonaktif secara default.
