@@ -72,6 +72,24 @@ class StaticAuditTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("Temuan: 0", report)
 
+
+    def test_admin_ai_guardian_repair_and_security_buttons_are_wired(self):
+        admin = SCRIPT.parent.parent / "admin.html"
+        source = admin.read_text(encoding="utf-8")
+        self.assertIn('id="aiGuardianRun"', source)
+        self.assertIn('id="aiGuardianRepair"', source)
+        self.assertIn("async function runAiGuardianPrecheck()", source)
+        self.assertIn("function prepareAiGuardianRepair()", source)
+        self.assertIn("el('aiGuardianRun')?.addEventListener('click',runAiGuardianPrecheck)", source)
+        self.assertIn("el('aiGuardianRepair')?.addEventListener('click',prepareAiGuardianRepair)", source)
+        self.assertIn("task.focus()", source)
+        # Repair preparation must not invoke production mutations or deployment.
+        repair = source.split("function prepareAiGuardianRepair()", 1)[1].split(
+            "async function runAiGuardianPrecheck()", 1
+        )[0]
+        for forbidden in ("db.from(", "db.auth.admin", "deploy", "merge"):
+            self.assertNotIn(forbidden, repair.lower())
+
     def test_missing_admin_room_is_reported(self):
         result, report = self.run_audit(
             '<button data-room="ruang-hilang">Buka</button>'
