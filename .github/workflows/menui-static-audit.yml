@@ -6,7 +6,10 @@ on:
       - ai/menui-governance-audit-2026-12-22
     paths:
       - "**.html"
+      - "**.css"
+      - "**.js"
       - "scripts/**"
+      - "docs/**"
       - ".github/workflows/menui-static-audit.yml"
 permissions:
   contents: read
@@ -26,11 +29,15 @@ jobs:
         run: python3 -m unittest scripts/test_menui_static_audit.py -v
       - name: Run read-only static audit
         run: python3 scripts/menui_static_audit.py
+      - name: Generate project inventory
+        run: python3 scripts/menui_project_inventory.py
       - name: Upload audit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: menui-static-audit
-          path: menui-static-audit.md
+          path: |
+            menui-static-audit.md
+            menui-project-inventory.md
           if-no-files-found: warn
           retention-days: 14
