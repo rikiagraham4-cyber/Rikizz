@@ -483,7 +483,22 @@ main{margin-top:-30px}
  .social-actions>a{flex-basis:68px!important;width:68px!important;min-width:68px!important}
 }
 </style>
-</head>
+
+<style id="menui-expanded-app-shortcuts">
+/* Pintasan aplikasi umum: Google, YouTube, Gmail, Peta, dan Cuaca */
+.social-actions>a.google-shortcut{font-family:Arial,sans-serif;font-weight:900;font-size:27px!important;background:#fff!important;border-color:#ffffff!important}
+.social-actions>a.google-shortcut>span{
+ background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 48%,#fbbc05 48% 68%,#ea4335 68% 84%,#4285f4 84% 100%);
+ color:transparent;background-clip:text;-webkit-background-clip:text;
+ font-size:29px;line-height:1
+}
+.social-actions>a[aria-label="Notifikasi"]{position:relative}
+.social-actions>a[aria-label="Notifikasi"]:focus-visible{outline:3px solid #f4d99a;outline-offset:2px}
+@media(min-width:900px){
+ .social-actions{max-width:100%!important}
+}
+</style>
+\n</head>
 <body>
 <header class="hero"><div class="hero-inner">
 <div class="social-topbar">
@@ -491,10 +506,16 @@ main{margin-top:-30px}
   <form class="google-search" id="menuiGoogleSearch" role="search"><span>🔎</span><input id="menuiSearchInput" type="search" placeholder="Cari informasi Menui atau Google..." aria-label="Cari informasi"><button type="submit" aria-label="Cari">Cari</button></form>
   <nav class="social-actions" aria-label="Navigasi cepat">
     <a href="./index.html" aria-label="Beranda" title="Beranda">⌂</a>
+    <a href="#pengumumanMenui" aria-label="Notifikasi" title="Notifikasi">🔔</a>
+    <a class="google-shortcut" href="https://www.google.com/" target="_blank" rel="noopener" aria-label="Google" title="Google"><span>G</span></a>
     <a href="./pemerintah.html" aria-label="Pemerintah" title="Pemerintah">🏛️</a>
     <a href="./hiburan.html" aria-label="Hiburan" title="Hiburan">🎬</a>
-    <a href="./status.html" aria-label="Status" title="Status">◉</a>
+    <a href="./status.html" aria-label="Foto dan Status" title="Foto dan Status">📸</a>
     <a href="./messenger.html" aria-label="Chat" title="Chat">💬</a>
+    <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">▶️</a>
+    <a href="https://mail.google.com/" target="_blank" rel="noopener" aria-label="Gmail" title="Gmail">✉️</a>
+    <a href="https://www.google.com/maps/search/?api=1&query=Menui+Kepulauan" target="_blank" rel="noopener" aria-label="Peta" title="Peta">🗺️</a>
+    <a href="https://www.google.com/search?q=cuaca+Menui+Kepulauan" target="_blank" rel="noopener" aria-label="Cuaca" title="Cuaca">🌤️</a>
     <a class="admin-circle" href="./admin.html" aria-label="Halaman Admin" title="Admin">🔐</a>
   </nav>
 </div>
