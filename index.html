@@ -698,6 +698,26 @@ footer{max-width:1120px;margin:auto;line-height:1.7}
 .free-public-note small{display:block;margin-top:3px;color:#527466;font-size:11px;line-height:1.5}
 @media(min-width:700px){.free-public-note{padding:15px 18px}}
 </style>
+<style id="menui-profile-style">
+#menuiProfile{display:flex;align-items:center;gap:13px;margin:0 0 14px;padding:14px 16px;background:#fff;border:1px solid #e3ebef;border-radius:17px;box-shadow:0 7px 22px #19394b0b}
+#menuiProfile .mp-avatar{width:58px;height:58px;flex:none;border-radius:50%;object-fit:cover;background:#e8f1f4;border:2px solid #dce9ee}
+#menuiProfile .mp-main{min-width:0;flex:1}
+#menuiProfile .mp-greet{font-size:11px;color:#718493}
+#menuiProfile .mp-name{display:block;margin:2px 0;color:#102b46;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+#menuiProfile .mp-email{font-size:11px;color:#758795;overflow-wrap:anywhere}
+#menuiProfile .mp-active{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:4px 8px;border-radius:20px;background:#e7f7ed;color:#197447;font-size:10px;font-weight:800}
+#menuiProfile .mp-active:before{content:"";width:7px;height:7px;border-radius:50%;background:#20ad63}
+#menuiProfile button{border:0;border-radius:11px;padding:9px 11px;background:#edf4f7;color:#17445b;font-size:11px;font-weight:800;cursor:pointer}
+#menuiProfileEdit{display:none;margin:0 0 15px;padding:15px;background:#fff;border:1px solid #dce7ec;border-radius:15px}
+#menuiProfileEdit.open{display:block}
+#menuiProfileEdit label{display:block;margin:10px 0 5px;color:#345064;font-size:12px;font-weight:700}
+#menuiProfileEdit input,#menuiProfileEdit textarea{box-sizing:border-box;width:100%;padding:11px;border:1px solid #d8e2e8;border-radius:10px;font:14px system-ui;background:#fff;color:#17364a}
+#menuiProfileEdit textarea{min-height:65px;resize:vertical}
+#menuiProfileEdit .mp-actions{display:flex;gap:8px;margin-top:13px}
+#menuiProfileEdit .mp-save{background:#0b526c;color:#fff}
+#menuiProfileEdit .mp-msg{font-size:12px;margin-top:9px;color:#526b7b}
+@media(max-width:480px){#menuiProfile{padding:12px;gap:10px}#menuiProfile .mp-avatar{width:50px;height:50px}#menuiProfile .mp-name{font-size:14px}#menuiProfile button{padding:8px}}
+</style>
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
@@ -727,6 +747,20 @@ footer{max-width:1120px;margin:auto;line-height:1.7}
 <p class="subtitle">Satu pintu informasi, pelayanan, dan kabar terbaru dari seluruh wilayah Menui.</p></div>
 </div></header>
 <main>
+<section id="menuiProfile" aria-label="Profil akun">
+<img class="mp-avatar" id="mpAvatar" alt="Foto profil" src="https://ui-avatars.com/api/?name=MD&background=e8f1f4&color=17445b&size=128">
+<div class="mp-main"><div class="mp-greet">Selamat datang kembali,</div><strong class="mp-name" id="mpName">Akun Menui Digital</strong><div class="mp-email" id="mpEmail">Memeriksa akun…</div><span class="mp-active">AKUN AKTIF</span></div>
+<button type="button" id="mpEditToggle">Edit Profil</button>
+</section>
+<section id="menuiProfileEdit" aria-label="Edit profil akun">
+<strong style="color:#102b46">Ubah Profil Saya</strong>
+<label for="mpEditName">Nama tampilan</label><input id="mpEditName" maxlength="80" placeholder="Nama lengkap">
+<label for="mpEditPhone">Nomor HP (opsional)</label><input id="mpEditPhone" type="tel" maxlength="25" placeholder="08xxxxxxxxxx">
+<label for="mpEditAvatar">Tautan foto profil</label><input id="mpEditAvatar" type="url" placeholder="https://alamat-foto...">
+<label for="mpEditBio">Tentang saya (opsional)</label><textarea id="mpEditBio" maxlength="180" placeholder="Ceritakan singkat tentang diri Anda"></textarea>
+<div class="mp-actions"><button type="button" class="mp-save" id="mpSave">Simpan Perubahan</button><button type="button" id="mpCancel">Batal</button></div>
+<div class="mp-msg" id="mpMsg" role="status"></div>
+</section>
 <section class="welcome">
 <div class="welcome-icon">🏝️</div>
 <div><strong>Selamat datang di Menui Digital</strong><p>Silakan pilih kantor atau desa yang ingin dibuka. Cakupan layanan hanya Kecamatan Menui Kepulauan.</p></div>
@@ -860,5 +894,51 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 
 <script id="menui-social-search">
 (()=>{const form=document.getElementById('menuiGoogleSearch');const input=document.getElementById('menuiSearchInput');if(!form||!input)return;form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q){input.focus();return;}location.href='https://www.google.com/search?q='+encodeURIComponent(q+' Menui Kepulauan');});})();
+</script>
+<script id="menui-account-profile">
+(()=> {
+ const $=id=>document.getElementById(id);
+ const url='https://vunoxzeeigqlokdjmglb.supabase.co';
+ const key='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
+ const fallback='https://ui-avatars.com/api/?name=MD&background=e8f1f4&color=17445b&size=128';
+ const status=m=>{$('mpMsg').textContent=m;};
+ let client=null,user=null;
+ function render(u){
+  user=u;const meta=u.user_metadata||{};
+  const name=(meta.full_name||meta.name||u.email?.split('@')[0]||'Pengguna Menui').trim();
+  $('mpName').textContent=name;$('mpEmail').textContent=u.email||'';
+  $('mpAvatar').src=meta.avatar_url||fallback;
+  $('mpAvatar').onerror=()=>{$('mpAvatar').src=fallback;};
+  $('mpEditName').value=meta.full_name||meta.name||'';
+  $('mpEditPhone').value=meta.phone_contact||'';
+  $('mpEditAvatar').value=meta.avatar_url||'';
+  $('mpEditBio').value=meta.bio||'';
+ }
+ async function init(){
+  try{
+   if(!window.supabase?.createClient){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+   client=window.supabase.createClient(url,key);
+   const {data,error}=await client.auth.getUser();if(error)throw error;
+   if(!data.user){$('mpName').textContent='Silakan masuk';$('mpEmail').textContent='Akun belum terhubung';$('mpEditToggle').hidden=true;return;}
+   render(data.user);
+  }catch(e){$('mpName').textContent='Profil belum dapat dimuat';$('mpEmail').textContent='Periksa koneksi dan muat ulang halaman.';}
+ }
+ $('mpEditToggle').addEventListener('click',()=>{$('menuiProfileEdit').classList.toggle('open');status('Ubah data profil akun Anda.');});
+ $('mpCancel').addEventListener('click',()=>{$('menuiProfileEdit').classList.remove('open');if(user)render(user);});
+ $('mpSave').addEventListener('click',async()=>{
+  if(!client||!user){status('Silakan masuk kembali untuk mengubah profil.');return;}
+  const name=$('mpEditName').value.trim(),phone=$('mpEditPhone').value.trim(),avatar=$('mpEditAvatar').value.trim(),bio=$('mpEditBio').value.trim();
+  if(!name){status('Nama tampilan wajib diisi.');return;}
+  if(avatar&&!/^https:\/\//i.test(avatar)){status('Tautan foto harus diawali https://');return;}
+  const b=$('mpSave');b.disabled=true;b.textContent='Menyimpan…';
+  try{
+   const {data,error}=await client.auth.updateUser({data:{full_name:name,phone_contact:phone,avatar_url:avatar,bio}});
+   if(error)throw error;render(data.user||{...user,user_metadata:{...(user.user_metadata||{}),full_name:name,phone_contact:phone,avatar_url:avatar,bio}});
+   $('menuiProfileEdit').classList.remove('open');status('Profil berhasil disimpan.');
+  }catch(e){status('Gagal menyimpan profil: '+(e.message||'Coba lagi.'));}
+  finally{b.disabled=false;b.textContent='Simpan Perubahan';}
+ });
+ init();
+})();
 </script>
 </body></html>
