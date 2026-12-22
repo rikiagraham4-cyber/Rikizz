@@ -2260,19 +2260,37 @@ function buildForms(){
 let bkuLedgerRows=[];
 async function loadBkuLedger(){
  const status=$('bkuStatus'),workspace=$('bkuWorkspace');
- if(status)status.textContent='Memuat data BKU Desa Wawongkolono…';
+ if(status)status.textContent='Memeriksa penugasan Bendahara Desa Wawongkolono…';
  try{
-  let q=db.from('office_finance_entries').select('id,entry_date,direction,category,amount,description,village_id,proof_number,account_code,funding_source').order('entry_date',{ascending:true}).limit(1000);
-  if(currentVillage)q=q.eq('village_id',currentVillage);
-  const {data,error}=await q;if(error)throw error;
-  bkuLedgerRows=data||[];
+  // Pengaman lokal modul BKU: hanya akun Bendahara aktif pada desa penugasannya.
+  if(profile?.role!=='bendahara_desa'||profile?.scope_type!=='desa'){
+   throw new Error('Ruang BKU ini hanya untuk akun Bendahara Desa.');
+  }
+  const assignedVillageId=profile?.village_id;
+  if(!assignedVillageId){
+   throw new Error('ID desa pada penugasan akun Bendahara belum tersedia.');
+  }
+  if(currentVillage&&currentVillage!==assignedVillageId){
+   throw new Error('Desa aktif tidak sesuai dengan penugasan akun Bendahara. Muat ulang portal.');
+  }
+  if(status)status.textContent='Memuat transaksi BKU sesuai desa penugasan…';
+  const {data,error}=await db.from('office_finance_entries')
+   .select('id,entry_date,direction,category,amount,description,village_id,proof_number,account_code,funding_source')
+   .eq('village_id',assignedVillageId)
+   .order('entry_date',{ascending:true})
+   .limit(1000);
+  if(error)throw error;
+  bkuLedgerRows=(data||[]).filter(row=>row.village_id===assignedVillageId);
   workspace?.classList.remove('hidden');
-  if(status)status.textContent='Buku Kas Umum siap. Data ditampilkan sesuai hak akses desa.';
+  if(status)status.textContent=bkuLedgerRows.length
+   ?'Buku Kas Umum siap. '+bkuLedgerRows.length+' transaksi ditemukan untuk Desa Wawongkolono.'
+   :'Belum ada transaksi BKU pada desa penugasan akun ini.';
   renderBkuLedger();
  }catch(e){
+  bkuLedgerRows=[];
   workspace?.classList.add('hidden');
-  if(status)status.textContent='BKU belum dapat dibuka: '+(e.message||'kolom BKU belum tersedia').replace(/</g,'&lt;')+'. Perlu menerapkan migrasi database BKU terlebih dahulu. Transaksi lama tetap aman dan tidak diubah.';
-  console.error('BKU gagal dimuat:',e);
+  if(status)status.textContent='BKU belum dapat dimuat: '+(e?.message||'Periksa koneksi dan hak akses akun Bendahara.');
+  console.error('BKU Desa Wawongkolono gagal dimuat:',e);
  }
 }
 function getFilteredBkuRows(){
