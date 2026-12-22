@@ -1,4 +1,4 @@
-/* Menui Digital authentication gate. Phone OTP is verified by Supabase Auth. */
+/* Menui Digital authentication gate. Email/password sessions are checked by Supabase Auth. */
 (()=> {
  const LOGIN='masuk.html';
  const path=location.pathname.split('/').pop()||'index.html';
