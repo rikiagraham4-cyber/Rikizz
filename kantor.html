@@ -905,7 +905,7 @@ function renderVillageHome(){
    {title:'Anggaran dan Pelaksanaan Program',items:[['Anggaran APBDes','Lihat struktur anggaran berdasarkan tahun dan bidang.','programFinance'],['Realisasi Anggaran','Pantau perbandingan anggaran dan realisasi.','programFinance'],['Pengawasan Anggaran Program','Pantau penggunaan anggaran setiap program.','programFinance']]},
    {title:'Transaksi dan Pertanggungjawaban',items:[['Penerimaan Keuangan Desa','Catat penerimaan beserta sumber dan bukti.','finance'],['Pengeluaran Keuangan Desa','Catat pengeluaran beserta tujuan dan bukti.','finance'],['Administrasi Perpajakan','Kelola catatan pajak transaksi desa.','finance'],['SPP, SPM, dan SPJ','Siapkan dokumen penatausahaan dan pertanggungjawaban.','finance'],['Bukti Transaksi','Telusuri kuitansi dan dokumen pendukung transaksi.','finance'],['Rekonsiliasi Bank','Cocokkan catatan buku dengan mutasi rekening.','finance']]},
    {title:'Pelaporan dan Arsip',items:[['Laporan Keuangan Bulanan','Siapkan rekap penerimaan, pengeluaran, dan saldo.','reports'],['Laporan Pertanggungjawaban','Himpun dokumen pertanggungjawaban keuangan.','reports'],['Arsip Keuangan Digital','Simpan dan temukan dokumen keuangan sesuai hak akses.','archive']]},
-   {title:'Administrasi Bendahara',items:[['Absensi Khusus Bendahara','Catat kehadiran Bendahara secara terpisah sesuai akun.','officeAttendance'],['Tugas dari Sekdes','Baca penugasan, tenggat, dan kirim hasil pekerjaan.','tasks']]}
+   {title:'Administrasi Bendahara',items:[['Absensi Khusus Bendahara','Kamera selfie, GPS, jam WITA, absen masuk/pulang, serta pengajuan izin, sakit, dan cuti.','officeAttendance'],['Tugas dari Sekdes','Baca penugasan, tenggat, dan kirim hasil pekerjaan.','tasks']]}
   ];
   const content=financeGroups.map(g=>'<section class="leadership-group"><h3>'+g.title+'</h3><div class="leadership-shortcuts">'+g.items.map(item=>'<button type="button" class="leadership-shortcut" data-village-tab="'+item[2]+'"><strong>'+item[0]+'</strong><small>'+item[1]+'</small><span class="muted">Buka menu →</span></button>').join('')+'</div></section>').join('');
   home.innerHTML='<div class="leadership-head"><div class="leadership-mark">💰</div><div><span class="pill">RUANG KERJA BENDAHARA DESA</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Menu keuangan dibatasi untuk akun Bendahara Desa Wawongkolono dan pejabat lain yang memperoleh kewenangan. Daftar menu ini adalah kerangka ruang kerja; fungsi rinci, formulir, dan laporan akan disempurnakan pada tahap berikutnya.</div>';
@@ -1211,6 +1211,26 @@ function attendanceOfficeChoice(){
  return '<p class="muted">Titik yang diatur: '+esc(villages.find(v=>v.id===profile.village_id)?.name==='Ulunambo'?'Kantor Kelurahan Ulunambo':'Kantor Desa '+(villages.find(v=>v.id===profile.village_id)?.name||'penugasan'))+'.</p>';
 }
 function setupOfficeAttendance(){
+ const assignedVillageName=villages.find(v=>v.id===profile?.village_id)?.name||'';
+ const isWawongkolonoBendahara=profile?.role==='bendahara_desa'&&assignedVillageName==='Wawongkolono'&&profile?.scope_type==='desa';
+ if(isWawongkolonoBendahara){
+  const heading=$('officeAttendance')?.querySelector('h2');
+  const intro=$('officeAttendance')?.querySelector(':scope > p.muted');
+  if(heading)heading.textContent='Absensi Khusus Bendahara Desa Wawongkolono';
+  if(intro)intro.textContent='Absensi pribadi Bendahara Desa Wawongkolono. Gunakan kamera depan untuk foto bukti, ambil GPS, lalu kirim absen masuk atau pulang. Catatan terikat pada akun Bendahara dan titik Kantor Desa Wawongkolono.';
+  const assigned=$('attendanceAssignedOffice');
+  if(assigned)assigned.textContent='Penugasan: Kantor Desa Wawongkolono • Jabatan: Bendahara Desa.';
+  const cameraStart=$('attendanceCameraStart');
+  if(cameraStart)cameraStart.textContent='Aktifkan Kamera Depan Bendahara';
+  const capture=$('attendanceCameraCapture');
+  if(capture)capture.textContent='Ambil Foto Bendahara + GPS';
+  const checkIn=$('attendanceCheckIn');
+  if(checkIn)checkIn.textContent='Simpan/Kirim Hadir Masuk';
+  const checkOut=$('attendanceCheckOut');
+  if(checkOut)checkOut.textContent='Simpan/Kirim Absen Pulang';
+  const requestTitle=$('attendanceRequestPanel')?.querySelector('h3');
+  if(requestTitle)requestTitle.textContent='Pengajuan Izin, Sakit, dan Cuti Bendahara';
+ }
  const setup=$('attendanceSiteSetup');
  setup.classList.toggle('hidden',!attendanceCanManageSite());
  $('attendanceSiteFields').innerHTML=attendanceOfficeChoice();
