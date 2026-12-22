@@ -84,7 +84,7 @@ main{max-width:1100px;margin:24px auto;padding:0 14px}.layout{display:grid;grid-
   btn.disabled=false;
   if(error){say('Verifikasi gagal: '+error.message,'error');return;}
   signedOut.hidden=true;signedIn.hidden=false;
-  document.getElementById('accountLabel').textContent='Berhasil masuk dengan akun '+(data.user?.phone||'nomor HP terverifikasi')+'.';
+  document.getElementById('accountLabel').textContent='Nomor HP berhasil diverifikasi. Akun Messenger Anda aktif.';
   say('Nomor HP berhasil diverifikasi. Fitur percakapan akan aktif setelah tabel pesan dan aturan keamanan database dipasang.','ok');
  });
  document.getElementById('changePhone').addEventListener('click',()=>{otpArea.hidden=true;otp.value='';say('Silakan periksa kembali nomor HP.');});
@@ -94,7 +94,7 @@ main{max-width:1100px;margin:24px auto;padding:0 14px}.layout{display:grid;grid-
   signedIn.hidden=true;signedOut.hidden=false;otpArea.hidden=true;otp.value='';say('Anda sudah keluar dari Messenger.');
  });
  client.auth.getSession().then(({data})=>{
-  if(data.session){signedOut.hidden=true;signedIn.hidden=false;document.getElementById('accountLabel').textContent='Akun terhubung: '+(data.session.user.phone||'nomor HP terverifikasi')+'.';say('Sesi akun ditemukan. Penyimpanan percakapan belum diaktifkan.');}
+  if(data.session){signedOut.hidden=true;signedIn.hidden=false;document.getElementById('accountLabel').textContent='Sesi akun Messenger Anda masih aktif.';say('Sesi akun ditemukan. Penyimpanan percakapan belum diaktifkan.');}
  });
 })();
 </script>
