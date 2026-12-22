@@ -1307,7 +1307,7 @@ function setupOfficeAttendance(){
 async function loadAttendanceRequests(){
  const host=$('attendanceRequestList');if(!host)return;
  const manager=profile?.scope_type==='kecamatan'&&['camat','sekretaris_kecamatan'].includes(profile.role);
- const {data,error}=await db.from('office_attendance_requests').select('id,employee_user_id,request_type,start_date,end_date,reason,status,review_note,reviewed_by,reviewed_at,created_at').order('created_at',{ascending:false}).limit(150);
+ let requestQuery=db.from('office_attendance_requests').select('id,employee_user_id,request_type,start_date,end_date,reason,status,review_note,reviewed_by,reviewed_at,created_at').order('created_at',{ascending:false}).limit(150);if(!manager)requestQuery=requestQuery.eq('employee_user_id',profile.user_id);const {data,error}=await requestQuery;
  if(error){host.innerHTML='<p class="muted">'+esc(error.message)+'</p>';return;}
  const ids=[...new Set((data||[]).map(x=>x.employee_user_id).filter(id=>id!==profile.user_id))];
  let names={},staffMeta={};
@@ -1338,7 +1338,7 @@ async function loadOwnStaffDevelopmentRecords(){
 async function loadOfficeAttendance(){
  const box=$('attendanceRows');if(!box)return;
  const isDistrictManager=profile?.scope_type==='kecamatan'&&['camat','sekretaris_kecamatan'].includes(profile.role);
- const isVillageManager=profile?.scope_type==='desa'&&['kepala_desa','sekretaris_desa','operator_desa','bendahara_desa'].includes(profile.role);
+ const isVillageManager=profile?.scope_type==='desa'&&['kepala_desa','sekretaris_desa','bendahara_desa'].includes(profile.role);
  $('districtAttendanceOverview')?.classList.toggle('hidden',!isDistrictManager);
  $('villageAttendanceOverview')?.classList.toggle('hidden',!isVillageManager);
  const month=$('attendanceReportMonth')?.value||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'}).slice(0,7);
@@ -1840,6 +1840,10 @@ document.querySelectorAll('#nav button').forEach(b=>{
  if(profile.role==='kepala_desa'){
   const villageLabels={programMonitor:'Program Pembangunan Desa',programFinance:'Keuangan Program Desa',programEvidence:'Dokumentasi Program Desa',serviceMonitor:'Laporan Pelayanan Desa'};
   Object.entries(villageLabels).forEach(([tab,label])=>{const b=document.querySelector('#nav button[data-tab="'+tab+'"]');if(b)b.textContent=label;});
+ }
+ if(profile.role==='operator_desa'){
+  const operatorLabels={residents:'Data Penduduk',households:'Data Kartu Keluarga',letters:'Pelayanan Surat',correspondence:'Surat Masuk dan Keluar',activities:'Data Kegiatan Desa',reports:'Laporan Administrasi',archive:'Arsip Digital & Dokumen',officeAttendance:'Absensi Operator',tasks:'Tugas dari Sekdes'};
+  Object.entries(operatorLabels).forEach(([tab,label])=>{const b=document.querySelector('#nav button[data-tab="'+tab+'"]');if(b)b.textContent=label;});
  }
 
  const preferred={
