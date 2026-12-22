@@ -139,15 +139,26 @@ button:not(.secondary):not(.danger),.btn:not(.secondary):not(.danger){background
 </style>
 
 <style id="leadership-workspace-style">
-.leadership-home{border:1px solid #dce9ed;background:linear-gradient(145deg,#fff,#f2f8f8)}
+.leadership-home{border:1px solid #e8cc68;background:linear-gradient(145deg,#fffef8,#fff8dc)}
 .leadership-head{display:flex;gap:12px;align-items:center;margin-bottom:14px}
-.leadership-group{display:block;width:100%;margin:14px 0;padding:12px;border:1px solid #e1ebee;border-radius:14px;background:#fff}.leadership-group h3{margin:0 0 10px;font-size:14px;color:#24566a}.leadership-group .leadership-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:700px){.leadership-group .leadership-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.leadership-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#e1f2ef;color:#126b73;font-size:23px}
-.leadership-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.leadership-shortcut{min-height:82px;text-align:left;background:#f3f8fa;color:#17475b;border:1px solid #dce9ed;box-shadow:none;display:flex;flex-direction:column;justify-content:center;gap:5px}
-.leadership-shortcut strong{font-size:14px}.leadership-shortcut small{font-size:11px;font-weight:500;color:#607987}
-.leadership-shortcut:hover{border-color:#168b88;background:#edf7f5}
-.leadership-note{padding:12px;border-radius:12px;background:#edf6f7;color:#315b6b;font-size:13px;margin-top:13px}
+.leadership-group{display:block;width:100%;margin:9px 0;padding:0;border:1px solid #e8d58e;border-radius:12px;background:#fffdf4;overflow:hidden}
+.leadership-group h3{margin:0;padding:12px 14px;font-size:14px;color:#765400}
+.leadership-group .leadership-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.leadership-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#f8e7a0;color:#805b00;font-size:22px}
+.leadership-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.leadership-shortcut{min-height:58px;text-align:left;background:#fff9df;color:#674b00;border:1px solid #ead58a;box-shadow:none;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 11px;border-radius:10px}
+.leadership-shortcut strong{font-size:13px}.leadership-shortcut small{font-size:11px;font-weight:500;color:#806d3c}
+.leadership-shortcut:hover{border-color:#c69a18;background:#fff2bd}
+.leadership-note{padding:11px;border-radius:10px;background:#fff4c7;color:#6e5200;font-size:12px;margin-top:12px}
+.bendahara-workspace .leadership-group>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:12px 14px;color:#6b4d00;font-weight:750;font-size:13px}
+.bendahara-workspace .leadership-group>summary::-webkit-details-marker{display:none}
+.bendahara-workspace .leadership-group>summary:after{content:"＋";font-size:18px;color:#9a7100}
+.bendahara-workspace .leadership-group[open]>summary:after{content:"−"}
+.bendahara-workspace .leadership-group[open]>summary{border-bottom:1px solid #eee0ad;background:#fff8dc}
+.bendahara-workspace .leadership-group .leadership-shortcuts{padding:10px}
+.bendahara-workspace .leadership-head h2{color:#795500}
+.bendahara-workspace #nav{display:none!important}
+@media(max-width:540px){.bendahara-workspace .leadership-shortcuts{grid-template-columns:1fr}.bendahara-workspace .leadership-shortcut{min-height:52px}}
 @media(min-width:700px){.leadership-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 
@@ -886,6 +897,8 @@ function renderLeadershipWorkspace(){
 
 function renderVillageHome(){
  const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
+ home?.classList.remove('bendahara-workspace');
+ const globalNavCard=$('nav')?.closest('.card');if(globalNavCard)globalNavCard.classList.toggle('hidden',role==='bendahara_desa');
  const catalog={
   sekretaris_desa:{title:'Ruang Kerja Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, agenda, dan pelaporan kepada Kepala Desa.',tabs:['letters','correspondence','mutations','tasks','agendas','serviceMonitor','fieldReports','officeAttendance','reports','archive']},
   operator_desa:{title:'Dashboard Operator Desa',desc:'Pusat kerja administrasi harian Operator. Kelola data warga dan keluarga, catat mutasi penduduk, siapkan pelayanan surat, catat surat dan kegiatan, susun laporan, arsipkan dokumen, catat kehadiran sendiri, serta selesaikan tugas dari Sekdes.',tabs:['residents','households','mutations','letters','correspondence','activities','reports','archive','officeAttendance','tasks']},
@@ -915,15 +928,15 @@ function renderVillageHome(){
   const content=groups.map(g=>{const ids=g.ids.filter(id=>visible.includes(id));if(!ids.length)return '';return '<section class="leadership-group"><h3>'+g.title+'</h3><div class="leadership-shortcuts">'+ids.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small><span class="muted">Buka ruang kerja →</span></button>').join('')+'</div></section>';}).join('');
   home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA SEKRETARIS DESA</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Alur kerja: perangkat desa, Operator, dan Kepala Dusun menyampaikan data/laporan → Sekretaris memeriksa, mengoordinasikan, dan merekap → Kepala Desa menerima laporan serta mengambil keputusan. Pilih alat kerja di atas untuk masuk ke halaman tugasnya.</div>';
  }else if(role==='bendahara_desa'){
+  home.classList.add('bendahara-workspace');
   const financeGroups=[
-   {title:'Pembukuan dan Kas Desa',items:[['Buku Kas Umum','Catat seluruh penerimaan dan pengeluaran desa.','finance'],['Buku Pembantu Bank','Kelompokkan transaksi melalui rekening bank.','finance'],['Buku Pembantu Kas Tunai','Catat transaksi kas tunai sesuai bukti.','finance'],['Buku Pembantu Pajak','Catat pungutan, setoran, dan bukti pajak.','finance']]},
-   {title:'Anggaran dan Pelaksanaan Program',items:[['Anggaran APBDes','Lihat struktur anggaran berdasarkan tahun dan bidang.','programFinance'],['Realisasi Anggaran','Pantau perbandingan anggaran dan realisasi.','programFinance'],['Pengawasan Anggaran Program','Pantau penggunaan anggaran setiap program.','programFinance']]},
-   {title:'Transaksi dan Pertanggungjawaban',items:[['Penerimaan Keuangan Desa','Catat penerimaan beserta sumber dan bukti.','finance'],['Pengeluaran Keuangan Desa','Catat pengeluaran beserta tujuan dan bukti.','finance'],['Administrasi Perpajakan','Kelola catatan pajak transaksi desa.','finance'],['SPP, SPM, dan SPJ','Siapkan dokumen penatausahaan dan pertanggungjawaban.','finance'],['Bukti Transaksi','Telusuri kuitansi dan dokumen pendukung transaksi.','finance'],['Rekonsiliasi Bank','Cocokkan catatan buku dengan mutasi rekening.','finance']]},
-   {title:'Pelaporan dan Arsip',items:[['Laporan Keuangan Bulanan','Siapkan rekap penerimaan, pengeluaran, dan saldo.','reports'],['Laporan Pertanggungjawaban','Himpun dokumen pertanggungjawaban keuangan.','reports'],['Arsip Keuangan Digital','Simpan dan temukan dokumen keuangan sesuai hak akses.','archive']]},
-   {title:'Administrasi Bendahara',items:[['Absensi Khusus Bendahara','Kamera selfie, GPS, jam WITA, absen masuk/pulang, serta pengajuan izin, sakit, dan cuti.','officeAttendance'],['Tugas dari Sekdes','Baca penugasan, tenggat, dan kirim hasil pekerjaan.','tasks']]}
+   {title:'Pembukuan dan Kas Desa',items:[['Buku Kas Umum','Lihat dan catat transaksi yang tersedia.','finance'],['Buku Pembantu Bank','Lihat transaksi bank dan cetak buku pembantu.','finance']]},
+   {title:'Anggaran dan Pengeluaran APBDes',items:[['Anggaran, Pengajuan, dan Realisasi APBDes','Pagu DD/ADD serta pengajuan pengeluaran menunggu aktivasi database.','programFinance']]},
+   {title:'Laporan dan Dokumen',items:[['Laporan Keuangan','Lihat rekap transaksi yang sudah tercatat.','reports'],['Arsip Digital','Buka dokumen keuangan sesuai hak akses.','archive']]},
+   {title:'Administrasi Bendahara',items:[['Absensi Khusus Bendahara','Kehadiran, kamera, GPS, dan pengajuan izin jika layanan tersedia.','officeAttendance'],['Tugas dari Sekdes','Baca penugasan dan kirim hasil pekerjaan.','tasks']]}
   ];
-  const content=financeGroups.map(g=>'<section class="leadership-group"><h3>'+g.title+'</h3><div class="leadership-shortcuts">'+g.items.map(item=>'<button type="button" class="leadership-shortcut" data-village-tab="'+item[2]+'"><strong>'+item[0]+'</strong><small>'+item[1]+'</small><span class="muted">Buka menu →</span></button>').join('')+'</div></section>').join('');
-  home.innerHTML='<div class="leadership-head"><div class="leadership-mark">💰</div><div><span class="pill">RUANG KERJA BENDAHARA DESA</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Menu keuangan dibatasi untuk akun Bendahara Desa Wawongkolono dan pejabat lain yang memperoleh kewenangan. Daftar menu ini adalah kerangka ruang kerja; fungsi rinci, formulir, dan laporan akan disempurnakan pada tahap berikutnya.</div>';
+  const content=financeGroups.map((g,i)=>'<details class="leadership-group"><summary>'+g.title+'</summary><div class="leadership-shortcuts">'+g.items.map(item=>'<button type="button" class="leadership-shortcut" data-village-tab="'+item[2]+'"><strong>'+item[0]+'</strong><small>'+item[1]+'</small><span class="muted">Buka →</span></button>').join('')+'</div></details>').join('');
+  home.innerHTML='<div class="leadership-head"><div class="leadership-mark">💰</div><div><span class="pill">RUANG KERJA BENDAHARA DESA</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Pilih kelompok menu untuk membuka alat kerja di dalamnya. Fitur APBDes dan layanan lain hanya dianggap aktif setelah database serta prosesnya berhasil diuji. Catatan transaksi yang sudah ada tetap dipertahankan.</div>';
  }else{
   home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA KHUSUS</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div><div class="leadership-shortcuts">'+visible.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small></button>').join('')+'</div><div class="leadership-note">Menu mengikuti jabatan dan hak akses. Data dibatasi pada desa serta wilayah penugasan akun.</div>';
  }
