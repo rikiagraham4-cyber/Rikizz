@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46"><title>Messenger | Menui Digital</title>
+<style>
+:root{--navy:#102b46;--blue:#176b9b;--teal:#168b88;--gold:#d7b979;--ink:#18364a;--muted:#718493;--line:#e4ebef}
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#102b46,#176b77);color:white;padding:17px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+header a{color:white;text-decoration:none;font-weight:800}header small{display:block;color:#d9e8ec;font-size:11px}
+main{max-width:1100px;margin:24px auto;padding:0 14px}.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:15px;min-height:620px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px #17384b0a;overflow:hidden}
+.panel-head{padding:17px;border-bottom:1px solid var(--line)}h1{font-size:21px;margin:0;color:var(--navy)}h2{font-size:16px;margin:0;color:var(--navy)}.muted{color:var(--muted);font-size:12px}
+.auth{padding:18px}.auth p{font-size:13px;color:var(--muted);margin:7px 0 14px}label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
+input,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #cad8df;border-radius:11px;font:inherit;font-size:15px}
+button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 14px system-ui;padding:11px 14px;min-height:43px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.full{width:100%;margin-top:12px}.secondary{background:#eaf2f7;color:var(--navy)}
+.status{margin-top:12px;padding:11px;border-radius:10px;background:#f2f6f8;color:#506777;font-size:12px;white-space:pre-wrap}.status.error{background:#fff0ed;color:#a43d2a}.status.ok{background:#eaf7ef;color:#216b43}
+.security{margin-top:14px;padding:14px;background:#fff9eb;border:1px solid #f0dfb7;border-radius:13px;color:#71592c;font-size:12px}
+.workspace{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:620px}.side{border-right:1px solid var(--line);padding:14px;min-width:0}.mainchat{min-width:0;display:flex;flex-direction:column}
+.profile{display:flex;gap:8px;align-items:center;margin-bottom:12px}.profile-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 16px}.profile-tools label{display:flex;align-items:center;gap:6px;margin:0;font-size:11px}.profile-tools input{width:auto;min-height:0}.profile-tools button{min-height:32px;padding:6px 9px;font-size:11px}.profile input{min-width:0}.profile button{flex:0 0 auto}
+.searchbox{margin:10px 0}.results,.conversations{display:grid;gap:7px;margin-top:8px}
+.person,.conversation{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#f4f7f9;color:var(--ink);padding:9px;border-radius:12px;min-height:55px}
+.avatar{width:36px;height:36px;border-radius:50%;background:#dcebed;color:#14566b;display:grid;place-items:center;font-weight:800;flex:0 0 auto}
+.person span,.conversation span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.person small,.conversation small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.chathead{padding:15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;min-height:68px}.chat-actions{margin-left:auto;display:flex;gap:6px}.chat-actions button{padding:7px 9px;min-height:34px;font-size:11px}
+.messages{padding:16px;display:flex;flex-direction:column;gap:9px;overflow:auto;flex:1;min-height:360px;max-height:470px;background:#fbfdfe}
+.msg{max-width:82%;padding:10px 12px;border-radius:15px;background:#edf2f5;align-self:flex-start;overflow-wrap:anywhere}.msg.mine{background:#dff3ed;align-self:flex-end}.msg small{display:block;color:#718493;font-size:10px;margin-top:4px;text-align:right}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.composer textarea{resize:vertical;min-height:44px;max-height:120px}.composer button{align-self:flex-end}
+.empty{margin:auto;text-align:center;padding:28px;color:var(--muted);max-width:360px}.empty .bubble{font-size:34px;margin-bottom:8px}
+.note{font-size:11px;color:var(--muted);margin-top:10px}.hide{display:none!important}
+@media(max-width:760px){main{margin:12px auto}.layout{grid-template-columns:1fr;min-height:0}.workspace{grid-template-columns:1fr;min-height:0}.side{border-right:0;border-bottom:1px solid var(--line)}.conversations{grid-template-columns:repeat(2,minmax(0,1fr))}.messages{min-height:280px;max-height:55vh}header{padding:14px}}
+@media(max-width:430px){.conversations{grid-template-columns:1fr}.profile{align-items:stretch}.profile input{width:100%}}
+</style>
+</head>
+<body>
+<header><div><a href="./index.html">🏝️ Menui Digital</a><small>Messenger · Kecamatan Menui Kepulauan</small></div><a href="./index.html">← Beranda</a></header>
+<main>
+<div class="layout">
+<section class="panel">
+<div class="panel-head"><h1>Messenger</h1><div class="muted">Masuk menggunakan nomor HP dan SMS OTP</div></div>
+<div class="auth">
+<div id="signedOut">
+<p>Gunakan nomor HP Indonesia aktif (+62). Nomor HP tidak ditampilkan kepada pengguna lain.</p>
+<label for="phone">Nomor HP</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+6281234567890">
+<button id="sendOtp" class="full">Kirim kode melalui SMS</button>
+<div id="otpArea" class="hide">
+<label for="otp">Kode OTP dari SMS</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Masukkan kode OTP">
+<button id="verifyOtp" class="full">Verifikasi dan masuk</button>
+<button id="changePhone" class="full secondary">Ganti nomor HP</button>
+</div></div>
+<div id="signedIn" class="hide"><p id="accountLabel">Akun Messenger aktif.</p><button id="signOut" class="full secondary">Keluar dari akun</button></div>
+<div id="status" class="status" role="status" aria-live="polite">SMS OTP perlu diaktifkan pada pengaturan Supabase sebelum kode dapat dikirim.</div>
+<div class="security"><b>Keamanan akun</b><br>Jangan berikan kode OTP kepada siapa pun. Menui Digital tidak akan meminta kode OTP melalui chat atau telepon.</div>
+</div></section>
+<section class="panel">
+<div class="panel-head"><h2>Pesan pribadi</h2><div class="muted">Cari pengguna, mulai percakapan, dan kirim pesan.</div></div>
+<div id="workspace" class="workspace hide">
+<aside class="side">
+<div class="muted">PROFIL SAYA</div>
+<div class="profile"><input id="displayName" maxlength="80" placeholder="Nama tampilan"><button id="saveProfile" title="Simpan nama">Simpan</button></div><div class="profile-tools"><label><input id="showOnline" type="checkbox" checked> Tampilkan status online</label><button id="enableNotifications" class="secondary" type="button">Aktifkan notifikasi</button></div>
+<div class="muted">CARI PENGGUNA</div>
+<input id="contactSearch" class="searchbox" placeholder="Cari nama pengguna..." autocomplete="off">
+<div id="contactResults" class="results"><div class="note">Ketik nama untuk mencari pengguna Menui Digital.</div></div>
+<div class="muted" style="margin-top:18px">PERCakapan</div>
+<div id="conversationList" class="conversations"><div class="note">Memuat percakapan...</div></div>
+<div class="note">Pencarian menggunakan nama tampilan. Nomor HP tidak dibuka kepada pengguna lain.</div>
+</aside>
+<div class="mainchat">
+<div id="chatEmpty" class="empty"><div class="bubble">💬</div><h2>Selamat datang di Messenger</h2><p>Pilih percakapan atau cari nama pengguna untuk mulai mengirim pesan.</p></div>
+<div id="activeChat" class="hide" style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="chathead"><div id="chatAvatar" class="avatar">M</div><div><b id="chatTitle">Percakapan</b><div id="chatSub" class="muted">Pesan pribadi</div></div><div class="chat-actions"><button id="reportUser" class="secondary" type="button">Laporkan</button><button id="blockUser" class="secondary" type="button">Blokir</button></div></div>
+<div id="messages" class="messages" aria-live="polite"></div>
+<form id="composer" class="composer"><textarea id="messageInput" rows="1" maxlength="5000" placeholder="Tulis pesan..." required></textarea><button id="sendMessage" type="submit">Kirim</button></form>
+</div></div>
+</div>
+<div id="workspaceEmpty" class="empty"><div class="bubble">🔒</div><h2>Ruang percakapan aman</h2><p>Masuk menggunakan SMS untuk membuka daftar percakapan pribadi.</p></div>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=> {
+ const SUPABASE_URL='https://vunoxzeeigqlokdjmglb.supabase.co';
+ const SUPABASE_KEY='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
+ const $=id=>document.getElementById(id);
+ const status=$('status');
+ const say=(message,type='')=>{status.textContent=message;status.className='status '+type;};
+ const normalizePhone=value=>{let n=value.replace(/[\s()-]/g,'');if(n.startsWith('0'))n='+62'+n.slice(1);else if(n.startsWith('62'))n='+'+n;return n;};
+ const validPhone=n=>/^\+62[0-9]{8,13}$/.test(n);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const initials=s=>(String(s||'M').trim().charAt(0)||'M').toUpperCase();
+ if(!window.supabase){say('Pustaka autentikasi gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.','error');return;}
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ let currentUser=null,currentConversation=null,currentOtherUser=null,messageChannel=null,presenceChannel=null,notificationChannel=null,loading=false;
+ const setBusy=(id,busy)=>$(id).disabled=busy;
+ async function sendOtp(){
+  const number=normalizePhone($('phone').value.trim());
+  if(!validPhone(number)){say('Masukkan nomor HP Indonesia yang benar, contoh +6281234567890.','error');return;}
+  setBusy('sendOtp',true);say('Meminta pengiriman SMS OTP...');
+  try{const {error}=await client.auth.signInWithOtp({phone:number});if(error)throw error;
+   $('phone').value=number;$('otpArea').classList.remove('hide');say('Permintaan OTP diterima. Periksa SMS pada nomor tersebut.','ok');
+  }catch(e){say('SMS OTP belum berhasil dikirim: '+e.message+'. Periksa konfigurasi Phone Auth dan penyedia SMS Supabase.','error');}
+  finally{setBusy('sendOtp',false);}
+ }
+ async function verifyOtp(){
+  const code=$('otp').value.trim();if(!code){say('Masukkan kode OTP dari SMS.','error');return;}
+  setBusy('verifyOtp',true);
+  try{const {data,error}=await client.auth.verifyOtp({phone:normalizePhone($('phone').value.trim()),token:code,type:'sms'});if(error)throw error;
+   await activateAccount(data.user);
+  }catch(e){say('Verifikasi gagal: '+e.message,'error');}
+  finally{setBusy('verifyOtp',false);}
+ }
+ async function activateAccount(user){
+  currentUser=user;$('signedOut').classList.add('hide');$('signedIn').classList.remove('hide');$('workspaceEmpty').classList.add('hide');$('workspace').classList.remove('hide');
+  $('accountLabel').textContent='Akun Messenger Anda aktif.';say('Login berhasil. Menyiapkan profil dan percakapan...');
+  const {data:profile,error}=await client.from('messenger_profiles').select('id,display_name,show_online').eq('id',user.id).maybeSingle();
+  if(error){say('Login berhasil, tetapi tabel Messenger belum siap. Jalankan berkas messenger-supabase-setup.sql setelah disetujui.','error');return;}
+  if(profile){$('displayName').value=profile.display_name;$('showOnline').checked=profile.show_online!==false;}
+  else{
+   const {error:insertError}=await client.from('messenger_profiles').insert({id:user.id,display_name:'Pengguna Menui'});
+   if(insertError){say('Profil belum dapat dibuat: '+insertError.message,'error');return;}
+   $('displayName').value='Pengguna Menui';
+  }
+  await loadConversations();startNotifications();say('Messenger siap. Cari nama pengguna untuk memulai percakapan.','ok');
+ }
+ async function saveProfile(){
+  if(!currentUser)return;const name=$('displayName').value.trim();
+  if(name.length<2){say('Nama tampilan minimal 2 karakter.','error');return;}
+  setBusy('saveProfile',true);
+  const {error}=await client.from('messenger_profiles').upsert({id:currentUser.id,display_name:name,show_online:$('showOnline').checked},{onConflict:'id'});
+  setBusy('saveProfile',false);say(error?'Gagal menyimpan profil: '+error.message:'Profil berhasil disimpan.',''+(error?'error':'ok'));if(!error&&currentConversation)startPresence(currentConversation);
+ }
+ async function searchContacts(){
+  if(!currentUser)return;const term=$('contactSearch').value.trim();const target=$('contactResults');
+  if(term.length<2){target.innerHTML='<div class="note">Ketik minimal 2 huruf nama.</div>';return;}
+  const {data,error}=await client.from('messenger_profiles').select('id,display_name,avatar_url').neq('id',currentUser.id).ilike('display_name','%'+term+'%').limit(20);
+  if(error){target.innerHTML='<div class="note">Pencarian gagal: '+esc(error.message)+'</div>';return;}
+  if(!data?.length){target.innerHTML='<div class="note">Nama pengguna tidak ditemukan.</div>';return;}
+  target.innerHTML=data.map(p=>'<button class="person" data-user="'+esc(p.id)+'"><span class="avatar">'+esc(initials(p.display_name))+'</span><span>'+esc(p.display_name)+'<small>Mulai pesan pribadi</small></span></button>').join('');
+  target.querySelectorAll('[data-user]').forEach(btn=>btn.addEventListener('click',()=>startConversation(btn.dataset.user)));
+ }
+ async function startConversation(otherId){
+  if(loading)return;loading=true;
+  try{
+   const {data:mine,error:mineError}=await client.from('messenger_conversation_members').select('conversation_id').eq('user_id',currentUser.id);
+   if(mineError)throw mineError;
+   const ids=(mine||[]).map(x=>x.conversation_id);
+   if(ids.length){
+    const {data:members,error}=await client.from('messenger_conversation_members').select('conversation_id,user_id').in('conversation_id',ids);
+    if(error)throw error;
+    const found=(members||[]).filter(m=>m.user_id===otherId);
+    for(const m of found){
+     const group=(members||[]).filter(x=>x.conversation_id===m.conversation_id);
+     if(group.length===2){await openConversation(m.conversation_id);return;}
+    }
+   }
+   const {data:conv,error:convError}=await client.from('messenger_conversations').insert({created_by:currentUser.id,is_group:false}).select('id').single();
+   if(convError)throw convError;
+   const {error:memberError}=await client.from('messenger_conversation_members').insert([{conversation_id:conv.id,user_id:currentUser.id},{conversation_id:conv.id,user_id:otherId}]);
+   if(memberError)throw memberError;
+   await loadConversations();await openConversation(conv.id);
+  }catch(e){say('Belum dapat memulai percakapan: '+e.message,'error');}
+  finally{loading=false;}
+ }
+ async function loadConversations(){
+  if(!currentUser)return;
+  const list=$('conversationList');list.innerHTML='<div class="note">Memuat...</div>';
+  const {data:mine,error}=await client.from('messenger_conversation_members').select('conversation_id').eq('user_id',currentUser.id);
+  if(error){list.innerHTML='<div class="note">Gagal memuat: '+esc(error.message)+'</div>';return;}
+  const ids=[...new Set((mine||[]).map(x=>x.conversation_id))];
+  if(!ids.length){list.innerHTML='<div class="note">Belum ada percakapan.</div>';return;}
+  const {data:members,error:memberError}=await client.from('messenger_conversation_members').select('conversation_id,user_id').in('conversation_id',ids);
+  if(memberError){list.innerHTML='<div class="note">Gagal memuat anggota percakapan.</div>';return;}
+  const userIds=[...new Set((members||[]).map(x=>x.user_id).filter(id=>id!==currentUser.id))];
+  const {data:profiles}=userIds.length?await client.from('messenger_profiles').select('id,display_name').in('id',userIds):{data:[]};
+  const profileMap=new Map((profiles||[]).map(p=>[p.id,p.display_name]));
+  const items=ids.map(id=>{
+   const other=(members||[]).find(m=>m.conversation_id===id&&m.user_id!==currentUser.id);
+   return {id,name:other?(profileMap.get(other.user_id)||'Pengguna Menui'):'Percakapan baru'};
+  });
+  list.innerHTML=items.map(x=>'<button class="conversation" data-conversation="'+esc(x.id)+'"><span class="avatar">'+esc(initials(x.name))+'</span><span>'+esc(x.name)+'<small>Ketuk untuk membuka</small></span></button>').join('');
+  list.querySelectorAll('[data-conversation]').forEach(btn=>btn.addEventListener('click',()=>openConversation(btn.dataset.conversation)));
+ }
+ async function openConversation(id){
+  if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null;}
+  currentConversation=id;$('chatEmpty').classList.add('hide');$('activeChat').classList.remove('hide');$('messages').innerHTML='<div class="note">Memuat pesan...</div>';
+  const {data:members,error:memberError}=await client.from('messenger_conversation_members').select('user_id').eq('conversation_id',id);
+  if(memberError){say('Tidak dapat membuka anggota percakapan: '+memberError.message,'error');return;}
+  const otherIds=(members||[]).map(x=>x.user_id).filter(x=>x!==currentUser.id);currentOtherUser=otherIds[0]||null;
+  const {data:profiles}=otherIds.length?await client.from('messenger_profiles').select('id,display_name,show_online').in('id',otherIds):{data:[]};
+  const title=(profiles||[])[0]?.display_name||'Percakapan pribadi';$('chatTitle').textContent=title;$('chatAvatar').textContent=initials(title);
+  await loadMessages(id);await startPresence(id);
+  await client.from('messenger_conversation_members').update({last_read_at:new Date().toISOString()}).eq('conversation_id',id).eq('user_id',currentUser.id);
+  messageChannel=client.channel('messenger-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messenger_messages',filter:'conversation_id=eq.'+id},payload=>{
+   if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);}
+  }).subscribe();
+ }
+ async function startNotifications(){
+  if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
+  notificationChannel=client.channel('menui-message-notifications').on('postgres_changes',{event:'INSERT',schema:'public',table:'messenger_messages'},payload=>{
+   if(payload.new.sender_id!==currentUser?.id&&document.hidden&&'Notification' in window&&Notification.permission==='granted'){
+    new Notification('Pesan baru · Menui Digital',{body:String(payload.new.body||'Anda menerima pesan baru.').slice(0,120)});
+   }
+  }).subscribe();
+ }
+ async function startPresence(id){
+  if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null;}
+  const {data:mine}=await client.from('messenger_profiles').select('display_name,show_online').eq('id',currentUser.id).maybeSingle();
+  presenceChannel=client.channel('menui-messenger-presence:'+id,{config:{private:true,presence:{key:currentUser.id}}});
+  presenceChannel.on('presence',{event:'sync'},()=>{
+   const state=presenceChannel.presenceState();
+   const online=Object.keys(state).some(key=>key!==currentUser.id);
+   $('chatSub').textContent=online?'Teman sedang online':'Teman tidak sedang online';
+  });
+  presenceChannel.subscribe(async state=>{
+   if(state==='SUBSCRIBED'&&mine?.show_online!==false){
+    await presenceChannel.track({user_id:currentUser.id,display_name:mine?.display_name||'Pengguna Menui'});
+   }
+  });
+ }
+ function appendMessage(m){
+  const box=$('messages');if(!box.querySelector('.msg'))box.innerHTML='';const el=document.createElement('div');el.className='msg'+(m.sender_id===currentUser.id?' mine':'');
+  const body=document.createElement('div');body.textContent=m.deleted_at?'Pesan dihapus':m.body;
+  const time=document.createElement('small');time.textContent=new Date(m.created_at).toLocaleString('id-ID',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'});
+  el.append(body,time);box.append(el);box.scrollTop=box.scrollHeight;
+ }
+ async function loadMessages(id){
+  const {data,error}=await client.from('messenger_messages').select('id,conversation_id,sender_id,body,created_at,deleted_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(100);
+  const box=$('messages');box.innerHTML='';
+  if(error){box.innerHTML='<div class="note">Pesan belum dapat dimuat: '+esc(error.message)+'</div>';return;}
+  if(!data?.length){box.innerHTML='<div class="note">Belum ada pesan. Sapa teman percakapan Anda.</div>';return;}
+  data.forEach(appendMessage);
+ }
+ async function sendMessage(e){
+  e.preventDefault();const body=$('messageInput').value.trim();if(!body||!currentConversation)return;
+  setBusy('sendMessage',true);
+  const {error}=await client.from('messenger_messages').insert({conversation_id:currentConversation,sender_id:currentUser.id,body});
+  setBusy('sendMessage',false);
+  if(error){say('Pesan belum terkirim: '+error.message,'error');return;}
+  $('messageInput').value='';await loadMessages(currentConversation);say('Pesan terkirim.','ok');
+ }
+
+ async function blockCurrentUser(){
+  if(!currentUser||!currentOtherUser)return;
+  if(!confirm('Blokir pengguna ini? Anda dan pengguna tersebut tidak dapat saling mengirim pesan baru.'))return;
+  const {error}=await client.from('messenger_user_blocks').insert({blocker_id:currentUser.id,blocked_id:currentOtherUser});
+  if(error){say('Gagal memblokir pengguna: '+error.message,'error');return;}
+  if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null;}
+  currentConversation=null;currentOtherUser=null;$('activeChat').classList.add('hide');$('chatEmpty').classList.remove('hide');await loadConversations();say('Pengguna berhasil diblokir.','ok');
+ }
+ async function reportCurrentUser(){
+  if(!currentUser||!currentOtherUser)return;
+  const reason=prompt('Alasan laporan: spam, pelecehan, penipuan, konten_tidak_pantas, atau lainnya','spam');
+  if(!reason)return;
+  const allowed=['spam','pelecehan','penipuan','konten_tidak_pantas','lainnya'];
+  if(!allowed.includes(reason.trim().toLowerCase())){say('Pilih alasan laporan yang tersedia.','error');return;}
+  const details=prompt('Keterangan tambahan (boleh dikosongkan):','')||null;
+  const {error}=await client.from('messenger_reports').insert({reporter_id:currentUser.id,reported_user_id:currentOtherUser,reason:reason.trim().toLowerCase(),details});
+  say(error?'Laporan gagal dikirim: '+error.message:'Laporan berhasil dikirim untuk ditinjau.',error?'error':'ok');
+ }
+ async function signOut(){
+  if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}
+  if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null;}
+  if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
+  const {error}=await client.auth.signOut();if(error){say('Tidak dapat keluar: '+error.message,'error');return;}
+  currentUser=null;currentConversation=null;$('signedIn').classList.add('hide');$('signedOut').classList.remove('hide');$('workspace').classList.add('hide');$('workspaceEmpty').classList.remove('hide');$('otpArea').classList.add('hide');$('otp').value='';say('Anda sudah keluar dari Messenger.');
+ }
+ $('sendOtp').addEventListener('click',sendOtp);$('verifyOtp').addEventListener('click',verifyOtp);
+ $('changePhone').addEventListener('click',()=>{$('otpArea').classList.add('hide');$('otp').value='';say('Silakan periksa kembali nomor HP.');});
+ $('saveProfile').addEventListener('click',saveProfile);$('contactSearch').addEventListener('input',searchContacts);$('enableNotifications').addEventListener('click',async()=>{if(!('Notification' in window)){say('Browser ini belum mendukung notifikasi.','error');return;}const permission=await Notification.requestPermission();say(permission==='granted'?'Notifikasi pesan berhasil diaktifkan.':'Izin notifikasi belum diberikan.',permission==='granted'?'ok':'error');});
+ $('composer').addEventListener('submit',sendMessage);$('signOut').addEventListener('click',signOut);$('blockUser').addEventListener('click',blockCurrentUser);$('reportUser').addEventListener('click',reportCurrentUser);
+ client.auth.getSession().then(({data})=>{if(data.session)activateAccount(data.session.user);});
+})();
+</script>
+</body></html>
