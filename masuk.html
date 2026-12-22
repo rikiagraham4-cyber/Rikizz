@@ -92,7 +92,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #21d4a2
   try{
    const email=$('email').value.trim().toLowerCase();
    const password=$('password').value;
-   if(!/^\\S+@\\S+\\.\\S+$/.test(email))throw new Error('Masukkan alamat email yang valid.');
+   if(!/^\S+@\S+\.\S+$/.test(email))throw new Error('Masukkan alamat email yang valid.');
    if(password.length<8)throw new Error('Kata sandi minimal 8 karakter.');
    if(mode==='register'){
     const fullName=$('fullName').value.trim();
