@@ -12,7 +12,7 @@ class StaticAuditTests(unittest.TestCase):
     def run_audit(self, html):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "index.html").write_text(html, encoding="utf-8")
+            (root / "admin.html").write_text(html, encoding="utf-8")
             result = subprocess.run(
                 [sys.executable, str(SCRIPT)],
                 cwd=root,
