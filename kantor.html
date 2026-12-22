@@ -2313,6 +2313,7 @@ function buildForms(){
  $('mutationRefresh')?.addEventListener('click',loadMutations);
  $('newResident')?.addEventListener('submit',saveResident);
  void loadResidentHouseholdOptions();
+  installResidentExcelImport();
  $('newStaff')?.addEventListener('submit',saveStaff);
  $('newHousehold')?.addEventListener('submit',saveHousehold);
  $('newLetter')?.addEventListener('submit',saveLetter);
@@ -2535,6 +2536,105 @@ async function decideMutation(id,decision){
  if(error){$('mutationMessage').textContent='Keputusan gagal: '+error.message;return;}
  $('mutationMessage').textContent='Keputusan '+decision+' berhasil dicatat dalam riwayat.';await loadMutations();
 }
+
+let pendingResidentImport=[];
+function installResidentExcelImport(){
+ if(profile?.role!=='operator_desa'||$('residentExcelFile'))return;
+ $('residentFormWrap').insertAdjacentHTML('beforeend','<section class="card" style="margin-top:14px"><h3>Impor Data Penduduk dari Excel</h3><p class="muted">Unduh template, isi banyak penduduk sekaligus, lalu periksa pratinjau. Data lama tidak ditimpa atau dihapus.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="secondary" id="residentExcelTemplate">⬇ Unduh Template Excel</button><input id="residentExcelFile" type="file" accept=".xlsx,.xls,.csv"></div><p id="residentImportStatus" class="muted" role="status">Belum ada file dipilih.</p><div id="residentImportPreview"></div><button type="button" id="residentExcelConfirm" disabled>Simpan Data yang Lolos Pemeriksaan</button></section>');
+ $('residentExcelTemplate').onclick=downloadResidentExcelTemplate;
+ $('residentExcelFile').onchange=previewResidentExcelImport;
+ $('residentExcelConfirm').onclick=confirmResidentExcelImport;
+}
+function downloadResidentExcelTemplate(){
+ if(!window.XLSX){message('appMsg','Pustaka Excel belum siap. Muat ulang halaman.',true);return;}
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Nama Lengkap','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Dusun','Alamat','Nama Kepala Keluarga']]),'Data Penduduk');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['PETUNJUK'],['Satu penduduk per baris. Nama Lengkap wajib.'],['Tanggal Lahir: format tanggal Excel atau YYYY-MM-DD.'],['Jenis Kelamin: L atau P.'],['Nama Kepala Keluarga opsional dan harus cocok persis dengan satu KK yang sudah tercatat.'],['Jangan ubah nama kolom. Baris ganda/tidak valid akan dilewati.']]),'Petunjuk');
+ XLSX.writeFile(wb,'template-impor-penduduk-wawongkolono.xlsx');
+}
+function residentImportDate(v){
+ if(v===null||v===undefined||v==='')return {value:null,error:null};
+ if(v instanceof Date&&!Number.isNaN(v.getTime()))return {value:v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0')};
+ if(typeof v==='number'&&window.XLSX){const p=XLSX.SSF.parse_date_code(v);if(p?.y&&p?.m&&p?.d)return {value:p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0')};}
+ const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+ if(m)return {value:m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')};
+ m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+ if(m)return {value:m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')};
+ return {value:null,error:'Format tanggal lahir tidak dikenali'};
+}
+function residentImportKey(x){
+ const n=String(x.full_name||'').trim().toLocaleLowerCase('id-ID').replace(/\s+/g,' ');
+ return n+'|'+(x.birth_date||('tanpa-tanggal|'+(x.gender||'')+'|'+String(x.dusun||'').trim().toLocaleLowerCase('id-ID')));
+}
+async function previewResidentExcelImport(e){
+ const file=e.target.files?.[0],status=$('residentImportStatus'),preview=$('residentImportPreview'),confirm=$('residentExcelConfirm');
+ pendingResidentImport=[];confirm.disabled=true;preview.innerHTML='';
+ if(!file){status.textContent='Belum ada file dipilih.';return;}
+ if(!window.XLSX){status.textContent='Pustaka Excel belum siap. Muat ulang halaman.';return;}
+ if(file.size>5*1024*1024){status.textContent='Ukuran file maksimal 5 MB.';return;}
+ if(profile?.role!=='operator_desa'||!currentVillage){status.textContent='Akses impor tidak sesuai penugasan.';return;}
+ status.textContent='Membaca dan memeriksa file...';
+ try{
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+  const matrix=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  if(matrix.length<2)throw new Error('File belum berisi baris data.');
+  const norm=s=>String(s||'').trim().toLocaleLowerCase('id-ID').replace(/[^a-z0-9]/g,'');
+  const headers=matrix[0].map(norm),aliases={full_name:['namalengkap','nama','namapenduduk'],birth_place:['tempatlahir'],birth_date:['tanggallahir','tgllahir'],gender:['jeniskelamin','jk'],dusun:['dusun','lingkungan'],address:['alamat'],family:['namakepalakeluarga','kepalakeluarga','namakk']};
+  const col={};Object.entries(aliases).forEach(([k,a])=>col[k]=headers.findIndex(h=>a.includes(h)));
+  if(col.full_name<0)throw new Error('Kolom Nama Lengkap tidak ditemukan. Gunakan template resmi.');
+  const rows=matrix.slice(1).filter(r=>r.some(v=>String(v??'').trim()!==''));
+  if(!rows.length)throw new Error('Tidak ada baris penduduk.');
+  if(rows.length>5000)throw new Error('Maksimal 5.000 baris per file.');
+  const [res,kk]=await Promise.all([
+   db.from('office_residents').select('id,full_name,birth_date,gender,dusun').eq('village_id',currentVillage).limit(10000),
+   db.from('office_households').select('id,head_name').eq('village_id',currentVillage).limit(2000)
+  ]);
+  if(res.error)throw new Error('Data penduduk lama gagal diperiksa: '+res.error.message);
+  if(kk.error)throw new Error('Daftar KK gagal diperiksa: '+kk.error.message);
+  const existing=new Set((res.data||[]).map(residentImportKey)),seen=new Set(),families=new Map();
+  (kk.data||[]).forEach(x=>{const k=String(x.head_name||'').trim().toLocaleLowerCase('id-ID');if(!families.has(k))families.set(k,[]);families.get(k).push(x.id);});
+  const checked=rows.map((r,i)=>{
+   const get=k=>col[k]>=0?r[col[k]]:'',name=String(get('full_name')||'').trim().replace(/\s+/g,' '),why=[];
+   if(!name)why.push('Nama lengkap wajib diisi');
+   const dt=residentImportDate(get('birth_date'));if(dt.error)why.push(dt.error);
+   let gender=String(get('gender')||'').trim().toLocaleLowerCase('id-ID');
+   if(['l','laki-laki','laki laki','lelaki','pria'].includes(gender))gender='L';
+   else if(['p','perempuan','wanita'].includes(gender))gender='P';
+   else if(gender)why.push('Jenis kelamin harus L atau P');
+   let familyId=null;const family=String(get('family')||'').trim();
+   if(family){const matches=families.get(family.toLocaleLowerCase('id-ID'))||[];if(matches.length===1)familyId=matches[0];else why.push(matches.length?'Nama KK tidak unik':'KK belum ditemukan; kosongkan kolom atau catat KK dahulu');}
+   const item={village_id:currentVillage,family_id:familyId,full_name:name,birth_place:String(get('birth_place')||'').trim()||null,birth_date:dt.value||null,gender:gender||null,dusun:String(get('dusun')||'').trim()||null,address:String(get('address')||'').trim()||null};
+   const key=residentImportKey(item);let duplicate=false;
+   if(name&&seen.has(key)){duplicate=true;why.push('Data ganda dalam file');}
+   else if(name&&existing.has(key)){duplicate=true;why.push('Sudah ada pada data desa; tidak ditimpa');}
+   if(name)seen.add(key);
+   return {row:i+2,item,duplicate,valid:why.length===0,why};
+  });
+  pendingResidentImport=checked.filter(x=>x.valid&&!x.duplicate).map(x=>x.item);
+  const dup=checked.filter(x=>x.duplicate).length,bad=checked.filter(x=>!x.valid&&!x.duplicate).length;
+  preview.innerHTML='<div class="grid" style="margin:10px 0"><div class="stat"><b>'+checked.length+'</b><span>Diperiksa</span></div><div class="stat"><b>'+pendingResidentImport.length+'</b><span>Siap disimpan</span></div><div class="stat"><b>'+dup+'</b><span>Ganda dilewati</span></div><div class="stat"><b>'+bad+'</b><span>Perlu diperbaiki</span></div></div><div class="table-wrap"><table><thead><tr><th>Baris</th><th>Nama</th><th>Hasil</th></tr></thead><tbody>'+checked.slice(0,100).map(x=>'<tr><td>'+x.row+'</td><td>'+escapeOperatorExport(x.item.full_name||'—')+'</td><td>'+(x.valid&&!x.duplicate?'Siap disimpan':escapeOperatorExport(x.why.join('; ')))+'</td></tr>').join('')+'</tbody></table></div>'+(checked.length>100?'<p class="muted">Pratinjau menampilkan 100 dari '+checked.length+' baris.</p>':'');
+  status.textContent='Pemeriksaan selesai. Data lama tidak akan diubah.';
+  confirm.disabled=!pendingResidentImport.length;
+ }catch(err){pendingResidentImport=[];status.textContent='Impor gagal diperiksa: '+(err.message||'Periksa file.');confirm.disabled=true;}
+}
+async function confirmResidentExcelImport(){
+ const button=$('residentExcelConfirm'),status=$('residentImportStatus');
+ if(profile?.role!=='operator_desa'||!currentVillage||!pendingResidentImport.length)return;
+ const rows=pendingResidentImport.slice();
+ if(!window.confirm('Tambahkan '+rows.length+' data penduduk baru ke Desa Wawongkolono? Data lama tidak diubah atau dihapus.'))return;
+ button.disabled=true;button.textContent='Menyimpan...';let saved=0;
+ try{
+  for(let i=0;i<rows.length;i+=100){
+   const {error}=await db.from('office_residents').insert(rows.slice(i,i+100));
+   if(error)throw new Error('Tersimpan '+saved+' baris; batch berikutnya gagal: '+error.message);
+   saved+=Math.min(100,rows.length-i);status.textContent='Tersimpan '+saved+' dari '+rows.length+' data...';
+  }
+  pendingResidentImport=[];$('residentExcelFile').value='';$('residentImportPreview').innerHTML='';
+  status.textContent='Selesai. '+saved+' data baru berhasil ditambahkan. Data lama tetap utuh.';
+ }catch(err){status.textContent='Impor berhenti: '+err.message;}
+ finally{button.disabled=!pendingResidentImport.length;button.textContent='Simpan Data yang Lolos Pemeriksaan';await refreshAll();}
+}
+
 async function saveResident(e){e.preventDefault();if(profile?.role!=='operator_desa'){message('appMsg','Hanya Operator Desa yang dapat menambah atau memperbarui data penduduk.',true);return;}try{await insertRow('office_residents',{village_id:villageForInsert('rVillage'),family_id:$('rFamilyId')?.value||null,full_name:$('rName').value,birth_place:$('rBirthPlace').value||null,birth_date:$('rBirthDate').value||null,gender:$('rGender').value||null,dusun:$('rDusun').value||null,address:$('rAddress').value||null});message('appMsg','Data penduduk berhasil disimpan dan hubungan KK dicatat jika dipilih.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
 async function saveHousehold(e){e.preventDefault();if(profile?.role!=='operator_desa'){message('appMsg','Hanya Operator Desa yang dapat mengelola data Kartu Keluarga.',true);return;}try{await insertRow('office_households',{village_id:villageForInsert('hVillage'),head_name:$('hName').value,dusun:$('hDusun').value||null,address:$('hAddress').value||null});message('appMsg','Data KK berhasil disimpan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
 async function saveLetter(e){e.preventDefault();if(profile?.role!=='operator_desa'){message('appMsg','Pengajuan surat dicatat oleh Operator Desa atau melalui layanan masyarakat. Sekretaris Desa bertugas memeriksa dan memverifikasi berkas.',true);return;}try{await insertRow('office_letters',{village_id:villageForInsert('lVillage'),applicant_name:$('lName').value,letter_type:$('lType').value,purpose:$('lPurpose').value,requested_by:user.id});message('appMsg','Pengajuan surat tersimpan. Status awal: Pengajuan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
