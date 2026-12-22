@@ -584,7 +584,7 @@ async function loadStaffAdmin(){
   const identityType={pns:'PNS',p3k:'PPPK',honorer:'Honorer'}[p.employment_type]||'Belum diisi';
   const identityText=p.employee_id_label&&p.employee_id_number?identityType+' · '+p.employee_id_label+': '+p.employee_id_number:'Belum lengkap';
   const identityStatus=p.employee_identity_verified?'<strong style="color:#087443">Terverifikasi ✓</strong>':'<strong style="color:#9a6700">Belum diverifikasi</strong>';
-  const identityAction=p.employee_id_label&&p.employee_id_number?'<button type="button" class="staff-action" data-identity-verify="'+esc(p.user_id)+'" data-verified="'+(p.employee_identity_verified?'true':'false')+'">'+(p.employee_identity_verified?'Batalkan verifikasi':'Verifikasi identitas')+'</button>':'<span class="small">Menunggu data pegawai</span>';
+  const identityAction='<button type="button" class="staff-action staff-toggle" data-identity-verify="'+esc(p.user_id)+'" data-verified="'+(p.employee_identity_verified?'true':'false')+'">'+(p.employee_identity_verified?'Batalkan verifikasi':'Verifikasi akun')+'</button>'+(p.employee_id_label&&p.employee_id_number?'':'<span class="small">Data pegawai belum lengkap</span>');
   return '<tr><td>'+esc(p.full_name)+'</td><td>'+esc(p.username||'—')+'</td><td>'+esc(staffRoleLabels[p.role]||p.role)+'</td><td>'+esc(p.agency_name||villageMap.get(p.village_id)||p.scope_type||'—')+(p.dusun?' · '+esc(p.dusun):'')+'</td><td>'+status+'</td><td>'+esc(identityText)+'<br>'+identityStatus+'<br>'+identityAction+'</td><td>'+actions+'</td></tr>';
  }).join('')||'<tr><td colspan="7">Belum ada petugas.</td></tr>';
 }
@@ -647,10 +647,23 @@ async function initStaffAdmin(){
    if(identity){
     const userId=identity.dataset.identityVerify,wasVerified=identity.dataset.verified==='true';
     const row=(await db.from('office_staff').select('employment_type,employee_id_label,employee_id_number,full_name').eq('user_id',userId).maybeSingle()).data;
-    if(!row?.employment_type||!row?.employee_id_label||!row?.employee_id_number){el('staffAdminMessage').textContent='Identitas belum lengkap. Petugas harus mengisi jenis dan nomor identitas terlebih dahulu.';return;}
-    if(!confirm((wasVerified?'Batalkan verifikasi':'Verifikasi')+' identitas '+(row.full_name||'petugas')+'?'))return;
+    if(!row){el('staffAdminMessage').textContent='Data akun tidak ditemukan.';return;}
+    let employeeType=row.employment_type||'',idLabel=row.employee_id_label||'',idNumber=row.employee_id_number||'';
+    if(!wasVerified&&(!employeeType||!idLabel||!idNumber)){
+     const typeInput=prompt('Jenis kepegawaian untuk '+(row.full_name||'petugas')+' (PNS / PPPK / Honorer):',employeeType==='p3k'?'PPPK':employeeType==='honorer'?'Honorer':employeeType==='pns'?'PNS':'');
+     if(typeInput===null)return;
+     const normalizedType=typeInput.trim().toLowerCase();
+     employeeType=normalizedType==='pppk'||normalizedType==='p3k'?'p3k':normalizedType==='pns'?'pns':normalizedType==='honorer'?'honorer':'';
+     if(!employeeType){el('staffAdminMessage').textContent='Jenis kepegawaian tidak valid. Isi PNS, PPPK, atau Honorer.';return;}
+     idLabel=prompt('Jenis nomor identitas pegawai (contoh: NIP / NI PPPK / ID Pegawai):',idLabel)||'';
+     if(!idLabel.trim()){el('staffAdminMessage').textContent='Jenis nomor identitas wajib diisi.';return;}
+     idNumber=prompt('Nomor identitas pegawai. Periksa sesuai dokumen resmi:',idNumber)||'';
+     if(!idNumber.trim()){el('staffAdminMessage').textContent='Nomor identitas wajib diisi.';return;}
+    }
+    if(!confirm((wasVerified?'Batalkan verifikasi':'Verifikasi')+' akun '+(row.full_name||'petugas')+'? Pastikan data pegawai sesuai dokumen resmi.'))return;
     identity.disabled=true;identity.textContent='Menyimpan...';
-    const {error}=await db.from('office_staff').update({employee_identity_verified:!wasVerified}).eq('user_id',userId);
+    const updates=wasVerified?{employee_identity_verified:false}:{employment_type:employeeType,employee_id_label:idLabel.trim(),employee_id_number:idNumber.trim(),employee_identity_verified:true};
+    const {error}=await db.from('office_staff').update(updates).eq('user_id',userId);
     if(error){el('staffAdminMessage').textContent='Gagal memperbarui verifikasi: '+error.message;identity.disabled=false;identity.textContent=wasVerified?'Batalkan verifikasi':'Verifikasi identitas';return;}
     el('staffAdminMessage').textContent=wasVerified?'Status verifikasi identitas dibatalkan.':'Identitas kepegawaian berhasil diverifikasi.';
     logActivity('Verifikasi identitas pegawai',(row.full_name||userId)+' · '+row.employee_id_label);
