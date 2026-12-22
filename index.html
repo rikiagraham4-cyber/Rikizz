@@ -261,18 +261,81 @@ main{margin-top:-30px}
  main{margin-top:-26px}
 }
 </style>
-</head>
+<style id="menui-social-home">
+.social-topbar{display:grid;grid-template-columns:auto minmax(130px,1fr) auto;align-items:center;gap:12px;margin:0 0 19px}
+.brand-mini{display:flex;align-items:center;gap:4px;color:#fff;text-decoration:none;font-size:18px;letter-spacing:-.5px;white-space:nowrap}
+.brand-mark{font-size:23px;margin-right:3px}.brand-mini strong{color:#f4d99a}
+.google-search{display:flex;align-items:center;min-width:0;gap:7px;background:#fff;border:1px solid #ffffff65;border-radius:999px;padding:4px 5px 4px 12px;box-shadow:0 3px 12px #071b2a20}
+.google-search>span{color:#617887}.google-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#17384b;font:13px system-ui;padding:7px 0}
+.google-search button{border:0;border-radius:999px;background:#eaf2f7;color:#17384b;font-weight:700;padding:8px 12px;min-height:34px;cursor:pointer}
+.social-actions{display:flex;align-items:center;gap:7px}.social-actions>a{position:relative;width:38px;height:38px;display:grid;place-items:center;border:1px solid #ffffff50;border-radius:50%;background:#ffffff17;color:#fff;text-decoration:none;font-size:20px}
+.social-actions i{position:absolute;right:-2px;top:-3px;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:#f2b84b;color:#17384b;font-size:10px;font-style:normal;font-weight:900}
+.social-actions .admin-circle{font-size:16px}.hero-copy h1{margin-top:5px}
+.social-stories,.social-panel{background:#fff;border:1px solid #e3ebef;border-radius:17px;padding:14px;margin:0 0 13px;box-shadow:0 5px 17px #19394b08}
+.social-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.social-section-title b{display:block;color:#17384b;font-size:14px}.social-section-title small{display:block;color:#80919c;font-size:11px;margin-top:2px}
+.social-section-title>span{font-size:9px;font-weight:900;letter-spacing:1px;color:#168b88}
+.social-section-title>a{font-size:11px;font-weight:800;color:#176b9b;text-decoration:none}
+.story-strip{display:flex;gap:13px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:thin}
+.story{flex:0 0 66px;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;color:#274357;font-size:10px;text-align:center}
+.story-ring,.story-add>span{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;font-size:24px;background:linear-gradient(145deg,#e8f6f3,#eaf1ff);border:3px solid #fff;outline:2px solid #d5a94e}
+.story-add>span{outline:2px dashed #91a8b5;background:#f1f5f7;color:#176b9b;font-size:28px}
+.story b{font-size:10px;white-space:nowrap}
+.notice-link{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid #edf1f3;color:inherit;text-decoration:none}
+.notice-icon{width:39px;height:39px;flex:none;display:grid;place-items:center;border-radius:12px;background:#edf5f8;font-size:19px}
+.notice-link span:nth-child(2){min-width:0;flex:1}.notice-link b{display:block;font-size:12px;color:#17384b}.notice-link small{display:block;color:#758995;font-size:10px;line-height:1.4;margin-top:2px}.notice-link em{font-style:normal;color:#8ca0aa;font-size:21px}
+.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.video-card{min-height:125px;border-radius:13px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;text-decoration:none;color:#fff;position:relative;overflow:hidden;background:linear-gradient(145deg,#0e3a59,#168b88)}
+.video-community{background:linear-gradient(145deg,#74552d,#c28b42)}
+.video-card:before{content:"";position:absolute;width:130px;height:130px;border:1px solid #ffffff30;border-radius:50%;right:-30px;top:-35px;box-shadow:0 0 0 18px #ffffff10,0 0 0 38px #ffffff09}
+.video-card>*{position:relative}.video-card .play{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#ffffffdf;color:#17445b;font-size:12px;margin-bottom:6px}
+.video-card b{font-size:12px}.video-card small{font-size:10px;color:#e5f0f1}
+@media(max-width:640px){.social-topbar{grid-template-columns:auto minmax(0,1fr);gap:9px;margin-bottom:15px}.social-actions{grid-column:1/-1;justify-content:space-around}.social-actions>a{width:40px;height:40px}.brand-mini{font-size:17px}.google-search input{font-size:12px}.hero-copy h1{font-size:clamp(22px,6vw,29px)}.social-stories,.social-panel{padding:12px;border-radius:15px}}
+@media(max-width:360px){.video-grid{grid-template-columns:1fr}.video-card{min-height:105px}.brand-mark{font-size:20px}}
+@media(min-width:900px){.social-topbar{grid-template-columns:auto minmax(240px,420px) auto;justify-content:space-between}.social-stories,.social-panel{padding:18px}.video-card{min-height:155px}}
+</style>\n</head>
 <body>
 <header class="hero"><div class="hero-inner">
-<div class="topbar"><a class="admin-circle" href="./admin.html" aria-label="Halaman Admin" title="Halaman Admin">🔐</a></div>
-<div class="eyebrow">SISTEM INFORMASI KECAMATAN</div>
+<div class="social-topbar">
+  <a class="brand-mini" href="./index.html" aria-label="Beranda Menui Digital"><span class="brand-mark">🏝️</span><b>Menui</b><strong>Digital</strong></a>
+  <form class="google-search" id="menuiGoogleSearch" role="search"><span>🔎</span><input id="menuiSearchInput" type="search" placeholder="Cari informasi Menui atau Google..." aria-label="Cari informasi"><button type="submit" aria-label="Cari">Cari</button></form>
+  <nav class="social-actions" aria-label="Navigasi cepat">
+    <a href="./index.html" aria-label="Beranda" title="Beranda">⌂</a>
+    <a href="#pengumumanMenui" aria-label="Notifikasi pengumuman" title="Notifikasi">♧<i>!</i></a>
+    <a href="#videoMenui" aria-label="Video Menui" title="Video">▷</a>
+    <a class="admin-circle" href="./admin.html" aria-label="Halaman Admin" title="Admin">🔐</a>
+  </nav>
+</div>
+<div class="hero-copy"><div class="eyebrow">SISTEM INFORMASI KECAMATAN</div>
 <h1>Menui Digital<br>Kecamatan Menui Kepulauan</h1>
-<p class="subtitle">Portal layanan digital Kecamatan Menui Kepulauan yang menghubungkan kantor kecamatan, 14 Pemerintah Desa, dan instansi terkait.</p>
+<p class="subtitle">Satu pintu informasi, pelayanan, dan kabar terbaru dari seluruh wilayah Menui.</p></div>
 </div></header>
 <main>
 <section class="welcome">
 <div class="welcome-icon">🏝️</div>
 <div><strong>Selamat datang di Menui Digital</strong><p>Silakan pilih kantor atau desa yang ingin dibuka. Cakupan layanan hanya Kecamatan Menui Kepulauan.</p></div>
+</section>
+<section class="social-stories" aria-label="Status wilayah Menui">
+ <div class="social-section-title"><div><b>Status Menui</b><small>Kabar singkat dari wilayah kita</small></div><span>● TERKINI</span></div>
+ <div class="story-strip">
+  <a class="story story-add" href="./admin.html"><span>＋</span><b>Buat status</b></a>
+  <a class="story" href="./kantor.html?portal=kecamatan"><span class="story-ring">🏛️</span><b>Kecamatan</b></a>
+  <a class="story" href="./kantor.html?desa=Wawongkolono"><span class="story-ring">🏘️</span><b>Wawongkolono</b></a>
+  <a class="story" href="./polling.html?view=transportasi"><span class="story-ring">⛴️</span><b>Perhubungan</b></a>
+  <a class="story" href="./pengaduan.html"><span class="story-ring">📣</span><b>Suara warga</b></a>
+ </div>
+</section>
+<section class="social-panel" id="pengumumanMenui">
+ <div class="social-section-title"><div><b>Notifikasi & pengumuman</b><small>Informasi publik Menui Digital</small></div><span>INFO</span></div>
+ <a class="notice-link" href="./jadwal-kapal.html"><span class="notice-icon">⛴️</span><span><b>Informasi jadwal kapal</b><small>Buka halaman jadwal kapal untuk melihat pengumuman terbaru dari operator.</small></span><em>›</em></a>
+ <a class="notice-link" href="./pengaduan.html"><span class="notice-icon">📢</span><span><b>Punya informasi atau laporan?</b><small>Sampaikan melalui Pusat Pengaduan Masyarakat.</small></span><em>›</em></a>
+</section>
+<section class="social-panel" id="videoMenui">
+ <div class="social-section-title"><div><b>Video Menui</b><small>Kenali wilayah dan kegiatan Menui</small></div><a href="https://www.youtube.com/results?search_query=Menui+Kepulauan" target="_blank" rel="noopener">YouTube ↗</a></div>
+ <div class="video-grid">
+  <a class="video-card video-island" href="https://www.youtube.com/results?search_query=Menui+Kepulauan" target="_blank" rel="noopener"><span class="play">▶</span><b>Jelajahi Menui Kepulauan</b><small>Tonton video di YouTube</small></a>
+  <a class="video-card video-community" href="https://www.youtube.com/results?search_query=Kegiatan+masyarakat+Menui+Morowali" target="_blank" rel="noopener"><span class="play">▶</span><b>Kegiatan masyarakat</b><small>Temukan video di YouTube</small></a>
+ </div>
 </section>
 <div class="section-head" id="menuKecamatan"><h2>Kantor Camat Menui</h2><span>Portal kecamatan</span></div>
 <nav class="menu menu-long" aria-label="Kantor Camat Menui">
@@ -363,4 +426,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 })();
 </script>
 
+<script id="menui-social-search">
+(()=>{const form=document.getElementById('menuiGoogleSearch');const input=document.getElementById('menuiSearchInput');if(!form||!input)return;form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q){input.focus();return;}location.href='https://www.google.com/search?q='+encodeURIComponent(q+' Menui Kepulauan');});})();
+</script>
 </body></html>
