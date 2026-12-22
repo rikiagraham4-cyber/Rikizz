@@ -50,6 +50,17 @@ create table if not exists public.messenger_user_blocks (
   check (blocker_id <> blocked_id)
 );
 
+create table if not exists public.messenger_reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  reported_user_id uuid not null references auth.users(id) on delete cascade,
+  message_id uuid references public.messenger_messages(id) on delete set null,
+  reason text not null check (reason in ('spam', 'pelecehan', 'penipuan', 'konten_tidak_pantas', 'lainnya')),
+  details text check (details is null or char_length(details) <= 2000),
+  created_at timestamptz not null default now(),
+  check (reporter_id <> reported_user_id)
+);
+
 create index if not exists messenger_members_user_idx
   on public.messenger_conversation_members(user_id, conversation_id);
 create index if not exists messenger_messages_conversation_time_idx
@@ -58,18 +69,23 @@ create index if not exists messenger_messages_sender_idx
   on public.messenger_messages(sender_id, created_at desc);
 create index if not exists messenger_blocks_blocked_idx
   on public.messenger_user_blocks(blocked_id, blocker_id);
+create index if not exists messenger_reports_reporter_time_idx
+  on public.messenger_reports(reporter_id, created_at desc);
 
 alter table public.messenger_profiles enable row level security;
 alter table public.messenger_conversations enable row level security;
 alter table public.messenger_conversation_members enable row level security;
 alter table public.messenger_messages enable row level security;
 alter table public.messenger_user_blocks enable row level security;
+alter table public.messenger_reports enable row level security;
 
-grant select, insert, update on public.messenger_profiles to authenticated;
+grant select, insert, update (display_name, avatar_url, allow_phone_discovery, show_online, last_seen_at)
+  on public.messenger_profiles to authenticated;
 grant select, insert on public.messenger_conversations to authenticated;
-grant select, insert, update on public.messenger_conversation_members to authenticated;
-grant select, insert, update on public.messenger_messages to authenticated;
+grant select, insert, update (last_read_at) on public.messenger_conversation_members to authenticated;
+grant select, insert on public.messenger_messages to authenticated;
 grant select, insert, delete on public.messenger_user_blocks to authenticated;
+grant select, insert on public.messenger_reports to authenticated;
 
 drop policy if exists "messenger profile visible to signed-in users" on public.messenger_profiles;
 create policy "messenger profile visible to signed-in users"
@@ -235,3 +251,16 @@ begin
     alter publication supabase_realtime add table public.messenger_messages;
   end if;
 end $$;
+
+drop policy if exists "users read their own reports" on public.messenger_reports;
+create policy "users read their own reports"
+on public.messenger_reports for select to authenticated
+using (reporter_id = (select auth.uid()));
+
+drop policy if exists "users submit reports" on public.messenger_reports;
+create policy "users submit reports"
+on public.messenger_reports for insert to authenticated
+with check (
+  reporter_id = (select auth.uid())
+  and reported_user_id <> (select auth.uid())
+);
