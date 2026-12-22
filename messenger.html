@@ -22,7 +22,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
 .person,.conversation{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#f4f7f9;color:var(--ink);padding:9px;border-radius:12px;min-height:55px}
 .avatar{width:36px;height:36px;border-radius:50%;background:#dcebed;color:#14566b;display:grid;place-items:center;font-weight:800;flex:0 0 auto}
 .person span,.conversation span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.person small,.conversation small{display:block;color:var(--muted);font-weight:400;font-size:11px}
-.chathead{padding:15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;min-height:68px}
+.chathead{padding:15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;min-height:68px}.chat-actions{margin-left:auto;display:flex;gap:6px}.chat-actions button{padding:7px 9px;min-height:34px;font-size:11px}
 .messages{padding:16px;display:flex;flex-direction:column;gap:9px;overflow:auto;flex:1;min-height:360px;max-height:470px;background:#fbfdfe}
 .msg{max-width:82%;padding:10px 12px;border-radius:15px;background:#edf2f5;align-self:flex-start;overflow-wrap:anywhere}.msg.mine{background:#dff3ed;align-self:flex-end}.msg small{display:block;color:#718493;font-size:10px;margin-top:4px;text-align:right}
 .composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.composer textarea{resize:vertical;min-height:44px;max-height:120px}.composer button{align-self:flex-end}
@@ -68,7 +68,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
 <div class="mainchat">
 <div id="chatEmpty" class="empty"><div class="bubble">💬</div><h2>Selamat datang di Messenger</h2><p>Pilih percakapan atau cari nama pengguna untuk mulai mengirim pesan.</p></div>
 <div id="activeChat" class="hide" style="display:flex;flex-direction:column;flex:1;min-height:0">
-<div class="chathead"><div id="chatAvatar" class="avatar">M</div><div><b id="chatTitle">Percakapan</b><div id="chatSub" class="muted">Pesan pribadi</div></div></div>
+<div class="chathead"><div id="chatAvatar" class="avatar">M</div><div><b id="chatTitle">Percakapan</b><div id="chatSub" class="muted">Pesan pribadi</div></div><div class="chat-actions"><button id="reportUser" class="secondary" type="button">Laporkan</button><button id="blockUser" class="secondary" type="button">Blokir</button></div></div>
 <div id="messages" class="messages" aria-live="polite"></div>
 <form id="composer" class="composer"><textarea id="messageInput" rows="1" maxlength="5000" placeholder="Tulis pesan..." required></textarea><button id="sendMessage" type="submit">Kirim</button></form>
 </div></div>
@@ -91,7 +91,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
  const initials=s=>(String(s||'M').trim().charAt(0)||'M').toUpperCase();
  if(!window.supabase){say('Pustaka autentikasi gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.','error');return;}
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- let currentUser=null,currentConversation=null,messageChannel=null,loading=false;
+ let currentUser=null,currentConversation=null,currentOtherUser=null,messageChannel=null,loading=false;
  const setBusy=(id,busy)=>$(id).disabled=busy;
  async function sendOtp(){
   const number=normalizePhone($('phone').value.trim());
@@ -186,7 +186,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
   currentConversation=id;$('chatEmpty').classList.add('hide');$('activeChat').classList.remove('hide');$('messages').innerHTML='<div class="note">Memuat pesan...</div>';
   const {data:members,error:memberError}=await client.from('messenger_conversation_members').select('user_id').eq('conversation_id',id);
   if(memberError){say('Tidak dapat membuka anggota percakapan: '+memberError.message,'error');return;}
-  const otherIds=(members||[]).map(x=>x.user_id).filter(x=>x!==currentUser.id);
+  const otherIds=(members||[]).map(x=>x.user_id).filter(x=>x!==currentUser.id);currentOtherUser=otherIds[0]||null;
   const {data:profiles}=otherIds.length?await client.from('messenger_profiles').select('id,display_name').in('id',otherIds):{data:[]};
   const title=(profiles||[])[0]?.display_name||'Percakapan pribadi';$('chatTitle').textContent=title;$('chatAvatar').textContent=initials(title);
   await loadMessages(id);
@@ -196,7 +196,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
   }).subscribe();
  }
  function appendMessage(m){
-  const box=$('messages');const el=document.createElement('div');el.className='msg'+(m.sender_id===currentUser.id?' mine':'');
+  const box=$('messages');if(!box.querySelector('.msg'))box.innerHTML='';const el=document.createElement('div');el.className='msg'+(m.sender_id===currentUser.id?' mine':'');
   const body=document.createElement('div');body.textContent=m.deleted_at?'Pesan dihapus':m.body;
   const time=document.createElement('small');time.textContent=new Date(m.created_at).toLocaleString('id-ID',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'});
   el.append(body,time);box.append(el);box.scrollTop=box.scrollHeight;
@@ -216,6 +216,25 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
   if(error){say('Pesan belum terkirim: '+error.message,'error');return;}
   $('messageInput').value='';await loadMessages(currentConversation);say('Pesan terkirim.','ok');
  }
+
+ async function blockCurrentUser(){
+  if(!currentUser||!currentOtherUser)return;
+  if(!confirm('Blokir pengguna ini? Anda dan pengguna tersebut tidak dapat saling mengirim pesan baru.'))return;
+  const {error}=await client.from('messenger_user_blocks').insert({blocker_id:currentUser.id,blocked_id:currentOtherUser});
+  if(error){say('Gagal memblokir pengguna: '+error.message,'error');return;}
+  if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}
+  currentConversation=null;currentOtherUser=null;$('activeChat').classList.add('hide');$('chatEmpty').classList.remove('hide');await loadConversations();say('Pengguna berhasil diblokir.','ok');
+ }
+ async function reportCurrentUser(){
+  if(!currentUser||!currentOtherUser)return;
+  const reason=prompt('Alasan laporan: spam, pelecehan, penipuan, konten_tidak_pantas, atau lainnya','spam');
+  if(!reason)return;
+  const allowed=['spam','pelecehan','penipuan','konten_tidak_pantas','lainnya'];
+  if(!allowed.includes(reason.trim().toLowerCase())){say('Pilih alasan laporan yang tersedia.','error');return;}
+  const details=prompt('Keterangan tambahan (boleh dikosongkan):','')||null;
+  const {error}=await client.from('messenger_reports').insert({reporter_id:currentUser.id,reported_user_id:currentOtherUser,reason:reason.trim().toLowerCase(),details});
+  say(error?'Laporan gagal dikirim: '+error.message:'Laporan berhasil dikirim untuk ditinjau.',error?'error':'ok');
+ }
  async function signOut(){
   if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}
   const {error}=await client.auth.signOut();if(error){say('Tidak dapat keluar: '+error.message,'error');return;}
@@ -224,7 +243,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
  $('sendOtp').addEventListener('click',sendOtp);$('verifyOtp').addEventListener('click',verifyOtp);
  $('changePhone').addEventListener('click',()=>{$('otpArea').classList.add('hide');$('otp').value='';say('Silakan periksa kembali nomor HP.');});
  $('saveProfile').addEventListener('click',saveProfile);$('contactSearch').addEventListener('input',searchContacts);
- $('composer').addEventListener('submit',sendMessage);$('signOut').addEventListener('click',signOut);
+ $('composer').addEventListener('submit',sendMessage);$('signOut').addEventListener('click',signOut);$('blockUser').addEventListener('click',blockCurrentUser);$('reportUser').addEventListener('click',reportCurrentUser);
  client.auth.getSession().then(({data})=>{if(data.session)activateAccount(data.session.user);});
 })();
 </script>
