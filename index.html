@@ -359,6 +359,45 @@ main{margin-top:-30px}
 }
 </style>
 
+
+<style id="menui-whatsapp-swipe-navigation">
+/* Bar navigasi seperti tab aplikasi chat: satu baris dan dapat digeser */
+.social-topbar{min-width:0}
+.social-actions{
+ display:flex !important;
+ flex-wrap:nowrap !important;
+ justify-content:flex-start !important;
+ gap:9px !important;
+ min-width:0;
+ max-width:100%;
+ overflow-x:auto !important;
+ overflow-y:hidden !important;
+ padding:4px 3px 9px !important;
+ scrollbar-width:none;
+ -webkit-overflow-scrolling:touch;
+ overscroll-behavior-x:contain;
+ scroll-snap-type:x mandatory;
+}
+.social-actions::-webkit-scrollbar{display:none}
+.social-actions>a{
+ flex:0 0 42px !important;
+ width:42px !important;
+ min-width:42px !important;
+ height:42px !important;
+ scroll-snap-align:start;
+}
+@media(max-width:640px){
+ .social-topbar{grid-template-columns:minmax(0,1fr);gap:9px}
+ .brand-mini{grid-row:1}
+ .google-search{grid-row:2;width:100%}
+ .social-actions{grid-row:3;grid-column:1/-1;width:100%;margin:0}
+}
+@media(min-width:641px){
+ .social-topbar{grid-template-columns:auto minmax(180px,1fr) minmax(0,auto)}
+ .social-actions{max-width:min(100%,390px)}
+}
+</style>
+
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
