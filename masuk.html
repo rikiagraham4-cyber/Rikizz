@@ -51,18 +51,14 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #21d4a2
 <div id="identityFields">
 <label for="fullName">Nama lengkap</label><input id="fullName" autocomplete="name" placeholder="Nama Anda">
 <label for="email">Alamat email</label><input id="email" type="email" autocomplete="email" placeholder="nama@email.com">
+<label for="phone">Nomor HP (opsional)</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="08xxxxxxxxxx">
 </div>
-<label for="phone">Nomor HP</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="08xxxxxxxxxx" required>
-<div id="channelFields"><label>Pilih cara menerima kode OTP</label><div class="channel">
-<label><input type="radio" name="channel" value="sms" checked> SMS</label>
-<label><input type="radio" name="channel" value="whatsapp"> WhatsApp</label>
-</div></div>
-<div class="otpbox" id="otpBox"><label for="otp">Kode OTP 6 digit</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Masukkan kode OTP"></div>
-<button class="primary" id="submitBtn" type="submit">Kirim kode OTP</button>
+<label for="password">Kata sandi</label><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" required>
+<button class="primary" id="submitBtn" type="submit">Daftar gratis</button>
 </form>
-<div class="status" id="status" role="status" aria-live="polite">Pendaftaran gratis. Kode hanya dikirim jika layanan OTP sudah aktif.</div>
+<div class="status" id="status" role="status" aria-live="polite">Pendaftaran gratis. Gunakan email dan kata sandi untuk masuk.</div>
 <div class="free">✓ <span>Layanan informasi dan layanan dasar tetap gratis. Tidak ada biaya pendaftaran.</span></div>
-<p class="fine">Dengan melanjutkan, Anda menyetujui penggunaan nomor HP untuk verifikasi akun. <a href="./index.html">Kembali ke beranda</a></p>
+<p class="fine">Dengan melanjutkan, Anda menyetujui ketentuan penggunaan Menui Digital. <a href="./index.html">Kembali ke beranda</a></p>
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -70,31 +66,47 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #21d4a2
 (()=> {
  const $=id=>document.getElementById(id);
  const client=window.supabase?.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
- let mode='register',stage='request',pendingPhone='',pendingChannel='sms';
+ let mode='register';
  const next=new URLSearchParams(location.search).get('next')||'./index.html';
  const safeNext=next.startsWith('/')||next.startsWith('./')&&!next.startsWith('//')?next:'./index.html';
  const status=(msg,type='')=>{$('status').textContent=msg;$('status').className='status '+type;};
- function setMode(m){mode=m;stage='request';$('tabRegister').classList.toggle('active',m==='register');$('tabLogin').classList.toggle('active',m==='login');$('identityFields').style.display=m==='register'?'block':'none';$('channelFields').style.display='block';$('otpBox').style.display='none';$('formTitle').textContent=m==='register'?'Buat akun Menui':'Selamat datang kembali';$('formSub').textContent=m==='register'?'Daftar gratis dengan nama, email, dan nomor HP.':'Masuk menggunakan nomor HP yang sudah terdaftar.';$('submitBtn').textContent='Kirim kode OTP';$('fullName').required=m==='register';$('email').required=m==='register';status(m==='register'?'Masukkan data untuk membuat akun.':'Masukkan nomor HP untuk menerima kode masuk.');}
- $('tabRegister').onclick=()=>setMode('register');$('tabLogin').onclick=()=>setMode('login');
- function normalizePhone(v){let p=v.replace(/[\s()-]/g,'');if(p.startsWith('0'))p='+62'+p.slice(1);else if(p.startsWith('62'))p='+'+p;return p;}
+ function setMode(m){
+  mode=m;
+  $('tabRegister').classList.toggle('active',m==='register');
+  $('tabLogin').classList.toggle('active',m==='login');
+  $('identityFields').style.display=m==='register'?'block':'none';
+  $('formTitle').textContent=m==='register'?'Buat akun Menui':'Selamat datang kembali';
+  $('formSub').textContent=m==='register'?'Daftar gratis menggunakan nama, email, dan kata sandi.':'Masuk menggunakan email dan kata sandi.';
+  $('password').autocomplete=m==='register'?'new-password':'current-password';
+  $('submitBtn').textContent=m==='register'?'Daftar gratis':'Login';
+  $('fullName').required=m==='register';
+  $('email').required=true;
+  status(m==='register'?'Isi data untuk membuat akun gratis.':'Masukkan email dan kata sandi akun Anda.');
+ }
+ $('tabRegister').onclick=()=>setMode('register');
+ $('tabLogin').onclick=()=>setMode('login');
  $('authForm').addEventListener('submit',async e=>{
-  e.preventDefault();if(!client){status('Pustaka keamanan gagal dimuat. Periksa koneksi internet.','error');return;}
+  e.preventDefault();
+  if(!client){status('Pustaka keamanan gagal dimuat. Periksa koneksi internet.','error');return;}
   const btn=$('submitBtn');btn.disabled=true;
   try{
-   if(stage==='request'){
-    const phone=normalizePhone($('phone').value);if(!/^\+[1-9]\d{8,14}$/.test(phone))throw new Error('Nomor HP tidak valid. Gunakan format Indonesia, misalnya 081234567890.');
-    const channel=document.querySelector('input[name="channel"]:checked').value;
-    if(mode==='register'&&(!$('fullName').value.trim()||!/^\S+@\S+\.\S+$/.test($('email').value.trim())))throw new Error('Lengkapi nama dan alamat email yang valid.');
-    pendingPhone=phone;pendingChannel=channel;
-    const options={channel,shouldCreateUser:mode==='register'};
-    if(mode==='register')options.data={full_name:$('fullName').value.trim(),email:$('email').value.trim().toLowerCase(),app_name:'Menui Digital'};
-    const {error}=await client.auth.signInWithOtp({phone,options});if(error)throw error;
-    stage='verify';$('otpBox').style.display='block';$('channelFields').style.display='none';$('submitBtn').textContent='Verifikasi dan masuk';status('Permintaan OTP diterima oleh Supabase. Periksa '+(channel==='whatsapp'?'WhatsApp':'SMS')+'. Jika provider belum aktif, kode tidak akan terkirim.','ok');
+   const email=$('email').value.trim().toLowerCase();
+   const password=$('password').value;
+   if(!/^\\S+@\\S+\\.\\S+$/.test(email))throw new Error('Masukkan alamat email yang valid.');
+   if(password.length<8)throw new Error('Kata sandi minimal 8 karakter.');
+   if(mode==='register'){
+    const fullName=$('fullName').value.trim();
+    if(!fullName)throw new Error('Masukkan nama lengkap.');
+    const phone=$('phone').value.trim();
+    const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName,phone_contact:phone,app_name:'Menui Digital'}}});
+    if(error)throw error;
+    if(data.session){status('Akun berhasil dibuat. Membuka Menui Digital…','ok');location.replace(safeNext);}
+    else{status('Pendaftaran berhasil. Silakan buka email untuk konfirmasi akun, lalu kembali ke sini dan login.','ok');setMode('login');}
    }else{
-    const token=$('otp').value.trim();if(!/^\d{6}$/.test(token))throw new Error('Masukkan kode OTP 6 digit.');
-    const {data,error}=await client.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});if(error)throw error;
-    if(!data.session)throw new Error('Verifikasi belum menghasilkan sesi login.');
-    status('Nomor HP berhasil diverifikasi. Membuka Menui Digital…','ok');location.replace(safeNext);
+    const {data,error}=await client.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    if(!data.session)throw new Error('Login belum menghasilkan sesi. Coba lagi.');
+    status('Berhasil masuk. Membuka Menui Digital…','ok');location.replace(safeNext);
    }
   }catch(err){status(err.message||'Terjadi kesalahan. Coba lagi.','error');}
   finally{btn.disabled=false;}
