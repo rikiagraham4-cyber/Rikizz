@@ -790,6 +790,7 @@ function initAdminRooms(){
   'admin-check':'Pemeriksaan Data',
   'admin-activity':'Riwayat Aktivitas',
   'admin-security':'Keamanan Admin',
+  'admin-ai-guardian':'AI Pengawas Menui Digital',
   'admin-staff':'Manajemen Akun & Petugas',
   'admin-fares':'Pengaturan Tarif Tiket',
   'admin-payment':'Pengaturan Pembayaran',
@@ -817,7 +818,12 @@ function initAdminRooms(){
   window.scrollTo({top:0,behavior:'smooth'});
  }
  if(menu.dataset.bound!=='1'){
-  menu.querySelectorAll('[data-room]').forEach(btn=>btn.addEventListener('click',()=>openRoom(btn.dataset.room)));
+  menu.addEventListener('click',event=>{
+   const btn=event.target.closest('button[data-room]');
+   if(!btn||!menu.contains(btn))return;
+   event.preventDefault();
+   openRoom(btn.dataset.room);
+  });
   menu.dataset.bound='1';
  }
  showHome();
