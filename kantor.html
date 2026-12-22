@@ -836,7 +836,7 @@ function renderLeadershipWorkspace(){
  ];
  const villageGroups=[
   {heading:'Kepemimpinan dan Tata Kelola',items:[['evaluations','Arahan & Tindak Lanjut','Berikan arahan dan periksa penyelesaian pekerjaan','✓'],['agendas','Agenda Pemerintahan Desa','Atur rapat, kegiatan, dan jadwal kerja','▦'],['officeAttendance','Kehadiran Aparatur Desa','Periksa catatan kehadiran kantor desa','◷']]},
-  {heading:'Pelayanan dan Administrasi Warga',items:[['residents','Data Penduduk Desa','Tinjau data warga sesuai kewenangan','♧'],['households','Data Kartu Keluarga','Periksa data keluarga desa','⌂'],['letters','Persetujuan Pelayanan Surat','Periksa dan putuskan pengajuan surat','✉'],['correspondence','Surat Masuk / Keluar','Pantau surat dan tindak lanjut administrasi','▤'],['serviceMonitor','Laporan Pelayanan Desa','Tinjau rekap pelayanan bulanan desa','▥'],['fieldReports','Laporan Dusun & Lingkungan','Terima dan tindak lanjuti laporan wilayah','⚑']]},
+  {heading:'Pelayanan dan Administrasi Warga',items:[['residents','Data Penduduk Desa','Tinjau data warga sesuai kewenangan','♧'],['households','Data Kartu Keluarga','Periksa data keluarga desa','⌂'],['mutations','Mutasi Penduduk','Tinjau pengajuan mutasi dan putuskan sesuai kewenangan','↔'],['letters','Persetujuan Pelayanan Surat','Periksa dan putuskan pengajuan surat','✉'],['correspondence','Surat Masuk / Keluar','Pantau surat dan tindak lanjut administrasi','▤'],['serviceMonitor','Laporan Pelayanan Desa','Tinjau rekap pelayanan bulanan desa','▥'],['fieldReports','Laporan Dusun & Lingkungan','Terima dan tindak lanjuti laporan wilayah','⚑']]},
   {heading:'Pembangunan dan Keuangan Desa',items:[['programMonitor','Program Pembangunan Desa','Periksa rencana, progres, dan status program','◈'],['programFinance','Keuangan Program Desa','Periksa pencairan, pengeluaran, dan saldo catatan','▤'],['programEvidence','Dokumentasi Pembangunan Desa','Tinjau bukti sebelum, proses, dan hasil pekerjaan','▧'],['finance','Buku Keuangan Desa','Tinjau pencatatan keuangan sesuai kewenangan','▥'],['activities','Kegiatan Pemerintahan Desa','Pantau pelaksanaan kegiatan desa','◉']]},
   {heading:'Pelaporan dan Dokumen Resmi',items:[['reports','Laporan Desa','Periksa dan siapkan laporan perkembangan desa','▧'],['archive','Arsip dan Dokumen Resmi','Temukan surat, laporan, dan dokumen desa','▤'],['circulars','Surat Edaran Kecamatan','Baca arahan resmi dan laporkan tindak lanjut','✉']]}
  ];
@@ -867,7 +867,7 @@ function renderLeadershipWorkspace(){
 function renderVillageHome(){
  const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
  const catalog={
-  sekretaris_desa:{title:'Ruang Kerja Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, agenda, dan pelaporan kepada Kepala Desa.',tabs:['letters','correspondence','tasks','agendas','serviceMonitor','fieldReports','officeAttendance','reports','archive']},
+  sekretaris_desa:{title:'Ruang Kerja Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, agenda, dan pelaporan kepada Kepala Desa.',tabs:['letters','correspondence','mutations','tasks','agendas','serviceMonitor','fieldReports','officeAttendance','reports','archive']},
   operator_desa:{title:'Dashboard Operator Desa',desc:'Pusat kerja administrasi harian Operator. Kelola data warga dan keluarga, catat mutasi penduduk, siapkan pelayanan surat, catat surat dan kegiatan, susun laporan, arsipkan dokumen, catat kehadiran sendiri, serta selesaikan tugas dari Sekdes.',tabs:['residents','households','mutations','letters','correspondence','activities','reports','archive','officeAttendance','tasks']},
   bendahara_desa:{title:'Ruang Bendahara Desa',desc:'Pencatatan transaksi dan administrasi pertanggungjawaban keuangan.',tabs:['finance','programFinance','reports','archive','tasks']},
   bpd:{title:'Ruang Kerja BPD',desc:'Pengawasan pemerintahan desa dan penyaluran aspirasi masyarakat.',tabs:['programMonitor','programEvidence','programFinance','reports','fieldReports']},
@@ -882,6 +882,7 @@ function renderVillageHome(){
  home.classList.remove('hidden');
  if(isSecretary){
   const groups=[
+   {title:'Administrasi Kependudukan',ids:['mutations']},
    {title:'Persuratan dan Disposisi',ids:['letters','correspondence']},
    {title:'Koordinasi Perangkat Desa',ids:['tasks']},
    {title:'Agenda dan Rapat Desa',ids:['agendas']},
