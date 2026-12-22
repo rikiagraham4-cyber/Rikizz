@@ -1676,11 +1676,11 @@ document.querySelectorAll('#nav button').forEach(b=>{
  if(profile.role==='sekretaris_desa'){
   const secretaryLabels={tasks:'Koordinasi Tugas Perangkat',letters:'Pemeriksaan Pengajuan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat',reports:'Rekap Laporan Desa',serviceMonitor:'Monitoring Pelayanan Desa',fieldReports:'Pemeriksaan Laporan Dusun dan Lingkungan',officeAttendance:'Absensi Sekretaris Desa',archive:'Arsip Digital Resmi'};
   Object.entries(secretaryLabels).forEach(([tab,label])=>{const b=document.querySelector('#nav button[data-tab="'+tab+'"]');if(b)b.textContent=label;});
-  const navCard=document.getElementById('nav')?.closest('.card');
-  if(navCard)navCard.classList.add('hidden');
+  const nav=document.getElementById('nav');
+  if(nav)nav.classList.add('hidden');
  }else{
-  const navCard=document.getElementById('nav')?.closest('.card');
-  if(navCard)navCard.classList.remove('hidden');
+  const nav=document.getElementById('nav');
+  if(nav)nav.classList.remove('hidden');
  }
  if(profile.role==='kepala_desa'){
   const villageLabels={programMonitor:'Program Pembangunan Desa',programFinance:'Keuangan Program Desa',programEvidence:'Dokumentasi Program Desa',serviceMonitor:'Laporan Pelayanan Desa'};
