@@ -425,7 +425,50 @@ img,svg,video{max-width:100%}
 <script>
 window.addEventListener('error',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Aplikasi mengalami kendala saat dimuat. Periksa koneksi internet, lalu muat ulang halaman. Jika masih terjadi, kirim tangkapan layar kepada administrator.</div>';}console.error('Kesalahan portal:',e.message);void trackSecurity('app_error','',e.message||'Kesalahan JavaScript');});
 window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Layanan portal gagal merespons. Periksa koneksi internet dan coba lagi.</div>';}console.error('Kesalahan layanan portal:',e.reason);void trackSecurity('app_error','',String(e.reason||'Kesalahan layanan'));});
-const db=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+const SUPABASE_URL='https://vunoxzeeigqlokdjmglb.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
+// Client dibuat secara tertunda agar kegagalan CDN atau inisialisasi
+// tidak menghentikan pemasangan handler login dan skrip portal lainnya.
+let db=null;
+let supabaseLoadPromise=null;
+async function ensureSupabaseClient(){
+ if(db?.auth)return db;
+ if(!supabaseLoadPromise){
+  supabaseLoadPromise=(async()=>{
+   const sources=[
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2'
+   ];
+   let lastError=null;
+   for(const src of sources){
+    if(!window.supabase?.createClient){
+     await new Promise(resolve=>{
+      const script=document.createElement('script');
+      script.src=src;script.async=true;
+      script.onload=resolve;script.onerror=resolve;
+      document.head.appendChild(script);
+     });
+    }
+    if(!window.supabase?.createClient)continue;
+    try{
+     const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+     if(!client?.auth)throw new Error('Client Supabase tidak menyediakan layanan autentikasi.');
+     db=client;
+     return db;
+    }catch(error){
+     lastError=error;
+     db=null;
+     console.error('Inisialisasi Supabase gagal dari '+src+':',error);
+     try{delete window.supabase;}catch(_){window.supabase=undefined;}
+    }
+   }
+   throw new Error('Supabase belum dapat diinisialisasi. Periksa koneksi internet atau pemblokiran CDN. '+(lastError?.message||''));
+  })().finally(()=>{supabaseLoadPromise=null;});
+ }
+ await supabaseLoadPromise;
+ if(!db?.auth)throw new Error('Client Supabase belum siap. Muat ulang halaman dan coba kembali.');
+ return db;
+}
 const $=id=>document.getElementById(id);
 const pageParams=new URLSearchParams(location.search);
 
@@ -780,6 +823,7 @@ async function loadVillageServiceReports(){
 }
 
 async function start(){
+ await ensureSupabaseClient();
  let session=null;
  try{
   const result=await db.auth.getSession();
@@ -812,7 +856,7 @@ $('loginForm').addEventListener('submit',async e=>{
   const password=$('password').value;
   if(!loginName) throw new Error('Username wajib diisi.');
   if(!password) throw new Error('Password wajib diisi.');
-  if(!window.supabase||!db||!db.auth) throw new Error('Layanan login belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+  await ensureSupabaseClient();
   const loginEmail=loginName.includes('@')?loginName:loginName+'@akun.menui.id';
   const result=await db.auth.signInWithPassword({email:loginEmail,password});
   if(result.error){console.error('Login Supabase:',result.error);throw new Error(result.error.message||'Username atau password tidak cocok.');}
@@ -1054,6 +1098,7 @@ function renderVillageHome(){
    target.scrollIntoView({behavior:'smooth',block:'start'});
   });
  }
+}
 function renderLimitedWorkspace(){
  const district=['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'].includes(profile.role);
  const place=district?'Kecamatan Menui Kepulauan':(villages.find(v=>v.id===profile.village_id)?.name||'Desa penugasan');
