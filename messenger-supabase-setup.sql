@@ -271,3 +271,23 @@ with check (
   reporter_id = (select auth.uid())
   and reported_user_id <> (select auth.uid())
 );
+
+-- Private per-conversation Presence: members can see presence only inside
+-- conversations they belong to. A block also hides presence.
+drop policy if exists "messenger members receive conversation presence" on realtime.messages;
+create policy "messenger members receive conversation presence"
+on realtime.messages for select to authenticated
+using (
+  extension = 'presence'
+  and realtime.topic() ~ '^menui-messenger-presence:[0-9a-f-]{36}$'
+  and private.messenger_can_send(substring(realtime.topic() from 26)::uuid)
+);
+
+drop policy if exists "messenger members publish conversation presence" on realtime.messages;
+create policy "messenger members publish conversation presence"
+on realtime.messages for insert to authenticated
+with check (
+  extension = 'presence'
+  and realtime.topic() ~ '^menui-messenger-presence:[0-9a-f-]{36}$'
+  and private.messenger_can_send(substring(realtime.topic() from 26)::uuid)
+);
