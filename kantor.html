@@ -1880,6 +1880,14 @@ function renderRoleHouseHome(){
 }
 
 
+function printPayrollSlip(p){
+ const name=profile?.full_name||profile?.username||'Pegawai';
+ const w=window.open('','_blank','width=800,height=900');
+ if(!w){$('payrollMessage').textContent='Izinkan pop-up untuk mencetak slip.';return;}
+ const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+ w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Slip Gaji</title><style>body{font:14px Arial,sans-serif;color:#182b35;padding:32px;max-width:760px;margin:auto}h1{text-align:center;font-size:20px}.muted{color:#526875}.line{border-top:2px solid #1d4558;margin:18px 0}table{width:100%;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #dce4e8}td:last-child{text-align:right}.total{font-weight:bold;font-size:17px}.foot{margin-top:40px;display:flex;justify-content:space-between}.print{margin-top:24px;padding:10px 16px}@media print{.print{display:none}body{padding:0}}</style></head><body><h1>SLIP GAJI PEGAWAI</h1><p class="muted">Dokumen internal — simpan dengan aman.</p><div class="line"></div><p><b>Nama:</b> '+esc(name)+'</p><p><b>Periode:</b> '+esc(p.period_start)+' s.d. '+esc(p.period_end)+'</p><p><b>Status:</b> '+esc(p.status)+'</p><table><tr><td>Gaji pokok</td><td>'+money(p.base_amount)+'</td></tr><tr><td>Tunjangan</td><td>'+money(p.allowance_amount)+'</td></tr><tr><td>Total bruto</td><td>'+money(p.gross_amount)+'</td></tr><tr><td>Potongan</td><td>'+money(p.deduction_amount)+'</td></tr><tr class="total"><td>Gaji bersih</td><td>'+money(p.net_amount)+'</td></tr></table><p><b>Rekap kehadiran:</b> Hadir '+p.present_days+' hari; terlambat '+p.late_days+'; izin '+p.permission_days+'; sakit '+p.sick_days+'; tanpa keterangan '+p.absent_days+'.</p><p><b>Catatan:</b> '+esc(p.notes||'-')+'</p><div class="foot"><span>Bendahara Desa</span><span>Kepala Desa</span></div><button class="print" onclick="window.print()">Cetak / Simpan PDF</button></body></html>');
+ w.document.close();
+}
 async function initPayrollCenter(){
  const role=profile?.role;
  const isTreasurer=role==='bendahara_desa';
@@ -1929,7 +1937,7 @@ async function loadPayrollRows(){
   return;
  }
  let query=db.from('office_payroll_slips').select('id,employee_user_id,period_start,period_end,status,present_days,late_days,permission_days,sick_days,absent_days,base_amount,allowance_amount,deduction_amount,gross_amount,net_amount,notes,issued_at').order('period_start',{ascending:false}).limit(100);
- if(role!=='bendahara_desa')query=query.eq('employee_user_id',user.id);
+ if(role!=='bendahara_desa')query=query.eq('employee_user_id',user.id).eq('status','issued');
  const {data,error}=await query;
  if(error){rows.innerHTML='<tr><td colspan="4">'+esc(error.message)+'</td></tr>';return;}
  const ids=[...new Set((data||[]).map(p=>p.employee_user_id))];
@@ -1938,9 +1946,10 @@ async function loadPayrollRows(){
  rows.innerHTML=(data||[]).map(p=>{
   const own=role!=='bendahara_desa';
   const details='<div>Hadir '+p.present_days+' · Terlambat '+p.late_days+' · Izin '+p.permission_days+' · Sakit '+p.sick_days+' · Tanpa keterangan '+p.absent_days+'</div><b>Gaji bersih: Rp '+Number(p.net_amount||0).toLocaleString('id-ID')+'</b>'+(p.notes?'<div>'+esc(p.notes)+'</div>':'');
-  const action=role==='bendahara_desa'&&p.status==='approved'?'<button type="button" data-issue-payroll="'+esc(p.id)+'">Terbitkan slip</button>':'';
+  const action=(role==='bendahara_desa'&&p.status==='approved'?'<button type="button" data-issue-payroll="'+esc(p.id)+'">Terbitkan slip</button>':'')+(p.status==='issued'?'<button type="button" data-print-payroll="'+esc(p.id)+'">Cetak / Simpan PDF</button>':'');
   return '<tr><td>'+esc(p.period_start)+' – '+esc(p.period_end)+'</td><td>'+esc(own?(profile.full_name||profile.username||'Saya'):(names[p.employee_user_id]||'Pegawai'))+'</td><td>'+esc(p.status)+'</td><td>'+details+' '+action+'</td></tr>';
  }).join('')||'<tr><td colspan="4">Belum ada slip gaji.</td></tr>';
+ rows.querySelectorAll('[data-print-payroll]').forEach(btn=>btn.onclick=()=>{const p=(data||[]).find(x=>x.id===btn.dataset.printPayroll);if(p)printPayrollSlip(p);});
  rows.querySelectorAll('[data-issue-payroll]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;const {error}=await db.rpc('office_payroll_issue',{p_slip_id:btn.dataset.issuePayroll});if(error){$('payrollMessage').textContent='Gagal menerbitkan: '+error.message;btn.disabled=false;}else{ $('payrollMessage').textContent='Slip diterbitkan dan dapat dilihat pegawai.';await loadPayrollRows();}});
 }
 function showCorrespondenceView(view){const registry=view==='registry';showTab(registry?'correspondence':'letters');document.querySelectorAll('[data-letter-view]').forEach(b=>{const active=b.dataset.letterView===(registry?'registry':'applications');b.classList.toggle('active',active);b.classList.toggle('secondary',!active);});}
