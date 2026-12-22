@@ -127,6 +127,20 @@ class StaticAuditTests(unittest.TestCase):
         self.assertIn("fieldReports:['kepala_desa','sekretaris_desa','bpd'", source)
         self.assertIn("tasks:['camat','sekretaris_kecamatan','sekretaris_desa','kepala_desa','operator_desa'", source)
 
+    def test_operator_mutation_workspace_is_present_but_safely_gated(self):
+        kantor = SCRIPT.parent.parent / "kantor.html"
+        source = kantor.read_text(encoding="utf-8")
+        self.assertIn('<button data-tab="mutations">Mutasi Penduduk</button>', source)
+        self.assertIn('<div id="mutations" class="module">', source)
+        self.assertIn("riwayat mutasi belum diaktifkan", source.lower())
+        self.assertIn("tabs:['residents','households','mutations','letters'", source)
+        self.assertIn("mutations:['operator_desa','sekretaris_desa','kepala_desa']", source)
+        # No live writes to a not-yet-created mutation table.
+        self.assertNotIn("db.from('office_resident_mutations')", source)
+        design = SCRIPT.parent.parent / "docs" / "RANCANGAN-MUTASI-PENDUDUK.md"
+        self.assertTrue(design.exists())
+        self.assertIn("belum diterapkan ke Supabase produksi", design.read_text(encoding="utf-8"))
+
     def test_missing_admin_room_is_reported(self):
         result, report = self.run_audit(
             '<button data-room="ruang-hilang">Buka</button>'
