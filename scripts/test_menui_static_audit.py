@@ -90,6 +90,25 @@ class StaticAuditTests(unittest.TestCase):
         for forbidden in ("db.from(", "db.auth.admin", "deploy", "merge"):
             self.assertNotIn(forbidden, repair.lower())
 
+    def test_free_read_only_project_audit_is_present_and_wired(self):
+        admin = SCRIPT.parent.parent / "admin.html"
+        source = admin.read_text(encoding="utf-8")
+        self.assertIn('id="aiFreeAuditRun"', source)
+        self.assertIn('id="aiFreeAuditStatus"', source)
+        self.assertIn('id="aiFreeAuditReport"', source)
+        self.assertIn("async function runAiFreeProjectAudit()", source)
+        self.assertIn("api.github.com/repos/", source)
+        self.assertIn("raw.githubusercontent.com/", source)
+        self.assertIn("el('aiFreeAuditRun')?.addEventListener('click',runAiFreeProjectAudit)", source)
+        audit = source.split("async function runAiFreeProjectAudit()", 1)[1].split(
+            "function prepareAiGuardianRepair()", 1
+        )[0]
+        self.assertIn("DOMParser", audit)
+        self.assertIn("data-room", audit)
+        self.assertNotIn("db.from(", audit)
+        self.assertNotIn("db.auth.admin", audit)
+        self.assertNotIn("OPENAI_API_KEY", audit)
+
     def test_missing_admin_room_is_reported(self):
         result, report = self.run_audit(
             '<button data-room="ruang-hilang">Buka</button>'
