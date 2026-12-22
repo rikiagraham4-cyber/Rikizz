@@ -109,6 +109,20 @@ class StaticAuditTests(unittest.TestCase):
         self.assertNotIn("db.auth.admin", audit)
         self.assertNotIn("OPENAI_API_KEY", audit)
 
+    def test_operator_desa_workspace_matches_core_tupoksi(self):
+        kantor = SCRIPT.parent.parent / "kantor.html"
+        source = kantor.read_text(encoding="utf-8")
+        operator = source.split("operator_desa:{title:", 1)[1].split("},\\n  bendahara_desa:", 1)[0]
+        for tab in ("residents", "households", "letters", "correspondence",
+                    "activities", "reports", "archive", "officeAttendance", "tasks"):
+            self.assertIn("'" + tab + "'", operator)
+        self.assertNotIn("'fieldReports'", operator)
+        self.assertIn("operator_desa", source.split("tasks:[", 1)[0])
+        # Operator does not receive unrelated finance, payroll, or village oversight menus.
+        self.assertIn("payroll:['bendahara_desa','kepala_desa','sekretaris_desa','staf_desa'", source)
+        self.assertIn("fieldReports:['kepala_desa','sekretaris_desa','bpd'", source)
+        self.assertIn("tasks:['camat','sekretaris_kecamatan','sekretaris_desa','kepala_desa','operator_desa'", source)
+
     def test_missing_admin_room_is_reported(self):
         result, report = self.run_audit(
             '<button data-room="ruang-hilang">Buka</button>'
