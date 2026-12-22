@@ -796,6 +796,11 @@ async function loadApp(u){
  applyHouseIdentity(selectedVillage?.name||(!districtRoles.includes(p.role)?villages.find(x=>x.id===p.village_id)?.name:null),roleNames[p.role]||p.role);
   void trackSecurity('page_view');
  $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
+ // Setelah akun desa berhasil masuk, sembunyikan pemilih jabatan agar tidak tampil di atas dashboard.
+ if(villageRoles.includes(p.role)){
+  $('villageRooms')?.classList.add('hidden');
+  $('districtRooms')?.classList.add('hidden');
+ }
  if(p.role==='sekretaris_desa'){
   $('districtRooms')?.classList.add('hidden');
   $('villageRooms')?.classList.add('hidden');
