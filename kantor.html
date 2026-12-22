@@ -341,14 +341,17 @@ img,svg,video{max-width:100%}
  const scope=document.getElementById('loginScope');
  if(scope)scope.textContent='Akses Pemerintah Desa '+desa+'. Pilih jabatan desa untuk masuk.';
 })();
- /* Handler mandiri pilihan kamar kecamatan: tetap bekerja sebelum layanan login dimuat. */
+ /* Handler awal pemilihan jabatan: aktif untuk portal Kecamatan maupun Desa,
+   sehingga tombol tetap membuka form login walau skrip aplikasi utama terlambat/gagal. */
 (function(){
- const rooms=document.getElementById('districtRooms');
+ const params=new URLSearchParams(window.location.search);
+ const isVillage=!!(params.get('desa')||'').trim();
+ const rooms=document.getElementById(isVillage?'villageRooms':'districtRooms');
  const login=document.getElementById('loginCard');
  if(!rooms||!login)return;
  rooms.addEventListener('click',function(event){
   const button=event.target.closest('button[data-room-role]');
-  if(!button)return;
+  if(!button||!rooms.contains(button))return;
   const role=button.getAttribute('data-room-role');
   rooms.querySelectorAll('button[data-room-role]').forEach(function(item){
    item.classList.toggle('active',item===button);
@@ -356,11 +359,11 @@ img,svg,video{max-width:100%}
   window.selectedOfficeRole=role;
   document.dispatchEvent(new CustomEvent('district-room-selected',{detail:{role:role}}));
   const title=button.querySelector('strong')?.textContent||'jabatan terpilih';
-  const hint=document.getElementById('districtRoomHint');
+  const hint=document.getElementById(isVillage?'villageRoomHint':'districtRoomHint');
   const scope=document.getElementById('loginScope');
   const message=document.getElementById('loginMsg');
-  if(hint)hint.textContent='Kamar dipilih: '+title+'. Silakan login menggunakan akun resmi jabatan ini.';
-  if(scope)scope.textContent='Login khusus '+title+'. Gunakan username dan kata sandi akun yang sudah didaftarkan Admin.';
+  if(hint)hint.textContent='Jabatan dipilih: '+title+'. Silakan masukkan username dan kata sandi akun resmi.';
+  if(scope)scope.textContent='Login khusus '+title+(isVillage?' di Desa '+params.get('desa'):' Kecamatan Menui')+'. Gunakan akun yang sudah didaftarkan Admin.';
   if(message)message.textContent='';
   login.classList.remove('hidden');
   login.classList.add('district-login-selected');
@@ -368,19 +371,6 @@ img,svg,video{max-width:100%}
   if(back)back.style.display='block';
   login.scrollIntoView({behavior:'smooth',block:'center'});
   window.setTimeout(function(){document.getElementById('email')?.focus({preventScroll:true});},350);
- });
- const back=document.getElementById('changeDistrictRole');
- if(back)back.addEventListener('click',function(){
-  login.classList.add('hidden');
-  rooms.querySelectorAll('button[data-room-role]').forEach(function(item){item.classList.remove('active');});
-  const hint=document.getElementById('districtRoomHint');
-  if(hint)hint.textContent='Silakan pilih salah satu jabatan di atas untuk menampilkan login.';
-  const message=document.getElementById('loginMsg');
-  if(message)message.textContent='';
-  const email=document.getElementById('email'),password=document.getElementById('password');
-  if(email)email.value='';if(password)password.value='';
-  window.selectedOfficeRole='';
-  rooms.scrollIntoView({behavior:'smooth',block:'start'});
  });
 })();
 </script>
