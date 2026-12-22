@@ -272,6 +272,22 @@ with check (
   and reported_user_id <> (select auth.uid())
 );
 
+-- Users can manage only the block records they created.
+drop policy if exists "users read own messenger blocks" on public.messenger_user_blocks;
+create policy "users read own messenger blocks"
+on public.messenger_user_blocks for select to authenticated
+using (blocker_id = (select auth.uid()));
+
+drop policy if exists "users create own messenger blocks" on public.messenger_user_blocks;
+create policy "users create own messenger blocks"
+on public.messenger_user_blocks for insert to authenticated
+with check (blocker_id = (select auth.uid()));
+
+drop policy if exists "users remove own messenger blocks" on public.messenger_user_blocks;
+create policy "users remove own messenger blocks"
+on public.messenger_user_blocks for delete to authenticated
+using (blocker_id = (select auth.uid()));
+
 -- Private per-conversation Presence: members can see presence only inside
 -- conversations they belong to. A block also hides presence.
 drop policy if exists "messenger members receive conversation presence" on realtime.messages;
