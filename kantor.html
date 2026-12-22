@@ -427,8 +427,9 @@ window.addEventListener('error',e=>{const box=document.getElementById('loginMsg'
 window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Layanan portal gagal merespons. Periksa koneksi internet dan coba lagi.</div>';}console.error('Kesalahan layanan portal:',e.reason);void trackSecurity('app_error','',String(e.reason||'Kesalahan layanan'));});
 const SUPABASE_URL='https://vunoxzeeigqlokdjmglb.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
-// Jangan gagalkan seluruh skrip portal jika CDN belum berhasil dimuat.
-let db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+// Client dibuat secara tertunda agar kegagalan CDN atau inisialisasi
+// tidak menghentikan pemasangan handler login dan skrip portal lainnya.
+let db=null;
 let supabaseLoadPromise=null;
 async function ensureSupabaseClient(){
  if(db?.auth)return db;
@@ -438,20 +439,34 @@ async function ensureSupabaseClient(){
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
     'https://unpkg.com/@supabase/supabase-js@2'
    ];
+   let lastError=null;
    for(const src of sources){
-    if(window.supabase?.createClient)break;
-    await new Promise(resolve=>{
-     const script=document.createElement('script');
-     script.src=src;script.async=true;
-     script.onload=resolve;script.onerror=resolve;
-     document.head.appendChild(script);
-    });
+    if(!window.supabase?.createClient){
+     await new Promise(resolve=>{
+      const script=document.createElement('script');
+      script.src=src;script.async=true;
+      script.onload=resolve;script.onerror=resolve;
+      document.head.appendChild(script);
+     });
+    }
+    if(!window.supabase?.createClient)continue;
+    try{
+     const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+     if(!client?.auth)throw new Error('Client Supabase tidak menyediakan layanan autentikasi.');
+     db=client;
+     return db;
+    }catch(error){
+     lastError=error;
+     db=null;
+     console.error('Inisialisasi Supabase gagal dari '+src+':',error);
+     try{delete window.supabase;}catch(_){window.supabase=undefined;}
+    }
    }
-   if(!window.supabase?.createClient)throw new Error('Pustaka Supabase gagal dimuat. Periksa koneksi internet atau pemblokiran CDN, lalu coba kembali.');
-   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+   throw new Error('Supabase belum dapat diinisialisasi. Periksa koneksi internet atau pemblokiran CDN. '+(lastError?.message||''));
   })().finally(()=>{supabaseLoadPromise=null;});
  }
  await supabaseLoadPromise;
+ if(!db?.auth)throw new Error('Client Supabase belum siap. Muat ulang halaman dan coba kembali.');
  return db;
 }
 const $=id=>document.getElementById(id);
