@@ -35,8 +35,8 @@ Supabase Phone Auth membutuhkan penyedia SMS yang dikonfigurasi. Menambahkan tom
 1. Profil nama dan foto.
 2. Percakapan pribadi satu lawan satu.
 3. Pesan realtime dan penanda pesan dibaca.
-4. Status online/terakhir aktif dengan pilihan privasi.
+4. Status online privat per percakapan dengan pilihan privasi.
 5. Blokir dan pelaporan pengguna.
-6. Notifikasi pesan baru.
+6. Notifikasi browser saat ada pesan baru.
 
 Status online hanya ditampilkan di percakapan bersama dan sesuai pengaturan privasi pengguna. Nomor HP tidak ditampilkan kepada lawan bicara dan pencarian lewat nomor HP tetap nonaktif secara default.
