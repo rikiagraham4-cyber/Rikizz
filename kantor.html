@@ -1796,7 +1796,7 @@ async function loadFieldReports(){
 }
 
 function buildNav(){
- document.querySelectorAll('#nav button[data-tab="correspondence"]').forEach(b=>{b.classList.add('hidden');b.onclick=()=>showTab('correspondence');});
+ document.querySelectorAll('#nav button[data-tab="correspondence"]').forEach(b=>{if(profile?.role==='operator_desa'){b.classList.remove('hidden');b.onclick=()=>showTab('correspondence');}else{b.classList.add('hidden');b.onclick=()=>showTab('correspondence');}});
  const allowed={
 villageMonitor:['camat','sekretaris_kecamatan'],
 programMonitor:['camat','sekretaris_kecamatan','kepala_desa','bpd'],
@@ -1821,7 +1821,7 @@ officeAttendance:['camat','sekretaris_kecamatan','operator_kecamatan','staf_keca
 document.querySelectorAll('#nav button').forEach(b=>{
   const roles=allowed[b.dataset.tab]||[];
   if(b.dataset.tab==='correspondence'){
-   b.classList.add('hidden');
+   b.classList.toggle('hidden',profile.role!=='operator_desa');
    b.onclick=()=>showTab('correspondence');
    return;
   }
