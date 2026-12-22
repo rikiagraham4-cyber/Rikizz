@@ -423,13 +423,32 @@ async function loadAdminComplaints(){
 }
 
 async function load(){
- const {data:sessionData}=await db.auth.getSession();
- const session=sessionData.session;
- if(!session){el('message').textContent='Silakan login menggunakan akun Administrator Sistem.';el('login').classList.remove('hidden');el('data').classList.add('hidden');return;}
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError){
+  el('message').textContent='Sesi login gagal diperiksa: '+sessionError.message;
+  el('login').classList.remove('hidden');el('data').classList.add('hidden');return;
+ }
+ const session=sessionData?.session;
+ if(!session){el('message').textContent='Silakan login menggunakan email Administrator Sistem.';el('login').classList.remove('hidden');el('data').classList.add('hidden');return;}
  const {data:staffProfile,error:staffProfileError}=await db.from('office_staff').select('role,is_active').eq('user_id',session.user.id).maybeSingle();
- if(staffProfileError||!staffProfile||!staffProfile.is_active||staffProfile.role!=='admin_sistem'){
-  void trackAdminSecurity('access_denied',session.user.email||'','Akun bukan Administrator Sistem aktif.');
-  el('message').textContent='Akses ditolak. Halaman ini hanya untuk Administrator Sistem aktif.';
+ if(staffProfileError){
+  void trackAdminSecurity('profile_read_error',session.user.email||'',staffProfileError.message);
+  el('message').textContent='Profil Administrator gagal dibaca dari database: '+staffProfileError.message+'. Akun tidak diubah. Periksa koneksi dan izin baca office_staff.';
+  el('login').classList.remove('hidden');el('data').classList.add('hidden');return;
+ }
+ if(!staffProfile){
+  void trackAdminSecurity('profile_missing',session.user.email||'','Profil office_staff tidak ditemukan untuk akun login ini.');
+  el('message').textContent='Email berhasil login, tetapi profil petugas untuk akun ini tidak ditemukan. Akun dan peran tidak diubah. Hubungi admin database untuk mencocokkan user_id.';
+  el('login').classList.remove('hidden');el('data').classList.add('hidden');return;
+ }
+ if(!staffProfile.is_active){
+  void trackAdminSecurity('access_denied',session.user.email||'','Profil Administrator berstatus nonaktif.');
+  el('message').textContent='Akun Administrator ditemukan, tetapi statusnya NONAKTIF. Hubungi pengelola database untuk pemeriksaan.';
+  el('login').classList.remove('hidden');el('data').classList.add('hidden');return;
+ }
+ if(staffProfile.role!=='admin_sistem'){
+  void trackAdminSecurity('access_denied',session.user.email||'','Peran akun bukan admin_sistem: '+(staffProfile.role||'kosong'));
+  el('message').textContent='Akun ditemukan dan aktif, tetapi perannya bukan Administrator Sistem. Peran saat ini: '+(staffProfile.role||'belum diatur')+'.';
   el('login').classList.remove('hidden');el('data').classList.add('hidden');return;
  }
  const {data,error}=await db.rpc('admin_get_menui_votes');
@@ -779,7 +798,7 @@ function initAdminRooms(){
  showHome();
 }
 
-el('form').addEventListener('submit',async e=>{e.preventDefault();el('enter').disabled=true;const {error}=await db.auth.signInWithPassword({email:el('email').value,password:el('password').value});if(error){el('message').textContent=error.message;void trackAdminSecurity('login_failed',el('email').value.trim(),error.message);}else {void trackAdminSecurity('login_success');logActivity("Login admin","Login berhasil");await load();}el('enter').disabled=false});
+el('form').addEventListener('submit',async e=>{e.preventDefault();el('enter').disabled=true;const loginEmail=el('email').value.trim().toLowerCase();const {error}=await db.auth.signInWithPassword({email:loginEmail,password:el('password').value});if(error){el('message').textContent=error.message;void trackAdminSecurity('login_failed',loginEmail,error.message);}else {void trackAdminSecurity('login_success');logActivity("Login admin","Login berhasil");await load();}el('enter').disabled=false});
 el('districtMonitorRefresh')?.addEventListener('click',loadDistrictOfficeOverview);el('complaintRefresh')?.addEventListener('click',loadAdminComplaints);el('reload').onclick=()=>{logActivity("Muat ulang","Admin meminta pembaruan data");load()};el('print').onclick=()=>window.print();el('clearActivity').onclick=()=>{activityLog=[];renderActivity()};el('securityRefresh').onclick=checkSecurity;el('securityAuditRefresh').onclick=loadSecurityAudit;el('visitorRefresh').onclick=loadVisitorStats;el('exit').onclick=async()=>{if(adminPresenceTimer){clearInterval(adminPresenceTimer);adminPresenceTimer=null;}try{await adminPresenceRequest('offline')}catch(_){}await trackAdminSecurity('logout');logActivity("Keluar","Admin mengakhiri sesi");await db.auth.signOut();el('data').classList.add('hidden');el('login').classList.remove('hidden')};
 load();
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA service worker:",err)));}</script>
