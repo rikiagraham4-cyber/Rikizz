@@ -135,6 +135,9 @@ class StaticAuditTests(unittest.TestCase):
         self.assertIn("form pengajuan belum diaktifkan", source.lower())
         self.assertIn("tabs:['residents','households','mutations','letters'", source)
         self.assertIn("mutations:['operator_desa','sekretaris_desa','kepala_desa']", source)
+        self.assertIn("mutations:'Mutasi Penduduk'", source)
+        self.assertIn("Administrasi Kependudukan", source)
+        self.assertIn("Tinjau pengajuan mutasi dan putuskan sesuai kewenangan", source)
         # No live writes to a not-yet-created mutation table.
         self.assertNotIn("db.from('office_resident_mutations')", source)
         design = SCRIPT.parent.parent / "docs" / "RANCANGAN-MUTASI-PENDUDUK.md"
