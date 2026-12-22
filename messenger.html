@@ -91,7 +91,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
  const initials=s=>(String(s||'M').trim().charAt(0)||'M').toUpperCase();
  if(!window.supabase){say('Pustaka autentikasi gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.','error');return;}
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- let currentUser=null,currentConversation=null,currentOtherUser=null,messageChannel=null,presenceChannel=null,loading=false;
+ let currentUser=null,currentConversation=null,currentOtherUser=null,messageChannel=null,presenceChannel=null,notificationChannel=null,loading=false;
  const setBusy=(id,busy)=>$(id).disabled=busy;
  async function sendOtp(){
   const number=normalizePhone($('phone').value.trim());
@@ -121,7 +121,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
    if(insertError){say('Profil belum dapat dibuat: '+insertError.message,'error');return;}
    $('displayName').value='Pengguna Menui';
   }
-  await loadConversations();say('Messenger siap. Cari nama pengguna untuk memulai percakapan.','ok');
+  await loadConversations();startNotifications();say('Messenger siap. Cari nama pengguna untuk memulai percakapan.','ok');
  }
  async function saveProfile(){
   if(!currentUser)return;const name=$('displayName').value.trim();
@@ -192,7 +192,15 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
   await loadMessages(id);await startPresence(id);
   await client.from('messenger_conversation_members').update({last_read_at:new Date().toISOString()}).eq('conversation_id',id).eq('user_id',currentUser.id);
   messageChannel=client.channel('messenger-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messenger_messages',filter:'conversation_id=eq.'+id},payload=>{
-   if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification('Pesan baru · Menui Digital',{body:payload.new.body.slice(0,120)});}
+   if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);}
+  }).subscribe();
+ }
+ async function startNotifications(){
+  if(notificationChannel){await client.removeChannel(notificationChannel);notificationChannel=null;}
+  notificationChannel=client.channel('menui-message-notifications').on('postgres_changes',{event:'INSERT',schema:'public',table:'messenger_messages'},payload=>{
+   if(payload.new.sender_id!==currentUser?.id&&document.hidden&&'Notification' in window&&Notification.permission==='granted'){
+    new Notification('Pesan baru · Menui Digital',{body:String(payload.new.body||'Anda menerima pesan baru.').slice(0,120)});
+   }
   }).subscribe();
  }
  async function startPresence(id){
