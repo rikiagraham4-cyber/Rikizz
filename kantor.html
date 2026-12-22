@@ -1102,7 +1102,7 @@ async function loadAgencyRecords(){
 
 let attendanceLat=null,attendanceLng=null,attendanceAccuracy=null;
 function attendanceCanManageSite(){
- return profile.role==='admin_sistem'||profile.role==='camat'||(profile.role==='kepala_desa'||profile.role==='sekretaris_desa');
+ return profile.role==='admin_sistem'||profile.role==='camat'||profile.role==='kepala_desa';
 }
 function attendanceOfficeChoice(){
  if(profile.role==='admin_sistem')return '<label>Jenis kantor</label><select id="attendanceOfficeType"><option value="kecamatan">Kantor Camat Menui Kepulauan</option><option value="desa">Kantor Desa</option></select><label>Desa</label><select id="attendanceVillage">'+villages.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'</option>').join('')+'</select>';
@@ -1212,7 +1212,7 @@ async function loadOfficeAttendance(){
  const startDate=month+'-01';
  const endDate=new Date(Date.UTC(yy,mm,1)).toISOString().slice(0,10);
  $('attendanceReportLabel').textContent='Memuat rekap '+new Date(Date.UTC(yy,mm-1,1)).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'...';
- const {data,error}=await db.from('office_attendance_records').select('id,employee_user_id,site_id,work_date,check_in_at,check_out_at').gte('work_date',startDate).lt('work_date',endDate).order('work_date',{ascending:false}).limit(1500);
+ let attendanceQuery=db.from('office_attendance_records').select('id,employee_user_id,site_id,work_date,check_in_at,check_out_at').gte('work_date',startDate).lt('work_date',endDate);if(!isDistrictManager)attendanceQuery=attendanceQuery.eq('employee_user_id',profile.user_id||user.id);const {data,error}=await attendanceQuery.order('work_date',{ascending:false}).limit(1500);
  if(error){box.innerHTML='<tr><td colspan="5">'+esc(error.message)+'</td></tr>';if($('attendanceStats'))$('attendanceStats').innerHTML='<div class="muted">'+esc(error.message)+'</div>';return;}
  const ids=[...new Set((data||[]).map(x=>x.employee_user_id))];
  const siteIds=[...new Set((data||[]).map(x=>x.site_id))];
@@ -2021,6 +2021,10 @@ async function compareDistrictPerformance(period){
 }
 async function loadMonthlyReport(){
  try{
+  if(profile?.role==='sekretaris_desa'){
+   const heading=$('reports')?.querySelector('h2');if(heading)heading.textContent='Rekap Administrasi Desa untuk Bahan Laporan Kepala Desa';
+   const intro=$('reports')?.querySelector('p.muted');if(intro)intro.textContent='Rekap bulanan surat dan kegiatan pada desa penugasan Sekretaris. Data ini menjadi bahan penyusunan laporan kepada Kepala Desa; bukan laporan keuangan dan tidak menggantikan pemeriksaan dokumen.';
+  }
   const month=$('reportMonth').value||new Date().toISOString().slice(0,7);
   const [year,mm]=month.split('-').map(Number);
   const from=new Date(year,mm-1,1).toISOString();
