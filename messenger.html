@@ -252,6 +252,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
  }
  async function signOut(){
   if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}
+  if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null;}
   const {error}=await client.auth.signOut();if(error){say('Tidak dapat keluar: '+error.message,'error');return;}
   currentUser=null;currentConversation=null;$('signedIn').classList.add('hide');$('signedOut').classList.remove('hide');$('workspace').classList.add('hide');$('workspaceEmpty').classList.remove('hide');$('otpArea').classList.add('hide');$('otp').value='';say('Anda sudah keluar dari Messenger.');
  }
