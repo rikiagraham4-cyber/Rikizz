@@ -1880,8 +1880,8 @@ function renderRoleHouseHome(){
 }
 
 
-function printPayrollSlip(p){
- const name=profile?.full_name||profile?.username||'Pegawai';
+function printPayrollSlip(p,employeeName){
+ const name=employeeName||profile?.full_name||profile?.username||'Pegawai';
  const w=window.open('','_blank','width=800,height=900');
  if(!w){$('payrollMessage').textContent='Izinkan pop-up untuk mencetak slip.';return;}
  const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
@@ -1949,7 +1949,7 @@ async function loadPayrollRows(){
   const action=(role==='bendahara_desa'&&p.status==='approved'?'<button type="button" data-issue-payroll="'+esc(p.id)+'">Terbitkan slip</button>':'')+(p.status==='issued'?'<button type="button" data-print-payroll="'+esc(p.id)+'">Cetak / Simpan PDF</button>':'');
   return '<tr><td>'+esc(p.period_start)+' – '+esc(p.period_end)+'</td><td>'+esc(own?(profile.full_name||profile.username||'Saya'):(names[p.employee_user_id]||'Pegawai'))+'</td><td>'+esc(p.status)+'</td><td>'+details+' '+action+'</td></tr>';
  }).join('')||'<tr><td colspan="4">Belum ada slip gaji.</td></tr>';
- rows.querySelectorAll('[data-print-payroll]').forEach(btn=>btn.onclick=()=>{const p=(data||[]).find(x=>x.id===btn.dataset.printPayroll);if(p)printPayrollSlip(p);});
+ rows.querySelectorAll('[data-print-payroll]').forEach(btn=>btn.onclick=()=>{const p=(data||[]).find(x=>x.id===btn.dataset.printPayroll);if(p)printPayrollSlip(p,role==='bendahara_desa'?(names[p.employee_user_id]||'Pegawai'):(profile.full_name||profile.username||'Saya'));});
  rows.querySelectorAll('[data-issue-payroll]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;const {error}=await db.rpc('office_payroll_issue',{p_slip_id:btn.dataset.issuePayroll});if(error){$('payrollMessage').textContent='Gagal menerbitkan: '+error.message;btn.disabled=false;}else{ $('payrollMessage').textContent='Slip diterbitkan dan dapat dilihat pegawai.';await loadPayrollRows();}});
 }
 function showCorrespondenceView(view){const registry=view==='registry';showTab(registry?'correspondence':'letters');document.querySelectorAll('[data-letter-view]').forEach(b=>{const active=b.dataset.letterView===(registry?'registry':'applications');b.classList.toggle('active',active);b.classList.toggle('secondary',!active);});}
