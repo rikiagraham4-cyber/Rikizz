@@ -323,7 +323,25 @@ img,svg,video{max-width:100%}
 <div class="card" id="dataProtectionCard"><h3>Perlindungan Data</h3><p class="muted">Data kependudukan, nomor identitas, data keluarga, dan keuangan tidak ditampilkan pada portal masyarakat. Akses dibatasi berdasarkan akun, jabatan, dan wilayah. Jangan membagikan kata sandi atau memasukkan data warga sebelum administrator memastikan akun dan kewenangan petugas.</p></div>
 </main>
 <script>
-/* Handler mandiri pilihan kamar kecamatan: tetap bekerja sebelum layanan login dimuat. */
+/* Pemilih portal dijalankan lebih awal agar tautan desa tidak menampilkan daftar Kecamatan. */
+(function(){
+ const params=new URLSearchParams(window.location.search);
+ const desa=(params.get('desa')||'').trim();
+ if(!desa)return;
+ const district=document.getElementById('districtRooms');
+ const village=document.getElementById('villageRooms');
+ if(district)district.classList.add('hidden');
+ if(village){
+  village.classList.remove('hidden');
+  const title=document.getElementById('villageRoomsTitle');
+  if(title)title.textContent='Daftar Akun & Ruang Kerja Pemerintah Desa '+desa;
+ }
+ const login=document.getElementById('loginCard');
+ if(login)login.classList.add('hidden');
+ const scope=document.getElementById('loginScope');
+ if(scope)scope.textContent='Akses Pemerintah Desa '+desa+'. Pilih jabatan desa untuk masuk.';
+})();
+ /* Handler mandiri pilihan kamar kecamatan: tetap bekerja sebelum layanan login dimuat. */
 (function(){
  const rooms=document.getElementById('districtRooms');
  const login=document.getElementById('loginCard');
