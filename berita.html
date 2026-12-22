@@ -4,72 +4,70 @@
 <script src="./menui-auth-guard.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b46">
 <title>Berita Menui | Menui Digital</title>
-<meta name="description" content="Pusat informasi dan berita Kecamatan Menui Kepulauan, Morowali.">
+<meta name="description" content="Berita dan informasi warga Kecamatan Menui Kepulauan.">
 <style>
 :root{--navy:#102b46;--teal:#167d82;--gold:#e2bd69;--ink:#18364a;--muted:#718493;--line:#e4ebef}
 *{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:linear-gradient(125deg,#102b46,#176b77);color:#fff;padding:22px 16px 42px}
-header>div,main{max-width:1050px;margin:auto}a{color:inherit}header a{color:#fff;text-decoration:none;font-weight:700}
-.eyebrow{font-size:11px;letter-spacing:2px;color:#dce9e9;font-weight:800}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:12px 0 8px}
-header p{color:#e0ecee;max-width:680px;margin:0}
+header{background:linear-gradient(125deg,#102b46,#176b77);color:#fff;padding:22px 16px 42px}header>div,main{max-width:1050px;margin:auto}a{color:inherit}header a{color:#fff;text-decoration:none;font-weight:700}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#dce9e9;font-weight:800}h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:12px 0 8px}header p{color:#e0ecee;max-width:680px;margin:0}
 main{padding:0 14px 40px;margin-top:-22px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 7px 22px #102b4610}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar a,.toolbar button{border:1px solid var(--line);background:#f7fafb;border-radius:999px;padding:9px 13px;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}
-.toolbar a.active{background:var(--navy);color:white;border-color:var(--navy)}
-.search{display:flex;gap:8px;margin-top:14px}.search input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}.search button{border:0;border-radius:12px;background:var(--teal);color:#fff;padding:0 17px;font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.story{display:flex;gap:13px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:15px;background:#fff;text-decoration:none;min-width:0;transition:.15s}
-.story:hover{transform:translateY(-2px);box-shadow:0 8px 22px #102b4612}.symbol{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;font-size:25px;background:#eaf3f5}
-.story b{display:block;line-height:1.3}.story small{display:block;color:var(--muted);margin-top:5px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar a,.toolbar button{border:1px solid var(--line);background:#f7fafb;border-radius:999px;padding:9px 13px;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}.toolbar a.active{background:var(--navy);color:white;border-color:var(--navy)}
+.search{display:flex;gap:8px;margin-top:14px}.search input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}.search button,.primary{border:0;border-radius:12px;background:var(--teal);color:#fff;padding:11px 17px;font-weight:800;cursor:pointer}
 h2{font-size:19px;margin:0 0 12px}.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-weight:700;font-size:13px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;font:inherit;background:white}.field textarea{min-height:120px;resize:vertical}
+.newslist{display:grid;gap:12px}.newsitem{display:grid;grid-template-columns:150px minmax(0,1fr);gap:13px;border:1px solid var(--line);border-radius:15px;padding:12px;min-width:0;background:white}.newsitem img{width:100%;height:115px;object-fit:cover;border-radius:10px;background:#eef3f5}.newsitem h3{margin:0 0 5px;font-size:17px;line-height:1.3}.newsitem p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted)}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.delete{border:1px solid #f1c5c5;color:#a52e2e;background:#fff7f7;border-radius:9px;padding:6px 10px;font-weight:700;cursor:pointer}.pending{font-size:11px;background:#fff4d8;color:#77520b;border-radius:20px;padding:3px 8px;font-weight:800}.approved{font-size:11px;background:#e8f6ee;color:#17643a;border-radius:20px;padding:3px 8px;font-weight:800}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:14px}.story{padding:12px}.toolbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.toolbar a{white-space:nowrap}}
+@media(max-width:650px){.panel{padding:14px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.newsitem{grid-template-columns:92px minmax(0,1fr);gap:9px;padding:9px}.newsitem img{height:95px}.toolbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.toolbar a{white-space:nowrap}.search button{padding:0 14px}}
 </style>
 </head>
 <body>
-<header><div>
-<div class="eyebrow">🏝️ MENUI DIGITAL · PUSAT INFORMASI</div>
-<h1>📰 Berita Menui</h1>
-<p>Kabar pemerintahan, desa dan kelurahan, masyarakat, transportasi, pendidikan, ekonomi, serta kegiatan di Kecamatan Menui Kepulauan.</p>
-<p style="margin-top:15px"><a href="./index.html">← Kembali ke Beranda Menui Digital</a></p>
-</div></header>
+<header><div><div class="eyebrow">🏝️ MENUI DIGITAL · PUSAT INFORMASI</div><h1>📰 Berita Menui</h1><p>Kabar pemerintahan, desa dan kelurahan, masyarakat, transportasi, pendidikan, ekonomi, serta kegiatan di Kecamatan Menui Kepulauan.</p><p style="margin-top:15px"><a href="./index.html">← Kembali ke Beranda Menui Digital</a></p></div></header>
 <main>
 <section class="panel">
-<h2>Jelajahi berita berdasarkan kategori</h2>
-<nav class="toolbar" aria-label="Kategori berita">
-<a class="active" href="https://www.google.com/search?tbm=nws&q=Menui+Kepulauan" target="_blank" rel="noopener">Semua berita</a>
+<h2>Bagikan berita dari Menui</h2>
+<p class="note">Warga yang sudah masuk akun dapat mengirim berita dan foto. Kiriman akan diperiksa pengelola sebelum tampil untuk umum.</p>
+<form id="newsForm">
+<div class="formgrid">
+<div class="field"><label for="newsName">Nama pengirim</label><input id="newsName" maxlength="80" required placeholder="Nama Anda"></div>
+<div class="field"><label for="newsCategory">Kategori</label><select id="newsCategory"><option>Umum Menui</option><option>Pemerintahan</option><option>Desa & Kelurahan</option><option>Transportasi</option><option>Pendidikan</option><option>Kesehatan</option><option>Nelayan & Kelautan</option><option>Ekonomi & UMKM</option><option>Budaya & Olahraga</option><option>Masyarakat</option></select></div>
+<div class="field full"><label for="newsTitle">Judul berita</label><input id="newsTitle" maxlength="160" required placeholder="Contoh: Warga Desa ... mengadakan kegiatan ..."></div>
+<div class="field full"><label for="newsBody">Isi berita dan lokasi kejadian</label><textarea id="newsBody" maxlength="8000" required placeholder="Tuliskan informasi, lokasi, tanggal kejadian, dan sumber informasi..."></textarea></div>
+<div class="field full"><label for="newsPhoto">Foto berita (opsional, maksimal 15 MB)</label><input id="newsPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
+</div>
+<p class="note">Pastikan informasi benar dan foto boleh dibagikan. Jangan unggah NIK, nomor telepon pribadi, atau data rahasia warga.</p>
+<button class="primary" id="submitNews" type="submit" style="margin-top:12px">Kirim untuk diperiksa</button>
+<div id="formNotice" class="note" role="status" aria-live="polite"></div>
+</form>
+</section>
+<section class="panel">
+<h2>Cari berita Menui</h2>
+<form class="search" id="localSearch"><input id="newsQuery" type="search" placeholder="Cari judul, isi berita, desa, atau kategori..." aria-label="Cari berita warga"><button type="submit">Cari</button></form>
+<p class="note">Pencarian menyaring berita warga yang sudah diterbitkan dan kiriman Anda yang masih diperiksa.</p>
+</section>
+<section class="panel">
+<h2>Berita warga</h2><div id="newsList" class="newslist"><div class="empty">Memuat berita...</div></div>
+</section>
+<section class="panel">
+<h2>Berita dari sumber lain</h2>
+<p class="note">Cari berita yang diterbitkan media lain. Periksa tanggal, sumber, dan kebenaran informasi sebelum membagikannya.</p>
+<div class="toolbar" style="margin-top:12px">
+<a href="https://www.google.com/search?tbm=nws&q=Menui+Kepulauan+Morowali" target="_blank" rel="noopener">Semua berita</a>
 <a href="https://www.google.com/search?tbm=nws&q=Pemerintah+Menui+Kepulauan" target="_blank" rel="noopener">Pemerintahan</a>
-<a href="https://www.google.com/search?tbm=nws&q=Desa+Menui+Morowali" target="_blank" rel="noopener">Desa & Kelurahan</a>
 <a href="https://www.google.com/search?tbm=nws&q=Transportasi+kapal+Menui" target="_blank" rel="noopener">Transportasi</a>
 <a href="https://www.google.com/search?tbm=nws&q=Pendidikan+Menui+Morowali" target="_blank" rel="noopener">Pendidikan</a>
-<a href="https://www.google.com/search?tbm=nws&q=Nelayan+Menui+Kepulauan" target="_blank" rel="noopener">Nelayan</a>
-<a href="https://www.google.com/search?tbm=nws&q=Kegiatan+masyarakat+Menui" target="_blank" rel="noopener">Masyarakat</a>
-</nav>
-<form class="search" id="newsSearch"><input id="newsQuery" type="search" placeholder="Cari berita, desa, atau topik di Menui..." aria-label="Cari berita"><button type="submit">Cari</button></form>
-<p class="note">Pencarian membuka hasil berita dari Google Berita. Periksa tanggal, sumber, dan kebenaran informasi sebelum membagikannya.</p>
-</section>
-<section class="panel">
-<h2>Topik yang bisa dipantau</h2>
-<div class="grid">
-<a class="story" href="https://www.google.com/search?tbm=nws&q=Menui+Kepulauan+Morowali" target="_blank" rel="noopener"><span class="symbol">🏝️</span><span><b>Kabar umum Menui</b><small>Berita dan perkembangan wilayah Menui Kepulauan.</small></span></a>
-<a class="story" href="https://www.google.com/search?tbm=nws&q=Kecamatan+Menui+Kepulauan+pemerintahan" target="_blank" rel="noopener"><span class="symbol">🏛️</span><span><b>Pemerintahan</b><small>Kebijakan, pelayanan publik, dan pembangunan.</small></span></a>
-<a class="story" href="https://www.google.com/search?tbm=nws&q=Desa+Kelurahan+Menui+Morowali" target="_blank" rel="noopener"><span class="symbol">🏘️</span><span><b>Desa dan kelurahan</b><small>Kegiatan dan informasi dari wilayah setempat.</small></span></a>
-<a class="story" href="https://www.google.com/search?tbm=nws&q=Kapal+pelabuhan+Menui+Kendari+Morowali" target="_blank" rel="noopener"><span class="symbol">⛴️</span><span><b>Transportasi laut</b><small>Jadwal kapal, pelabuhan, dan akses perjalanan.</small></span></a>
-<a class="story" href="https://www.google.com/search?tbm=nws&q=Sekolah+pendidikan+Menui+Morowali" target="_blank" rel="noopener"><span class="symbol">🎓</span><span><b>Pendidikan</b><small>Sekolah, pelajar, guru, dan kegiatan pendidikan.</small></span></a>
-<a class="story" href="https://www.google.com/search?tbm=nws&q=Kesehatan+Menui+Morowali" target="_blank" rel="noopener"><span class="symbol">🏥</span><span><b>Kesehatan</b><small>Layanan kesehatan dan kegiatan masyarakat.</small></span></a>
-<a class="story" href="https://www.google.com/search?tbm=nws&q=Nelayan+perikanan+Menui+Morowali" target="_blank" rel="noopener"><span class="symbol">🐟</span><span><b>Nelayan dan kelautan</b><small>Perikanan, laut, dan mata pencaharian warga.</small></span></a>
-<a class="story" href="https://www.google.com/search?tbm=nws&q=Budaya+olahraga+pemuda+Menui" target="_blank" rel="noopener"><span class="symbol">🎭</span><span><b>Budaya, pemuda & olahraga</b><small>Tradisi, komunitas, dan prestasi lokal.</small></span></a>
 </div>
-</section>
-<section class="panel">
-<h2>Bagikan informasi warga</h2>
-<p>Temukan informasi atau kejadian penting di Menui? Kirimkan kepada pengelola Menui Digital untuk diperiksa sebelum diterbitkan.</p>
-<div class="toolbar"><a href="mailto:menui.digital@gmail.com?subject=Usulan%20Berita%20Menui">✉️ Kirim usulan berita melalui email</a><a href="./index.html#pengumumanMenui">📢 Lihat pengumuman</a></div>
-<p class="note">Email pengelola di atas perlu disesuaikan jika alamat resmi Menui Digital berbeda. Berita warga tidak otomatis terbit; perlu verifikasi sumber, tanggal, lokasi, dan izin penggunaan foto/video.</p>
 </section>
 <footer>Menui Digital · Informasi untuk masyarakat Menui Kepulauan</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-document.getElementById('newsSearch').addEventListener('submit',function(e){e.preventDefault();const q=document.getElementById('newsQuery').value.trim();if(q)window.open('https://www.google.com/search?tbm=nws&q='+encodeURIComponent(q+' Menui Kepulauan Morowali'),'_blank','noopener');});
+(()=>{const URL='https://vunoxzeeigqlokdjmglb.supabase.co',KEY='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO',db=window.supabase?.createClient(URL,KEY),$=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let session=null,items=[];
+function notice(t){$('formNotice').textContent=t}
+function render(){const q=$('newsQuery').value.trim().toLocaleLowerCase('id');const filtered=items.filter(p=>[p.title,p.body,p.category,p.submitter_name].some(v=>String(v||'').toLocaleLowerCase('id').includes(q)));$('newsList').innerHTML=filtered.length?filtered.map(p=>'<article class="newsitem">'+(p.media_url?'<img loading="lazy" src="'+esc(p.media_url)+'" alt="Foto berita">':'<div class="symbol" style="display:grid;place-items:center;background:#edf4f6;border-radius:10px;font-size:28px">📰</div>')+'<div><h3>'+esc(p.title)+'</h3><div class="meta">'+esc(p.category)+' · '+esc(p.submitter_name)+' · '+new Date(p.created_at).toLocaleString('id-ID')+'</div><p>'+esc(p.body)+'</p><div class="actions"><span class="'+(p.status==='pending'?'pending':'approved')+'">'+(p.status==='pending'?'Menunggu pemeriksaan':'Diterbitkan')+'</span>'+(session&&p.author_id===session.user.id?'<button class="delete" data-delete="'+p.id+'" data-path="'+esc(p.media_path||'')+'">Hapus berita saya</button>':'')+'</div></div></article>').join(''):'<div class="empty">Tidak ada berita yang cocok dengan pencarian.</div>';$('newsList').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>removeNews(b.dataset.delete,b.dataset.path)));}
+async function load(){if(!db){$('newsList').innerHTML='<div class="empty">Pustaka database belum tersedia.</div>';return;}const {data:{session:sess}}=await db.auth.getSession();session=sess;const pub=await db.from('menui_posts').select('id,title,category,body,submitter_name,status,created_at,author_id,media_url,media_path').eq('status','approved').order('created_at',{ascending:false}).limit(100);if(pub.error){$('newsList').innerHTML='<div class="empty">Berita belum dapat dimuat: '+esc(pub.error.message)+'</div>';return;}let own=[];if(session){const r=await db.from('menui_posts').select('id,title,category,body,submitter_name,status,created_at,author_id,media_url,media_path').eq('author_id',session.user.id).eq('status','pending').order('created_at',{ascending:false}).limit(50);if(!r.error)own=r.data||[];}$('newsName').value=session?.user?.user_metadata?.full_name||session?.user?.user_metadata?.display_name||'';const map=new Map();[...(own||[]),...(pub.data||[])].forEach(p=>map.set(p.id,p));items=[...map.values()].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));render();}
+$('newsQuery').addEventListener('input',render);$('localSearch').addEventListener('submit',e=>{e.preventDefault();render();});
+$('newsForm').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;const {data:{session:sess}}=await db.auth.getSession();if(!sess){notice('Silakan masuk ke akun Menui Digital terlebih dahulu.');return;}const title=$('newsTitle').value.trim(),body=$('newsBody').value.trim(),name=$('newsName').value.trim(),file=$('newsPhoto').files[0];if(!title||!body||!name){notice('Nama, judul, dan isi berita wajib diisi.');return;}if(file&&file.size>15*1024*1024){notice('Foto maksimal 15 MB.');return;}const btn=$('submitNews');btn.disabled=true;btn.textContent='Mengirim...';let path=null,url=null;try{if(file){path=sess.user.id+'/news-'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('menui-media').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;url=db.storage.from('menui-media').getPublicUrl(path).data.publicUrl;}const {error}=await db.from('menui_posts').insert({title,category:$('newsCategory').value,body,submitter_name:name,author_id:sess.user.id,media_url:url,media_path:path,status:'pending'});if(error)throw error;$('newsForm').reset();$('newsName').value=name;notice('Berita berhasil dikirim dan sedang menunggu pemeriksaan pengelola.');await load();}catch(err){if(path)await db.storage.from('menui-media').remove([path]);notice('Gagal mengirim berita: '+(err.message||'Silakan coba lagi.'));}finally{btn.disabled=false;btn.textContent='Kirim untuk diperiksa';}});
+async function removeNews(id,path){if(!confirm('Hapus berita ini? Tindakan ini tidak dapat dibatalkan.'))return;const {error}=await db.from('menui_posts').delete().eq('id',id);if(error){notice('Gagal menghapus berita: '+error.message);return;}if(path)await db.storage.from('menui-media').remove([path]);notice('Berita berhasil dihapus.');await load();}
+load();})();
 </script>
 </body></html>
