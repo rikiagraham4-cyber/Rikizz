@@ -189,11 +189,26 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
   const otherIds=(members||[]).map(x=>x.user_id).filter(x=>x!==currentUser.id);currentOtherUser=otherIds[0]||null;
   const {data:profiles}=otherIds.length?await client.from('messenger_profiles').select('id,display_name,show_online').in('id',otherIds):{data:[]};
   const title=(profiles||[])[0]?.display_name||'Percakapan pribadi';$('chatTitle').textContent=title;$('chatAvatar').textContent=initials(title);
-  await loadMessages(id);
+  await loadMessages(id);await startPresence(id);
   await client.from('messenger_conversation_members').update({last_read_at:new Date().toISOString()}).eq('conversation_id',id).eq('user_id',currentUser.id);
   messageChannel=client.channel('messenger-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messenger_messages',filter:'conversation_id=eq.'+id},payload=>{
    if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification('Pesan baru · Menui Digital',{body:payload.new.body.slice(0,120)});}
   }).subscribe();
+ }
+ async function startPresence(id){
+  if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null;}
+  const {data:mine}=await client.from('messenger_profiles').select('display_name,show_online').eq('id',currentUser.id).maybeSingle();
+  presenceChannel=client.channel('menui-messenger-presence:'+id,{config:{private:true,presence:{key:currentUser.id}}});
+  presenceChannel.on('presence',{event:'sync'},()=>{
+   const state=presenceChannel.presenceState();
+   const online=Object.keys(state).some(key=>key!==currentUser.id);
+   $('chatSub').textContent=online?'Teman sedang online':'Teman tidak sedang online';
+  });
+  presenceChannel.subscribe(async state=>{
+   if(state==='SUBSCRIBED'&&mine?.show_online!==false){
+    await presenceChannel.track({user_id:currentUser.id,display_name:mine?.display_name||'Pengguna Menui'});
+   }
+  });
  }
  function appendMessage(m){
   const box=$('messages');if(!box.querySelector('.msg'))box.innerHTML='';const el=document.createElement('div');el.className='msg'+(m.sender_id===currentUser.id?' mine':'');
@@ -222,7 +237,7 @@ button{border:0;border-radius:11px;background:var(--navy);color:white;font:700 1
   if(!confirm('Blokir pengguna ini? Anda dan pengguna tersebut tidak dapat saling mengirim pesan baru.'))return;
   const {error}=await client.from('messenger_user_blocks').insert({blocker_id:currentUser.id,blocked_id:currentOtherUser});
   if(error){say('Gagal memblokir pengguna: '+error.message,'error');return;}
-  if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}
+  if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}if(presenceChannel){await client.removeChannel(presenceChannel);presenceChannel=null;}
   currentConversation=null;currentOtherUser=null;$('activeChat').classList.add('hide');$('chatEmpty').classList.remove('hide');await loadConversations();say('Pengguna berhasil diblokir.','ok');
  }
  async function reportCurrentUser(){
