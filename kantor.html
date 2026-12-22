@@ -1098,6 +1098,7 @@ function renderVillageHome(){
    target.scrollIntoView({behavior:'smooth',block:'start'});
   });
  }
+}
 function renderLimitedWorkspace(){
  const district=['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'].includes(profile.role);
  const place=district?'Kecamatan Menui Kepulauan':(villages.find(v=>v.id===profile.village_id)?.name||'Desa penugasan');
