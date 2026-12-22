@@ -261,6 +261,15 @@ img,svg,video{max-width:100%}
 <label for="aiDeveloperTask"><b>Apa yang ingin dianalisis atau dikembangkan?</b></label>
 <textarea id="aiDeveloperTask" rows="5" maxlength="6000" placeholder="Contoh: Audit ruang Sekretaris Desa. Periksa apakah menu, alur surat, agenda, data penduduk, absensi, dan laporan sudah sesuai tupoksi. Susun kekurangan dan rancangan perbaikannya."></textarea>
 <div class="tools"><button type="button" id="aiDeveloperAsk">Tanya AI Pengembang</button><button type="button" class="secondary" id="aiDeveloperClear">Bersihkan</button></div>
+<h3>Perintah cepat pengembangan tampilan</h3>
+<p class="small">Pilih kebutuhan agar AI menyusun analisis dan rancangan yang lebih terarah. Tombol ini belum menerapkan perubahan kode ke website.</p>
+<div class="tools" id="aiDeveloperDesignPresets">
+<button type="button" data-ai-preset="responsive">Rapikan tampilan HP & laptop</button>
+<button type="button" data-ai-preset="navigation">Perbaiki menu dan tombol</button>
+<button type="button" data-ai-preset="role">Tata ruang kerja sesuai tupoksi</button>
+<button type="button" data-ai-preset="visual">Ubah warna, ikon, dan kartu</button>
+<button type="button" data-ai-preset="audit">Audit tampilan seluruh aplikasi</button>
+</div>
 <p id="aiDeveloperStatus" class="msg" aria-live="polite">Backend AI belum dipasang. Setelah Edge Function aman diterapkan dan OPENAI_API_KEY disiapkan sebagai secret Supabase, ruang ini dapat mengirim pertanyaan ke model AI.</p>
 <div id="aiDeveloperResult" class="small" aria-live="polite"></div>
 <h3>Kemampuan dan tahapan</h3>
@@ -320,6 +329,23 @@ document.addEventListener('visibilitychange',()=>{
 function logActivity(action,detail){activityLog.unshift({time:new Date(),action,detail});activityLog=activityLog.slice(0,50);renderActivity();}
 function renderActivity(){const target=el("activityRows");if(!target)return;target.innerHTML=activityLog.map(a=>"<tr><td>"+esc(a.time.toLocaleString("id-ID"))+"</td><td>"+esc(a.action)+"</td><td>"+esc(a.detail)+"</td></tr>").join("")||"<tr><td colspan=\"3\">Belum ada aktivitas.</td></tr>";}
 function runDataChecks(){const issues=[];allVotes.forEach((v,i)=>{const missing=[];if(!String(v.nama||"").trim())missing.push("nama");if(!String(v.domisili||"").trim())missing.push("domisili");if(!["SETUJU","TIDAK SETUJU","NETRAL"].includes(v.pilihan))missing.push("pilihan tidak valid");if(missing.length)issues.push({row:i+1,missing});});el("checkComplete").textContent=allVotes.length-issues.length;el("checkIssues").textContent=issues.length;el("checkDetails").innerHTML=issues.length?issues.map(x=>"<p>Responden urutan "+x.row+": perlu periksa "+esc(x.missing.join(", "))+".</p>").join(""):"<p>Semua data yang diperiksa memiliki nama, domisili, dan pilihan yang terisi/valid. Alasan kosong tidak dianggap kesalahan karena bersifat opsional.</p>";}
+const aiDeveloperPresetTasks={
+ responsive:'Audit dan rancang perbaikan tampilan Menui Digital agar nyaman di HP, tablet, dan laptop. Periksa overflow, ukuran tombol, tabel, formulir, keterbacaan, dan aksesibilitas. Berikan daftar halaman terdampak, rancangan CSS/HTML, serta tes penerimaan. Jangan mengubah kode produksi.',
+ navigation:'Audit seluruh navigasi Menui Digital. Temukan menu ganda, tombol tanpa aksi, tautan rusak, target halaman yang hilang, dan alur kembali. Berikan bukti lokasi kode bila tersedia, usulan perbaikan, dan tes klik. Jangan mengubah kode produksi.',
+ role:'Rancang ulang ruang kerja berdasarkan tupoksi dan hak akses setiap jabatan Menui Digital. Pisahkan Administrator, Camat, Kepala Desa, Sekretaris Desa, Operator, Bendahara, BPD, Kepala Dusun, dan Dinas Perhubungan. Hindari menu yang tidak sesuai kewenangan. Berikan matriks akses dan rancangan tampilan.',
+ visual:'Buat usulan penyegaran visual Menui Digital: warna, tipografi, ikon, kartu, jarak, tombol, header, dan navigasi. Pertahankan identitas Menui Digital, keterbacaan, aksesibilitas, dan konsistensi antarhalaman. Sertakan contoh token CSS dan tes responsif. Jangan mengubah kode produksi.',
+ audit:'Lakukan audit tampilan dan pengalaman pengguna seluruh halaman Menui Digital. Identifikasi halaman yang tidak konsisten, menu ganda, elemen tidak responsif, tombol/tautan bermasalah, dan komponen yang sulit digunakan. Urutkan prioritas dan susun rencana perbaikan bertahap. Jangan mengubah kode produksi.'
+};
+el('aiDeveloperDesignPresets')?.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-ai-preset]');
+ if(!button)return;
+ const task=aiDeveloperPresetTasks[button.dataset.aiPreset];
+ if(!task)return;
+ const input=el('aiDeveloperTask');
+ if(input)input.value=task;
+ el('aiDeveloperStatus').textContent='Instruksi desain dimasukkan. Periksa atau ubah instruksi, lalu tekan Tanya AI Pengembang.';
+ input?.focus();
+});
 async function runAiDeveloperRequest(){
  const task=el('aiDeveloperTask')?.value.trim(),status=el('aiDeveloperStatus'),result=el('aiDeveloperResult'),button=el('aiDeveloperAsk');
  if(!task){status.textContent='Tuliskan dulu hal yang ingin dianalisis.';return;}
