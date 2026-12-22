@@ -1020,7 +1020,7 @@ function exportOperatorTable(moduleId,title,format){
    window.XLSX.utils.book_append_sheet(book,sheet,'Data');
    window.XLSX.writeFile(book,safe+'-'+stamp+'.xlsx');
   }else{
-   const csv='\\uFEFF'+clean.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
+   const csv='\uFEFF'+clean.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(';')).join('\r\n');
    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
    const url=URL.createObjectURL(blob),a=document.createElement('a');
    a.href=url;a.download=safe+'-'+stamp+'.csv';a.click();URL.revokeObjectURL(url);
