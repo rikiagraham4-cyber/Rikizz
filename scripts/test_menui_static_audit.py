@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Regression tests for the read-only Menui static audit."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).with_name("menui_static_audit.py").resolve()
+
+class StaticAuditTests(unittest.TestCase):
+    def run_audit(self, html):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "index.html").write_text(html, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT)],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            report = (root / "menui-static-audit.md").read_text(encoding="utf-8")
+            return result, report
+
+    def test_clean_page_passes(self):
+        result, report = self.run_audit(
+            '<!doctype html><html><body><button id="open">Buka</button>'
+            '<script>const value = 1;</script></body></html>'
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Temuan: 0", report)
+
+    def test_duplicate_ids_are_reported(self):
+        result, report = self.run_audit(
+            '<div id="same"></div><span id="same"></span>'
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("ID HTML duplikat: same (2 kali)", report)
+
+    def test_invalid_inline_javascript_fails(self):
+        result, report = self.run_audit("<script>const = ;</script>")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("gagal syntax check", report)
+
+    def test_missing_admin_room_is_reported(self):
+        result, report = self.run_audit(
+            '<button data-room="ruang-hilang">Buka</button>'
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("ruang dengan id=ruang-hilang", report)
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
