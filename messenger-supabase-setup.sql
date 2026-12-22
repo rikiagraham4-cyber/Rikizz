@@ -79,6 +79,13 @@ alter table public.messenger_messages enable row level security;
 alter table public.messenger_user_blocks enable row level security;
 alter table public.messenger_reports enable row level security;
 
+revoke all on table public.messenger_profiles from public, anon, authenticated;
+revoke all on table public.messenger_conversations from public, anon, authenticated;
+revoke all on table public.messenger_conversation_members from public, anon, authenticated;
+revoke all on table public.messenger_messages from public, anon, authenticated;
+revoke all on table public.messenger_user_blocks from public, anon, authenticated;
+revoke all on table public.messenger_reports from public, anon, authenticated;
+
 grant select, insert, update (display_name, avatar_url, allow_phone_discovery, show_online, last_seen_at)
   on public.messenger_profiles to authenticated;
 grant select, insert on public.messenger_conversations to authenticated;
