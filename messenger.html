@@ -61,14 +61,14 @@ main{max-width:1100px;margin:24px auto;padding:0 14px}.layout{display:grid;grid-
  if(!window.supabase){say('Pustaka autentikasi gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.','error');return;}
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const normalizePhone=value=>{
-  let n=value.replace(/[\\s()-]/g,'');
+  let n=value.replace(/[\s()-]/g,'');
   if(n.startsWith('0'))n='+62'+n.slice(1);
   else if(n.startsWith('62'))n='+'+n;
   return n;
  };
  document.getElementById('sendOtp').addEventListener('click',async()=>{
   const number=normalizePhone(phone.value.trim());
-  if(!/^\\+62[0-9]{8,13}$/.test(number)){say('Masukkan nomor HP Indonesia yang benar, contoh +6281234567890.','error');return;}
+  if(!/^\+62[0-9]{8,13}$/.test(number)){say('Masukkan nomor HP Indonesia yang benar, contoh +6281234567890.','error');return;}
   const btn=document.getElementById('sendOtp');btn.disabled=true;
   say('Meminta pengiriman SMS OTP ke '+number+' …');
   const {error}=await client.auth.signInWithOtp({phone:number});
