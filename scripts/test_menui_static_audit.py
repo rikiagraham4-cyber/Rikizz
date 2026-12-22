@@ -43,6 +43,15 @@ class StaticAuditTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("gagal syntax check", report)
 
+
+    def test_kantor_finance_containers_are_separate_and_unique(self):
+        kantor = SCRIPT.parent.parent / "kantor.html"
+        source = kantor.read_text(encoding="utf-8")
+        self.assertEqual(source.count('id="financeRows"'), 1)
+        self.assertEqual(source.count('id="villageProgramFinanceRows"'), 1)
+        self.assertIn("const host=$('villageProgramFinanceRows')", source)
+        self.assertIn("$('financeRows').innerHTML=f.map", source)
+
     def test_missing_admin_room_is_reported(self):
         result, report = self.run_audit(
             '<button data-room="ruang-hilang">Buka</button>'
