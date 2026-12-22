@@ -132,7 +132,7 @@ class StaticAuditTests(unittest.TestCase):
         source = kantor.read_text(encoding="utf-8")
         self.assertIn('<button data-tab="mutations">Mutasi Penduduk</button>', source)
         self.assertIn('<div id="mutations" class="module">', source)
-        self.assertIn("riwayat mutasi belum diaktifkan", source.lower())
+        self.assertIn("form pengajuan belum diaktifkan", source.lower())
         self.assertIn("tabs:['residents','households','mutations','letters'", source)
         self.assertIn("mutations:['operator_desa','sekretaris_desa','kepala_desa']", source)
         # No live writes to a not-yet-created mutation table.
