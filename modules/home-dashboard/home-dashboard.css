@@ -1,0 +1,77 @@
+/* Menui Digital — penyegaran dashboard beranda, terisolasi dari modul lain */
+:root{--md-blue:#1877f2;--md-ink:#17384b;--md-muted:#657b89;--md-line:#e1e8ee}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:#f0f2f5;color:var(--md-ink)}
+.hero{padding-bottom:42px;background:linear-gradient(135deg,#123b5b 0%,#176b78 100%)}
+main{max-width:980px;margin-top:-25px}
+#menuiProfile{display:flex;align-items:center;gap:14px;min-width:0;margin:0 0 14px;padding:16px;background:#fff;border:1px solid var(--md-line);border-radius:18px;box-shadow:0 2px 10px #102b4610}
+#menuiProfile .mp-avatar{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border:2px solid #e5edf2;border-radius:50%;background:#eaf1f5}
+#menuiProfile .mp-main{min-width:0;flex:1}
+#menuiProfile .mp-greet{font-size:13px;color:#687d89}
+#menuiProfile .mp-name{display:block;margin:2px 0;font-size:17px;line-height:1.3;color:#17384b;overflow-wrap:anywhere}
+#menuiProfile .mp-email{font-size:13px;color:#657b89;overflow-wrap:anywhere}
+#menuiProfile .mp-active{display:inline-flex;margin-top:7px;padding:5px 10px;border-radius:999px;background:#e7f7ee;color:#167447;font-size:11px;font-weight:800}
+#menuiProfile button{flex:0 0 auto;min-height:44px;padding:10px 13px;border:0;border-radius:12px;background:#eaf2f8;color:#17445b;font-weight:750}
+.free-public-note{display:flex;align-items:flex-start;gap:12px;margin:0 0 14px;padding:15px;background:#e8f6ef;border:1px solid #cce8d8;border-radius:17px;color:#18583d}
+.free-public-note>span{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#d3efdf;color:#167447;font-size:20px;font-weight:900}
+.free-public-note b{display:block;font-size:14px;color:#18583d}
+.free-public-note small{display:block;margin-top:3px;color:#426b58;font-size:12px;line-height:1.5}
+.menui-social-hub{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.menui-social-hub a{min-width:0;grid-template-columns:38px minmax(0,1fr) 12px;padding:12px}
+.menui-social-hub b{color:#17384b}
+.social-stories,.social-panel{margin-bottom:14px;border-radius:17px;box-shadow:0 2px 9px #102b460c}
+.social-section-title b{font-size:15px;color:#17384b}
+.social-section-title small{font-size:12px;color:#657b89}
+.notice-link b{font-size:13px;color:#17384b}
+.notice-link small{font-size:11px;color:#657b89}
+.section-head{margin:22px 2px 11px}
+.section-head h2{font-size:13px;color:#536d7c;letter-spacing:.8px}
+.section-head span{color:#657b89}
+.menu.menu-long{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;flex-wrap:initial!important;overflow:visible!important;gap:10px!important;padding:0!important;margin:0!important;scroll-snap-type:none!important}
+.menu.menu-long .item{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;min-width:0!important;width:100%!important;min-height:92px!important;padding:13px!important;text-align:left!important;border:1px solid var(--md-line)!important;border-radius:15px!important;background:#fff!important;box-shadow:0 2px 9px #102b460b!important;scroll-snap-align:none!important}
+.menu.menu-long .item .icon{width:43px!important;height:43px!important;flex:0 0 43px!important;border-radius:13px!important;font-size:22px!important}
+.menu.menu-long .item>span:nth-child(2){min-width:0;width:auto!important;flex:1}
+.menu.menu-long .item b{font-size:12px!important;line-height:1.35;color:#17384b!important;overflow-wrap:anywhere}
+.menu.menu-long .item small{display:block!important;margin-top:4px!important;font-size:10px!important;line-height:1.4;color:#657b89!important}
+.menu.menu-long .item .arrow{display:block!important;margin-left:auto!important;color:#8196a2!important}
+.menu.menu-long .item.featured{background:#fff!important;color:#17384b!important;border-color:var(--md-line)!important}
+.menu.menu-long .item.featured b{color:#17384b!important}
+.menu.menu-long .item.featured .icon{background:#eaf2f8!important}
+.video-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important;flex-wrap:initial!important;padding:0!important;margin:0!important}
+.village-picker{border-radius:17px;box-shadow:0 2px 9px #102b460b}
+.village-picker-copy b{color:#17384b}
+.village-picker-copy small{color:#657b89}
+.village-picker select{color:#17384b}
+.village-enter{background:#1877f2}
+footer{color:#657b89}
+@media(max-width:480px){
+ main{padding-left:12px;padding-right:12px}
+ #menuiProfile{gap:10px;padding:13px;border-radius:16px}
+ #menuiProfile .mp-avatar{width:56px;height:56px;flex-basis:56px}
+ #menuiProfile .mp-name{font-size:15px}
+ #menuiProfile button{padding:9px 10px;font-size:12px}
+ .menui-social-hub{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .menu.menu-long{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .menu.menu-long .item{min-height:105px!important;flex-direction:column!important;justify-content:center!important;gap:6px!important;padding:10px 7px!important;text-align:center!important}
+ .menu.menu-long .item .icon{width:39px!important;height:39px!important;flex-basis:39px!important;font-size:20px!important}
+ .menu.menu-long .item>span:nth-child(2){width:100%!important;flex:0 1 auto}
+ .menu.menu-long .item b{font-size:11px!important}
+ .menu.menu-long .item small{font-size:9px!important}
+ .menu.menu-long .item .arrow{display:none!important}
+ .video-card{min-height:118px}
+}
+@media(max-width:340px){
+ #menuiProfile{flex-wrap:wrap}
+ #menuiProfile button{margin-left:66px}
+ .menu.menu-long{grid-template-columns:1fr!important}
+ .menu.menu-long .item{flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;min-height:78px!important;padding:10px 12px!important}
+ .menu.menu-long .item>span:nth-child(2){width:auto!important;flex:1}
+ .menu.menu-long .item .arrow{display:block!important}
+}
+@media(min-width:700px){
+ .menu.menu-long{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+ .menu.menu-long .item{min-height:112px!important;padding:15px!important}
+ .menu.menu-long .item b{font-size:13px!important}
+ .menu.menu-long .item small{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){.menu.menu-long .item{transition:none!important}}
