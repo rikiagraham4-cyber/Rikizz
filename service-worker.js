@@ -1,4 +1,4 @@
-const CACHE_NAME = "menui-digital-shell-v7";
+const CACHE_NAME = "menui-digital-shell-v8";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg"];
 
 self.addEventListener("install", event => {
@@ -20,8 +20,8 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  // Portal petugas harus selalu mengambil HTML terbaru; jangan tampilkan salinan lama/offline.
-  if (request.mode === "navigate" && /\/kantor\.html$/.test(url.pathname)) {
+  // Halaman login Admin dan portal petugas selalu mengambil HTML terbaru, bukan salinan cache.
+  if (request.mode === "navigate" && /\/(?:admin|kantor)\.html$/.test(url.pathname)) {
     event.respondWith(fetch(request, { cache: "no-store" }));
     return;
   }
