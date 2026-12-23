@@ -879,18 +879,24 @@ el('districtMonitorRefresh')?.addEventListener('click',loadDistrictOfficeOvervie
 load();
 </script><script>
 (()=>{const m=document.getElementById('message'),b=document.getElementById('enter');if(!m||!b)return;
+ // Gunakan satu klien Supabase yang sama dengan pemeriksaan sesi dan hak akses Admin.
  b.addEventListener('click',async()=>{
   const email=document.getElementById('email')?.value.trim().toLowerCase()||'';
   const password=document.getElementById('password')?.value||'';
   if(!email||!password){m.textContent='Masukkan email dan kata sandi terlebih dahulu.';return;}
   b.disabled=true;b.textContent='Memeriksa…';m.textContent='Menghubungkan ke layanan login Menui Digital…';
   try{
-   if(!window.supabase?.createClient)throw new Error('Pustaka login belum termuat. Muat ulang halaman dan coba lagi.');
-   const client=window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
-   const {error}=await client.auth.signInWithPassword({email,password});
+   if(!window.db?.auth)throw new Error('Koneksi login belum siap. Muat ulang halaman.');
+   const {error}=await window.db.auth.signInWithPassword({email,password});
    if(error)throw error;
-   m.textContent='Login berhasil. Membuka ruang Admin…';
-   window.location.reload();
+   m.textContent='Login berhasil. Memeriksa hak akses Administrator…';
+   if(typeof window.load!=='function')throw new Error('Pemeriksaan ruang Admin belum siap. Muat ulang halaman.');
+   await window.load();
+   if(!document.getElementById('data')?.classList.contains('hidden')){
+    m.textContent='';
+   }else{
+    b.disabled=false;b.textContent='Masuk';
+   }
   }catch(err){
    m.textContent='Login belum berhasil: '+(err?.message||'Terjadi gangguan. Coba kembali.');
    b.disabled=false;b.textContent='Masuk';
