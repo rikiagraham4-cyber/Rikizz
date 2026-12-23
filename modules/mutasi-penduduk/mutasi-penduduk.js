@@ -203,7 +203,7 @@
       $('mpForm').addEventListener('submit', submitMutation);
       $('mpType').addEventListener('change', syncForm);
       $('mpResident').addEventListener('change', onResidentChange);
-      $('mpChangeField').addEventListener('change', updateOldValue);
+      $('mpChangeField').addEventListener('change', () => { $('mpNewValue').value = ''; updateOldValue(); });
     }
 
     $('mpRefresh').addEventListener('click', refresh);
@@ -299,6 +299,7 @@
     const resident = selectedResident();
     $('mpName').value = resident ? resident.full_name : '';
     $('mpName').readOnly = !!resident;
+    if ($('mpNewValue')) $('mpNewValue').value = '';
     if (resident) {
       $('mpOriginVillage').value = villageName();
       $('mpOriginDusun').value = resident.dusun || '';
@@ -316,6 +317,13 @@
     }
     const field = $('mpChangeField').value;
     const identity = identityByResident[resident.id] || {};
+    const newInput = $('mpNewValue');
+    if (newInput) {
+      newInput.type = field === 'birth_date' ? 'date' : 'text';
+      newInput.inputMode = ['nik','kk_number'].includes(field) ? 'numeric' : 'text';
+      newInput.maxLength = ['nik','kk_number'].includes(field) ? 16 : (field === 'full_name' ? 160 : 2000);
+      newInput.placeholder = field === 'gender' ? 'Isi L atau P' : (['nik','kk_number'].includes(field) ? '16 angka' : 'Masukkan data baru');
+    }
     let value = field === 'nik' ? identity.nik : field === 'kk_number' ? identity.kk_number : resident[field];
     if (field === 'birth_date' && value) value = String(value).slice(0, 10);
     $('mpOldValue').value = value == null ? '' : String(value);
@@ -376,6 +384,8 @@
       };
 
       if (type === 'Perubahan Data' && !payload.new_value) throw new Error('Data baru wajib diisi.');
+      if (type === 'Perubahan Data' && payload.change_field === 'gender' && !['L','P'].includes(payload.new_value)) throw new Error('Jenis kelamin harus diisi L atau P.');
+      if (type === 'Perubahan Data' && ['nik','kk_number'].includes(payload.change_field) && !/^[0-9]{16}$/.test(payload.new_value)) throw new Error('NIK atau nomor KK baru harus terdiri dari 16 angka.');
       if (type === 'Pindah Masuk' && !payload.origin_village) throw new Error('Wilayah asal penduduk masuk wajib diisi.');
       if (type === 'Kelahiran' && !payload.birth_date) throw new Error('Tanggal lahir wajib diisi.');
       if (payload.nik && !/^[0-9]{16}$/.test(payload.nik)) throw new Error('NIK harus terdiri dari 16 angka.');
