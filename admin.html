@@ -876,6 +876,7 @@ el('form').addEventListener('submit',async e=>{
  }
 });
 el('districtMonitorRefresh')?.addEventListener('click',loadDistrictOfficeOverview);el('complaintRefresh')?.addEventListener('click',loadAdminComplaints);el('reload').onclick=()=>{logActivity("Muat ulang","Admin meminta pembaruan data");load()};el('print').onclick=()=>window.print();el('clearActivity').onclick=()=>{activityLog=[];renderActivity()};el('securityRefresh').onclick=checkSecurity;el('aiGuardianRun')?.addEventListener('click',runAiGuardianPrecheck);el('securityAuditRefresh').onclick=loadSecurityAudit;el('visitorRefresh').onclick=loadVisitorStats;el('exit').onclick=async()=>{if(adminPresenceTimer){clearInterval(adminPresenceTimer);adminPresenceTimer=null;}try{await adminPresenceRequest('offline')}catch(_){}await trackAdminSecurity('logout');logActivity("Keluar","Admin mengakhiri sesi");await db.auth.signOut();el('data').classList.add('hidden');el('login').classList.remove('hidden')};
+window.menuiAdminLoad=load;
 load();
 </script><script>
 (()=>{const m=document.getElementById('message'),b=document.getElementById('enter');if(!m||!b)return;
