@@ -232,7 +232,7 @@
     const jobs = await Promise.allSettled([
       db.from('office_residents')
         .select('id,full_name,status,birth_place,birth_date,gender,dusun,address,employment_status,employment_detail,education_status,education_detail')
-        .eq('village_id', villageId).eq('status', 'Aktif').order('full_name').limit(2000),
+        .eq('village_id', villageId).eq('status', 'Aktif').is('archived_at', null).order('full_name').limit(2000),
       db.from('office_households')
         .select('id,head_name,kk_number,dusun,address')
         .eq('village_id', villageId).order('head_name').limit(1000),
@@ -299,6 +299,11 @@
     const resident = selectedResident();
     $('mpName').value = resident ? resident.full_name : '';
     $('mpName').readOnly = !!resident;
+    if (resident) {
+      $('mpOriginVillage').value = villageName();
+      $('mpOriginDusun').value = resident.dusun || '';
+      $('mpOriginAddress').value = resident.address || '';
+    }
     updateOldValue();
   }
 
@@ -349,9 +354,9 @@
         resident_name: name,
         mutation_type: type,
         effective_date: $('mpDate').value,
-        origin_village: $('mpOriginVillage').value.trim() || null,
-        origin_address: $('mpOriginAddress').value.trim() || null,
-        origin_dusun: $('mpOriginDusun').value.trim() || null,
+        origin_village: resident ? villageName() : ($('mpOriginVillage').value.trim() || null),
+        origin_address: resident ? (resident.address || null) : ($('mpOriginAddress').value.trim() || null),
+        origin_dusun: resident ? (resident.dusun || null) : ($('mpOriginDusun').value.trim() || null),
         destination_village: type === 'Kelahiran' ? villageName() : ($('mpDestinationVillage').value.trim() || null),
         destination_address: type === 'Kelahiran' ? ($('mpNewAddress').value.trim() || null) : ($('mpDestinationAddress').value.trim() || null),
         destination_dusun: type === 'Kelahiran' ? ($('mpNewDusun').value.trim() || null) : ($('mpDestinationDusun').value.trim() || null),
@@ -581,7 +586,8 @@
       ['Pindah Masuk','Penduduk masuk'],
       ['Pindah Keluar','Pindah keluar'],
       ['Kematian','Meninggal'],
-      ['Perubahan Data','Perubahan data']
+      ['Perubahan Data','Perubahan data'],
+      ['Kelahiran','Kelahiran']
     ];
     $('mpSummary').innerHTML = counts.map((entry) =>
       '<div class="mp-stat"><b>' + records.filter((item) => item.mutation_type === entry[0]).length + '</b><span>' + entry[1] + '</span></div>'
