@@ -1,0 +1,21 @@
+/* Menui Digital — toolbar dashboard, isolated module */
+.menui-role-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:0 0 12px}
+.menui-tool-wrap{position:relative}
+.menui-tool-button{min-height:42px;min-width:44px;border:1px solid #d8e1ea;border-radius:13px;background:#fff;color:#17324d;padding:9px 13px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 12px #18324a0d;cursor:pointer}
+.menui-tool-button:hover{background:#f3f8fc;border-color:#9ab6cc}
+.menui-tool-button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.menui-tool-icon{font-size:19px;line-height:1}
+.menui-tool-count{min-width:19px;height:19px;border-radius:99px;background:#b42318;color:white;font-size:11px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.menui-tool-panel{position:absolute;z-index:1000;right:0;top:calc(100% + 8px);width:min(360px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;background:#fff;border:1px solid #dbe4ed;border-radius:17px;box-shadow:0 16px 42px #102a4330;padding:15px;color:#18324b}
+.menui-tool-panel[hidden]{display:none}
+.menui-tool-panel h3{font-size:16px;margin:0 0 5px}
+.menui-tool-muted{font-size:12px;color:#64748b;margin:0 0 12px}
+.menui-tool-item{padding:11px 0;border-top:1px solid #e8edf2}
+.menui-tool-item strong{display:block;font-size:13px}
+.menui-tool-item p{font-size:12px;color:#536579;margin:4px 0 8px;white-space:pre-wrap}
+.menui-tool-item button{font-size:12px;padding:7px 10px}
+.menui-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #e8edf2;font-size:13px}
+.menui-setting-row input{width:19px;height:19px;accent-color:#087b70}
+.menui-tool-empty{padding:16px 10px;text-align:center;color:#64748b;font-size:13px;background:#f7fafc;border-radius:12px}
+.menui-role-toolbar .menui-tool-label{font-size:13px}
+@media(max-width:560px){.menui-role-toolbar{justify-content:flex-end}.menui-tool-button{min-height:40px;padding:8px 10px}.menui-tool-panel{position:fixed;right:12px;top:76px;width:calc(100vw - 24px);max-height:calc(100dvh - 96px)}}
