@@ -2678,7 +2678,8 @@ async function updateResidentWorkStudy(id){
 function renderHouseholdDocumentControls(h,r){
  const hs=$('hdHousehold'),rs=$('hdResident');if(!hs||!rs)return;
  hs.innerHTML='<option value="">Pilih KK...</option>'+(h||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.kk_number||'Tanpa nomor')+' · '+esc(x.head_name)+'</option>').join('');
- rs.innerHTML='<option value="">Pilih anggota keluarga...</option>'+(r||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.full_name)+'</option>').join('');
+ const refreshMembers=()=>{const householdId=hs.value;const members=(r||[]).filter(x=>x.family_id===householdId);rs.innerHTML='<option value="">Pilih anggota keluarga...</option>'+members.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.full_name)+'</option>').join('');};
+ hs.onchange=refreshMembers;refreshMembers();
  const type=$('hdType');if(type)type.onchange=()=>{rs.required=type.value==='KTP';};if(type)rs.required=type.value==='KTP';
  void loadHouseholdDocuments();
 }
