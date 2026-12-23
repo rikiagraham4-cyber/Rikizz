@@ -950,10 +950,11 @@ if(['bendahara_desa','kepala_desa','lurah','sekretaris_desa','staf_desa','kaur_d
 
 function renderLeadershipWorkspace(){
  const isDistrict=profile.role==='camat';
+ const primaryNav=$('nav');if(primaryNav?.closest('.card'))primaryNav.closest('.card').classList.remove('hidden');
  if(!isDistrict&&profile?.role==='kepala_desa'){
   const assignedVillage=(villages||[]).find(v=>String(v.id)===String(profile.village_id));
   const villageName=String(assignedVillage?.name||'').trim().toLowerCase();
-  if(villageName==='wawongkolono'&&window.MenuiWawongkolonoKepalaDesa?.mount){
+  if(villageName.includes('wawongkolono')&&window.MenuiWawongkolonoKepalaDesa?.mount){
    const home=$('leadershipHome'),nav=$('nav');
    if(nav?.closest('.card'))nav.closest('.card').classList.add('hidden');
    const mounted=window.MenuiWawongkolonoKepalaDesa.mount({root:home,profile,onNavigate:tab=>showTab(tab)});
