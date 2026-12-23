@@ -842,7 +842,34 @@ function initAdminRooms(){
  showHome();
 }
 
-el('form').addEventListener('submit',async e=>{e.preventDefault();el('enter').disabled=true;const loginEmail=el('email').value.trim().toLowerCase();const {error}=await db.auth.signInWithPassword({email:loginEmail,password:el('password').value});if(error){el('message').textContent=error.message;void trackAdminSecurity('login_failed',loginEmail,error.message);}else {void trackAdminSecurity('login_success');logActivity("Login admin","Login berhasil");await load();}el('enter').disabled=false});
+el('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=el('form'),button=el('enter'),message=el('message');
+ const loginEmail=el('email').value.trim().toLowerCase();
+ const loginPassword=el('password').value;
+ if(button.disabled)return;
+ button.disabled=true;
+ button.textContent='Memeriksa...';
+ message.textContent='Sedang memeriksa akun Administrator...';
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email:loginEmail,password:loginPassword});
+  if(error){
+   message.textContent='Login gagal: '+error.message;
+   void trackAdminSecurity('login_failed',loginEmail,error.message);
+   return;
+  }
+  void trackAdminSecurity('login_success');
+  logActivity('Login admin','Login berhasil');
+  await load();
+ }catch(err){
+  message.textContent='Login belum berhasil diproses: '+(err?.message||'Gangguan koneksi atau sistem. Silakan coba kembali.');
+  void trackAdminSecurity('login_error',loginEmail,err?.message||'Unknown error');
+  // Jangan kosongkan email maupun password ketika terjadi kesalahan.
+ }finally{
+  button.disabled=false;
+  button.textContent='Masuk';
+ }
+});
 el('districtMonitorRefresh')?.addEventListener('click',loadDistrictOfficeOverview);el('complaintRefresh')?.addEventListener('click',loadAdminComplaints);el('reload').onclick=()=>{logActivity("Muat ulang","Admin meminta pembaruan data");load()};el('print').onclick=()=>window.print();el('clearActivity').onclick=()=>{activityLog=[];renderActivity()};el('securityRefresh').onclick=checkSecurity;el('aiGuardianRun')?.addEventListener('click',runAiGuardianPrecheck);el('securityAuditRefresh').onclick=loadSecurityAudit;el('visitorRefresh').onclick=loadVisitorStats;el('exit').onclick=async()=>{if(adminPresenceTimer){clearInterval(adminPresenceTimer);adminPresenceTimer=null;}try{await adminPresenceRequest('offline')}catch(_){}await trackAdminSecurity('logout');logActivity("Keluar","Admin mengakhiri sesi");await db.auth.signOut();el('data').classList.add('hidden');el('login').classList.remove('hidden')};
 load();
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA service worker:",err)));}</script>
