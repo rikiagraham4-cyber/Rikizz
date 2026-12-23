@@ -2,29 +2,29 @@
   'use strict';
   const groups=[
     {title:'Kepemimpinan dan Tata Kelola',items:[
-      ['evaluations','Arahan & Tindak Lanjut','Berikan arahan dan tinjau penyelesaian pekerjaan','✓'],
+      ['evaluations','Arahan, Keputusan & Tindak Lanjut','Berikan arahan, catat tindak lanjut, dan tinjau penyelesaian pekerjaan','✓'],
       ['agendas','Agenda Pemerintahan Desa','Atur rapat, kegiatan, dan jadwal kerja','▦'],
-      ['officeAttendance','Kehadiran Aparatur Desa','Pantau rekap kehadiran aparatur desa','◷']
+      ['officeAttendance','Pemantauan Kehadiran Aparatur','Tinjau rekap kehadiran aparatur desa','◷']
     ]},
     {title:'Pelayanan dan Administrasi Warga',items:[
       ['residents','Data Penduduk Desa','Tinjau data sesuai kewenangan dan perlindungan privasi','♧'],
       ['households','Data Kartu Keluarga','Tinjau informasi keluarga sesuai hak akses','⌂'],
-      ['mutations','Mutasi Penduduk','Tinjau proses mutasi sesuai alur pelayanan','↔'],
+      ['mutations','Persetujuan Mutasi Penduduk','Tinjau proses dan keputusan sesuai alur administrasi','↔'],
       ['letters','Persetujuan Pelayanan Surat','Periksa surat yang telah diverifikasi Sekretaris Desa','✉'],
-      ['correspondence','Surat Masuk dan Keluar','Pantau surat dan tindak lanjut disposisi','▤'],
-      ['serviceMonitor','Laporan Pelayanan Desa','Tinjau rekap pelayanan masyarakat','▥'],
+      ['correspondence','Surat Masuk, Keluar & Disposisi','Berikan disposisi dan pantau tindak lanjut surat','▤'],
+      ['serviceMonitor','Pengawasan Pelayanan Desa','Tinjau rekap pelayanan masyarakat','▥'],
       ['fieldReports','Laporan Dusun & Lingkungan','Terima dan tindak lanjuti laporan wilayah','⚑']
     ]},
     {title:'Pembangunan dan Pengawasan Keuangan',items:[
       ['programMonitor','Program Pembangunan Desa','Tinjau rencana, progres, dan status program','◈'],
-      ['programFinance','Realisasi Keuangan Program','Tinjau ringkasan pencatatan keuangan program','▤'],
+      ['programFinance','Monitoring Realisasi Program','Tinjau ringkasan anggaran dan realisasi program','▤'],
       ['programEvidence','Dokumentasi Pembangunan','Periksa bukti sebelum, proses, dan hasil pekerjaan','▧'],
-      ['finance','Ringkasan Buku Keuangan Desa','Tinjau laporan keuangan; pencatatan tetap tugas Bendahara','▥'],
+      ['finance','Persetujuan & Ringkasan APBDes','Periksa pengajuan dan ringkasan keuangan; pencatatan tetap tugas Bendahara','▥'],
       ['activities','Kegiatan Pemerintahan Desa','Pantau pelaksanaan kegiatan desa','◉']
     ]},
     {title:'Pelaporan dan Dokumen Resmi',items:[
-      ['reports','Laporan Desa','Tinjau laporan perkembangan dan administrasi','▧'],
-      ['archive','Arsip dan Dokumen Resmi','Cari dan tinjau dokumen desa sesuai hak akses','▤'],
+      ['reports','Laporan Penyelenggaraan Desa','Tinjau laporan perkembangan dan administrasi','▧'],
+      ['archive','Arsip, Keputusan & Dokumen Resmi','Cari dan tinjau dokumen desa sesuai hak akses','▤'],
       ['circulars','Surat Edaran Kecamatan','Baca arahan resmi dan pantau tindak lanjut','✉']
     ]}
   ];
@@ -33,9 +33,9 @@
     if(!root)return false;
     const onNavigate=options.onNavigate||function(){};
     root.classList.remove('hidden');
-    root.innerHTML='<div class="md-kades-head"><div class="md-kades-icon">🏛️</div><div><span class="pill">PIMPINAN DESA</span><h2>Ruang Kendali Pemerintahan Desa</h2><p>Kendalikan penyelenggaraan pemerintahan, pelayanan, pembangunan, dan administrasi Desa Wawongkolono.</p></div></div>'+
+    root.innerHTML='<div class="md-kades-head"><div class="md-kades-icon">🏛️</div><div><span class="pill">KEPALA DESA · WAWONGKOLONO</span><h2>Ruang Kendali Pemerintahan Desa</h2><p>Pimpin penyelenggaraan pemerintahan, pelayanan masyarakat, pembangunan, pembinaan perangkat, dan pertanggungjawaban Desa Wawongkolono.</p></div></div>'+
       groups.map(group=>'<section class="md-kades-group"><h3>'+group.title+'</h3><div class="md-kades-grid">'+group.items.map(item=>'<button type="button" class="md-kades-item" data-kades-tab="'+item[0]+'"><strong><span>'+item[3]+'</span>'+item[1]+'</strong><small>'+item[2]+'</small></button>').join('')+'</div></section>').join('')+
-      '<div class="md-kades-note"><strong>Batas kewenangan:</strong> Ruang ini hanya untuk Desa Wawongkolono sesuai penugasan akun. Kepala Desa memantau dan mengambil keputusan sesuai prosedur; input teknis kependudukan dikerjakan petugas berwenang, pembukuan dikerjakan Bendahara, dan data lintas desa maupun daftar pengguna aktif Kecamatan tidak ditampilkan.</div>';
+      '<div class="md-kades-note"><strong>Batas kewenangan dan perlindungan data:</strong> Ruang ini hanya untuk Desa Wawongkolono sesuai penugasan akun. Kepala Desa memimpin, memberi arahan, melakukan pengawasan, dan mengambil keputusan sesuai prosedur. Input teknis kependudukan serta administrasi rutin dikerjakan petugas berwenang; pencatatan transaksi dan pembukuan dikerjakan Bendahara. Informasi keuangan ditampilkan untuk pemeriksaan/persetujuan sesuai hak akses. Tidak tersedia data lintas desa atau daftar pengguna aktif Kecamatan.</div>';
     root.querySelectorAll('[data-kades-tab]').forEach(button=>button.addEventListener('click',()=>{
       const tab=button.dataset.kadesTab;
       const target=document.getElementById(tab);
