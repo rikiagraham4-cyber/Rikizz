@@ -903,8 +903,8 @@ load();
    const {error}=await authClient.auth.signInWithPassword({email,password});
    if(error)throw error;
    m.textContent='Login berhasil. Memeriksa hak akses Administrator…';
-   if(typeof load!=='function')throw new Error('Pemeriksaan ruang Admin belum siap. Muat ulang halaman.');
-   await load();
+   if(typeof window.menuiAdminLoad!=='function')throw new Error('Fungsi pemeriksaan Admin belum terpasang. Muat ulang halaman.');
+   await window.menuiAdminLoad();
    if(!document.getElementById('data')?.classList.contains('hidden')){
     m.textContent='';
    }else{
