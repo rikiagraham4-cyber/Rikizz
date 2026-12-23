@@ -74,7 +74,7 @@
 
   function fileMime(file) {
     const ext = String(file.name || '').split('.').pop().toLowerCase();
-    return file.type || MIME_BY_EXT[ext] || '';
+    return Object.values(MIME_BY_EXT).includes(file.type) ? file.type : (MIME_BY_EXT[ext] || file.type || '');
   }
 
   function validFile(file) {
@@ -239,7 +239,7 @@
         .eq('village_id', villageId).limit(3000),
       db.from('office_staff')
         .select('user_id,full_name,role')
-        .eq('village_id', villageId).eq('is_active', true).limit(300)
+        .eq('village_id', villageId).limit(500)
     ]);
 
     residents = jobs[0].status === 'fulfilled' && !jobs[0].value.error ? (jobs[0].value.data || []) : [];
@@ -498,13 +498,21 @@
           .eq('village_id', ctx.currentVillage).order('created_at', { ascending: false }).limit(1000)
       ]);
       if (results[0].error) throw results[0].error;
+      if (results[1].error) throw results[1].error;
+      if (results[2].error) throw results[2].error;
       records = results[0].data || [];
-      events = results[1].error ? [] : (results[1].data || []);
-      files = results[2].error ? [] : (results[2].data || []);
+      events = results[1].data || [];
+      files = results[2].data || [];
       signedFileUrls = {};
       await Promise.all(files.map(async (file) => {
-        const signed = await ctx.db.storage.from(BUCKET).createSignedUrl(file.file_path, 300);
-        if (!signed.error && signed.data && signed.data.signedUrl) signedFileUrls[file.id] = signed.data.signedUrl;
+        const results = await Promise.all([
+          ctx.db.storage.from(BUCKET).createSignedUrl(file.file_path, 300),
+          ctx.db.storage.from(BUCKET).createSignedUrl(file.file_path, 300, { download: file.file_name })
+        ]);
+        signedFileUrls[file.id] = {
+          view: !results[0].error && results[0].data ? results[0].data.signedUrl : '',
+          download: !results[1].error && results[1].data ? results[1].data.signedUrl : (!results[0].error && results[0].data ? results[0].data.signedUrl : '')
+        };
       }));
       render();
       renderEvents();
@@ -524,7 +532,7 @@
     const from = $('mpDateFrom') ? $('mpDateFrom').value : '';
     const to = $('mpDateTo') ? $('mpDateTo').value : '';
     return records.filter((item) => {
-      const text = [item.resident_name,item.document_reference,item.notes,item.origin_village,item.destination_village].join(' ').toLowerCase();
+      const text = [item.resident_name,item.document_reference,item.notes,item.origin_village,item.destination_village,item.change_field,item.old_value,item.new_value].join(' ').toLowerCase();
       const dusunText = [item.origin_dusun,item.destination_dusun].filter(Boolean);
       return (!search || text.includes(search))
         && (!type || item.mutation_type === type)
@@ -551,8 +559,8 @@
     if (!list.length) return '<span class="mp-muted">Belum ada berkas</span>';
     return list.map((file) => {
       const url = signedFileUrls[file.id];
-      return url
-        ? '<a class="mp-file-link" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(file.file_name) + '</a>'
+      return url && url.view
+        ? '<span class="mp-file-item"><b>' + esc(file.document_type || 'Berkas') + ':</b> <a class="mp-file-link" href="' + esc(url.view) + '" target="_blank" rel="noopener">Buka</a> · <a class="mp-file-link" href="' + esc(url.download || url.view) + '" target="_blank" rel="noopener">Unduh</a><span class="mp-muted">' + esc(file.file_name) + '</span></span>'
         : '<span class="mp-muted">' + esc(file.file_name) + ' (tautan belum tersedia)</span>';
     }).join('<br>');
   }
@@ -577,11 +585,12 @@
 
     $('mpRows').innerHTML = list.map((item) => {
       const place = [
-        item.origin_dusun ? 'Asal: ' + item.origin_dusun : '',
-        item.destination_dusun ? 'Tujuan: ' + item.destination_dusun : '',
-        item.destination_village || ''
+        item.origin_village ? 'Asal: ' + item.origin_village : '',
+        item.origin_dusun ? 'Dusun asal: ' + item.origin_dusun : '',
+        item.destination_village ? 'Tujuan: ' + item.destination_village : '',
+        item.destination_dusun ? 'Dusun tujuan: ' + item.destination_dusun : ''
       ].filter(Boolean).join(' · ') || '—';
-      const submitter = staffNames[item.submitted_by] || 'Petugas desa';
+      const submitter = actorName(item.submitted_by);
       let actions = '';
       if (isSecretary && item.status === 'Diajukan') {
         actions = '<button type="button" class="mp-action" data-mp-action="review" data-id="' + esc(item.id) + '">Periksa</button>';
@@ -595,7 +604,7 @@
         : '';
       return '<tr>'
         + '<td>' + esc(item.effective_date || '—') + '</td>'
-        + '<td><b>' + esc(item.resident_name) + '</b>' + change + '<div class="mp-muted">' + esc(item.document_reference || '') + '</div></td>'
+        + '<td><b>' + esc(item.resident_name) + '</b>' + change + '<div class="mp-muted">' + esc(item.document_reference || '') + '</div><div class="mp-muted">' + esc(item.notes || '') + '</div></td>'
         + '<td>' + esc(item.mutation_type) + '</td>'
         + '<td>' + esc(place) + '</td>'
         + '<td>' + esc(submitter) + '</td>'
@@ -605,12 +614,17 @@
     }).join('') || '<tr><td colspan="7" class="mp-empty">Belum ada mutasi sesuai filter.</td></tr>';
   }
 
+  function actorName(id) {
+    if (!id) return 'Petugas desa';
+    return staffNames[id] || ('Petugas · ' + String(id).slice(0, 8));
+  }
+
   function renderEvents() {
     if (!$('mpEvents')) return;
     $('mpEvents').innerHTML = events.map((item) =>
       '<tr><td>' + esc(new Date(item.created_at).toLocaleString('id-ID')) + '</td>'
       + '<td>' + esc(item.event_type) + '</td>'
-      + '<td>' + esc(staffNames[item.actor_user_id] || 'Petugas desa') + '</td>'
+      + '<td>' + esc(actorName(item.actor_user_id)) + '</td>'
       + '<td>' + esc(item.note || '—') + '</td></tr>'
     ).join('') || '<tr><td colspan="4" class="mp-empty">Belum ada jejak pemeriksaan.</td></tr>';
   }
