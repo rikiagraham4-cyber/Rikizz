@@ -156,7 +156,7 @@
       '</select></label>',
       '<div class="mp-grid">',
       '<label>Data lama<input id="mpOldValue" readonly></label>',
-      '<label>Data baru<input id="mpNewValue" maxlength="2000" required></label>',
+      '<label>Data baru<input id="mpNewValue" maxlength="2000"></label>',
       '</div>',
       '<p class="mp-help">Data lama dicatat sebagai pembanding. Data induk baru berubah setelah disetujui Kepala Desa.</p>',
       '</div>',
@@ -242,9 +242,14 @@
         .eq('village_id', villageId).limit(500)
     ]);
 
-    residents = jobs[0].status === 'fulfilled' && !jobs[0].value.error ? (jobs[0].value.data || []) : [];
-    households = jobs[1].status === 'fulfilled' && !jobs[1].value.error ? (jobs[1].value.data || []) : [];
-    const identities = jobs[2].status === 'fulfilled' && !jobs[2].value.error ? (jobs[2].value.data || []) : [];
+    const requiredLookupError = jobs.slice(0, 3).find((job) => job.status !== 'fulfilled' || job.value.error);
+    if (requiredLookupError) {
+      const detail = requiredLookupError.status === 'rejected' ? requiredLookupError.reason : requiredLookupError.value.error;
+      throw new Error(detail && detail.message ? detail.message : 'Daftar penduduk, KK, atau identitas belum dapat dimuat.');
+    }
+    residents = jobs[0].value.data || [];
+    households = jobs[1].value.data || [];
+    const identities = jobs[2].value.data || [];
     identityByResident = {};
     identities.forEach((item) => { identityByResident[item.resident_id] = item; });
     staffNames = {};
@@ -277,6 +282,7 @@
     $('mpName').readOnly = isExisting && !!$('mpResident').value;
     $('mpName').placeholder = isExisting ? 'Pilih penduduk dari daftar' : 'Nama sesuai dokumen';
     $('mpBirthDate').required = type === 'Kelahiran';
+    $('mpNewValue').required = type === 'Perubahan Data';
     if (type === 'Pindah Keluar' && !$('mpOriginVillage').value) $('mpOriginVillage').value = villageName();
     if (type === 'Pindah Masuk' && !$('mpDestinationVillage').value) $('mpDestinationVillage').value = villageName();
     if (type === 'Perubahan Data') updateOldValue();
@@ -645,7 +651,10 @@
       'Status': item.status || '',
       'Petugas Pencatat': staffNames[item.submitted_by] || 'Petugas desa',
       'Catatan Pemeriksaan': item.review_note || '',
-      'Catatan Keputusan': item.decision_note || ''
+      'Catatan Keputusan': item.decision_note || '',
+      'Kolom Perubahan': item.change_field || '',
+      'Data Lama': item.old_value || '',
+      'Data Baru': item.new_value || ''
     }));
   }
 
