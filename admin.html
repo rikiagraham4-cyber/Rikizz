@@ -890,8 +890,8 @@ load();
    const {error}=await db.auth.signInWithPassword({email,password});
    if(error)throw error;
    m.textContent='Login berhasil. Memeriksa hak akses Administrator…';
-   if(typeof window.load!=='function')throw new Error('Pemeriksaan ruang Admin belum siap. Muat ulang halaman.');
-   await window.load();
+   if(typeof load!=='function')throw new Error('Pemeriksaan ruang Admin belum siap. Muat ulang halaman.');
+   await load();
    if(!document.getElementById('data')?.classList.contains('hidden')){
     m.textContent='';
    }else{
