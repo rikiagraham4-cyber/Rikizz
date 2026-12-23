@@ -886,8 +886,20 @@ load();
   if(!email||!password){m.textContent='Masukkan email dan kata sandi terlebih dahulu.';return;}
   b.disabled=true;b.textContent='Memeriksa…';m.textContent='Menghubungkan ke layanan login Menui Digital…';
   try{
-   if(!window.db?.auth)throw new Error('Koneksi Supabase utama belum siap. Periksa koneksi internet lalu muat ulang halaman.');
-   const {error}=await window.db.auth.signInWithPassword({email,password});
+   // Pulihkan pustaka Supabase jika CDN utama gagal dimuat.
+   if(!window.supabase?.createClient){
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement('script');
+     script.src='https://unpkg.com/@supabase/supabase-js@2';
+     script.onload=resolve;
+     script.onerror=()=>reject(new Error('Pustaka login gagal dimuat dari dua alamat CDN. Periksa koneksi internet atau pemblokir konten.'));
+     document.head.appendChild(script);
+    });
+   }
+   if(!window.supabase?.createClient)throw new Error('Pustaka Supabase belum tersedia. Coba buka dengan Chrome dan koneksi internet stabil.');
+   const authClient=window.db?.auth?window.db:window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
+   window.db=authClient;
+   const {error}=await authClient.auth.signInWithPassword({email,password});
    if(error)throw error;
    m.textContent='Login berhasil. Memeriksa hak akses Administrator…';
    if(typeof load!=='function')throw new Error('Pemeriksaan ruang Admin belum siap. Muat ulang halaman.');
