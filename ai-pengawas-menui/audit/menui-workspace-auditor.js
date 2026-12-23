@@ -8,7 +8,7 @@
  if(window.MenuiWorkspaceAuditor)return;
  const VERSION='1.0.0';
  const REVIEW_AGENTS=['tupoksi','programmer','database','security','ux','tester','reports'];
- const clean=value=>String(value??'').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim().slice(0,300);
+ const clean=value=>String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,300);
  const coordinator=()=>window.MenuiAICoordinator;
  const publish=(agentId,severity,category,title,detail)=>{
   const c=coordinator();
