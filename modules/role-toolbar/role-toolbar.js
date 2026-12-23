@@ -32,7 +32,7 @@
    const count=Number(badge?.textContent||0);
    const note=$('#letterNoticeText');
    const desc=badge?.title||note?.textContent||'Tidak ada surat yang menunggu tindakan.';
-   if(count>0)out.push({title:'Surat sesuai tugas '+(ROLE_LABELS[state.role]||state.role),detail:count+' '+desc,action:'letters',actionLabel:'Buka persuratan',count});
+   if(count>0)out.push({title:'Surat sesuai tugas '+(ROLE_LABELS[state.role]||state.role),detail:desc,action:'letters',actionLabel:'Buka persuratan',count});
    else if(note?.textContent&&/aktif|tersambung|pembaruan/i.test(note.textContent))out.push({title:'Pemantauan persuratan',detail:note.textContent,action:'letters',actionLabel:'Lihat persuratan',count:0});
   }
   if(state.showDispositions){
@@ -50,7 +50,8 @@
   const bell=$('[data-menui-notification-count]',root);
   const items=getNotifications();
   const total=items.reduce((n,x)=>n+x.count,0);
-  bell.textContent=total>0?String(total):'';
+  const countText=total>0?String(total):'';
+  if(bell.textContent!==countText)bell.textContent=countText;
   bell.hidden=total<=0;
   const list=$('[data-menui-notification-list]',root);list.replaceChildren();
   if(!items.length)list.append(make('div','menui-tool-empty','Belum ada pemberitahuan yang menunggu tindakan pada ruang kerja '+(ROLE_LABELS[state.role]||state.role)+'.'));
