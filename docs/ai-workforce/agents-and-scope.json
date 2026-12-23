@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "project": "Menui Digital",
+  "owner_repository": "rikiagraham4-cyber/Rikizz",
+  "production_branch": "main",
+  "development_policy": "isolated-branch-and-draft-pr",
+  "production_approval_required": true,
+  "never_automerge": true,
+  "never_deploy": true,
+  "never_change_production_database_without_explicit_approval": true,
+  "never_change_admin_account": true,
+  "never_commit_secrets": true,
+  "regions": [
+    {
+      "key": "wawongkolono",
+      "label": "Desa Wawongkolono",
+      "priority": 1,
+      "status": "baseline-in-progress"
+    },
+    {
+      "key": "menui-villages",
+      "label": "Desa-desa lain di Kecamatan Menui Kepulauan",
+      "priority": 2,
+      "status": "inventory-required",
+      "note": "Gunakan daftar wilayah resmi yang sudah ada di aplikasi; jangan menebak nama desa."
+    },
+    {
+      "key": "ulunambo",
+      "label": "Kelurahan Ulunambo",
+      "priority": 2,
+      "status": "inventory-required",
+      "administrative_type": "kelurahan"
+    },
+    {
+      "key": "kecamatan-menui",
+      "label": "Kecamatan Menui Kepulauan",
+      "priority": 2,
+      "status": "inventory-required"
+    }
+  ],
+  "agents": [
+    {"key":"supervisor","name":"AI Pengawas Utama","scope":"prioritization, delegation, cross-module review, consolidated reporting"},
+    {"key":"village","name":"AI Pemerintah Desa","scope":"village workspaces and role-specific village duties"},
+    {"key":"subdistrict","name":"AI Kecamatan","scope":"Camat and subdistrict workflows"},
+    {"key":"administration","name":"AI Administrasi","scope":"letters, archives, agendas, reports"},
+    {"key":"population","name":"AI Kependudukan","scope":"residents, households, identity protection, population mutations"},
+    {"key":"finance","name":"AI Keuangan","scope":"treasurer workflows, budgets, receipts, financial reporting"},
+    {"key":"public-service","name":"AI Pelayanan Masyarakat","scope":"public applications, complaints, status tracking"},
+    {"key":"security","name":"AI Keamanan","scope":"authentication, authorization, RLS, privacy, audit logs"},
+    {"key":"ui","name":"AI Tampilan dan Navigasi","scope":"responsive UI, icons, navigation, accessibility"},
+    {"key":"qa","name":"AI Penguji","scope":"static checks, role-based tests, regression, release readiness"}
+  ],
+  "work_states": ["missing", "shell-only", "ui-only", "connected", "tested", "production-ready"],
+  "required_pr_evidence": [
+    "scope-and-files-changed",
+    "role-and-data-access-review",
+    "tests-run-and-results",
+    "mobile-and-navigation-review",
+    "regression-risk",
+    "rollback-plan",
+    "remaining-blockers"
+  ]
+}
