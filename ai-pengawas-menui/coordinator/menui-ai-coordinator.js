@@ -25,7 +25,7 @@
  }
  function publishFinding(finding={}){
   const item={id:'mai-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),
-   agentId:agents.some(a=>a.id===finding.agentId)?finding.agentId:'programmer',
+   agentId,
    severity:['info','low','medium','high','critical'].includes(finding.severity)?finding.severity:'info',
    category:safeText(finding.category||'general'),title:safeText(finding.title||'Temuan baru'),
    detail:safeText(finding.detail||''),page:safeText(finding.page||location.pathname),
