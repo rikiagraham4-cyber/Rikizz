@@ -24,11 +24,16 @@
   window.dispatchEvent(new CustomEvent('menui-ai:event',{detail:event}));
  }
  function publishFinding(finding={}){
+  const agentId=agents.some(a=>a.id===finding.agentId)?finding.agentId:'programmer';
+  const category=safeText(finding.category||'general');
+  const title=safeText(finding.title||'Temuan baru');
+  const page=safeText(finding.page||location.pathname);
+  const existing=state.findings.find(x=>x.agentId===agentId&&x.category===category&&x.title===title&&x.page===page&&x.status==='open');
+  if(existing)return {...existing,duplicate:true};
   const item={id:'mai-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),
    agentId,
    severity:['info','low','medium','high','critical'].includes(finding.severity)?finding.severity:'info',
-   category:safeText(finding.category||'general'),title:safeText(finding.title||'Temuan baru'),
-   detail:safeText(finding.detail||''),page:safeText(finding.page||location.pathname),
+   category,title,detail:safeText(finding.detail||''),page,
    status:'open',requiresAdminApproval:Boolean(finding.requiresAdminApproval),at:new Date().toISOString()};
   state.findings.unshift(item);state.findings=state.findings.slice(0,MAX_FINDINGS);
   emit('finding:published',{id:item.id,agentId:item.agentId,severity:item.severity,category:item.category,title:item.title,page:item.page});
