@@ -313,17 +313,19 @@ async function runAiGuardianPrecheck(){
   const events=data.events||[],now=Date.now(),recent=events.filter(x=>now-new Date(x.created_at).getTime()<=24*60*60*1000);
   const failed=recent.filter(x=>x.event_type==='login_failed');
   const denied=recent.filter(x=>x.event_type==='access_denied');
-  const deleted=recent.filter(x=>x.event_type==='account_deleted');
   const errors=recent.filter(x=>x.event_type==='app_error');
+  const {count:deletedCount,error:auditDeleteError}=await db.from('office_audit_logs').select('id',{count:'exact',head:true}).eq('action','DELETE').eq('table_name','office_staff').gte('created_at',new Date(now-24*60*60*1000).toISOString());
+  const deletionMetric=auditDeleteError?null:(deletedCount||0);
   const ipCounts={};failed.forEach(x=>{if(x.ip_address)ipCounts[x.ip_address]=(ipCounts[x.ip_address]||0)+1});
   const repeated=Object.entries(ipCounts).filter(([,n])=>n>=3);
   const findings=[];
   if(repeated.length)findings.push('<li><b>Perlu ditinjau:</b> '+repeated.length+' alamat IP memiliki sedikitnya 3 percobaan login gagal dalam 24 jam. IP bukan bukti identitas atau penyusupan.</li>');
-  if(deleted.length)findings.push('<li><b>Perlu verifikasi:</b> ada '+deleted.length+' catatan penghapusan akun. Pastikan tindakan tersebut memang diotorisasi.</li>');
+  if(deletionMetric!==null&&deletionMetric>0)findings.push('<li><b>Perlu verifikasi:</b> ada '+deletionMetric+' penghapusan profil petugas dalam 24 jam. Cocokkan dengan tindakan admin yang diotorisasi.</li>');
+  if(auditDeleteError)findings.push('<li><b>Log audit tidak tersedia:</b> jumlah penghapusan profil petugas tidak dapat dibaca.</li>');
   if(denied.length)findings.push('<li><b>Perlu ditinjau:</b> ada '+denied.length+' kejadian akses ditolak.</li>');
   if(errors.length)findings.push('<li><b>Perlu diperiksa:</b> ada '+errors.length+' catatan kesalahan aplikasi.</li>');
-  stats.innerHTML=[['Log 24 jam',recent.length],['Login gagal',failed.length],['IP berulang (≥3)',repeated.length],['Penghapusan akun',deleted.length],['Akses ditolak',denied.length],['Error aplikasi',errors.length]].map(x=>'<div class="stat">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
-  report.innerHTML='<h3>Hasil pemeriksaan awal</h3>'+(findings.length?'<ul>'+findings.join('')+'</ul>':'<p>Tidak ditemukan pola peringatan dari jenis log yang diperiksa dalam 24 jam terakhir. Ini bukan jaminan bahwa aplikasi bebas penyusupan.</p>')+'<p class="small">Pemeriksaan berdasarkan log yang berhasil dikembalikan server. Aktivitas yang tidak tercatat atau tidak dapat diakses tidak ikut dinilai. Periksa tabel Log Aktivitas dan Keamanan untuk rincian.</p>';
+  stats.innerHTML=[['Log 24 jam',recent.length],['Login gagal',failed.length],['IP berulang (≥3)',repeated.length],['Penghapusan profil petugas',deletionMetric===null?'Tidak tersedia':deletionMetric],['Akses ditolak',denied.length],['Error aplikasi',errors.length]].map(x=>'<div class="stat">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
+  report.innerHTML='<h3>Hasil pemeriksaan awal</h3>'+(findings.length?'<ul>'+findings.join('')+'</ul>':'<p>Tidak ditemukan pola peringatan dari jenis log yang diperiksa dalam 24 jam terakhir. Ini bukan jaminan bahwa aplikasi bebas penyusupan.</p>')+'<p class="small">Penghapusan profil petugas dihitung dari metadata office_audit_logs. Pemeriksaan lain berdasarkan log keamanan yang berhasil dikembalikan server. Aktivitas yang tidak tercatat atau tidak dapat diakses tidak ikut dinilai. Periksa tabel Log Aktivitas dan Keamanan untuk rincian.</p>';
   status.textContent='Pemeriksaan selesai pada '+new Date().toLocaleString('id-ID')+'. Tidak ada akun atau data yang diubah.';
  }catch(err){status.textContent='Pemeriksaan gagal: '+(err.message||'Log keamanan tidak dapat diakses.');}
  finally{button.disabled=false;}
