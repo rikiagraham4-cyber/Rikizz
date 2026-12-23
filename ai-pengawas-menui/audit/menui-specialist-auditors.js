@@ -54,17 +54,8 @@
  const api=Object.freeze({auditUX,auditTupoksi,auditDatabaseReadiness,runAll});
  Object.defineProperty(window,'MenuiAISpecialistAuditors',{value:api,writable:false,configurable:false});
  const boot=()=>{
-  if(!document.getElementById('menuiSpecialistAuditButton')){
-   const panel=document.getElementById('admin-ai-guardian');if(!panel)return;
-   const wrap=document.createElement('div');wrap.className='msg';wrap.innerHTML='<b>AI Spesialis — pemeriksaan halaman</b><p class="small">Audit tampilan, aksesibilitas, penanda tupoksi, dan status kesiapan audit database. Pemeriksaan bersifat baca-saja.</p><button type="button" id="menuiSpecialistAuditButton">Jalankan audit spesialis</button><p id="menuiSpecialistAuditStatus" class="small" aria-live="polite">Siap dijalankan.</p>';
-   panel.appendChild(wrap);
-   wrap.querySelector('button').addEventListener('click',()=>{
-    const b=wrap.querySelector('button');b.disabled=true;
-    try{const r=runAll(document);wrap.querySelector('#menuiSpecialistAuditStatus').textContent='Selesai: '+r.ux.length+' temuan tampilan; tupoksi: '+r.tupoksi[0]?.status+'; database: '+r.database.status+'.';}
-    catch(e){wrap.querySelector('#menuiSpecialistAuditStatus').textContent='Audit gagal: '+clean(e.message);}
-    finally{b.disabled=false;}
-   });
-  }
+  const run=()=>{try{runAll(document);}catch(e){coord()?.emit('specialists:audit-failed',{page:location.pathname,message:clean(e.message)});}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
  };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ boot();
 })();
