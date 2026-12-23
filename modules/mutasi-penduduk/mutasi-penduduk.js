@@ -368,7 +368,7 @@
         destination_village: type === 'Kelahiran' ? villageName() : ($('mpDestinationVillage').value.trim() || null),
         destination_address: type === 'Kelahiran' ? ($('mpNewAddress').value.trim() || null) : ($('mpDestinationAddress').value.trim() || null),
         destination_dusun: type === 'Kelahiran' ? ($('mpNewDusun').value.trim() || null) : ($('mpDestinationDusun').value.trim() || null),
-        document_reference: (reference || (selectedFiles[0] ? selectedFiles[0].name : '')).slice(0, 180) || null,
+        document_reference: reference.slice(0, 180) || null,
         notes: notes,
         submitted_by: ctx.user.id,
         status: 'Diajukan',
