@@ -37,30 +37,16 @@
   });
   return {page:location.pathname,viewport:{width,documentWidth:docWidth},cards:cards.length,findings,checkedAt:new Date().toISOString()};
  }
- function renderReport(result,host){
-  const list=result.findings.map(f=>'<li><b>'+clean(f.title)+'</b><br><span>'+clean(f.detail)+'</span><br><span class="small">Saran: '+clean(f.fix)+'</span></li>').join('');
-  host.querySelector('[data-mdd-results]').innerHTML='<p><b>Halaman:</b> '+clean(result.page)+' · <b>Kartu terlihat:</b> '+result.cards+' · <b>Layar:</b> '+result.viewport.width+' px</p><ol>'+list+'</ol><p class="small">Audit selesai '+new Date(result.checkedAt).toLocaleString('id-ID')+'. Rekomendasi belum mengubah tampilan.</p>';
- }
- function mount(){
-  const panel=document.getElementById('admin-ai-guardian');if(!panel||document.getElementById('menuiDashboardDesigner'))return;
-  const box=document.createElement('section');box.id='menuiDashboardDesigner';box.className='msg';
-  box.innerHTML='<hr><h3>🧭 AI Penata Dashboard</h3><p class="small">Memeriksa kerapian kartu, navigasi, ukuran tombol, tabel, dan responsivitas HP/laptop. AI menyusun rekomendasi; tidak mengubah tampilan atau data tanpa persetujuan Admin.</p><button type="button" data-mdd-run>Periksa & susun rekomendasi</button> <button type="button" data-mdd-copy disabled>Salin laporan</button><div data-mdd-results class="small" aria-live="polite">Siap memeriksa dashboard Admin setelah ruang kerja dibuka.</div>';
-  panel.appendChild(box);
-  let last='';
-  box.querySelector('[data-mdd-run]').addEventListener('click',()=>{
-   const run=box.querySelector('[data-mdd-run]');run.disabled=true;
-   try{const result=audit(document);last=JSON.stringify(result,null,2);renderReport(result,box);box.querySelector('[data-mdd-copy]').disabled=false;window.MenuiAICoordinator?.emit('dashboard:layout-audited',{page:result.page,findings:result.findings.length});}
-   catch(err){box.querySelector('[data-mdd-results]').textContent='Pemeriksaan gagal: '+clean(err.message);}
-   finally{run.disabled=false;}
-  });
-  box.querySelector('[data-mdd-copy]').addEventListener('click',()=>{
-   if(!last)return;
-   const fallback=()=>{const ta=document.createElement('textarea');ta.value=last;box.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();};
-   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(last).catch(fallback);else fallback();
-  });
+ function boot(){
+  const run=()=>{try{
+   const result=audit(document);
+   window.MenuiAICoordinator?.emit('dashboard:layout-audited',{page:result.page,findings:result.findings.length});
+  }catch(err){window.MenuiAICoordinator?.emit('dashboard:layout-audit-failed',{page:location.pathname,message:clean(err.message)});}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+  window.addEventListener('load',run,{once:true});
  }
  const api=Object.freeze({audit});
  Object.defineProperty(window,'MenuiDashboardDesigner',{value:api,writable:false,configurable:false});
  try{window.MenuiAICoordinator?.emit('specialist:connected',{agentId:'ux',module:'dashboard-designer',version:'1.1.0',scope:'read-only-dashboard-layout'});}catch(_){}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+ boot();
 })();
