@@ -1417,9 +1417,11 @@ async function loadAttendanceSiteOverview(){
  if(error){list.innerHTML='<p class="muted">Status titik kantor belum dapat dimuat: '+esc(error.message)+'</p>';return;}
  const sites=data||[];
  const assignedSite=profile?.scope_type==='kecamatan'?sites.find(x=>x.office_type==='kecamatan'):sites.find(x=>x.office_type==='desa'&&x.village_id===profile?.village_id);
- const canSubmit=!!(assignedSite?.is_configured&&Number.isFinite(Number(assignedSite.latitude))&&Number.isFinite(Number(assignedSite.longitude)));
+ const isFlexibleOperator=profile?.role==='operator_desa'&&profile?.scope_type==='desa';
+ const canSubmit=isFlexibleOperator||!!(assignedSite?.is_configured&&Number.isFinite(Number(assignedSite.latitude))&&Number.isFinite(Number(assignedSite.longitude)));
  ['attendanceCheckIn','attendanceCheckOut'].forEach(id=>{const b=$(id);if(b)b.disabled=!canSubmit;});
- if(!canSubmit&&$('attendanceActionMsg'))$('attendanceActionMsg').textContent='Absensi belum dapat dikirim: batas wilayah administrasi resmi masih menunggu verifikasi.';
+ if(!canSubmit&&$('attendanceActionMsg'))$('attendanceActionMsg').textContent='Absensi belum dapat dikirim: titik kantor untuk jabatan ini belum diverifikasi.';
+ if(isFlexibleOperator&&$('attendanceActionMsg'))$('attendanceActionMsg').textContent='Operator dapat absen dari lokasi tugas mana saja. Kamera, GPS, dan akurasi lokasi tetap wajib.';
  if(!list)return;
  const configured=sites.filter(x=>x.is_configured&&Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude)));
  const siteByVillage=new Map(sites.filter(x=>x.office_type==='desa').map(x=>[x.village_id,x]));
@@ -1560,7 +1562,7 @@ function setupOfficeAttendance(){
    const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'}),path=user.id+'/'+today+'/'+action+'-'+Date.now()+'.jpg';
    const {error:uploadError}=await db.storage.from('office-attendance-photos').upload(path,file,{contentType:'image/jpeg',upsert:false});if(uploadError)throw uploadError;uploadedPath=path;
    const {data,error}=await db.rpc('office_attendance_mark',{p_action:action,p_lat:attendancePhotoGps.lat,p_lng:attendancePhotoGps.lng,p_accuracy:attendancePhotoGps.accuracy,p_photo_path:path});if(error)throw error;
-   $('attendanceActionMsg').textContent=(data.message||'Absensi tersimpan')+' • Jarak '+data.distance_m+' meter • Foto bernama dan bertanggal tersimpan.';
+   $('attendanceActionMsg').textContent=(data.message||'Absensi tersimpan')+(data.distance_m==null?' • Lokasi GPS tersimpan (absensi fleksibel).':' • Jarak '+data.distance_m+' meter')+' • Foto bernama dan bertanggal tersimpan.';
    attendanceStampedFile=null;attendancePhotoGps=null;$('attendanceSelfiePreviewWrap').classList.add('hidden');$('attendanceSelfiePreview').removeAttribute('src');
    $('attendanceCameraStatus').textContent='Absensi berhasil. Ambil foto baru untuk absensi berikutnya.';await loadOfficeAttendance();
   }catch(e){if(uploadedPath)await db.storage.from('office-attendance-photos').remove([uploadedPath]);$('attendanceActionMsg').textContent=e.message||'Absensi gagal.';}
