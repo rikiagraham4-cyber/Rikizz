@@ -64,6 +64,16 @@
     const links=[...document.querySelectorAll('a[href]')];
     const external=links.filter(a=>/^https?:/i.test(a.href)&&a.origin!==location.origin).length;
     findings.push({level:'info',text:'Halaman diperiksa: '+location.pathname+'. Elemen: '+document.querySelectorAll('*').length+'. Tautan eksternal: '+external+'.'});
+    const coordinator=window.MenuiAICoordinator;
+    if(coordinator){
+     coordinator.markAudit();
+     findings.filter(x=>x.level!=='info').forEach(x=>coordinator.publishFinding({
+      agentId:x.text.includes('Error runtime')?'programmer':'ux',
+      severity:x.level==='danger'?'high':'medium',
+      category:x.text.includes('Error runtime')?'runtime':'ui',
+      title:x.text.slice(0,110),detail:x.text,page:location.pathname
+     }));
+    }
     runs++;
     panel.querySelector('#guardianV2Runs').textContent=runs;
     panel.querySelector('#guardianV2Issues').textContent=findings.filter(x=>x.level!=='info').length;
