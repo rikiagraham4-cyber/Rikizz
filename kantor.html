@@ -601,7 +601,7 @@ function renderPresenceUsers(users){
  }).join('')||'<div class="stat"><span>Belum ada pengguna pada cakupan ini.</span></div>';
 }
 async function refreshPresence(){
- if(presenceBusy||document.visibilityState==='hidden')return;
+ if(profile?.role!=='camat'||presenceBusy||document.visibilityState==='hidden')return;
  presenceBusy=true;
  try{const data=await presenceRequest('list');renderPresenceUsers(data.users||[]);}
  catch(error){$('presenceSummary').textContent='Status pengguna belum dapat dimuat. '+(error.message||'Periksa koneksi.');}
