@@ -886,8 +886,8 @@ load();
   if(!email||!password){m.textContent='Masukkan email dan kata sandi terlebih dahulu.';return;}
   b.disabled=true;b.textContent='Memeriksa…';m.textContent='Menghubungkan ke layanan login Menui Digital…';
   try{
-   if(!window.db?.auth)throw new Error('Koneksi login belum siap. Muat ulang halaman.');
-   const {error}=await window.db.auth.signInWithPassword({email,password});
+   if(typeof db==='undefined'||!db.auth)throw new Error('Koneksi login belum siap. Muat ulang halaman.');
+   const {error}=await db.auth.signInWithPassword({email,password});
    if(error)throw error;
    m.textContent='Login berhasil. Memeriksa hak akses Administrator…';
    if(typeof window.load!=='function')throw new Error('Pemeriksaan ruang Admin belum siap. Muat ulang halaman.');
