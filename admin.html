@@ -224,7 +224,7 @@ img,svg,video{max-width:100%}
 </style>
 </head><body><header><h1>Halaman Admin</h1><p>Panel pengelolaan Menui Digital · Khusus admin</p></header><main>
 <div class="card noprint"><a href="./">Halaman Pengunjung</a></div>
-<section class="card" id="login"><h2>Login Admin</h2><form id="form" autocomplete="off"><label for="email">Email admin</label><input id="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" required><label for="password">Kata sandi</label><input id="password" type="password" autocomplete="off" required><button id="enter" type="button">Masuk</button></form><p id="message" class="msg"></p></section>
+<section class="card" id="login"><h2>Login Admin</h2><form id="form" autocomplete="off"><label for="email">Email admin</label><input id="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" required><label for="password">Kata sandi</label><input id="password" type="password" autocomplete="off" required><button id="enter" type="submit">Masuk</button></form><p id="message" class="msg"></p></section>
 <section id="data" class="hidden"><div class="card noprint"><h2>Ruang Kerja Admin</h2><p class="small">Pilih satu menu. Setiap bagian dibuka sendiri agar halaman tetap rapi dan mudah digunakan.</p><div class="card" id="admin-presence" style="margin:12px 0"><div class="row" style="align-items:center"><div><h2>Pengguna Aktif Sekarang</h2><p class="small" id="adminPresenceSummary">Memuat status pengguna...</p></div><span class="pill">LIVE</span></div><div id="adminPresenceUsers" class="stats"><div class="stat">Memuat daftar pengguna...</div></div><p class="small">Status diperbarui saat aplikasi terbuka. Ini bukan pelacakan GPS.</p></div><div class="admin-room-grid"><button type="button" data-room="admin-dashboard"><span class="room-icon">📊</span><span class="room-name">Ringkasan Utama</span><span class="room-desc">Statistik dan hasil poling</span></button><button type="button" data-room="admin-responden" aria-label="Kelola Poling Masyarakat"><span class="room-icon">🗳️</span><span class="room-name">Kelola Poling Masyarakat</span><span class="room-desc">Kelola data responden dan laporan poling</span></button><button type="button" data-room="admin-responden"><span class="room-icon">🗂️</span><span class="room-name">Data Responden</span><span class="room-desc">Lihat dan unduh data poling</span></button><button type="button" data-room="admin-community"><span class="room-icon">📰</span><span class="room-name">Kabar & Aspirasi</span><span class="room-desc">Periksa kiriman masyarakat</span></button><button type="button" data-room="admin-fares"><span class="room-icon">🎫</span><span class="room-name">Tarif Tiket</span><span class="room-desc">Atur harga empat rute kapal</span></button><button type="button" data-room="admin-payment"><span class="room-icon">💳</span><span class="room-name">Pengaturan Pembayaran</span><span class="room-desc">Atur rekening resmi tiket kapal</span></button><button type="button" data-room="admin-staff"><span class="room-icon">👥</span><span class="room-name">Manajemen Akun</span><span class="room-desc">Buat akun dan atur petugas</span></button><button type="button" data-room="admin-desa"><span class="room-icon">🏘️</span><span class="room-name">Monitoring Desa</span><span class="room-desc">Pantau partisipasi 14 desa</span></button><button type="button" data-room="admin-kecamatan"><span class="room-icon">🏛️</span><span class="room-name">Monitoring Kecamatan</span><span class="room-desc">Pantau layanan dan pekerjaan seluruh desa</span></button><button type="button" data-room="admin-pengaduan"><span class="room-icon">📣</span><span class="room-name">Pusat Pengaduan</span><span class="room-desc">Pantau laporan masyarakat dan perbarui status</span></button><button type="button" data-room="admin-visitor"><span class="room-icon">🌍</span><span class="room-name">Monitoring Pengunjung</span><span class="room-desc">Lihat statistik kunjungan</span></button><button type="button" data-room="admin-check"><span class="room-icon">🔎</span><span class="room-name">Pemeriksaan Data</span><span class="room-desc">Periksa kelengkapan data</span></button><button type="button" data-room="admin-activity"><span class="room-icon">🕘</span><span class="room-name">Riwayat Aktivitas</span><span class="room-desc">Catatan aktivitas sesi admin</span></button><button type="button" data-room="admin-security"><span class="room-icon">🔐</span><span class="room-name">Keamanan Admin</span><span class="room-desc">Periksa status sesi login</span></button><button type="button" data-room="admin-ai-guardian"><span class="room-icon">🤖</span><span class="room-name">AI Pengawas Menui</span><span class="room-desc">Analisis kekurangan aplikasi dan indikasi penyusupan</span></button><button type="button" data-room="admin-shortcuts"><span class="room-icon">🔗</span><span class="room-name">Menu Dashboard</span><span class="room-desc">Pintasan kantor, dinas, dan desa</span></button></div><p class="room-hint">Gunakan tombol kembali di dalam ruangan untuk berpindah menu.</p></div><div class="card hidden" id="admin-shortcuts">
 <h2>Menu Dashboard Menui Digital</h2>
 <p class="small">Pilih menu untuk membuka halaman yang sama seperti di Dashboard utama. Tautan ini adalah pintasan navigasi; hak akses tetap mengikuti akun pada masing-masing halaman.</p>
@@ -882,44 +882,6 @@ el('form').addEventListener('submit',async e=>{
 el('districtMonitorRefresh')?.addEventListener('click',loadDistrictOfficeOverview);el('complaintRefresh')?.addEventListener('click',loadAdminComplaints);el('reload').onclick=()=>{logActivity("Muat ulang","Admin meminta pembaruan data");load()};el('print').onclick=()=>window.print();el('clearActivity').onclick=()=>{activityLog=[];renderActivity()};el('securityRefresh').onclick=checkSecurity;el('aiGuardianRun')?.addEventListener('click',runAiGuardianPrecheck);el('securityAuditRefresh').onclick=loadSecurityAudit;el('visitorRefresh').onclick=loadVisitorStats;el('exit').onclick=async()=>{if(adminPresenceTimer){clearInterval(adminPresenceTimer);adminPresenceTimer=null;}try{await adminPresenceRequest('offline')}catch(_){}await trackAdminSecurity('logout');logActivity("Keluar","Admin mengakhiri sesi");await db.auth.signOut();el('data').classList.add('hidden');el('login').classList.remove('hidden')};
 window.menuiAdminLoad=load;
 load();
-</script><script>
-(()=>{const m=document.getElementById('message'),b=document.getElementById('enter');if(!m||!b)return;
- // Gunakan satu klien Supabase yang sama dengan pemeriksaan sesi dan hak akses Admin.
- b.addEventListener('click',async()=>{
-  const email=document.getElementById('email')?.value.trim().toLowerCase()||'';
-  const password=document.getElementById('password')?.value||'';
-  if(!email||!password){m.textContent='Masukkan email dan kata sandi terlebih dahulu.';return;}
-  b.disabled=true;b.textContent='Memeriksa…';m.textContent='Menghubungkan ke layanan login Menui Digital…';
-  try{
-   // Pulihkan pustaka Supabase jika CDN utama gagal dimuat.
-   if(!window.supabase?.createClient){
-    await new Promise((resolve,reject)=>{
-     const script=document.createElement('script');
-     script.src='https://unpkg.com/@supabase/supabase-js@2';
-     script.onload=resolve;
-     script.onerror=()=>reject(new Error('Pustaka login gagal dimuat dari dua alamat CDN. Periksa koneksi internet atau pemblokir konten.'));
-     document.head.appendChild(script);
-    });
-   }
-   if(!window.supabase?.createClient)throw new Error('Pustaka Supabase belum tersedia. Coba buka dengan Chrome dan koneksi internet stabil.');
-   const authClient=window.db?.auth?window.db:window.supabase.createClient('https://vunoxzeeigqlokdjmglb.supabase.co','sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO');
-   window.db=authClient;
-   const {error}=await authClient.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   m.textContent='Login berhasil. Memeriksa hak akses Administrator…';
-   if(typeof window.menuiAdminLoad!=='function')throw new Error('Fungsi pemeriksaan Admin belum terpasang. Muat ulang halaman.');
-   await window.menuiAdminLoad();
-   if(!document.getElementById('data')?.classList.contains('hidden')){
-    m.textContent='';
-   }else{
-    b.disabled=false;b.textContent='Masuk';
-   }
-  }catch(err){
-   m.textContent='Login belum berhasil: '+(err?.message||'Terjadi gangguan. Coba kembali.');
-   b.disabled=false;b.textContent='Masuk';
-  }
- });
-})();
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA service worker:",err)));}</script>
 <script>
 (()=> {
