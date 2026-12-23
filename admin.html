@@ -866,6 +866,11 @@ el('form').addEventListener('submit',async e=>{
   void trackAdminSecurity('login_error',loginEmail,err?.message||'Unknown error');
   // Jangan kosongkan email maupun password ketika terjadi kesalahan.
  }finally{
+  // Jika ruang kerja belum terbuka, pertahankan kembali isian login yang mungkin dikosongkan browser.
+  if(!el('login').classList.contains('hidden')){
+   if(!el('email').value)el('email').value=loginEmail;
+   if(!el('password').value)el('password').value=loginPassword;
+  }
   button.disabled=false;
   button.textContent='Masuk';
  }
