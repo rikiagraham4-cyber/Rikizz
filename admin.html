@@ -877,6 +877,12 @@ el('form').addEventListener('submit',async e=>{
 });
 el('districtMonitorRefresh')?.addEventListener('click',loadDistrictOfficeOverview);el('complaintRefresh')?.addEventListener('click',loadAdminComplaints);el('reload').onclick=()=>{logActivity("Muat ulang","Admin meminta pembaruan data");load()};el('print').onclick=()=>window.print();el('clearActivity').onclick=()=>{activityLog=[];renderActivity()};el('securityRefresh').onclick=checkSecurity;el('aiGuardianRun')?.addEventListener('click',runAiGuardianPrecheck);el('securityAuditRefresh').onclick=loadSecurityAudit;el('visitorRefresh').onclick=loadVisitorStats;el('exit').onclick=async()=>{if(adminPresenceTimer){clearInterval(adminPresenceTimer);adminPresenceTimer=null;}try{await adminPresenceRequest('offline')}catch(_){}await trackAdminSecurity('logout');logActivity("Keluar","Admin mengakhiri sesi");await db.auth.signOut();el('data').classList.add('hidden');el('login').classList.remove('hidden')};
 load();
+</script><script>
+(()=>{const f=document.getElementById('form'),m=document.getElementById('message');if(!f||!m)return;
+ window.addEventListener('error',e=>{m.textContent='Kesalahan skrip Admin: '+(e.message||'skrip gagal berjalan');});
+ window.addEventListener('unhandledrejection',e=>{const r=e.reason;m.textContent='Proses Admin gagal: '+(r?.message||String(r||'kesalahan tidak diketahui'));});
+ f.addEventListener('submit',()=>{m.textContent='Tombol Masuk terdeteksi. Memulai pemeriksaan login…';},{capture:true});
+})();
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA service worker:",err)));}</script>
 <script>
 (()=> {
