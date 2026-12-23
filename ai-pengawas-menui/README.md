@@ -1,17 +1,18 @@
 # AI Pengawas Menui
 
-Folder khusus untuk seluruh modul AI Pengawas Menui Digital.
+Folder modular untuk sistem AI yang mengaudit Menui Digital.
 
-## Struktur
-- `menui-ai-guardian.js`: pemantauan halaman Admin dan audit baca-saja.
-- `audit/`: pemeriksaan struktur halaman, tombol, tautan, dan kelengkapan fitur.
-- `security/`: pemantauan keamanan, log, dan kebijakan perlindungan.
-- `assistant/`: integrasi percakapan AI melalui backend aman.
-- `repair/`: usulan perbaikan kode, backup, pengujian, dan persetujuan penerapan.
-- `reports/`: format dan ringkasan laporan pemeriksaan.
+## Modul
+- `menui-ai-guardian.js`: audit DOM/runtime pada halaman Admin.
+- `coordinator/`: registri spesialis, pertukaran event antar-tab, penyimpanan temuan selama sesi.
+- `audit/menui-specialist-auditors.js`: audit UI/aksesibilitas, penanda tupoksi, dan status kesiapan audit database (read-only).
+- `security/`: rancangan pemeriksaan keamanan.
+- `assistant/`: persyaratan backend model AI yang aman; belum aktif.
+- `repair/`: rancangan usulan patch, backup, test, dan persetujuan.
+- `reports/`: rancangan laporan.
 
-## Batas kewenangan wajib
-AI boleh melakukan audit baca-saja, analisis, dan menyiapkan perbaikan kode dalam lingkungan pengembangan. Setiap perubahan kode harus dibatasi pada modul terkait, dicadangkan, diuji, dan diperiksa regresinya. AI tidak boleh mengubah database/data penduduk, menghapus data, mengubah akun/hak akses, atau menerbitkan kode ke website utama tanpa persetujuan eksplisit Admin.
+## Batas keselamatan
+Audit browser bersifat baca-saja. Belum ada AI generatif aktif, audit database live, perbaikan kode otomatis, atau pemantauan 24/7. Perubahan kode berikutnya dibatasi pada branch pengembangan, disertai backup/diff/pengujian. Perubahan database/data warga, akun/hak akses, secret, dan publikasi website utama membutuhkan persetujuan Admin.
 
-## Status saat ini
-Modul pemantauan browser tersedia. Folder audit, security, assistant, repair, dan reports disiapkan untuk pengembangan bertahap. Folder yang belum berisi implementasi bukan berarti fiturnya sudah aktif.
+## Kriteria aktivasi backend
+Lihat `assistant/README.md`: proyek Supabase yang benar, skema role Admin terverifikasi, secret server-side, pembatasan data pribadi, dan pengujian keamanan.
