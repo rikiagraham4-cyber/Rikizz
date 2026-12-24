@@ -203,7 +203,8 @@
       '<section class="md-kades-docs"><h3>Standar dokumen dan formulir</h3><p>Formulir pada setiap ruang kerja harus mengikuti tugas menu: identitas kegiatan/perkara, tanggal, uraian, penanggung jawab, status, tenggat, lampiran, dan catatan pemeriksaan sesuai kebutuhan. Dokumen yang tersedia dapat diekspor PDF, dicetak, atau diunduh sebagai Excel/Word sesuai bentuk datanya.</p><p class="md-kades-warning"><strong>Batas kewenangan:</strong> Kepala Desa mengarahkan, memeriksa, menyetujui, dan mengawasi. Sekretaris Desa mengoordinasikan administrasi; Operator mengelola input teknis; Bendahara mengelola pencatatan keuangan; Kepala Dusun menyampaikan laporan wilayah. Jangan tampilkan NIK, nomor KK, kata sandi, atau data pribadi yang tidak diperlukan.</p></section>';
     root.querySelectorAll('[data-kades-tab]').forEach(button=>button.addEventListener('click',()=>{
       const tab=button.dataset.kadesTab;
-      if(tab==='tasks'){renderTaskCommandCenter(root,options);root.scrollIntoView({behavior:'smooth',block:'start'});return;}\n      if(tab==='agendas'){renderVillageAgenda(root,options);root.scrollIntoView({behavior:'smooth',block:'start'});return;}
+      if(tab==='tasks'){renderTaskCommandCenter(root,options);root.scrollIntoView({behavior:'smooth',block:'start'});return;}
+      if(tab==='agendas'){renderVillageAgenda(root,options);root.scrollIntoView({behavior:'smooth',block:'start'});return;}
       const target=document.getElementById(tab);
       if(!target||!target.classList.contains('module')){
         button.insertAdjacentHTML('beforeend','<small class="md-kades-unavailable">Ruang kerja belum tersedia pada halaman ini.</small>');
