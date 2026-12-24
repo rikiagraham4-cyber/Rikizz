@@ -122,6 +122,86 @@
     root.querySelector('#mdTaskRefresh').onclick=load;root.querySelector('#mdTaskFilter').onchange=load;load();
   }
 
+
+  async function renderAttendanceMonitor(root,options){
+    const db=options.db,profile=options.profile;
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    if(profile?.scope_type!=='desa'||profile?.role!=='kepala_desa'){
+      root.innerHTML='<p class="md-att-msg">Akses pemantauan hanya tersedia untuk Kepala Desa pada desa penugasannya.</p><button type="button" class="secondary" data-att-back>← Kembali</button>';
+      root.querySelector('[data-att-back]').onclick=()=>mount(options);
+      return;
+    }
+    const roleNames={kepala_desa:'Kepala Desa',sekretaris_desa:'Sekretaris Desa',operator_desa:'Operator Desa',bendahara_desa:'Bendahara Desa',bpd:'BPD',kepala_dusun:'Kepala Dusun',kaur_desa:'Kaur Desa',kasi_desa:'Kasi Desa',staf_desa:'Staf Desa',rt_rw:'Ketua RT/RW'};
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Makassar',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const defaultMonth=today.slice(0,7);
+    root.innerHTML='<button type="button" class="secondary md-kades-back" data-att-back>← Kembali ke Ruang Kepala Desa</button>'+
+      '<header class="md-kades-head"><div class="md-kades-icon" aria-hidden="true">◷</div><div><span class="pill">PEMANTAUAN INTERNAL · WAWONGKOLONO</span><h2>Pemantauan Kehadiran Aparatur Desa</h2><p>Rekap kehadiran seluruh aparatur aktif Desa Wawongkolono berdasarkan catatan absensi yang tersimpan.</p></div></header>'+
+      '<section class="md-task-panel md-att-panel"><div class="md-att-toolbar"><div><label for="mdAttMonth">Periode laporan</label><input id="mdAttMonth" type="month" value="'+defaultMonth+'"></div><button type="button" id="mdAttRefresh">Muat ulang rekap</button><button type="button" class="secondary" id="mdAttPrint">Cetak / Simpan PDF</button><button type="button" class="secondary" id="mdAttCsv">Unduh CSV / Excel</button></div><p id="mdAttMessage" class="md-task-message" role="status">Menyiapkan rekap...</p><div id="mdAttStats" class="md-task-stats"></div><h3>Rekap per Aparatur</h3><div class="md-att-table"><table><thead><tr><th>Nama Aparatur</th><th>Jabatan</th><th>Hari Hadir</th><th>Absen Pulang</th><th>Belum Pulang</th><th>Catatan Terakhir</th></tr></thead><tbody id="mdAttRows"><tr><td colspan="6">Memuat data...</td></tr></tbody></table></div><h3 style="margin-top:22px">Riwayat Absensi Periode Ini</h3><div class="md-att-table"><table><thead><tr><th>Tanggal</th><th>Nama Aparatur</th><th>Masuk</th><th>Pulang</th><th>Status</th></tr></thead><tbody id="mdAttDailyRows"><tr><td colspan="5">Memuat data...</td></tr></tbody></table></div><p class="md-att-note">Catatan: hari tanpa catatan absensi tidak otomatis berarti pegawai mangkir. Periksa pengajuan izin, sakit, cuti, dinas luar, atau tugas lapangan sebelum mengambil keputusan.</p></section>';
+    root.querySelector('[data-att-back]').onclick=()=>mount(options);
+    let exportData={label:'',rows:[],daily:[]};
+    const load=async()=>{
+      const month=root.querySelector('#mdAttMonth').value||defaultMonth;
+      const parts=month.split('-').map(Number);
+      if(!parts[0]||!parts[1]){root.querySelector('#mdAttMessage').textContent='Pilih periode bulan yang benar.';return;}
+      const start=month+'-01',end=new Date(Date.UTC(parts[0],parts[1],1)).toISOString().slice(0,10);
+      const msg=root.querySelector('#mdAttMessage'),rowsHost=root.querySelector('#mdAttRows'),dailyHost=root.querySelector('#mdAttDailyRows');
+      msg.textContent='Memuat data aparatur dan absensi...';
+      rowsHost.innerHTML='<tr><td colspan="6">Memuat...</td></tr>';dailyHost.innerHTML='<tr><td colspan="5">Memuat...</td></tr>';
+      try{
+        const {data:staff,error:staffError}=await db.from('office_staff').select('user_id,full_name,role').eq('village_id',profile.village_id).eq('scope_type','desa').eq('is_active',true).order('full_name');
+        if(staffError)throw staffError;
+        const people=staff||[],ids=people.map(x=>x.user_id).filter(Boolean);
+        let records=[];
+        if(ids.length){
+          const {data,error}=await db.from('office_attendance_records').select('id,employee_user_id,work_date,check_in_at,check_out_at').in('employee_user_id',ids).gte('work_date',start).lt('work_date',end).order('work_date',{ascending:false}).limit(3000);
+          if(error)throw error;
+          records=data||[];
+        }
+        const fmtTime=v=>v?new Date(v).toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit'}):'—';
+        const summaries=people.map(person=>{
+          const own=records.filter(r=>r.employee_user_id===person.user_id);
+          const days=new Set(own.filter(r=>r.check_in_at).map(r=>r.work_date));
+          const outs=own.filter(r=>r.check_out_at).length;
+          const pending=own.filter(r=>r.check_in_at&&!r.check_out_at).length;
+          const latest=own[0];
+          return {name:person.full_name||'Nama belum diisi',role:roleNames[person.role]||person.role,days:days.size,outs,pending,last:latest?latest.work_date+' · '+fmtTime(latest.check_in_at):'Belum ada catatan',user_id:person.user_id};
+        });
+        const uniquePresent=new Set(records.filter(r=>r.check_in_at).map(r=>r.employee_user_id)).size;
+        const checkouts=records.filter(r=>r.check_out_at).length;
+        const incomplete=records.filter(r=>r.check_in_at&&!r.check_out_at).length;
+        const label='Rekap '+new Date(Date.UTC(parts[0],parts[1]-1,1)).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
+        root.querySelector('#mdAttStats').innerHTML=[['Aparatur Aktif',people.length],['Aparatur Hadir',uniquePresent],['Catatan Pulang',checkouts],['Belum Absen Pulang',incomplete],['Total Catatan',records.length]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+        rowsHost.innerHTML=summaries.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.role)+'</td><td>'+x.days+'</td><td>'+x.outs+'</td><td>'+x.pending+'</td><td>'+esc(x.last)+'</td></tr>').join('')||'<tr><td colspan="6">Belum ada aparatur aktif pada penugasan desa ini.</td></tr>';
+        const nameById=Object.fromEntries(people.map(x=>[x.user_id,x.full_name||'Nama belum diisi']));
+        const daily=records.map(r=>({date:r.work_date,name:nameById[r.employee_user_id]||'Aparatur',in:fmtTime(r.check_in_at),out:fmtTime(r.check_out_at),status:r.check_in_at?(r.check_out_at?'Masuk dan pulang':'Sudah masuk · belum pulang'):'Tidak ada catatan masuk'}));
+        dailyHost.innerHTML=daily.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.in)+'</td><td>'+esc(x.out)+'</td><td>'+esc(x.status)+'</td></tr>').join('')||'<tr><td colspan="5">Belum ada catatan absensi pada periode ini.</td></tr>';
+        exportData={label,rows:summaries,daily};
+        msg.textContent=label+' berhasil dimuat. '+people.length+' aparatur aktif · '+records.length+' catatan absensi.';
+      }catch(error){
+        msg.textContent='Rekap tidak dapat dimuat: '+(error?.message||String(error));
+        rowsHost.innerHTML='<tr><td colspan="6">'+esc(error?.message||'Kesalahan pemuatan data')+'</td></tr>';
+        dailyHost.innerHTML='<tr><td colspan="5">Data belum tersedia.</td></tr>';
+      }
+    };
+    root.querySelector('#mdAttRefresh').onclick=load;
+    root.querySelector('#mdAttMonth').onchange=load;
+    root.querySelector('#mdAttPrint').onclick=()=>{
+      if(!exportData.label){root.querySelector('#mdAttMessage').textContent='Muat rekap terlebih dahulu.';return;}
+      const w=window.open('','_blank','width=1000,height=800');if(!w){root.querySelector('#mdAttMessage').textContent='Izinkan pop-up untuk mencetak laporan.';return;}
+      const table=(head,rows)=>'<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rekap Kehadiran Aparatur Desa Wawongkolono</title><style>body{font:12px Arial;padding:24px;color:#222}h1,h2{text-align:center}table{width:100%;border-collapse:collapse;margin:12px 0 22px}th,td{border:1px solid #888;padding:7px;text-align:left}th{background:#eee}</style></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>REKAP KEHADIRAN APARATUR</h2><p>'+esc(exportData.label)+'</p>'+table(['Nama','Jabatan','Hari Hadir','Absen Pulang','Belum Pulang','Catatan Terakhir'],exportData.rows.map(x=>[x.name,x.role,x.days,x.outs,x.pending,x.last]))+'<h2>Riwayat Absensi</h2>'+table(['Tanggal','Nama','Masuk','Pulang','Status'],exportData.daily.map(x=>[x.date,x.name,x.in,x.out,x.status]))+'<p>Hari tanpa catatan tidak otomatis berarti mangkir. Periksa izin dan penugasan lapangan.</p><script>window.onload=()=>window.print();<\\/script></body></html>');
+      w.document.close();
+    };
+    root.querySelector('#mdAttCsv').onclick=()=>{
+      if(!exportData.label){root.querySelector('#mdAttMessage').textContent='Muat rekap terlebih dahulu.';return;}
+      const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+      const lines=[['Nama Aparatur','Jabatan','Hari Hadir','Absen Pulang','Belum Pulang','Catatan Terakhir'],...exportData.rows.map(x=>[x.name,x.role,x.days,x.outs,x.pending,x.last]),[],['Tanggal','Nama Aparatur','Masuk','Pulang','Status'],...exportData.daily.map(x=>[x.date,x.name,x.in,x.out,x.status])];
+      const blob=new Blob(['\ufeff'+lines.map(row=>row.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rekap-absensi-aparatur-wawongkolono-'+(root.querySelector('#mdAttMonth').value||defaultMonth)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    };
+    await load();
+  }
+
   function mount(options){
     const root=options&&options.root;
     if(!root)return false;
@@ -140,6 +220,11 @@
       if(!target||!target.classList.contains('module')){
         button.insertAdjacentHTML('beforeend','<small class="md-kades-unavailable">Ruang kerja belum tersedia pada halaman ini.</small>');
         button.disabled=true;
+        return;
+      }
+      if(tab==='officeAttendance'){
+        renderAttendanceMonitor(root,options);
+        root.scrollIntoView({behavior:'smooth',block:'start'});
         return;
       }
       onNavigate(tab);
