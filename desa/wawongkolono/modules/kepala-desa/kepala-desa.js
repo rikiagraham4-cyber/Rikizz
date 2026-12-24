@@ -2,8 +2,8 @@
   'use strict';
   const groups=[
     {title:'A. Kepemimpinan, Keputusan dan Pembinaan',description:'Kepala Desa memimpin penyelenggaraan pemerintahan desa, menetapkan keputusan sesuai kewenangan, membina perangkat, serta mengendalikan tindak lanjut.',items:[
-      ['evaluations','Arahan, Keputusan & Tindak Lanjut','Catat arahan/keputusan, penerima tugas, batas waktu, prioritas, dan hasil tindak lanjut','✓'],
-      ['agendas','Agenda Pemerintahan Desa','Tetapkan agenda rapat, kegiatan pemerintahan, peserta, dan hasil rapat','▦'],
+      ['tasks','Pusat Arahan, Penugasan & Evaluasi Hasil','Buat tugas untuk perangkat, tetapkan tenggat, pantau laporan, lalu setujui atau kembalikan untuk perbaikan','✓'],
+      ['agendas','Agenda Pemerintahan Desa','Pantau jadwal rapat, kunjungan, kegiatan, peserta, dan status agenda','▦'],
       ['officeAttendance','Pemantauan Kehadiran Aparatur','Pantau rekap kehadiran dan tindak lanjut kedisiplinan; koreksi data dilakukan petugas berwenang','◷'],
       ['activities','Kegiatan Pemerintahan Desa','Pantau pelaksanaan kegiatan, penanggung jawab, kendala, dan hasil','◉']
     ]},
@@ -25,7 +25,7 @@
     {title:'D. Pelaporan dan Dokumen Pemerintahan',description:'Kepala Desa meninjau laporan penyelenggaraan pemerintahan dan memastikan dokumen resmi tersimpan serta dapat dipertanggungjawabkan.',items:[
       ['reports','Laporan Penyelenggaraan Pemerintahan Desa','Tinjau capaian, masalah, tindak lanjut, dan laporan pertanggungjawaban','▧'],
       ['archive','Arsip, Keputusan & Dokumen Resmi','Telusuri keputusan dan dokumen yang boleh diakses; jaga jejak versi dan persetujuan','▤'],
-      ['circulars','Arahan dan Surat dari Kecamatan','Baca surat/edaran kecamatan, teruskan tugas, dan pantau batas waktu pelaksanaan','✉']
+      ['circulars','Surat Edaran & Instruksi Kecamatan','Baca instruksi resmi dari Kecamatan dan pantau tindak lanjutnya','✉']
     ]}
   ];
   const flow=[
