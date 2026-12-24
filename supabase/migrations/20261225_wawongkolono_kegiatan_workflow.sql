@@ -55,19 +55,21 @@ values ('office-activity-evidence','office-activity-evidence',false,10485760,arr
 on conflict (id) do update set public=false,file_size_limit=10485760,allowed_mime_types=excluded.allowed_mime_types;
 
 drop policy if exists office_activity_evidence_storage_read on storage.objects;
-create policy office_activity_evidence_storage_read on storage.objects
-for select to authenticated
+create policy office_activity_evidence_storage_read
+on storage.objects for select to authenticated
 using (
   bucket_id='office-activity-evidence'
   and exists (
     select 1 from public.office_activity_evidence e
     join public.office_staff s on s.user_id=(select auth.uid()) and s.is_active=true
     where e.file_path=objects.name
-      and ((s.scope_type='kecamatan' and s.role in ('camat','sekretaris_kecamatan'))
-        or (s.scope_type='desa' and s.village_id=e.village_id and s.role in ('kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kaur_desa','kasi_desa','staf_desa')))
+      and (
+        (s.scope_type='kecamatan' and s.role in ('camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'))
+        or
+        (s.scope_type='desa' and s.village_id=e.village_id and s.role in ('kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw'))
+      )
   )
 );
-
 drop policy if exists office_activity_evidence_storage_insert on storage.objects;
 create policy office_activity_evidence_storage_insert on storage.objects
 for insert to authenticated
