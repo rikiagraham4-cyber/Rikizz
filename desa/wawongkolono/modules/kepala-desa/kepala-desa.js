@@ -126,7 +126,7 @@
   function renderVillageAgenda(root,options){
     const db=options.db,profile=options.profile,user=options.user;
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const canManage=['kepala_desa','sekretaris_desa'].includes(profile?.role);
+    const canManage=profile?.scope_type==='desa'&&['kepala_desa','sekretaris_desa'].includes(profile?.role);
     let agendas=[],selected=null,participants=[],report=null;
     const fmt=v=>v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'-';
     const msg=(id,t)=>{const e=root.querySelector('#'+id);if(e)e.textContent=t;};
@@ -143,6 +143,37 @@
       '<p class="md-agenda-boundary">Undangan pada tahap ini dicatat status pengirimannya di aplikasi. Pengiriman WhatsApp/SMS/email otomatis belum diaktifkan. Dokumen disimpan pada bucket privat apabila izin unggah tersedia.</p>';
     root.querySelector('[data-agenda-back]').onclick=()=>mount(options);
     const selectedBox=root.querySelector('#mdAgendaSelected'),detail=root.querySelector('#mdAgendaDetail');
+    const createForm=root.querySelector('#mdAgendaCreate');
+    if(createForm){
+      createForm.onsubmit=async e=>{
+        e.preventDefault();
+        const btn=root.querySelector('#mdAgendaCreateBtn'),status=root.querySelector('#mdAgendaCreateMsg');
+        btn.disabled=true;status.textContent='Menyimpan agenda...';
+        try{
+          const title=root.querySelector('#mdAgendaTitle').value.trim();
+          const description=root.querySelector('#mdAgendaDesc').value.trim();
+          const startValue=root.querySelector('#mdAgendaStart').value;
+          const endValue=root.querySelector('#mdAgendaEnd').value;
+          if(title.length<5||description.length<5)throw new Error('Judul dan uraian minimal 5 karakter.');
+          if(!startValue)throw new Error('Tanggal dan waktu mulai wajib diisi.');
+          const startAt=new Date(startValue),endAt=endValue?new Date(endValue):null;
+          if(Number.isNaN(startAt.getTime())||(endAt&&Number.isNaN(endAt.getTime())))throw new Error('Tanggal atau waktu tidak valid.');
+          if(endAt&&endAt<startAt)throw new Error('Waktu selesai tidak boleh lebih awal dari waktu mulai.');
+          const {data,error}=await db.rpc('office_village_agenda_create',{
+            p_title:title,p_description:description,
+            p_category:root.querySelector('#mdAgendaCategory').value,
+            p_start_at:startAt.toISOString(),p_end_at:endAt?endAt.toISOString():null,
+            p_location:root.querySelector('#mdAgendaLocation').value.trim()
+          });
+          if(error)throw error;
+          if(!data)throw new Error('Server tidak mengembalikan ID agenda.');
+          createForm.reset();
+          status.textContent='Agenda berhasil disimpan. Pilih agenda pada daftar untuk mengelola undangan.';
+          await load();await openAgenda(data);
+        }catch(err){status.textContent='Gagal menyimpan agenda: '+(err?.message||'Kesalahan tidak diketahui.');}
+        finally{btn.disabled=false;}
+      };
+    }
     async function load(){
       const box=root.querySelector('#mdAgendaList');box.textContent='Memuat agenda...';
       const {data,error}=await db.rpc('office_village_agenda_list');
