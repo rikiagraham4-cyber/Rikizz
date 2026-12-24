@@ -1,0 +1,32 @@
+.ma-shell{margin-top:14px;color:#17384b}
+#activities>.table-wrap{display:none!important}
+.ma-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.ma-heading h2{margin:0 0 4px}.ma-heading p,.ma-export p,.ma-form-head p{margin:0;color:#647b87;font-size:13px}
+.ma-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.ma-stats>div{padding:12px;border:1px solid #dce8ed;border-radius:12px;background:#f4f9fa}
+.ma-stats b{display:block;font-size:24px;color:#126b73}.ma-stats span{font-size:11px;color:#617986}
+.ma-form,.ma-export{padding:16px;border:1px solid #dce8ed;border-radius:14px;background:#fbfdfe;margin:14px 0}
+.ma-form-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
+.ma-form h3,.ma-export h3,.ma-list-head h3{margin:0 0 4px}
+.ma-chip{white-space:nowrap;border-radius:20px;padding:6px 9px;background:#e7f4f3;color:#176b68;font-size:11px;font-weight:800}
+.ma-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ma-form label,.ma-evidence-form label{display:block;font-weight:700;font-size:12px;margin:10px 0 4px}
+.ma-form input,.ma-form textarea,.ma-evidence-form input{width:100%;min-width:0;padding:11px;border:1px solid #cadbe2;border-radius:9px;background:#fff;font:inherit}
+.ma-form textarea{min-height:64px}.ma-primary{margin-top:12px;background:#126c72!important;color:#fff!important}
+.ma-note,.ma-empty{padding:14px;border:1px dashed #c9dbe2;border-radius:12px;background:#f6fafb;color:#5c7481;font-size:13px}
+.ma-export{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fffdf4;border-color:#ead58a}
+.ma-actions{display:flex;flex-wrap:wrap;gap:7px}.ma-actions button{min-height:38px;padding:9px 11px;font-size:12px}
+.ma-light{background:#edf3f6!important;color:#214b60!important;border:1px solid #dce7ec!important;box-shadow:none!important}
+.ma-list-head{display:flex;justify-content:space-between;align-items:center;margin:18px 0 9px}.ma-list-head span{font-size:12px;color:#6a7f89}
+.ma-card{padding:15px;margin:10px 0;border:1px solid #dce8ed;border-radius:14px;background:#fff;box-shadow:0 5px 16px #16394b0a}
+.ma-card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.ma-card-top h3{margin:0 0 4px}.ma-card-top p{margin:0;color:#6b808b;font-size:12px}
+.ma-status{display:inline-block;white-space:nowrap;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800;background:#f1f3f4;color:#536875}
+.ma-status.pending{background:#fff4d7;color:#825c00}.ma-status.active{background:#e6f2fa;color:#145b84}.ma-status.done{background:#e7f6ee;color:#176344}.ma-status.warn{background:#fff0f0;color:#9b3038}
+.ma-progress{margin:12px 0}.ma-progress>div:first-child{display:flex;justify-content:space-between;font-size:12px;color:#617986;margin-bottom:5px}.ma-progress strong{color:#126b73}
+.ma-track{height:8px;border-radius:20px;background:#e8eef1;overflow:hidden}.ma-track i{display:block;height:100%;border-radius:20px;background:#168b88}
+.ma-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.ma-facts>div{padding:8px 10px;border-radius:9px;background:#f5f8f9}.ma-facts small{display:block;color:#6b808b;font-size:10px}.ma-facts b{font-size:12px}
+.ma-detail,.ma-review{font-size:12px;line-height:1.5;margin:8px 0;color:#526d7b}.ma-review{padding:9px;border-radius:9px;background:#fff8e6;color:#785600}
+.ma-files{margin:10px 0;padding:10px;border-radius:10px;background:#f5f8f9;font-size:12px}.ma-file{display:block;margin-top:6px;color:#126b73;overflow-wrap:anywhere}
+.ma-evidence-form{margin-top:12px;padding-top:10px;border-top:1px dashed #dce8ed}.ma-evidence-form .ma-grid{grid-template-columns:1.2fr 1fr}
+.ma-message{margin-top:10px;min-height:18px;font-size:12px;color:#176344}.ma-message.error{color:#a12635}
+@media(max-width:640px){.ma-heading,.ma-export{display:block}.ma-heading button{margin-top:8px}.ma-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ma-form-head{display:block}.ma-chip{display:inline-block;margin-top:8px}.ma-grid{grid-template-columns:1fr}.ma-export .ma-actions{margin-top:10px}.ma-card-top{display:block}.ma-card-top .ma-status{margin-top:8px}.ma-evidence-form .ma-grid{grid-template-columns:1fr}}
