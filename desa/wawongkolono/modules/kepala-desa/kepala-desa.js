@@ -122,6 +122,74 @@
     root.querySelector('#mdTaskRefresh').onclick=load;root.querySelector('#mdTaskFilter').onchange=load;load();
   }
 
+
+  function renderVillageAgenda(root,options){
+    const db=options.db,profile=options.profile,user=options.user;
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const canManage=['kepala_desa','sekretaris_desa'].includes(profile?.role);
+    let agendas=[],selected=null,participants=[],report=null;
+    const fmt=v=>v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'-';
+    const msg=(id,t)=>{const e=root.querySelector('#'+id);if(e)e.textContent=t;};
+    root.innerHTML='<button type="button" class="secondary md-kades-back" data-agenda-back>← Kembali ke Ruang Kepala Desa</button>'+
+      '<header class="md-kades-head"><div class="md-kades-icon">▦</div><div><span class="pill">AGENDA RESMI · DESA WAWONGKOLONO</span><h2>Agenda Pemerintahan Desa</h2><p>Kelola jadwal, undangan, kehadiran, laporan kegiatan, evaluasi, dan arsip agenda.</p></div></header>'+
+      '<section class="md-agenda-panel"><h3>Alur agenda</h3><div class="md-agenda-flow"><span>1. Buat agenda</span><span>2. Undang peserta</span><span>3. Catat hadir</span><span>4. Laporan kegiatan</span><span>5. Evaluasi</span><span>6. Arsip & unduh</span></div></section>'+
+      (canManage?'<section class="md-agenda-panel"><h3>1. Buat agenda baru</h3><form id="mdAgendaCreate"><label>Nama / judul agenda</label><input id="mdAgendaTitle" maxlength="160" required placeholder="Contoh: Rapat koordinasi pemerintahan desa"><label>Uraian dan tujuan kegiatan</label><textarea id="mdAgendaDesc" maxlength="4000" required></textarea><div class="md-agenda-two"><div><label>Kategori</label><select id="mdAgendaCategory"><option>Rapat</option><option>Kunjungan Kerja</option><option>Kegiatan Desa</option><option>Kegiatan Dinas</option><option>Pelayanan Publik</option><option>Lainnya</option></select></div><div><label>Lokasi</label><input id="mdAgendaLocation" maxlength="200" placeholder="Balai Desa Wawongkolono"></div></div><div class="md-agenda-two"><div><label>Mulai (WITA)</label><input id="mdAgendaStart" type="datetime-local" required></div><div><label>Selesai (WITA)</label><input id="mdAgendaEnd" type="datetime-local"></div></div><button type="submit" id="mdAgendaCreateBtn">Simpan agenda</button><p id="mdAgendaCreateMsg" class="md-agenda-msg" role="status"></p></form></section>':'')+
+      '<section class="md-agenda-panel"><div class="md-agenda-toolbar"><h3>Daftar agenda desa</h3><button type="button" class="secondary" id="mdAgendaRefresh">Muat ulang</button></div><div id="mdAgendaList" class="md-agenda-list">Memuat agenda...</div></section>'+
+      '<section class="md-agenda-panel" id="mdAgendaDetail" hidden><h3>2–6. Rincian, undangan, kehadiran & laporan</h3><div id="mdAgendaSelected"></div>'+
+      (canManage?'<form id="mdAgendaParticipantForm" class="md-agenda-sub"><h4>Tambah peserta undangan</h4><label>Nama peserta / instansi</label><input id="mdAgendaParticipantName" maxlength="140" required><label>Jabatan / peran</label><input id="mdAgendaParticipantRole" maxlength="100" placeholder="Perangkat desa, BPD, Kepala Dusun, warga, dll."><button type="submit">Tambah peserta</button><p id="mdAgendaParticipantMsg" class="md-agenda-msg" role="status"></p></form>':'')+
+      '<div id="mdAgendaParticipants"></div>'+
+      (canManage?'<form id="mdAgendaReportForm" class="md-agenda-sub"><h4>Laporan hasil kegiatan & evaluasi</h4><label>Hasil / ringkasan kegiatan</label><textarea id="mdAgendaResult" maxlength="6000"></textarea><label>Evaluasi dan kendala</label><textarea id="mdAgendaEvaluation" maxlength="4000"></textarea><label>Tindak lanjut berikutnya</label><textarea id="mdAgendaFollowup" maxlength="4000"></textarea><label>Dokumentasi / berita acara (PDF, Word, Excel, atau foto)</label><input id="mdAgendaFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp"><button type="submit" id="mdAgendaReportBtn">Simpan laporan & selesaikan agenda</button><p id="mdAgendaReportMsg" class="md-agenda-msg" role="status"></p></form>':'')+
+      '<div id="mdAgendaReportView"></div><div class="md-agenda-exports"><button type="button" class="secondary" id="mdAgendaPrint">Cetak / Simpan PDF</button><button type="button" class="secondary" id="mdAgendaExcel">Unduh Excel</button><button type="button" class="secondary" id="mdAgendaWord">Unduh Word</button></div></section>'+
+      '<p class="md-agenda-boundary">Undangan pada tahap ini dicatat status pengirimannya di aplikasi. Pengiriman WhatsApp/SMS/email otomatis belum diaktifkan. Dokumen disimpan pada bucket privat apabila izin unggah tersedia.</p>';
+    root.querySelector('[data-agenda-back]').onclick=()=>mount(options);
+    const selectedBox=root.querySelector('#mdAgendaSelected'),detail=root.querySelector('#mdAgendaDetail');
+    async function load(){
+      const box=root.querySelector('#mdAgendaList');box.textContent='Memuat agenda...';
+      const {data,error}=await db.rpc('office_village_agenda_list');
+      if(error){box.textContent='Agenda belum dapat dimuat: '+error.message;return;}
+      agendas=data||[];
+      box.innerHTML=agendas.map(a=>'<button type="button" class="md-agenda-card" data-agenda-open="'+a.id+'"><strong>'+esc(a.title)+'</strong><span class="pill">'+esc(a.status)+'</span><small>'+fmt(a.start_at)+' · '+esc(a.location||'Lokasi belum ditentukan')+'</small><small>'+esc(a.category)+' · '+esc(a.created_by_name)+'</small></button>').join('')||'<p class="md-agenda-empty">Belum ada agenda. Buat agenda pertama pada formulir di atas.</p>';
+      box.querySelectorAll('[data-agenda-open]').forEach(b=>b.onclick=()=>openAgenda(b.dataset.agendaOpen));
+    }
+    async function openAgenda(id){
+      selected=agendas.find(a=>a.id===id);if(!selected)return;
+      detail.hidden=false;
+      selectedBox.innerHTML='<h4>'+esc(selected.title)+'</h4><p>'+esc(selected.description)+'</p><p><b>Waktu:</b> '+fmt(selected.start_at)+' – '+fmt(selected.end_at)+'<br><b>Lokasi:</b> '+esc(selected.location||'-')+'<br><b>Status:</b> '+esc(selected.status)+'</p>'+
+        (canManage?'<div class="md-agenda-toolbar"><select id="mdAgendaStatus"><option>Dijadwalkan</option><option>Dikonfirmasi</option><option>Selesai</option><option>Dibatalkan</option></select><button type="button" id="mdAgendaStatusSave">Perbarui status</button></div>':'');
+      if(canManage){root.querySelector('#mdAgendaStatus').value=selected.status;root.querySelector('#mdAgendaStatusSave').onclick=async()=>{const {error}=await db.rpc('office_village_agenda_update_status',{p_agenda_id:id,p_status:root.querySelector('#mdAgendaStatus').value,p_note:null});msg('mdAgendaReportMsg',error?'Gagal memperbarui status: '+error.message:'Status agenda diperbarui.');if(!error)await load();};}
+      const [p,r]=await Promise.all([db.rpc('office_village_agenda_participants',{p_agenda_id:id}),db.rpc('office_village_agenda_report',{p_agenda_id:id})]);
+      if(p.error){msg('mdAgendaParticipantMsg','Gagal memuat peserta: '+p.error.message);return;}participants=p.data||[];report=r.data?.[0]||null;
+      renderParticipants();renderReport();
+      if(canManage){
+        const form=root.querySelector('#mdAgendaParticipantForm');
+        form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;const {error}=await db.rpc('office_village_agenda_add_participant',{p_agenda_id:id,p_name:root.querySelector('#mdAgendaParticipantName').value.trim(),p_role:root.querySelector('#mdAgendaParticipantRole').value.trim(),p_user_id:null});msg('mdAgendaParticipantMsg',error?'Gagal menambah peserta: '+error.message:'Peserta berhasil ditambahkan.');if(!error){form.reset();await openAgenda(id);}b.disabled=false;};
+        const rf=root.querySelector('#mdAgendaReportForm');
+        if(report){root.querySelector('#mdAgendaResult').value=report.result_summary||'';root.querySelector('#mdAgendaEvaluation').value=report.evaluation_note||'';root.querySelector('#mdAgendaFollowup').value=report.follow_up||'';}
+        rf.onsubmit=async e=>{e.preventDefault();const btn=root.querySelector('#mdAgendaReportBtn');btn.disabled=true;let path=null,name=null;
+          try{const file=root.querySelector('#mdAgendaFile').files[0];if(file){if(file.size>12*1024*1024)throw new Error('Ukuran lampiran maksimal 12 MB.');name=file.name;path='agenda/wawongkolono/'+id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('office-archives').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(up.error)throw up.error;}
+            const {error}=await db.rpc('office_village_agenda_save_report',{p_agenda_id:id,p_result:root.querySelector('#mdAgendaResult').value,p_evaluation:root.querySelector('#mdAgendaEvaluation').value,p_follow_up:root.querySelector('#mdAgendaFollowup').value,p_document_path:path||report?.document_path||null,p_document_name:name||report?.document_name||null});if(error)throw error;
+            msg('mdAgendaReportMsg','Laporan tersimpan. Agenda ditandai selesai.');await load();await openAgenda(id);
+          }catch(err){msg('mdAgendaReportMsg','Gagal menyimpan laporan: '+err.message);}finally{btn.disabled=false;}
+        };
+      }
+    }
+    function renderParticipants(){
+      const box=root.querySelector('#mdAgendaParticipants');
+      box.innerHTML='<h4>Daftar undangan & kehadiran ('+participants.length+')</h4>'+participants.map(p=>'<article class="md-agenda-person"><div><b>'+esc(p.participant_name)+'</b><small>'+esc(p.participant_role||'Peserta')+'</small></div>'+(canManage?'<div class="md-agenda-two"><label>Undangan<select data-invite="'+p.id+'">'+['Belum Dikirim','Terkirim','Dikonfirmasi','Ditolak'].map(v=>'<option '+(v===p.invitation_status?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Kehadiran<select data-attend="'+p.id+'">'+['Belum Dicatat','Hadir','Izin','Tidak Hadir'].map(v=>'<option '+(v===p.attendance_status?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><input data-note="'+p.id+'" maxlength="1000" placeholder="Catatan kehadiran (opsional)" value="'+esc(p.attendance_note||'')+'"><button type="button" data-person-save="'+p.id+'">Simpan status</button>':'<small>Undangan: '+esc(p.invitation_status)+' · Kehadiran: '+esc(p.attendance_status)+'</small>')+'</article>').join('')||'<p class="md-agenda-empty">Belum ada peserta undangan.</p>';
+      box.querySelectorAll('[data-person-save]').forEach(b=>b.onclick=async()=>{b.disabled=true;const id=b.dataset.personSave;const {error}=await db.rpc('office_village_agenda_update_participant',{p_id:id,p_invitation_status:box.querySelector('[data-invite="'+id+'"]').value,p_attendance_status:box.querySelector('[data-attend="'+id+'"]').value,p_note:box.querySelector('[data-note="'+id+'"]').value});msg('mdAgendaParticipantMsg',error?'Gagal menyimpan: '+error.message:'Status undangan dan kehadiran tersimpan.');if(!error)await openAgenda(selected.id);b.disabled=false;});
+    }
+    function renderReport(){
+      const box=root.querySelector('#mdAgendaReportView');
+      box.innerHTML=report?'<div class="md-agenda-sub"><h4>Arsip laporan kegiatan</h4><p><b>Hasil:</b> '+esc(report.result_summary||'-')+'</p><p><b>Evaluasi:</b> '+esc(report.evaluation_note||'-')+'</p><p><b>Tindak lanjut:</b> '+esc(report.follow_up||'-')+'</p><p><b>Lampiran:</b> '+esc(report.document_name||'Tidak ada')+'</p></div>':'<p class="md-agenda-empty">Laporan hasil kegiatan belum dibuat.</p>';
+    }
+    function exportRows(){return [['Agenda','Kategori','Waktu Mulai','Waktu Selesai','Lokasi','Status','Nama Peserta','Jabatan','Status Undangan','Kehadiran','Catatan'],...participants.map(p=>[selected.title,selected.category,fmt(selected.start_at),fmt(selected.end_at),selected.location||'-',selected.status,p.participant_name,p.participant_role||'-',p.invitation_status,p.attendance_status,p.attendance_note||'-'])];}
+    function docHtml(){const rows=exportRows();return '<!doctype html><html lang="id"><meta charset="utf-8"><title>Agenda Desa Wawongkolono</title><style>body{font:11pt Arial;margin:24px}h1,h2{text-align:center}table{border-collapse:collapse;width:100%;font-size:9pt}td,th{border:1px solid #777;padding:6px;text-align:left;vertical-align:top}</style><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>AGENDA PEMERINTAHAN DESA</h2><h3>'+esc(selected.title)+'</h3><p>'+esc(selected.description)+'</p><p>Waktu: '+fmt(selected.start_at)+' · Lokasi: '+esc(selected.location||'-')+' · Status: '+esc(selected.status)+'</p><table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><p>Hasil: '+esc(report?.result_summary||'-')+'</p><p>Evaluasi: '+esc(report?.evaluation_note||'-')+'</p><p>Tindak lanjut: '+esc(report?.follow_up||'-')+'</p></html>';}
+    root.querySelector('#mdAgendaPrint').onclick=()=>{if(!selected){msg('mdAgendaReportMsg','Pilih agenda terlebih dahulu.');return;}const w=window.open('','_blank');if(!w){msg('mdAgendaReportMsg','Izinkan pop-up untuk mencetak.');return;}w.document.write(docHtml());w.document.close();setTimeout(()=>w.print(),300);};
+    root.querySelector('#mdAgendaExcel').onclick=()=>{if(!selected)return;if(!window.XLSX){msg('mdAgendaReportMsg','Pustaka Excel belum tersedia.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(exportRows()),'Agenda & Peserta');XLSX.writeFile(wb,'agenda-wawongkolono-'+selected.id.slice(0,8)+'.xlsx');};
+    root.querySelector('#mdAgendaWord').onclick=()=>{if(!selected)return;const blob=new Blob(['\ufeff',docHtml()],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='agenda-wawongkolono-'+selected.id.slice(0,8)+'.doc';a.click();URL.revokeObjectURL(url);};
+    root.querySelector('#mdAgendaRefresh').onclick=load;load();
+  }
+
   function mount(options){
     const root=options&&options.root;
     if(!root)return false;
@@ -135,7 +203,7 @@
       '<section class="md-kades-docs"><h3>Standar dokumen dan formulir</h3><p>Formulir pada setiap ruang kerja harus mengikuti tugas menu: identitas kegiatan/perkara, tanggal, uraian, penanggung jawab, status, tenggat, lampiran, dan catatan pemeriksaan sesuai kebutuhan. Dokumen yang tersedia dapat diekspor PDF, dicetak, atau diunduh sebagai Excel/Word sesuai bentuk datanya.</p><p class="md-kades-warning"><strong>Batas kewenangan:</strong> Kepala Desa mengarahkan, memeriksa, menyetujui, dan mengawasi. Sekretaris Desa mengoordinasikan administrasi; Operator mengelola input teknis; Bendahara mengelola pencatatan keuangan; Kepala Dusun menyampaikan laporan wilayah. Jangan tampilkan NIK, nomor KK, kata sandi, atau data pribadi yang tidak diperlukan.</p></section>';
     root.querySelectorAll('[data-kades-tab]').forEach(button=>button.addEventListener('click',()=>{
       const tab=button.dataset.kadesTab;
-      if(tab==='tasks'){renderTaskCommandCenter(root,options);root.scrollIntoView({behavior:'smooth',block:'start'});return;}
+      if(tab==='tasks'){renderTaskCommandCenter(root,options);root.scrollIntoView({behavior:'smooth',block:'start'});return;}\n      if(tab==='agendas'){renderVillageAgenda(root,options);root.scrollIntoView({behavior:'smooth',block:'start'});return;}
       const target=document.getElementById(tab);
       if(!target||!target.classList.contains('module')){
         button.insertAdjacentHTML('beforeend','<small class="md-kades-unavailable">Ruang kerja belum tersedia pada halaman ini.</small>');
