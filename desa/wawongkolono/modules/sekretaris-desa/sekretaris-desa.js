@@ -22,6 +22,7 @@
       { tab: 'mutations', title: 'Pemeriksaan Mutasi Penduduk', detail: 'Pantau catatan penduduk masuk, keluar, dan perubahan status sesuai kewenangan.' },
       { tab: 'serviceMonitor', title: 'Monitoring Pelayanan Desa', detail: 'Periksa rekap pelayanan dan pekerjaan yang masih tertunda.' },
       { tab: 'fieldReports', title: 'Pemeriksaan Laporan Dusun', detail: 'Terima dan tindak lanjuti laporan Kepala Dusun.' },
+      { tab: 'activities', title: 'Program dan Kegiatan Desa', detail: 'Periksa pengajuan, pantau progres, bukti kegiatan, dan laporan kegiatan desa.' },
       { tab: 'officeAttendance', title: 'Absensi Sekretaris Desa', detail: 'Buka pencatatan dan riwayat kehadiran akun sendiri.' },
       { tab: 'reports', title: 'Rekap Laporan untuk Kepala Desa', detail: 'Siapkan rekap administrasi sebagai bahan laporan pimpinan.' },
       { tab: 'evaluations', title: 'Evaluasi Administrasi', detail: 'Catat hasil pemeriksaan dan tindak lanjut administrasi.' }
