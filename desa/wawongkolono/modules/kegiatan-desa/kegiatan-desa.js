@@ -48,6 +48,7 @@
     }
     function actionHtml(a){
       let out='';
+      if(CREATE_ROLES.includes(role)&&role==='operator_desa'&&a.status==='Perlu Perbaikan'){out+='<button type="button" data-ma-action="resubmit" data-id="'+a.id+'">Kirim Ulang Setelah Perbaikan</button>';}
       if(canReview&&a.status==='Menunggu Pemeriksaan'){
         out+='<button type="button" data-ma-action="review-ok" data-id="'+a.id+'">Lengkapkan & Teruskan</button><button type="button" class="ma-light" data-ma-action="review-fix" data-id="'+a.id+'">Minta Perbaikan</button>';
       }
@@ -134,7 +135,11 @@
     async function handleAction(action,id){
       const a=records.find(x=>x.id===id);if(!a)return;
       try{
-        if(action==='review-ok'||action==='review-fix'){
+        if(action==='resubmit'){
+          if(role!=='operator_desa'||a.status!=='Perlu Perbaikan')throw new Error('Pengiriman ulang hanya dapat dilakukan Operator Desa setelah perbaikan.');
+          const note=window.prompt('Tuliskan perbaikan yang sudah dilakukan:');if(note===null)return;if(!note.trim())throw new Error('Catatan perbaikan wajib diisi.');
+          await updateRow(id,{status:'Menunggu Pemeriksaan',progress_note:note.trim()},'Perbaikan dikirim ulang kepada Sekretaris Desa.');
+        }else if(action==='review-ok'||action==='review-fix'){
           if(!canReview||a.status!=='Menunggu Pemeriksaan')throw new Error('Aksi pemeriksaan hanya untuk Sekretaris Desa pada tahap pemeriksaan.');
           const note=window.prompt(action==='review-ok'?'Catatan pemeriksaan (opsional):':'Alasan perbaikan yang harus dilengkapi:');if(note===null)return;
           if(action==='review-fix'&&!note.trim())throw new Error('Alasan perbaikan wajib diisi.');
