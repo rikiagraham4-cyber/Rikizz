@@ -37,10 +37,96 @@
     ['6','Setujui atau kembalikan','Berikan persetujuan, minta perbaikan, atau tetapkan tindak lanjut berikutnya.'],
     ['7','Arsipkan dan laporkan','Simpan keputusan serta riwayat; siapkan PDF, cetak, Excel, atau Word sesuai jenis dokumen.']
   ];
+
+  function renderTaskCommandCenter(root,options){
+    const db=options.db,profile=options.profile,user=options.user;
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const canManage=profile?.scope_type==='desa'&&profile?.role==='kepala_desa';
+    root.innerHTML='<button type="button" class="secondary md-kades-back" data-task-back>← Kembali ke Ruang Kepala Desa</button>'+
+      '<header class="md-kades-head"><div class="md-kades-icon" aria-hidden="true">✓</div><div><span class="pill">PUSAT KENDALI TUGAS · WAWONGKOLONO</span><h2>Pusat Arahan, Penugasan & Evaluasi Hasil</h2><p>Terbitkan arahan, tetapkan pelaksana dan tenggat, pantau laporan, lalu putuskan hasil pekerjaan.</p></div></header>'+
+      '<section class="md-task-panel"><h3>Alur tindak lanjut</h3><div class="md-task-flow"><span>1. Arahan</span><span>2. Penugasan</span><span>3. Pelaksanaan</span><span>4. Laporan</span><span>5. Evaluasi</span><span>6. Selesai / Perbaikan</span></div></section>'+
+      (canManage?'<section class="md-task-panel"><h3>Buat arahan dan penugasan baru</h3><form id="mdTaskCreate"><label>Judul arahan / pekerjaan</label><input id="mdTaskTitle" maxlength="180" required placeholder="Contoh: Siapkan laporan kegiatan bulanan"><label>Isi arahan dan hasil yang harus diserahkan</label><textarea id="mdTaskDescription" maxlength="5000" required placeholder="Tuliskan instruksi, keluaran yang diminta, dan ketentuan pelaksanaan"></textarea><label>Petugas pelaksana</label><select id="mdTaskAssignee" required><option value="">Memuat perangkat desa...</option></select><label>Batas waktu</label><input id="mdTaskDue" type="date"><button type="submit" id="mdTaskSubmit">Kirim Arahan</button><p class="md-task-message" id="mdTaskCreateMessage" role="status"></p></form></section>':'')+
+      '<section class="md-task-panel"><div class="md-task-toolbar"><h3>Daftar penugasan dan evaluasi</h3><button type="button" class="secondary" id="mdTaskRefresh">Muat ulang</button></div><div class="md-task-exports"><button type="button" class="secondary" id="mdTaskPrint">Cetak / Simpan PDF</button><button type="button" class="secondary" id="mdTaskExcel">Unduh Excel</button><button type="button" class="secondary" id="mdTaskWord">Unduh Word</button></div><label>Filter status</label><select id="mdTaskFilter"><option value="">Semua status</option><option>Belum Dikerjakan</option><option>Sedang Dikerjakan</option><option>Menunggu Pemeriksaan</option><option>Perlu Perbaikan</option><option>Selesai</option></select><div id="mdTaskStats" class="md-task-stats"></div><p class="md-task-message" id="mdTaskMessage" role="status">Memuat data penugasan...</p><div id="mdTaskList"></div></section>'+
+      '<p class="md-task-boundary"><b>Batas kewenangan:</b> Kepala Desa menerbitkan arahan dan memeriksa hasil. Petugas hanya memperbarui tugas yang ditujukan kepadanya. Catatan laporan disimpan pada data tugas; lampiran berkas belum termasuk pada tabel tugas yang tersedia.</p>';
+    root.querySelector('[data-task-back]').onclick=()=>mount(options);
+    const assignee=root.querySelector('#mdTaskAssignee');
+    if(assignee){
+      db.rpc('office_list_task_assignees').then(({data,error})=>{
+        if(error){assignee.innerHTML='<option value="">Daftar perangkat tidak tersedia</option>';root.querySelector('#mdTaskCreateMessage').textContent=error.message;return;}
+        assignee.innerHTML='<option value="">Pilih perangkat</option>'+(data||[]).map(x=>'<option value="'+esc(x.user_id)+'" data-name="'+esc(x.full_name)+'" data-role="'+esc(x.role)+'">'+esc(x.full_name)+' — '+esc(x.role)+'</option>').join('');
+      });
+      root.querySelector('#mdTaskCreate').onsubmit=async e=>{
+        e.preventDefault();const btn=root.querySelector('#mdTaskSubmit'),opt=assignee.selectedOptions[0],msg=root.querySelector('#mdTaskCreateMessage');btn.disabled=true;
+        try{
+          if(!opt?.value)throw new Error('Pilih petugas pelaksana.');
+          const payload={title:root.querySelector('#mdTaskTitle').value.trim(),description:root.querySelector('#mdTaskDescription').value.trim(),assigned_to:opt.value,assigned_name:opt.dataset.name,assigned_role:opt.dataset.role,created_by:user.id,creator_name:profile.full_name||profile.username||'Kepala Desa',due_date:root.querySelector('#mdTaskDue').value||null};
+          const {error}=await db.from('office_tasks').insert(payload);if(error)throw error;
+          msg.textContent='Arahan berhasil dikirim kepada '+payload.assigned_name+'.';root.querySelector('#mdTaskCreate').reset();await load();
+        }catch(err){msg.textContent='Gagal menyimpan arahan: '+err.message;}finally{btn.disabled=false;}
+      };
+    }
+    let exportRows=[];
+    function taskExportTable(rows){
+      const head=['No','Judul Arahan','Isi Arahan','Pelaksana','Jabatan','Pemberi Arahan','Tanggal Arahan','Batas Waktu','Status','Laporan Perkembangan','Catatan Evaluasi'];
+      const body=rows.map((x,i)=>[i+1,x.title,x.description,x.assigned_name,x.assigned_role,x.creator_name,new Date(x.created_at).toLocaleDateString('id-ID'),x.due_date||'-',x.status,x.progress_note||'-',x.review_note||'-']);
+      return [head,...body];
+    }
+    function taskDocumentHtml(rows){
+      const table=taskExportTable(rows),escCell=v=>esc(v).replace(/\\n/g,'<br>');
+      return '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rekap Arahan dan Penugasan Desa Wawongkolono</title><style>body{font:11pt Arial,sans-serif;margin:24px;color:#222}h1,h2,p{text-align:center;margin:5px}h1{font-size:16pt}h2{font-size:13pt;margin-bottom:18px}.meta{font-size:9pt;color:#555;margin:12px 0 18px}table{border-collapse:collapse;width:100%;font-size:8pt}th,td{border:1px solid #777;padding:5px;vertical-align:top;text-align:left}th{background:#eee} @media print{body{margin:12mm}tr{break-inside:avoid}}</style></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>REKAPITULASI ARAHAN, PENUGASAN DAN EVALUASI HASIL</h2><p class="meta">Dicetak: '+new Date().toLocaleString('id-ID')+' · Jumlah: '+rows.length+' penugasan</p><table><thead><tr>'+table[0].map(v=>'<th>'+escCell(v)+'</th>').join('')+'</tr></thead><tbody>'+table.slice(1).map(row=>'<tr>'+row.map(v=>'<td>'+escCell(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="meta">Dokumen rekapitulasi internal. Gunakan sesuai hak akses dan tata naskah dinas yang berlaku.</p></body></html>';
+    }
+    function printTaskReport(){
+      const w=window.open('','_blank','width=1100,height=800');if(!w){root.querySelector('#mdTaskMessage').textContent='Izinkan pop-up untuk membuka cetak/PDF.';return;}
+      w.document.open();w.document.write(taskDocumentHtml(exportRows));w.document.close();w.onload=()=>w.print();
+    }
+    function downloadTaskWord(){
+      const blob=new Blob(['\\ufeff',taskDocumentHtml(exportRows)],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rekap-arahan-penugasan-wawongkolono-'+new Date().toISOString().slice(0,10)+'.doc';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    }
+    function downloadTaskExcel(){
+      if(!window.XLSX){root.querySelector('#mdTaskMessage').textContent='Pustaka Excel belum tersedia. Muat ulang halaman atau hubungi administrator.';return;}
+      const wb=XLSX.utils.book_new(),sheet=XLSX.utils.aoa_to_sheet(taskExportTable(exportRows));sheet['!cols']=[{wch:6},{wch:30},{wch:45},{wch:24},{wch:20},{wch:24},{wch:16},{wch:16},{wch:22},{wch:45},{wch:45}];XLSX.utils.book_append_sheet(wb,sheet,'Rekap Penugasan');XLSX.writeFile(wb,'rekap-arahan-penugasan-wawongkolono-'+new Date().toISOString().slice(0,10)+'.xlsx');
+    }
+    root.querySelector('#mdTaskPrint').onclick=printTaskReport;root.querySelector('#mdTaskExcel').onclick=downloadTaskExcel;root.querySelector('#mdTaskWord').onclick=downloadTaskWord;
+    async function load(){
+      const box=root.querySelector('#mdTaskList'),msg=root.querySelector('#mdTaskMessage');msg.textContent='Memuat data...';
+      const {data,error}=await db.from('office_tasks').select('id,title,description,assigned_to,assigned_name,assigned_role,created_by,creator_name,due_date,status,progress_note,review_note,reviewed_at,completed_at,created_at').order('created_at',{ascending:false}).limit(200);
+      if(error){msg.textContent='Gagal memuat penugasan: '+error.message;box.innerHTML='';return;}
+      const all=data||[],filter=root.querySelector('#mdTaskFilter').value,rows=filter?all.filter(x=>x.status===filter):all;exportRows=rows;
+      const statuses=['Belum Dikerjakan','Sedang Dikerjakan','Menunggu Pemeriksaan','Perlu Perbaikan','Selesai'];
+      root.querySelector('#mdTaskStats').innerHTML=[['Total',all.length],...statuses.map(s=>[s,all.filter(x=>x.status===s).length])].map(x=>'<div><b>'+x[1]+'</b><span>'+esc(x[0])+'</span></div>').join('');
+      msg.textContent=rows.length+' penugasan ditampilkan.';
+      box.innerHTML=rows.map(x=>{
+        const mine=x.assigned_to===user.id,late=x.due_date&&x.due_date<new Date().toISOString().slice(0,10)&&x.status!=='Selesai';
+        let action='';
+        if(mine&&['Belum Dikerjakan','Sedang Dikerjakan','Perlu Perbaikan'].includes(x.status)){
+          const opts=x.status==='Belum Dikerjakan'?['Sedang Dikerjakan']:['Sedang Dikerjakan','Menunggu Pemeriksaan'];
+          action='<div class="md-task-action"><label>Status pekerjaan</label><select data-progress-status="'+x.id+'">'+opts.map(v=>'<option>'+v+'</option>').join('')+'</select><label>Laporan perkembangan / hasil (wajib saat diajukan untuk pemeriksaan)</label><textarea data-progress-note="'+x.id+'" maxlength="3000">'+esc(x.progress_note||'')+'</textarea><button type="button" data-progress="'+x.id+'">Kirim pembaruan</button></div>';
+        }else if(canManage&&x.status==='Menunggu Pemeriksaan'){
+          action='<div class="md-task-action"><label>Catatan evaluasi Kepala Desa (wajib)</label><textarea data-review-note="'+x.id+'" maxlength="3000" placeholder="Catat hasil pemeriksaan atau bagian yang harus diperbaiki"></textarea><div class="md-task-toolbar"><button type="button" data-review="'+x.id+'" data-decision="Selesai">Setujui & selesaikan</button><button type="button" class="secondary" data-review="'+x.id+'" data-decision="Perlu Perbaikan">Kembalikan untuk perbaikan</button></div></div>';
+        }
+        return '<article class="md-task-card"><div class="md-task-toolbar"><strong>'+esc(x.title)+'</strong><span class="pill">'+esc(x.status)+'</span></div><p>'+esc(x.description)+'</p><small>Pelaksana: '+esc(x.assigned_name)+' · '+esc(x.assigned_role)+'</small><br><small>Pemberi arahan: '+esc(x.creator_name)+' · '+new Date(x.created_at).toLocaleDateString('id-ID')+'</small><br><small>Batas waktu: '+esc(x.due_date||'Tidak ditentukan')+(late?' · TERLAMBAT':'')+'</small>'+(x.progress_note?'<p><b>Laporan pelaksana:</b><br>'+esc(x.progress_note)+'</p>':'')+(x.review_note?'<p><b>Catatan evaluasi:</b><br>'+esc(x.review_note)+'</p>':'')+action+'</article>';
+      }).join('')||'<p class="md-task-empty">Belum ada penugasan pada status ini.</p>';
+      box.querySelectorAll('[data-progress]').forEach(btn=>btn.onclick=async()=>{
+        btn.disabled=true;const id=btn.dataset.progress,status=box.querySelector('[data-progress-status="'+id+'"]').value,note=box.querySelector('[data-progress-note="'+id+'"]').value;
+        const {error}=await db.rpc('office_update_task_progress',{p_id:id,p_status:status,p_note:note});
+        if(error)msg.textContent='Gagal mengirim pembaruan: '+error.message;else await load();btn.disabled=false;
+      });
+      box.querySelectorAll('[data-review]').forEach(btn=>btn.onclick=async()=>{
+        const id=btn.dataset.review,note=box.querySelector('[data-review-note="'+id+'"]').value.trim();
+        if(note.length<3){msg.textContent='Catatan evaluasi minimal 3 karakter.';return;}
+        if(!confirm(btn.dataset.decision==='Selesai'?'Setujui dan selesaikan penugasan ini?':'Kembalikan penugasan untuk perbaikan?'))return;
+        btn.disabled=true;const {error}=await db.rpc('district_review_staff_task',{p_id:id,p_status:btn.dataset.decision,p_note:note});
+        if(error)msg.textContent='Evaluasi gagal disimpan: '+error.message;else await load();btn.disabled=false;
+      });
+    }
+    root.querySelector('#mdTaskRefresh').onclick=load;root.querySelector('#mdTaskFilter').onchange=load;load();
+  }
+
   function mount(options){
     const root=options&&options.root;
     if(!root)return false;
     const onNavigate=options.onNavigate||function(){};
+    if(!options.db||!options.user)return false;
     root.classList.remove('hidden');
     root.innerHTML=
       '<header class="md-kades-head"><div class="md-kades-icon" aria-hidden="true">🏛️</div><div><span class="pill">RUANG KEPALA DESA · WAWONGKOLONO</span><h2>Kendali Penyelenggaraan Pemerintahan Desa</h2><p>Memimpin, menetapkan keputusan, membina perangkat, mengarahkan pembangunan, mengawasi pelayanan, dan memastikan pertanggungjawaban pemerintahan desa.</p></div></header>'+
@@ -49,6 +135,7 @@
       '<section class="md-kades-docs"><h3>Standar dokumen dan formulir</h3><p>Formulir pada setiap ruang kerja harus mengikuti tugas menu: identitas kegiatan/perkara, tanggal, uraian, penanggung jawab, status, tenggat, lampiran, dan catatan pemeriksaan sesuai kebutuhan. Dokumen yang tersedia dapat diekspor PDF, dicetak, atau diunduh sebagai Excel/Word sesuai bentuk datanya.</p><p class="md-kades-warning"><strong>Batas kewenangan:</strong> Kepala Desa mengarahkan, memeriksa, menyetujui, dan mengawasi. Sekretaris Desa mengoordinasikan administrasi; Operator mengelola input teknis; Bendahara mengelola pencatatan keuangan; Kepala Dusun menyampaikan laporan wilayah. Jangan tampilkan NIK, nomor KK, kata sandi, atau data pribadi yang tidak diperlukan.</p></section>';
     root.querySelectorAll('[data-kades-tab]').forEach(button=>button.addEventListener('click',()=>{
       const tab=button.dataset.kadesTab;
+      if(tab==='tasks'){renderTaskCommandCenter(root,options);root.scrollIntoView({behavior:'smooth',block:'start'});return;}
       const target=document.getElementById(tab);
       if(!target||!target.classList.contains('module')){
         button.insertAdjacentHTML('beforeend','<small class="md-kades-unavailable">Ruang kerja belum tersedia pada halaman ini.</small>');

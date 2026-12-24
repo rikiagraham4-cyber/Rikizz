@@ -5,7 +5,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./modules/mutasi-penduduk/mutasi-penduduk.css?v=mutasi-23des-final">
-<link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-desa/kepala-desa.css?v=1"><link rel="stylesheet" href="./modules/document-tools/document-tools.css?v=1"><meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
+<link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-desa/kepala-desa.css?v=2"><link rel="stylesheet" href="./modules/document-tools/document-tools.css?v=1"><meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f6f8;color:#15384a;font:15px/1.55 system-ui,Arial,sans-serif}
 header{background:linear-gradient(125deg,#082f49,#075985,#0e8295);color:#fff;padding:25px 18px 65px}
@@ -957,7 +957,7 @@ function renderLeadershipWorkspace(){
   if(villageName.includes('wawongkolono')&&window.MenuiWawongkolonoKepalaDesa?.mount){
    const home=$('leadershipHome'),nav=$('nav');
    if(nav?.closest('.card'))nav.closest('.card').classList.add('hidden');
-   const mounted=window.MenuiWawongkolonoKepalaDesa.mount({root:home,profile,onNavigate:tab=>showTab(tab)});
+   const mounted=window.MenuiWawongkolonoKepalaDesa.mount({root:home,profile,db,user,onNavigate:tab=>showTab(tab)});
    if(mounted)return;
   }
  }
