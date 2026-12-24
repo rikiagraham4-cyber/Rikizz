@@ -215,11 +215,28 @@
       const download=root.querySelector('#mdAgendaDownload');
       if(download)download.onclick=async()=>{const popup=window.open('about:blank','_blank');if(!popup){msg('mdAgendaReportMsg','Browser memblokir jendela unduhan. Izinkan pop-up lalu coba lagi.');return;}download.disabled=true;try{const {data,error}=await db.storage.from('office-archives').createSignedUrl(report.document_path,60);if(error)throw error;if(!data?.signedUrl)throw new Error('Tautan unduhan tidak tersedia.');popup.location.href=data.signedUrl;}catch(err){popup.close();msg('mdAgendaReportMsg','Lampiran belum dapat dibuka: '+err.message);}finally{download.disabled=false;}};
     }
-    function exportRows(){return [['Agenda','Kategori','Waktu Mulai','Waktu Selesai','Lokasi','Status','Nama Peserta','Jabatan','Status Undangan','Kehadiran','Catatan'],...participants.map(p=>[selected.title,selected.category,fmt(selected.start_at),fmt(selected.end_at),selected.location||'-',selected.status,p.participant_name,p.participant_role||'-',p.invitation_status,p.attendance_status,p.attendance_note||'-'])];}
-    function docHtml(){const rows=exportRows();return '<!doctype html><html lang="id"><meta charset="utf-8"><title>Agenda Desa Wawongkolono</title><style>body{font:11pt Arial;margin:24px}h1,h2{text-align:center}table{border-collapse:collapse;width:100%;font-size:9pt}td,th{border:1px solid #777;padding:6px;text-align:left;vertical-align:top}</style><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>AGENDA PEMERINTAHAN DESA</h2><h3>'+esc(selected.title)+'</h3><p>'+esc(selected.description)+'</p><p>Waktu: '+fmt(selected.start_at)+' · Lokasi: '+esc(selected.location||'-')+' · Status: '+esc(selected.status)+'</p><table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><p>Hasil: '+esc(report?.result_summary||'-')+'</p><p>Evaluasi: '+esc(report?.evaluation_note||'-')+'</p><p>Tindak lanjut: '+esc(report?.follow_up||'-')+'</p></html>';}
-    root.querySelector('#mdAgendaPrint').onclick=()=>{if(!selected){msg('mdAgendaReportMsg','Pilih agenda terlebih dahulu.');return;}const w=window.open('','_blank');if(!w){msg('mdAgendaReportMsg','Izinkan pop-up untuk mencetak.');return;}w.document.write(docHtml());w.document.close();setTimeout(()=>w.print(),300);};
-    root.querySelector('#mdAgendaExcel').onclick=()=>{if(!selected)return;if(!window.XLSX){msg('mdAgendaReportMsg','Pustaka Excel belum tersedia.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(exportRows()),'Agenda & Peserta');XLSX.writeFile(wb,'agenda-wawongkolono-'+selected.id.slice(0,8)+'.xlsx');};
-    root.querySelector('#mdAgendaWord').onclick=()=>{if(!selected)return;const blob=new Blob(['\ufeff',docHtml()],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='agenda-wawongkolono-'+selected.id.slice(0,8)+'.doc';a.click();URL.revokeObjectURL(url);};
+    function agendaSummaryRows(){return [
+      ['PEMERINTAH DESA WAWONGKOLONO'],
+      ['AGENDA PEMERINTAHAN DESA'],
+      ['Judul Agenda',selected.title],
+      ['Kategori',selected.category],
+      ['Waktu Mulai',fmt(selected.start_at)],
+      ['Waktu Selesai',fmt(selected.end_at)],
+      ['Lokasi',selected.location||'-'],
+      ['Status',selected.status],
+      ['Uraian',selected.description||'-'],
+      ['Hasil Kegiatan',report?.result_summary||'-'],
+      ['Evaluasi dan Kendala',report?.evaluation_note||'-'],
+      ['Tindak Lanjut',report?.follow_up||'-']
+    ];}
+    function participantRows(){return [
+      ['No','Nama Peserta','Jabatan / Peran','Status Undangan','Kehadiran','Catatan'],
+      ...participants.map((p,i)=>[i+1,p.participant_name,p.participant_role||'-',p.invitation_status,p.attendance_status,p.attendance_note||'-'])
+    ];}
+    function docHtml(){return '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Agenda Desa Wawongkolono</title><style>body{font:11pt Arial;margin:28px;color:#222}h1,h2{text-align:center}h1{font-size:16pt}h2{font-size:13pt}h3{font-size:12pt;margin-top:24px}table{border-collapse:collapse;width:100%;font-size:9pt;margin:10px 0 18px}td,th{border:1px solid #777;padding:7px;text-align:left;vertical-align:top}th{background:#f1e6bd}.signature{margin-top:55px;text-align:right}</style></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>AGENDA PEMERINTAHAN DESA</h2><h3>Informasi Agenda</h3><table>'+agendaSummaryRows().slice(2).map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join('')+'</table><h3>Daftar Undangan dan Kehadiran</h3><table>'+participantRows().map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><p class="signature">Wawongkolono, '+new Date().toLocaleDateString('id-ID')+'<br>Kepala Desa Wawongkolono<br><br><br>(........................................)</p></body></html>';}
+    root.querySelector('#mdAgendaPrint').onclick=()=>{if(!selected){msg('mdAgendaReportMsg','Pilih agenda terlebih dahulu.');return;}const w=window.open('','_blank');if(!w){msg('mdAgendaReportMsg','Izinkan pop-up untuk mencetak.');return;}w.document.write(docHtml());w.document.close();setTimeout(()=>{w.focus();w.print();},350);};
+    root.querySelector('#mdAgendaExcel').onclick=()=>{if(!selected){msg('mdAgendaReportMsg','Pilih agenda terlebih dahulu.');return;}if(!window.XLSX){msg('mdAgendaReportMsg','Pustaka Excel belum tersedia.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(agendaSummaryRows()),'Ringkasan Agenda');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(participantRows()),'Peserta & Kehadiran');XLSX.writeFile(wb,'agenda-wawongkolono-'+String(selected.id).slice(0,8)+'.xlsx');};
+    root.querySelector('#mdAgendaWord').onclick=()=>{if(!selected){msg('mdAgendaReportMsg','Pilih agenda terlebih dahulu.');return;}const blob=new Blob(['\ufeff',docHtml()],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='agenda-wawongkolono-'+String(selected.id).slice(0,8)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
     root.querySelector('#mdAgendaRefresh').onclick=load;load();
   }
 
