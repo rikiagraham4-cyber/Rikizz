@@ -85,3 +85,76 @@ with check (
       and s.role in ('kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa')
   )
 );
+
+-- Restrict workflow transitions by active village staff role.
+create or replace function public.office_guard_activity_workflow_update()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+declare
+  v_role text;
+  v_uid uuid := (select auth.uid());
+begin
+  select s.role into v_role
+  from public.office_staff s
+  where s.user_id=v_uid and s.is_active=true and s.scope_type='desa'
+    and s.village_id=old.village_id
+  limit 1;
+  if v_role is null then raise exception 'Akun aktif pada desa ini tidak ditemukan.'; end if;
+  if new.updated_by is distinct from v_uid then raise exception 'Identitas pembaru tidak sesuai sesi login.'; end if;
+
+  if v_role='sekretaris_desa' and old.status='Menunggu Pemeriksaan'
+     and new.status in ('Menunggu Persetujuan','Perlu Perbaikan') then
+    if (to_jsonb(new)-array['status','review_note','updated_by','updated_at']) is distinct from
+       (to_jsonb(old)-array['status','review_note','updated_by','updated_at']) then
+      raise exception 'Sekretaris Desa hanya dapat mengubah hasil pemeriksaan dan status pemeriksaan.';
+    end if;
+    return new;
+  end if;
+
+  if v_role='kepala_desa' and old.status='Menunggu Persetujuan'
+     and new.status in ('Disetujui','Ditolak') then
+    if new.status='Disetujui' and new.approved_by is distinct from v_uid then
+      raise exception 'Persetujuan harus dicatat atas akun Kepala Desa yang sedang login.';
+    end if;
+    if (to_jsonb(new)-array['status','review_note','approved_by','approved_at','updated_by','updated_at']) is distinct from
+       (to_jsonb(old)-array['status','review_note','approved_by','approved_at','updated_by','updated_at']) then
+      raise exception 'Kepala Desa hanya dapat memberikan keputusan persetujuan pada tahap ini.';
+    end if;
+    return new;
+  end if;
+
+  if v_role='kepala_desa' and old.status='Menunggu Evaluasi'
+     and new.status in ('Selesai','Perlu Tindak Lanjut') then
+    if (to_jsonb(new)-array['status','review_note','completed_at','progress','updated_by','updated_at']) is distinct from
+       (to_jsonb(old)-array['status','review_note','completed_at','progress','updated_by','updated_at']) then
+      raise exception 'Kepala Desa hanya dapat mencatat hasil evaluasi dan penutupan kegiatan.';
+    end if;
+    return new;
+  end if;
+
+  if v_role in ('kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa')
+     and old.status in ('Disetujui','Berjalan','Perlu Tindak Lanjut')
+     and new.status in ('Berjalan','Menunggu Evaluasi') then
+    if (to_jsonb(new)-array['status','progress','progress_note','updated_by','updated_at']) is distinct from
+       (to_jsonb(old)-array['status','progress','progress_note','updated_by','updated_at']) then
+      raise exception 'Pelaksana hanya dapat memperbarui progres dan catatan perkembangan.';
+    end if;
+    return new;
+  end if;
+
+  if v_role='operator_desa' and old.status='Perlu Perbaikan' and new.status='Menunggu Pemeriksaan' then
+    if (to_jsonb(new)-array['status','progress_note','updated_by','updated_at']) is distinct from
+       (to_jsonb(old)-array['status','progress_note','updated_by','updated_at']) then
+      raise exception 'Operator hanya dapat mengirim ulang catatan perbaikan pada tahap ini.';
+    end if;
+    return new;
+  end if;
+  raise exception 'Perubahan status kegiatan tidak diizinkan untuk jabatan atau tahap ini.';
+end;
+$$;
+drop trigger if exists office_activities_workflow_guard on public.office_activities;
+create trigger office_activities_workflow_guard
+before update on public.office_activities
+for each row execute function public.office_guard_activity_workflow_update();
