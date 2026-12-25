@@ -1197,7 +1197,9 @@ function renderVillageHome(){
    event.stopPropagation();
    const moduleId=button.dataset.villageTab;
    const allowedTabs=role==='bendahara_desa'
-    ? ['finance','programFinance','reports','archive','tasks','officeAttendance','bukuKasUmum','bukuPembantuBank']
+    ? (home.dataset.bendaharaModuleMounted==='true'
+      ? ['finance','reports','archive','tasks','officeAttendance','bukuKasUmum','bukuPembantuBank']
+      : c.tabs)
     : c.tabs;
    if(!allowedTabs.includes(moduleId)){console.warn('Menu tidak termasuk ruang kerja jabatan:',moduleId);return;}
    const target=document.getElementById(moduleId);
