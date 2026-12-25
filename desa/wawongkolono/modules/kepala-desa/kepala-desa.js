@@ -421,6 +421,7 @@
       const refresh=root.querySelector('#mdOversightRefresh');refresh.disabled=true;msg.textContent='Memuat data dari desa penugasan...';
       try{
         let q=db.from(cfg.table).select(cfg.fields).eq('village_id',profile.village_id).order(cfg.date,{ascending:false}).limit(500);
+        if(tab==='letters')q=q.in('status',['Verifikasi','Persetujuan']);
         if(tab==='serviceMonitor'&&period.value)q=q.eq('report_month',period.value+'-01');
         if(tab==='mutations'&&period.value)q=q.gte('effective_date',period.value+'-01').lt('effective_date',new Date(Number(period.value.slice(0,4)),Number(period.value.slice(5,7)),1).toISOString().slice(0,10));
         if(tab==='letters'&&period.value)q=q.gte('created_at',period.value+'-01T00:00:00').lt('created_at',new Date(Number(period.value.slice(0,4)),Number(period.value.slice(5,7)),1).toISOString());
