@@ -1,0 +1,32 @@
+.md-bendahara{display:grid;gap:14px;color:#17384b}
+.md-bendahara__header{display:grid;gap:7px;padding:18px;border:1px solid #e5cd78;border-top:6px solid #d7a20a;border-radius:15px;background:linear-gradient(140deg,#fffdf4,#fff5c9)}
+.md-bendahara__eyebrow{color:#856000;font-size:11px;font-weight:850;letter-spacing:.08em}
+.md-bendahara__title{margin:0;color:#624700;font-size:clamp(21px,4vw,29px);line-height:1.2}
+.md-bendahara__description{margin:0;color:#685a35;font-size:14px}
+.md-bendahara__session{justify-self:start;margin-top:4px;padding:6px 10px;border:1px solid #e6d48e;border-radius:999px;background:#fff;color:#735400;font-size:11px;font-weight:800}
+.md-bendahara__flow{padding:15px;border:1px solid #dce8ed;border-radius:14px;background:#f7fbfc}
+.md-bendahara__section-title{margin:0 0 11px;color:#17475b;font-size:15px}
+.md-bendahara__steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.md-bendahara__step{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:10px;border:1px solid #e1eaf0;border-radius:11px;background:#fff}
+.md-bendahara__step-number{display:grid;flex:0 0 25px;width:25px;height:25px;place-items:center;border-radius:8px;background:#f4df91;color:#624700;font-size:12px;font-weight:900}
+.md-bendahara__step-label{color:#315367;font-size:12px;font-weight:700;line-height:1.4}
+.md-bendahara__intro{margin:0;color:#607887;font-size:13px}
+.md-bendahara__group{overflow:hidden;border:1px solid #e6d38d;border-radius:13px;background:#fffefa}
+.md-bendahara__group-title{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:12px 15px;color:#6c4f00;cursor:pointer;font-size:14px;font-weight:850;list-style:none}
+.md-bendahara__group-title::-webkit-details-marker{display:none}
+.md-bendahara__group-title::after{content:"+";color:#967000;font-size:20px}
+.md-bendahara__group[open] .md-bendahara__group-title{border-bottom:1px solid #eee1b2;background:#fff8dc}
+.md-bendahara__group[open] .md-bendahara__group-title::after{content:"−"}
+.md-bendahara__group-description{margin:10px 13px 0;color:#6c7e87;font-size:12px}
+.md-bendahara__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
+.md-bendahara__card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:132px;padding:13px;border:1px solid #ead99c;border-radius:12px;background:#fff9e4;color:#604800;box-shadow:none;text-align:left;cursor:pointer}
+.md-bendahara__card:hover{border-color:#c79a17;background:#fff2c3}
+.md-bendahara__card-title{color:#654900;font-size:14px;line-height:1.35}
+.md-bendahara__card-detail{color:#776b4a;font-size:12px;font-weight:500;line-height:1.45}
+.md-bendahara__card-status{color:#806a2c;font-size:10px;font-weight:750;line-height:1.4}
+.md-bendahara__card-action{margin-top:auto;color:#075985;font-size:12px;font-weight:850}
+.md-bendahara__note{padding:13px 15px;border:1px solid #d9e7ec;border-left:5px solid #d6a20a;border-radius:12px;background:#f7fafb;color:#35566a;font-size:12px}
+.md-bendahara__note strong{display:block;margin-bottom:5px;color:#644a00;font-size:13px}
+.md-bendahara__note p{margin:5px 0 0}
+@media(max-width:680px){.md-bendahara__steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.md-bendahara__header{padding:15px}.md-bendahara__grid{grid-template-columns:1fr}.md-bendahara__card{min-height:112px}.md-bendahara__step{padding:8px}.md-bendahara__step-label{font-size:11px}}
