@@ -466,9 +466,9 @@
           const next=action==='follow'?'Ditindaklanjuti':action==='complete'?'Selesai':action==='reject'?'Ditolak':null;
           if(!next||!['Baru','Ditindaklanjuti'].includes(row.status))throw new Error('Laporan sudah ditutup atau status tidak sesuai.');
           const note=window.prompt('Catatan pemeriksaan / tindak lanjut (wajib):',row.review_note||'');
-          if(note===null)return;if(!note.trim())throw new Error('Catatan wajib diisi.');if(note.trim().length>1500)throw new Error('Catatan maksimal 1.500 karakter.');
-          const {data,error}=await db.from('office_village_field_reports').update({status:next,review_note:note.trim(),reviewed_by:options.user.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',row.id).eq('village_id',profile.village_id).eq('status',row.status).select('id').maybeSingle();
-          if(error)throw error;if(!data)throw new Error('Laporan tidak berubah. Muat ulang dan periksa kembali.');
+          if(note===null)return;if(note.trim().length<3)throw new Error('Catatan minimal 3 karakter.');if(note.trim().length>2000)throw new Error('Catatan maksimal 2.000 karakter.');
+          const {data,error}=await db.rpc('review_village_field_report',{p_id:row.id,p_status:next,p_note:note.trim()});
+          if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||'Laporan tidak berubah. Muat ulang dan periksa kembali.');
           msg.textContent='Status laporan diperbarui menjadi '+next+'.';
         }
         await load();
