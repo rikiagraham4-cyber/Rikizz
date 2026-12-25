@@ -35,9 +35,9 @@
   if(!id){throw new Error('Identitas surat tidak tersedia. Buka dokumen melalui tombol Terbitkan di ruang Kepala Desa.');}
   const {data:{user},error:authError}=await db.auth.getUser();
   if(authError||!user)throw new Error('Silakan login kembali menggunakan akun Kepala Desa Wawongkolono.');
-  const {data,error}=await db.from('office_letters').select('id,village_id,applicant_name,letter_type,purpose,status,letter_number,issued_at,verification_token,created_at').eq('id',id).eq('status','Selesai').maybeSingle();
+  const {data,error}=await db.from('office_letters').select('id,village_id,applicant_name,letter_type,purpose,status,letter_number,issued_at,verification_token,tracking_code,created_at').eq('id',id).eq('status','Selesai').maybeSingle();
   if(error)throw error;if(!data)throw new Error('Surat belum diterbitkan atau akun ini tidak memiliki hak akses untuk membuka dokumen.');
-  const {data:village,error:villageError}=await db.from('office_villages').select('name,kecamatan,kabupaten,provinsi').eq('id',data.village_id).maybeSingle();
+  const {data:village,error:villageError}=await db.from('office_villages').select('name').eq('id',data.village_id).maybeSingle();
   if(villageError)throw villageError;
   if(String(village?.name||'').toLowerCase()!=='wawongkolono')throw new Error('Dokumen ini bukan surat dari Desa Wawongkolono.');
   const t=templates[data.letter_type];if(!t)throw new Error('Templat untuk jenis surat ini belum tersedia.');
@@ -49,7 +49,7 @@
    '<section class="doc-title"><h2>SURAT '+esc(t.subject)+'</h2><p>Nomor: '+esc(data.letter_number)+'</p></section>'+
    '<section class="bodycopy"><p>'+esc(t.opening)+'</p><p>Adapun identitas pemohon adalah sebagai berikut:</p><table class="identity"><tr><td>Nama lengkap</td><td>: <b>'+esc(data.applicant_name)+'</b></td></tr><tr><td>Jenis permohonan</td><td>: '+esc(data.letter_type)+'</td></tr><tr><td>Keperluan</td><td>: '+esc(data.purpose||'Sesuai permohonan')+'</td></tr></table><p>'+esc(t.body)+'</p><p class="closing">Demikian surat keterangan/pengantar ini dibuat dengan sebenar-benarnya berdasarkan hasil pemeriksaan administrasi yang menjadi tanggung jawab pejabat penerbit, agar dapat dipergunakan sebagaimana mestinya.</p></section>'+
    '<section class="signature"><div class="signbox">Wawongkolono, '+esc(dateText)+'<br>Kepala Desa Wawongkolono<div class="stamp">Ruang stempel<br>resmi desa</div><div class="signline">________________________</div><small>Nama dan tanda tangan pejabat</small></div></section>'+
-   '<section class="verification"><img alt="QR verifikasi surat" src="'+esc(qr)+'"><div><b>VERIFIKASI DOKUMEN</b><small>Pindai QR Code untuk memeriksa keaslian dan status penerbitan surat secara daring.</small><small>Kode pelacakan: '+esc(data.id.slice(0,8).toUpperCase())+'</small><small>Alamat verifikasi: '+esc(verify.href)+'</small></div></section>'+
+   '<section class="verification"><img alt="QR verifikasi surat" src="'+esc(qr)+'"><div><b>VERIFIKASI DOKUMEN</b><small>Pindai QR Code untuk memeriksa keaslian dan status penerbitan surat secara daring.</small><small>Kode pelacakan: '+esc(data.tracking_code)+'</small><small>Alamat verifikasi: '+esc(verify.href)+'</small></div></section>'+
    '<p class="disclaimer">Dokumen ini dicetak melalui Menui Digital. QR memeriksa status penerbitan pada basis data. Tanda tangan dan stempel basah tetap harus diberikan oleh pejabat yang berwenang sesuai prosedur desa.</p>';
   document.getElementById('loading').classList.add('hidden');document.getElementById('document').classList.remove('hidden');
  }
