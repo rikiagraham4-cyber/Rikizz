@@ -442,7 +442,7 @@
     }
     function actionMarkup(row){
       if(tab==='letters'){
-        if(row.status==='Verifikasi')return '<div class="md-kades-action-stack"><button type="button" class="md-kades-action" data-kades-action="approve" data-row-id="'+esc(row.id)+'">Setujui</button><button type="button" class="md-kades-action" data-kades-action="return" data-row-id="'+esc(row.id)+'">Tidak Setuju / Kembalikan ke Sekdes</button><button type="button" class="md-kades-action md-kades-action-muted" data-kades-action="reject" data-row-id="'+esc(row.id)+'">Tolak Pengajuan</button></div>';
+        if(row.status==='Verifikasi')return '<div class="md-kades-action-stack"><label for="mdKadesReason-'+esc(row.id)+'">Alasan keputusan (isi jika mengembalikan atau menolak)</label><textarea id="mdKadesReason-'+esc(row.id)+'" data-kades-reason="'+esc(row.id)+'" maxlength="2000" rows="3" placeholder="Ketik alasan dengan jelas (minimal 3 karakter)...">'+esc(row.review_note||'')+'</textarea><button type="button" class="md-kades-action" data-kades-action="approve" data-row-id="'+esc(row.id)+'">Setujui</button><button type="button" class="md-kades-action" data-kades-action="return" data-row-id="'+esc(row.id)+'">Kirim Alasan & Kembalikan ke Sekdes</button><button type="button" class="md-kades-action md-kades-action-muted" data-kades-action="reject" data-row-id="'+esc(row.id)+'">Kirim Alasan & Tolak Pengajuan</button></div>';
         if(row.status==='Persetujuan')return '<button type="button" class="md-kades-action" data-kades-action="publish" data-row-id="'+esc(row.id)+'">Terbitkan & Cetak Surat</button>';
         return '<span class="md-kades-muted">Tidak ada tindakan</span>';
       }
@@ -451,7 +451,7 @@
       }
       return '<span class="md-kades-muted">Sudah ditutup</span>';
     }
-    async function runOversightAction(action,id){
+    async function runOversightAction(action,id,typedReason){
       const row=rows.find(item=>String(item.id)===String(id));if(!row)return;
       let printWindow=null,numberForIssue=null;
       try{
@@ -461,9 +461,7 @@
           if(!next||!allowed[row.status]?.includes(next))throw new Error('Tahap surat sudah berubah atau bukan kewenangan akun ini.');
           let note=null;
           if(['return','reject'].includes(action)){
-            note=window.prompt(action==='return'?'Alasan pengembalian ke Sekretaris Desa (wajib):':'Alasan penolakan pengajuan (wajib):',row.review_note||'');
-            if(note===null)return;
-            note=note.trim();
+            note=String(typedReason||'').trim();
             if(note.length<3)throw new Error('Alasan minimal 3 karakter.');
             if(note.length>2000)throw new Error('Alasan maksimal 2.000 karakter.');
           }
@@ -496,7 +494,9 @@
     }
     tbody.addEventListener('click',event=>{
       const button=event.target.closest('[data-kades-action]');if(!button)return;
-      button.disabled=true;runOversightAction(button.dataset.kadesAction,button.dataset.rowId).finally(()=>{button.disabled=false;});
+      const action=button.dataset.kadesAction,id=button.dataset.rowId,reason=tbody.querySelector('[data-kades-reason="'+id+'"]')?.value||'';
+      if(['return','reject'].includes(action)&&reason.trim().length<3){msg.textContent='Silakan ketik alasan terlebih dahulu (minimal 3 karakter).';tbody.querySelector('[data-kades-reason="'+id+'"]')?.focus();return;}
+      button.disabled=true;runOversightAction(action,id,reason).finally(()=>{button.disabled=false;});
     });
     function tableData(){return [cfg.columns.map(c=>c[1]),...rows.map(row=>cfg.columns.map(([key])=>row[key]??''))];}
     function htmlDoc(){const data=tableData();return '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'+esc(cfg.title)+'</title><style>body{font:10pt Arial;margin:24px}h1,h2{text-align:center}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{border:1px solid #777;padding:7px;text-align:left}th{background:#f4e9c5}.note{font-size:9pt;color:#555}</style></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>'+esc(cfg.title.toUpperCase())+'</h2><p>Dicetak: '+new Date().toLocaleString('id-ID')+'</p><table>'+data.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><p class="note">Laporan sesuai hak akses Kepala Desa. Periksa kelengkapan data sumber sebelum digunakan sebagai dokumen resmi.</p></body></html>';}
