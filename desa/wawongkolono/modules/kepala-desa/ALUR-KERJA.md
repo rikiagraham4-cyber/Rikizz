@@ -61,3 +61,12 @@ Ekspor memakai data yang sedang ditampilkan, kolom terbatas, dan mengikuti hak a
 
 ## Status
 Spesifikasi dan implementasi saat ini belum dinyatakan lulus operasional. Uji browser menggunakan akun Kepala Desa dan uji perangkat masih diperlukan.
+
+ 
+## Pengamanan server yang sudah diterapkan
+- Perubahan status surat divalidasi oleh trigger database, bukan hanya tombol antarmuka:
+  - Sekretaris Desa aktif dan sesuai desa: `Pengajuan → Verifikasi`.
+  - Kepala Desa aktif dan sesuai desa: `Verifikasi → Persetujuan → Selesai`.
+  - Lompatan tahapan dan perubahan oleh peran yang salah ditolak.
+- Review laporan dusun divalidasi oleh trigger database. Catatan harus 3–2.000 karakter, identitas pemeriksa diisi dari sesi login, dan laporan berstatus selesai/ditolak tidak dapat dibuka kembali.
+- RPC `review_village_field_report` tetap menjadi pintu simpan review yang dipakai portal.
