@@ -50,3 +50,11 @@
 .md-summary-toolbar label{display:flex;align-items:center;gap:8px;color:#765400}
 .md-summary-toolbar input[type=month]{padding:7px;border:1px solid #e3d49d;border-radius:8px;background:#fff}
 @media(max-width:540px){.md-oversight-table{margin-left:-4px;margin-right:-4px;width:calc(100% + 8px)}.md-oversight-table table{font-size:11px}.md-oversight-table th,.md-oversight-table td{padding:7px}.md-summary-toolbar label{width:100%;justify-content:space-between}.md-summary-toolbar input[type=month]{max-width:58%}}
+
+/* Aksi terbatas Kepala Desa: persetujuan surat dan tinjauan laporan dusun */
+.md-kades-action{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 11px;border:1px solid #d7bd68;border-radius:9px;background:#fff5cc;color:#674b00;font-size:12px;font-weight:800;cursor:pointer}
+.md-kades-action:hover{background:#ffed9a}
+.md-kades-action:disabled{opacity:.55;cursor:wait}
+.md-kades-action-stack{display:flex;flex-wrap:wrap;gap:5px;min-width:150px}
+.md-kades-action-muted{background:#fff0ee;border-color:#efc7c2;color:#8a3434}
+.md-kades-muted{font-size:12px;color:#687b84}
