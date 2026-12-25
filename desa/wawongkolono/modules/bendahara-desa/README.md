@@ -53,7 +53,9 @@ Menu yang disediakan: Buku Kas Umum, Buku Pembantu Bank, APBDes/Pengajuan/Pembay
 
 ## Pengujian dan pekerjaan tersisa
 
-- Pemeriksaan sintaks JavaScript modul baru: dilakukan terpisah dengan node --check.
+- node --check pada bendahara-desa.js: lulus.
+- Uji logika modul dengan mock DOM: lulus untuk 7 target menu, pembatasan role/scope/akun aktif, penolakan role lain, serta pemindahan dan pemulihan tombol Keluar.
+- Pemeriksaan struktur CSS: 39 kurung kurawal buka dan 39 tutup.
 - Pemeriksaan perubahan Git dan cakupan file: dilakukan sebelum PR.
 - Uji browser dengan akun Bendahara Wawongkolono: belum dilakukan.
 - Uji JWT/RLS untuk role Bendahara dan percobaan akses lintas desa: belum dilakukan.
