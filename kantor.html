@@ -605,6 +605,7 @@ function renderPresenceUsers(users){
  }).join('')||'<div class="stat"><span>Belum ada pengguna pada cakupan ini.</span></div>';
 }
 async function refreshPresence(){
+ if(profile?.role!=='camat')return;
  if(presenceBusy||document.visibilityState==='hidden')return;
  presenceBusy=true;
  try{const data=await presenceRequest('list');renderPresenceUsers(data.users||[]);}
