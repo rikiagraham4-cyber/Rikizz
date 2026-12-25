@@ -16,7 +16,7 @@
 <div class="brand">MENUI DIGITAL · LAYANAN PUBLIK</div><div class="icon">📝</div>
 <h1>Pengajuan Surat Desa Online</h1>
 <p>Isi formulir dengan data yang benar. Permohonan akan diteruskan ke kantor desa yang dipilih untuk diperiksa petugas.</p>
-<div class="notice">Pengajuan online belum berarti surat langsung diterbitkan. Petugas desa akan memeriksa berkas dan dapat menghubungi pemohon bila diperlukan. Jangan mengirim NIK atau foto KTP melalui formulir ini.</div><div class="notice notice-expiry"><strong>Masa berlaku pengajuan: 3 hari.</strong> Jika belum diproses sampai 3 hari sejak dikirim, status otomatis menjadi Kadaluarsa. Pengajuan baru untuk nama dan jenis surat yang sama di desa yang sama dapat dikirim setelah pengajuan lama selesai atau kedaluwarsa.</div>
+<div class="notice">Pengajuan online belum berarti surat langsung diterbitkan. Petugas desa akan memeriksa berkas dan dapat menghubungi pemohon bila diperlukan. Jangan mengirim NIK atau foto KTP melalui formulir ini.</div><div id="expiryNotice" class="notice notice-expiry hidden"><strong>Khusus Desa Wawongkolono: masa berlaku pengajuan 3 hari.</strong> Jika belum diproses sampai 3 hari sejak dikirim, status otomatis menjadi Kadaluarsa. Pengajuan baru untuk nama dan jenis surat yang sama dapat dikirim setelah pengajuan lama selesai atau kedaluwarsa.</div>
 <form id="applyForm" novalidate>
 <div class="field"><label for="village">Pilih desa</label><select id="village" required><option value="">-- Pilih desa tujuan --</option>
 <option>Buranga</option><option>Kofalagadi</option><option>Morompaitonga</option><option>Ngapaea</option><option>Padalaa</option><option>Padei Darat</option><option>Padei Laut</option><option>Samarengga</option><option>Tafagapi</option><option>Terebino</option><option>Torukuno</option><option>Ulunambo</option><option>Ulunipa</option><option>Wawongkolono</option>
@@ -43,6 +43,8 @@
  const button=document.getElementById('submitButton');
  const errorBox=document.getElementById('errorBox');
  const successBox=document.getElementById('successBox');
+ const expiryNotice=document.getElementById('expiryNotice');
+ document.getElementById('village').addEventListener('change',function(){expiryNotice.classList.toggle('hidden',this.value!=='Wawongkolono');});
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  form.addEventListener('submit',async function(e){
   e.preventDefault();errorBox.classList.add('hidden');successBox.classList.add('hidden');
@@ -64,7 +66,8 @@
    if(error)throw error;
    const record=Array.isArray(data)?data[0]:data;
    if(!record||!record.tracking_code)throw new Error('Pengajuan belum memperoleh kode pelacakan. Silakan coba kembali.');
-   const code=record.tracking_code;\n   const submittedAt=record.submitted_at?new Date(record.submitted_at):new Date();\n   const expiresAt=new Date(submittedAt.getTime()+3*24*60*60*1000);\n   const expiryLabel=expiresAt.toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});
+   const code=record.tracking_code;
+   const expiryLine=village==='Wawongkolono'?' Jika belum diproses, pengajuan otomatis kedaluwarsa pada <strong>'+new Date(new Date(record.submitted_at).getTime()+3*24*60*60*1000).toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})+'</strong>.':'';\n   const submittedAt=record.submitted_at?new Date(record.submitted_at):new Date();\n   const expiresAt=new Date(submittedAt.getTime()+3*24*60*60*1000);\n   const expiryLabel=expiresAt.toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});
    successBox.innerHTML='<h2 style="margin:0 0 8px;color:#176344">Pengajuan berhasil dikirim</h2><p style="margin:0 0 10px">Simpan kode pelacakan ini. Jika belum diproses, pengajuan otomatis kedaluwarsa pada <strong>'+esc(expiryLabel)+'</strong>. Kode hanya ditampilkan sekarang, jadi jangan tutup halaman sebelum menyimpannya.</p><div class="code">'+esc(code)+'</div><button type="button" id="copyCode" class="secondary">Salin Kode Pelacakan</button><a href="./lacak-surat.html?kode='+encodeURIComponent(code)+'" style="display:block;text-align:center;margin-top:13px">Periksa status pengajuan →</a>';
    successBox.classList.remove('hidden');form.reset();
    document.getElementById('copyCode').addEventListener('click',async function(){
