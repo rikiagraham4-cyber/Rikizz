@@ -3160,18 +3160,25 @@ function openSecretaryLetterReview(x){
 }
 $('closeSecretaryLetterReview')?.addEventListener('click',()=>{$('secretaryLetterReview')?.classList.add('hidden');});
 
-async function advanceLetter(id,next){
- const allowed=profile?.role==='sekretaris_desa'?{Pengajuan:'Verifikasi'}:profile?.role==='kepala_desa'?{Verifikasi:'Persetujuan',Persetujuan:'Selesai'}:{};
+async function advanceLetter(id,next,reason=''){
+ const allowed=profile?.role==='sekretaris_desa'?{Pengajuan:'Verifikasi'}:profile?.role==='kepala_desa'?{Verifikasi:'Persetujuan',Pengajuan:'Pengajuan',Ditolak:'Ditolak',Persetujuan:'Selesai'}:{};
  try{
   const {data:letter,error:readError}=await db.from('office_letters').select('id,status,letter_type').eq('id',id).maybeSingle();
   if(readError)throw readError;
   if(!letter)throw new Error('Surat tidak ditemukan atau akun tidak memiliki akses.');
   if(allowed[letter.status]!==next)throw new Error('Tahapan ini bukan kewenangan jabatan Anda atau status surat sudah berubah.');
+  const decisionRequired=profile?.role==='kepala_desa'&&['Persetujuan','Pengajuan','Ditolak'].includes(next);
+  if(decisionRequired&&String(reason||'').trim().length<3)throw new Error('Alasan keputusan wajib diisi minimal 3 karakter.');
+  if(decisionRequired&&String(reason).length>2000)throw new Error('Alasan keputusan maksimal 2.000 karakter.');
+  if(next==='Pengajuan'&&!confirm('Kembalikan pengajuan kepada Sekretaris Desa untuk diperbaiki?'))return;
+  if(next==='Ditolak'&&!confirm('Tolak pengajuan surat ini? Tindakan ini akan menutup proses pengajuan.'))return;
   if(next==='Selesai'&&!confirm('Terbitkan surat '+letter.letter_type+' sekarang? Setelah diterbitkan, dokumen dapat dicetak dan diverifikasi melalui QR.'))return;
-  const {data:updated,error}=await db.from('office_letters').update({status:next,reviewed_by:user.id,updated_at:new Date().toISOString()}).eq('id',id).eq('status',letter.status).select('id').maybeSingle();
+  const patch={status:next,reviewed_by:user.id,updated_at:new Date().toISOString()};
+  if(decisionRequired)patch.review_note=String(reason).trim();
+  const {data:updated,error}=await db.from('office_letters').update(patch).eq('id',id).eq('status',letter.status).select('id').maybeSingle();
   if(error)throw error;
   if(!updated)throw new Error('Status surat tidak berubah. Muat ulang daftar dan periksa kembali.');
-  message('appMsg','Status surat berhasil diperbarui menjadi '+next+'.');
+  message('appMsg',next==='Persetujuan'?'Surat disetujui dan diteruskan ke tahap penerbitan.':next==='Pengajuan'?'Surat dikembalikan kepada Sekretaris Desa dengan alasan yang tersimpan.':next==='Ditolak'?'Pengajuan surat ditolak dan alasannya tersimpan.':'Status surat berhasil diperbarui menjadi '+next+'.');
   await refreshAll();
  }catch(e){message('appMsg','Perubahan status gagal: '+(e.message||'Kesalahan sistem'),true)}
 }
@@ -3303,7 +3310,7 @@ async function refreshAll(){
  const [r,h,l,c,a,f]=await Promise.all([
  loadRows('office_residents','id,family_id,full_name,birth_date,dusun,status,village_id,employment_status,employment_detail,education_status,education_detail'),
  loadRows('office_households','id,head_name,kk_number,dusun,address,village_id'),
- loadRows('office_letters','id,applicant_name,letter_type,purpose,status,created_at,village_id,letter_number,tracking_code,verification_token,issued_at,requested_by'),
+ loadRows('office_letters','id,applicant_name,letter_type,purpose,status,review_note,created_at,village_id,letter_number,tracking_code,verification_token,issued_at,requested_by'),
  loadCorrespondenceRows(),
  loadRows('office_activities','id,title,location,activity_date,progress,village_id'),
  ['admin_sistem','camat','kepala_desa','bendahara_desa'].includes(profile.role)?loadRows('office_finance_entries','id,entry_date,direction,category,amount,description,village_id','entry_date'):Promise.resolve([])
@@ -3337,14 +3344,14 @@ async function refreshAll(){
  $('letterRows').innerHTML=l.map(x=>{
   let action='';
   if(profile.role==='sekretaris_desa')action='<button type="button" data-letter-review="'+x.id+'">Periksa Pengajuan</button>';
-  if(profile.role==='kepala_desa'&&x.status==='Verifikasi')action='<button type="button" data-letter-action="'+x.id+'" data-next="Persetujuan">Setujui Surat</button>';
-  if(profile.role==='kepala_desa'&&x.status==='Persetujuan')action='<button type="button" data-letter-action="'+x.id+'" data-next="Selesai">Terbitkan Surat</button>';
+  if(profile.role==='kepala_desa'&&x.status==='Verifikasi')action='<div class="letter-decision"><label for="letterDecisionReason_'+esc(x.id)+'">Alasan / catatan keputusan (wajib)</label><textarea id="letterDecisionReason_'+esc(x.id)+'" data-letter-reason="'+esc(x.id)+'" maxlength="2000" rows="2" placeholder="Tuliskan alasan persetujuan, pengembalian, atau penolakan (minimal 3 karakter)"></textarea><div class="row"><button type="button" data-letter-action="'+esc(x.id)+'" data-next="Persetujuan">Setujui</button><button type="button" class="secondary" data-letter-action="'+esc(x.id)+'" data-next="Pengajuan">Tidak Setuju · Kembalikan ke Sekdes</button><button type="button" class="danger" data-letter-action="'+esc(x.id)+'" data-next="Ditolak">Tolak Pengajuan</button></div></div>';
+  if(profile.role==='kepala_desa'&&x.status==='Persetujuan')action='<button type="button" data-letter-action="'+esc(x.id)+'" data-next="Selesai">Terbitkan Surat</button>';
   const print=x.status==='Selesai'?'<button type="button" class="secondary" data-print-letter="'+x.id+'">Cetak PDF + QR</button>':'';
-  const statusLabel={Pengajuan:'Menunggu verifikasi',Verifikasi:'Menunggu persetujuan Kepala Desa',Persetujuan:'Disetujui · Siap diterbitkan',Selesai:'Selesai · Surat terbit'}[x.status]||x.status;
-  return '<tr><td>'+esc(x.applicant_name)+'</td><td>'+esc(x.letter_type)+'</td><td><span class="pill">'+esc(x.status)+'</span><br><small>'+esc(statusLabel)+'</small></td><td><span class="pill">'+(x.requested_by?'Petugas':'Online')+'</span></td><td>'+esc(x.letter_number||'Belum diterbitkan')+'<br><small style="color:#0b6680">Kode pelacakan: <b>'+esc(x.tracking_code||'Kode belum tersedia')+'</b></small>'+(x.tracking_code?'<br><button type="button" class="secondary" data-copy-code="'+esc(x.tracking_code)+'">Salin kode</button>':'')+'</td><td>'+new Date(x.created_at).toLocaleDateString('id-ID')+'</td><td>'+action+' '+print+'</td></tr>';
+  const statusLabel={Pengajuan:'Menunggu verifikasi Sekretaris Desa',Verifikasi:'Menunggu keputusan Kepala Desa',Persetujuan:'Disetujui · Siap diterbitkan',Selesai:'Selesai · Surat terbit',Ditolak:'Ditolak',PerluPerbaikan:'Dikembalikan untuk perbaikan'}[x.status]||x.status;
+  return '<tr><td>'+esc(x.applicant_name)+'</td><td>'+esc(x.letter_type)+'</td><td><span class="pill">'+esc(x.status)+'</span><br><small>'+esc(statusLabel)+'</small>'+(x.review_note?'<br><small><b>Catatan keputusan:</b> '+esc(x.review_note)+'</small>':'')+'</td><td><span class="pill">'+(x.requested_by?'Petugas':'Online')+'</span></td><td>'+esc(x.letter_number||'Belum diterbitkan')+'<br><small style="color:#0b6680">Kode pelacakan: <b>'+esc(x.tracking_code||'Kode belum tersedia')+'</b></small>'+(x.tracking_code?'<br><button type="button" class="secondary" data-copy-code="'+esc(x.tracking_code)+'">Salin kode</button>':'')+'</td><td>'+new Date(x.created_at).toLocaleDateString('id-ID')+'</td><td>'+action+' '+print+'</td></tr>';
  }).join('')||'<tr><td colspan="7">Belum ada pengajuan surat. Pengajuan akan muncul setelah masyarakat atau Operator Desa mengirim permohonan.</td></tr>';
  document.querySelectorAll('[data-letter-review]').forEach(b=>b.addEventListener('click',()=>{const item=l.find(x=>String(x.id)===String(b.dataset.letterReview));if(item)openSecretaryLetterReview(item);}));
-  document.querySelectorAll('[data-letter-action]').forEach(b=>b.addEventListener('click',()=>advanceLetter(b.dataset.letterAction,b.dataset.next)));
+  document.querySelectorAll('[data-letter-action]').forEach(b=>b.addEventListener('click',()=>{const reason=document.querySelector('[data-letter-reason="'+b.dataset.letterAction+'"]')?.value||'';advanceLetter(b.dataset.letterAction,b.dataset.next,reason);}));
  document.querySelectorAll('[data-copy-code]').forEach(b=>b.addEventListener('click',async()=>{
   const code=b.dataset.copyCode;
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);message('appMsg','Kode pelacakan berhasil disalin. Berikan kode ini kepada pemohon.');}else{window.prompt('Salin kode pelacakan ini untuk diberikan kepada pemohon:',code)}}catch(e){window.prompt('Salin kode pelacakan ini:',code)}
