@@ -3161,12 +3161,12 @@ function openSecretaryLetterReview(x){
 $('closeSecretaryLetterReview')?.addEventListener('click',()=>{$('secretaryLetterReview')?.classList.add('hidden');});
 
 async function advanceLetter(id,next,reason=''){
- const allowed=profile?.role==='sekretaris_desa'?{Pengajuan:'Verifikasi'}:profile?.role==='kepala_desa'?{Verifikasi:'Persetujuan',Pengajuan:'Pengajuan',Ditolak:'Ditolak',Persetujuan:'Selesai'}:{};
+ const allowed=profile?.role==='sekretaris_desa'?{Pengajuan:'Verifikasi'}:profile?.role==='kepala_desa'?{Verifikasi:['Persetujuan','Pengajuan','Ditolak'],Persetujuan:'Selesai'}:{};
  try{
   const {data:letter,error:readError}=await db.from('office_letters').select('id,status,letter_type').eq('id',id).maybeSingle();
   if(readError)throw readError;
   if(!letter)throw new Error('Surat tidak ditemukan atau akun tidak memiliki akses.');
-  if(allowed[letter.status]!==next)throw new Error('Tahapan ini bukan kewenangan jabatan Anda atau status surat sudah berubah.');
+  const permitted=allowed[letter.status];if(!(Array.isArray(permitted)?permitted.includes(next):permitted===next))throw new Error('Tahapan ini bukan kewenangan jabatan Anda atau status surat sudah berubah.');
   const decisionRequired=profile?.role==='kepala_desa'&&['Persetujuan','Pengajuan','Ditolak'].includes(next);
   if(decisionRequired&&String(reason||'').trim().length<3)throw new Error('Alasan keputusan wajib diisi minimal 3 karakter.');
   if(decisionRequired&&String(reason).length>2000)throw new Error('Alasan keputusan maksimal 2.000 karakter.');
