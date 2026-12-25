@@ -91,3 +91,15 @@ Audit ini adalah pemeriksaan kode statis. Belum ada uji login langsung, uji RLS 
 - Policy RLS `office_letters_update_head` membatasi status lama ke `Verifikasi`/`Persetujuan` dan status baru ke `Persetujuan`/`Selesai`, tetapi policy tersebut belum memastikan pasangan transisi satu-per-satu (misalnya mencegah lompatan langsung dari `Verifikasi` ke `Selesai`). Renderer memeriksa pasangan transisi di sisi antarmuka dan memakai filter status lama, namun validasi sisi klien bukan pengganti validasi server.
 - Policy update laporan dusun membatasi peran dan akses desa, sedangkan pilihan status/catatan saat ini divalidasi di antarmuka. Batas transisi harus ditegakkan di server sebelum fitur dinyatakan aman operasional.
 - Sebelum merge dan pemakaian nyata, perlu migrasi database terpisah yang menegakkan transisi status dan catatan wajib di sisi server (trigger/RPC dengan izin terbatas). Migrasi ini belum dibuat atau diterapkan.
+ 
+## Audit tahap 5 — Pengamanan server diterapkan dan diuji
+- Migrasi database `20261225165735_kades_approval_server_validation` berhasil diterapkan pada proyek Supabase aktif.
+- Trigger `office_letters_enforce_status_transition` menegakkan transisi berurutan dan peran yang benar: Sekretaris Desa `Pengajuan → Verifikasi`; Kepala Desa `Verifikasi → Persetujuan → Selesai`.
+- Trigger `office_village_field_reports_enforce_review` memeriksa kewenangan desa, status yang masih terbuka, catatan 3–2.000 karakter, serta mengisi `reviewed_by`, `reviewed_at`, dan `updated_at` dari sisi server.
+- Trigger `office_audit_field_reports` memakai pencatat audit pusat untuk perubahan laporan dusun.
+- Ruang Kepala Desa kini menyimpan review laporan melalui RPC `review_village_field_report`, bukan update tabel langsung.
+- Uji SQL dalam transaksi sementara berhasil: transisi surat yang sah diterima; lompatan status dan peran salah ditolak; catatan kosong ditolak; laporan selesai tidak dapat dibuka kembali.
+- Transaksi pengujian di-rollback. Pemeriksaan sesudahnya memastikan tidak ada baris surat uji, laporan uji, atau audit uji yang tertinggal.
+- Pemeriksaan sintaks JavaScript setelah integrasi RPC: **lulus**.
+- Batas pengujian: simulasi SQL memakai identitas pengguna aktif dan klaim JWT pada sesi uji, bukan login melalui browser. RLS melalui sesi browser, UI HP/laptop, cetak/ekspor, dan regresi portal tetap belum diuji.
+- PR tetap draft dan belum digabung ke `main`.
