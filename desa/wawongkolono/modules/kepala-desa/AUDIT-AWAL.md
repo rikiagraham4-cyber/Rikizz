@@ -44,3 +44,21 @@ Audit ini adalah pemeriksaan kode statis. Belum ada uji login langsung, uji RLS 
 - Pemeriksaan statis bahwa query memakai `head:true` dan tidak memilih kolom identitas: **lulus**.
 - Uji akun Kepala Desa langsung, verifikasi RLS produksi, validasi hasil hitungan terhadap data sumber, uji unduhan di browser HP/laptop, dan uji cetak: **belum dilakukan**.
 - Karena itu, fitur tahap 1 belum boleh dinyatakan lulus operasional.
+
+## Implementasi tahap 2 — Lima ruang pengawasan
+- Ditambahkan renderer khusus untuk Pengawasan Mutasi Penduduk, Persetujuan Pelayanan Surat, Surat Masuk/Keluar & Disposisi, Pengawasan Pelayanan Masyarakat, serta Laporan Dusun & Lingkungan.
+- Seluruh query memakai `profile.village_id` dan hanya dijalankan untuk profil `scope_type=desa`, `role=kepala_desa`.
+- Mutasi hanya meminta jenis, tanggal, dusun asal/tujuan, dan status; tidak meminta nama penduduk, NIK, nomor KK, atau alamat rinci.
+- Persetujuan surat hanya menampilkan jenis surat dan status, tanpa nama pemohon atau isi identitas.
+- Surat dinas hanya menampilkan metadata surat dan disposisi; lampiran tidak dibuka otomatis.
+- Pengawasan pelayanan membaca laporan agregat `office_village_service_reports`; catatan kendala dan rencana tindak lanjut ditampilkan sesuai kolom yang ada pada laporan.
+- Laporan dusun hanya menampilkan dusun, bidang, judul, prioritas, status, dan catatan tindak lanjut; tidak meminta uraian rinci atau lokasi detail.
+- Tiap ruang menyediakan filter bulan dan ekspor tampilan ke cetak/PDF, Word, serta XLSX.
+- Tahap ini bersifat baca/pantau. Aksi keputusan persetujuan/pengembalian surat dan penetapan disposisi belum diaktifkan pada renderer ini karena skema kolom catatan pengembalian, penerima disposisi, dan audit trail yang aman belum diverifikasi. Jangan menganggap tombol tindakan tersebut sudah tersedia.
+
+## Pemeriksaan tahap 2
+- Pemeriksaan sintaks JavaScript dengan parser V8: **lulus**.
+- Pemeriksaan statis bahwa kelima menu diarahkan ke renderer khusus dan query dibatasi oleh `profile.village_id`: **lulus**.
+- Pemeriksaan statis bahwa query mutasi tidak memilih nama/NIK/nomor KK/alamat rinci: **lulus**.
+- Uji langsung dengan akun Kepala Desa, RLS Supabase, kecocokan skema semua tabel di proyek aktif, serta pengujian ekspor/cetak di HP/laptop: **belum dilakukan**.
+- Dengan demikian, tahap 2 belum dinyatakan lulus operasional.
