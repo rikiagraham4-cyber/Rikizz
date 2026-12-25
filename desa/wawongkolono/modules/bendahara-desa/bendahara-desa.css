@@ -4,6 +4,7 @@
 .md-bendahara__title{margin:0;color:#624700;font-size:clamp(21px,4vw,29px);line-height:1.2}
 .md-bendahara__description{margin:0;color:#685a35;font-size:14px}
 .md-bendahara__session{justify-self:start;margin-top:4px;padding:6px 10px;border:1px solid #e6d48e;border-radius:999px;background:#fff;color:#735400;font-size:11px;font-weight:800}
+.md-bendahara__logout{justify-self:end;align-self:start;min-width:76px}
 .md-bendahara__flow{padding:15px;border:1px solid #dce8ed;border-radius:14px;background:#f7fbfc}
 .md-bendahara__section-title{margin:0 0 11px;color:#17475b;font-size:15px}
 .md-bendahara__steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
