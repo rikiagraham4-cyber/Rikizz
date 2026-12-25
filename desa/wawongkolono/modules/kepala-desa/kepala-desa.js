@@ -397,6 +397,56 @@
     root.querySelector('#mdSummaryRefresh').onclick=load;load();
   }
 
+
+  function renderOversightWorkspace(root,options,tab){
+    const {db,profile}=options;
+    const allowed=profile?.scope_type==='desa'&&profile?.role==='kepala_desa'&&!!profile?.village_id;
+    const configs={
+      mutations:{title:'Pengawasan Mutasi Penduduk',table:'office_resident_mutations',fields:'id,mutation_type,effective_date,status,origin_dusun,destination_dusun,created_at',date:'effective_date',columns:[['effective_date','Tanggal'],['mutation_type','Jenis Mutasi'],['origin_dusun','Dusun Asal'],['destination_dusun','Dusun Tujuan'],['status','Status']],intro:'Menampilkan jenis, tanggal, wilayah dusun, dan status mutasi. Nama, NIK, nomor KK, alamat rinci, serta isi dokumen pribadi tidak ditampilkan.'},
+      letters:{title:'Persetujuan Pelayanan Surat',table:'office_letters',fields:'id,letter_type,status,created_at,updated_at',date:'created_at',columns:[['created_at','Tanggal Pengajuan'],['letter_type','Jenis Surat'],['status','Status']],intro:'Antrean ringkas tanpa nama pemohon atau isi identitas. Tahap keputusan mengikuti status yang tercatat.'},
+      correspondence:{title:'Surat Masuk, Keluar & Disposisi',table:'office_correspondence',fields:'id,direction,reference_number,subject,received_at,status,disposition,assignment_instruction,due_date,follow_up_status',date:'received_at',columns:[['received_at','Tanggal'],['direction','Arah'],['reference_number','Nomor Surat'],['subject','Perihal'],['status','Status'],['disposition','Disposisi'],['assignment_instruction','Instruksi'],['due_date','Tenggat'],['follow_up_status','Tindak Lanjut']],intro:'Ringkasan surat dinas dan status disposisi. Dokumen/lampiran tidak diunduh otomatis.'},
+      serviceMonitor:{title:'Pengawasan Pelayanan Masyarakat',table:'office_village_service_reports',fields:'id,report_month,service_category,requests_received,requests_completed,requests_pending,average_completion_days,obstacles,follow_up_plan',date:'report_month',columns:[['report_month','Bulan'],['service_category','Bidang'],['requests_received','Permohonan Masuk'],['requests_completed','Selesai'],['requests_pending','Tertunda'],['average_completion_days','Rata-rata Hari'],['obstacles','Kendala'],['follow_up_plan','Tindak Lanjut']],intro:'Rekap laporan bulanan pelayanan yang diinput petugas. Angka bukan hitungan otomatis seluruh permohonan.'},
+      fieldReports:{title:'Laporan Dusun & Lingkungan',table:'office_village_field_reports',fields:'id,dusun,report_type,title,priority,status,created_at,review_note,reviewed_at',date:'created_at',columns:[['created_at','Tanggal'],['dusun','Dusun'],['report_type','Bidang'],['title','Judul Laporan'],['priority','Prioritas'],['status','Status'],['review_note','Catatan Tindak Lanjut']],intro:'Meninjau laporan Kepala Dusun dan tindak lanjut. Uraian rinci dan lokasi detail tidak ditampilkan pada ringkasan pimpinan.'}
+    };
+    const cfg=configs[tab];if(!cfg)return;
+    const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    root.innerHTML='<button type="button" class="secondary md-kades-back" data-oversight-back>← Kembali ke Ruang Kepala Desa</button><header class="md-kades-head"><div class="md-kades-icon" aria-hidden="true">⌕</div><div><span class="pill">PENGAWASAN PIMPINAN · WAWONGKOLONO</span><h2>'+cfg.title+'</h2><p>'+cfg.intro+'</p></div></header><section class="md-summary-panel"><div class="md-summary-toolbar"><label>Periode <input id="mdOversightMonth" type="month"></label><button type="button" class="secondary" id="mdOversightRefresh">Muat ulang</button></div><p id="mdOversightMessage" class="md-task-message" role="status">Memuat data...</p><div id="mdOversightStats" class="md-summary-stats"></div><div class="md-oversight-table"><table><thead><tr>'+cfg.columns.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody id="mdOversightRows"><tr><td colspan="'+cfg.columns.length+'">Memuat...</td></tr></tbody></table></div><div class="md-summary-exports"><button type="button" class="secondary" id="mdOversightPrint">Cetak / Simpan PDF</button><button type="button" class="secondary" id="mdOversightWord">Unduh Word</button><button type="button" class="secondary" id="mdOversightExcel">Unduh Excel</button></div><p class="md-summary-privacy">Ruang ini khusus akun Kepala Desa sesuai desa penugasan. Data dibaca sesuai kebijakan akses Supabase; ekspor hanya memakai kolom yang ditampilkan.</p></section>';
+    root.querySelector('[data-oversight-back]').onclick=()=>mount(options);
+    const msg=root.querySelector('#mdOversightMessage'),tbody=root.querySelector('#mdOversightRows');
+    let rows=[];
+    if(!allowed){msg.textContent='Akses ditolak. Akun Kepala Desa dengan penugasan desa yang sah diperlukan.';root.querySelector('#mdOversightRefresh').disabled=true;return;}
+    const period=root.querySelector('#mdOversightMonth');
+    if(tab==='serviceMonitor')period.value=new Date().toISOString().slice(0,7);
+    async function load(){
+      const refresh=root.querySelector('#mdOversightRefresh');refresh.disabled=true;msg.textContent='Memuat data dari desa penugasan...';
+      try{
+        let q=db.from(cfg.table).select(cfg.fields).eq('village_id',profile.village_id).order(cfg.date,{ascending:false}).limit(500);
+        if(tab==='serviceMonitor'&&period.value)q=q.eq('report_month',period.value+'-01');
+        if(tab==='mutations'&&period.value)q=q.gte('effective_date',period.value+'-01').lt('effective_date',new Date(Number(period.value.slice(0,4)),Number(period.value.slice(5,7)),1).toISOString().slice(0,10));
+        if(tab==='letters'&&period.value)q=q.gte('created_at',period.value+'-01T00:00:00').lt('created_at',new Date(Number(period.value.slice(0,4)),Number(period.value.slice(5,7)),1).toISOString());
+        if(tab==='fieldReports'&&period.value)q=q.gte('created_at',period.value+'-01T00:00:00').lt('created_at',new Date(Number(period.value.slice(0,4)),Number(period.value.slice(5,7)),1).toISOString());
+        const {data,error}=await q;if(error)throw error;
+        rows=data||[];
+        const statuses=[...new Set(rows.map(x=>x.status).filter(Boolean))];
+        const cards=[['Total',rows.length],...statuses.map(st=>[st,rows.filter(x=>x.status===st).length])];
+        if(tab==='serviceMonitor'){
+          const sum=k=>rows.reduce((n,x)=>n+Number(x[k]||0),0);
+          cards.push(['Permohonan Masuk',sum('requests_received')],['Selesai',sum('requests_completed')],['Tertunda',sum('requests_pending')]);
+        }
+        root.querySelector('#mdOversightStats').innerHTML=cards.map(x=>'<article class="md-summary-stat"><span>'+esc(x[0])+'</span><strong>'+Number(x[1]).toLocaleString('id-ID')+'</strong></article>').join('');
+        tbody.innerHTML=rows.map(row=>'<tr>'+cfg.columns.map(([key])=>'<td>'+esc(key==='created_at'||key==='received_at'||key==='effective_date'||key==='report_month'?(row[key]?new Date(row[key]).toLocaleDateString('id-ID'): '—'):row[key])+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+cfg.columns.length+'">Belum ada data pada periode ini.</td></tr>';
+        msg.textContent=rows.length+' catatan dimuat. Tidak ada kolom identitas warga yang diminta.';
+      }catch(err){rows=[];tbody.innerHTML='<tr><td colspan="'+cfg.columns.length+'">Data tidak dapat dimuat: '+esc(err.message||'Kesalahan database')+'</td></tr>';root.querySelector('#mdOversightStats').innerHTML='';msg.textContent='Pemeriksaan database diperlukan. Tidak ada perubahan data yang dilakukan.';}
+      finally{refresh.disabled=false;}
+    }
+    function tableData(){return [cfg.columns.map(c=>c[1]),...rows.map(row=>cfg.columns.map(([key])=>row[key]??''))];}
+    function htmlDoc(){const data=tableData();return '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'+esc(cfg.title)+'</title><style>body{font:10pt Arial;margin:24px}h1,h2{text-align:center}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{border:1px solid #777;padding:7px;text-align:left}th{background:#f4e9c5}.note{font-size:9pt;color:#555}</style></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>'+esc(cfg.title.toUpperCase())+'</h2><p>Dicetak: '+new Date().toLocaleString('id-ID')+'</p><table>'+data.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><p class="note">Laporan sesuai hak akses Kepala Desa. Periksa kelengkapan data sumber sebelum digunakan sebagai dokumen resmi.</p></body></html>';}
+    root.querySelector('#mdOversightPrint').onclick=()=>{if(!rows.length){msg.textContent='Tidak ada data untuk dicetak.';return;}const w=window.open('','_blank');if(!w){msg.textContent='Izinkan pop-up untuk mencetak.';return;}w.document.write(htmlDoc());w.document.close();w.onload=()=>w.print();};
+    root.querySelector('#mdOversightWord').onclick=()=>{if(!rows.length){msg.textContent='Tidak ada data untuk diunduh.';return;}const u=URL.createObjectURL(new Blob(['\ufeff',htmlDoc()],{type:'application/msword;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='laporan-'+tab+'-wawongkolono.doc';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+    root.querySelector('#mdOversightExcel').onclick=()=>{if(!rows.length){msg.textContent='Tidak ada data untuk diunduh.';return;}if(!window.XLSX){msg.textContent='Pustaka Excel belum tersedia.';return;}const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(tableData());XLSX.utils.book_append_sheet(wb,ws,'Laporan');XLSX.writeFile(wb,'laporan-'+tab+'-wawongkolono.xlsx');};
+    root.querySelector('#mdOversightRefresh').onclick=load;period.onchange=load;load();
+  }
+
   function mount(options){
     const root=options&&options.root;
     if(!root)return false;
