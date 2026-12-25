@@ -37,7 +37,7 @@
     const toolbar = document.createElement('section');
     toolbar.className = 'md-document-tools';
     toolbar.innerHTML = '<div class="md-document-tools__head"><strong>Dokumen & Ekspor</strong><small>Ekspor mengikuti tabel yang sedang tampil. Berkas unggahan masuk ke arsip privat sesuai wilayah akun.</small></div>' +
-      '<div class="md-document-tools__actions"><button type="button" data-md-export="xlsx">Ekspor Excel</button><button type="button" data-md-export="doc">Unduh Word</button><button type="button" data-md-export="print">Cetak / Simpan PDF</button><label class="md-document-tools__upload">Unggah Foto / Dokumen<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx"></label></div><p class="md-document-tools__status" aria-live="polite">Format unggahan: PDF, foto, Word, Excel, PowerPoint · Maks. 20 MB.</p>';
+      '<div class="md-document-tools__actions"><button type="button" data-md-export="xlsx">Excel (.xlsx)</button><button type="button" data-md-export="doc">Word (.doc)</button><button type="button" data-md-export="pdf">Unduh PDF</button><button type="button" data-md-export="print">Cetak / Print</button><label class="md-document-tools__upload">Unggah Foto / Dokumen<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx"></label></div><p class="md-document-tools__status" aria-live="polite">Format unggahan: PDF, foto, Word, Excel, PowerPoint · Maks. 20 MB.</p>';
     const heading = module.querySelector('h2');
     if (heading?.parentElement) heading.parentElement.insertBefore(toolbar, heading.nextSibling);
     else module.prepend(toolbar);
@@ -60,6 +60,35 @@
       const html = '<html><head><meta charset="utf-8"><title>'+safe(moduleName)+'</title></head><body><h2>'+safe(moduleName)+'</h2><p>Dicetak dari Menui Digital · '+new Date().toLocaleString('id-ID')+'</p>'+content+'</body></html>';
       downloadBlob(new Blob(['\ufeff',html],{type:'application/msword'}),fileBase(moduleName)+'.doc');
       status.textContent = 'Dokumen Word kompatibel (.doc) berhasil dibuat. Untuk PDF, gunakan Cetak / Simpan PDF.';
+    });
+    toolbar.querySelector('[data-md-export="pdf"]').addEventListener('click', () => {
+      const table = activeTable(module);
+      if (!global.jspdf?.jsPDF) { status.textContent = 'Pustaka PDF belum termuat. Muat ulang halaman.'; return; }
+      const pdf = new global.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+      const pageWidth = pdf.internal.pageSize.getWidth(), pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 12, lineHeight = 5;
+      let y = 18;
+      pdf.setFont('helvetica','bold'); pdf.setFontSize(14);
+      pdf.text(String(moduleName), margin, y); y += 8;
+      pdf.setFont('helvetica','normal'); pdf.setFontSize(8);
+      pdf.text('Menui Digital · ' + new Date().toLocaleString('id-ID'), margin, y); y += 8;
+      const rows = table ? tableMatrix(table) : [['Informasi','Keterangan'],['Halaman',moduleName]];
+      rows.forEach((row,index) => {
+        const cells = row.map(value => pdf.splitTextToSize(String(value || '-'), Math.max(24,(pageWidth-margin*2)/Math.max(1,row.length)-4)));
+        const height = Math.max(7,...cells.map(lines=>lines.length*lineHeight+2));
+        if (y + height > pageHeight - margin) { pdf.addPage(); y = 16; }
+        let x = margin;
+        const cellWidth = (pageWidth-margin*2)/Math.max(1,row.length);
+        row.forEach((_,col) => {
+          if(index===0){pdf.setFillColor(232,239,243);pdf.rect(x,y-4,cellWidth,height,'F');}
+          pdf.setDrawColor(185,198,205);pdf.rect(x,y-4,cellWidth,height);
+          pdf.text(cells[col],x+2,y);
+          x += cellWidth;
+        });
+        y += height;
+      });
+      pdf.save(fileBase(moduleName)+'-'+new Date().toISOString().slice(0,10)+'.pdf');
+      status.textContent = 'PDF berhasil dibuat dari tabel yang sedang tampil.';
     });
     toolbar.querySelector('[data-md-export="print"]').addEventListener('click', () => {
       const table = activeTable(module);
