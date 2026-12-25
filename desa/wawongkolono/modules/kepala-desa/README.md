@@ -5,7 +5,7 @@ Folder ini berisi antarmuka dan fungsi khusus ruang Kepala Desa Wawongkolono.
 ## File
 - `kepala-desa.js`: registrasi menu, alur ruang kerja, dan fungsi khusus Kepala Desa.
 - `kepala-desa.css`: gaya responsif khusus ruang Kepala Desa.
-- `ALUR-KERJA.md`: spesifikasi tujuh menu prioritas, alur lintas jabatan, keamanan, ekspor, dan kriteria uji.
+- `ALUR-KERJA.md`: spesifikasi tujuh menu prioritas, alur lintas jabatan, keamanan, ekspor, dan kriteria uji.\n- `AUDIT-AWAL.md`: hasil audit awal, perubahan tahap 1, dan status pemeriksaan.
 
 ## Prinsip integrasi
 - Autentikasi, profil, koneksi Supabase, dan otorisasi tetap memakai sistem pusat.
