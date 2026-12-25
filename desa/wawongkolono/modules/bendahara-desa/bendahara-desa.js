@@ -53,6 +53,10 @@
       node('p','md-bendahara__description','Pusat pembukuan, penatausahaan transaksi, pengajuan APBDes, pelaporan, dan arsip keuangan desa.'),
       node('span','md-bendahara__session','Akun aktif · Jabatan Bendahara Desa · Cakupan desa dari sesi')
     );
+    const logout=document.getElementById('logout');
+    const logoutParent=logout?.parentElement||null;
+    const logoutNext=logout?.nextSibling||null;
+    if(logout){logout.classList.add('md-bendahara__logout');header.append(logout);}
     shell.append(header);
     const flow=node('section','md-bendahara__flow');
     flow.append(node('h3','md-bendahara__section-title','Alur kerja pengeluaran desa'));
@@ -80,7 +84,13 @@
     );
     shell.append(note);
     root.replaceChildren(shell);root.hidden=false;
-    return {destroy(){root.replaceChildren();root.hidden=true;}};
+    return {destroy(){
+      root.replaceChildren();root.hidden=true;
+      if(logout&&logoutParent){
+        logout.classList.remove('md-bendahara__logout');
+        logoutParent.insertBefore(logout,logoutNext&&logoutNext.parentNode===logoutParent?logoutNext:null);
+      }
+    }};
   }
   global.MenuiWawongkolonoBendahara=Object.freeze({mount});
 })(window);
