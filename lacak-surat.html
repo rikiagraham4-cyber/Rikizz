@@ -45,7 +45,8 @@ async function track(code){
   if(error)throw error;
   if(!data||!data.length)throw new Error('Kode tidak ditemukan. Periksa kembali kode dari petugas desa.');
   const x=data[0];
-  const labels={Pengajuan:'Menunggu pemeriksaan berkas',Verifikasi:'Sedang diverifikasi Sekretaris Desa',Persetujuan:'Menunggu penerbitan Kepala Desa',Selesai:'Surat telah diterbitkan',Kadaluarsa:'Pengajuan kedaluwarsa setelah 3 hari',Ditolak:'Pengajuan ditolak'};\n  const expiresAt=x.submitted_at?new Date(new Date(x.submitted_at).getTime()+3*24*60*60*1000):null;
+  const labels={Pengajuan:'Menunggu pemeriksaan berkas',Verifikasi:'Sedang diverifikasi Sekretaris Desa',Persetujuan:'Menunggu penerbitan Kepala Desa',Selesai:'Surat telah diterbitkan',Kadaluarsa:'Pengajuan kedaluwarsa setelah 3 hari',Ditolak:'Pengajuan ditolak'};\n  const isWawongkolono=String(x.village_name||'').toLowerCase()==='wawongkolono';
+  const expiresAt=isWawongkolono&&x.submitted_at?new Date(new Date(x.submitted_at).getTime()+3*24*60*60*1000):null;
   resultBox.innerHTML='<div class="status">'+esc(labels[x.status]||x.status)+'</div>'+
    '<div class="row"><small>Jenis surat</small><b>'+esc(x.letter_type)+'</b></div>'+
    '<div class="row"><small>Nama pemohon</small><b>'+esc(x.applicant_initial||'Pemohon')+'</b></div>'+
@@ -53,7 +54,7 @@ async function track(code){
    '<div class="row"><small>Status terakhir</small><b>'+esc(x.status)+'</b><br><small>'+esc(x.status_description)+'</small></div>'+
    '<div class="row"><small>Tanggal pengajuan</small><b>'+esc(date(x.submitted_at))+'</b></div>'+\n   (expiresAt?'<div class="row"><small>Batas waktu 3 hari</small><b>'+esc(date(expiresAt))+'</b></div>':'')+
    (x.issued_at?'<div class="row"><small>Tanggal diterbitkan</small><b>'+esc(date(x.issued_at))+'</b></div>':'')+
-   (x.letter_number?'<div class="row"><small>Nomor surat</small><b>'+esc(x.letter_number)+'</b></div>':'')+\n   (x.status==='Kadaluarsa'?'<p><a href="./ajukan-surat.html">Ajukan surat kembali →</a></p>':'');
+   (x.letter_number?'<div class="row"><small>Nomor surat</small><b>'+esc(x.letter_number)+'</b></div>':'')+\n   (x.status==='Kadaluarsa'&&isWawongkolono?'<p><a href="./ajukan-surat.html">Ajukan surat kembali →</a></p>':'');
   resultBox.classList.remove('hidden');
  }catch(e){errorBox.textContent=e.message||'Terjadi kendala saat memeriksa surat.';errorBox.classList.remove('hidden')}
  finally{button.disabled=false;button.textContent='Periksa Status Surat'}
