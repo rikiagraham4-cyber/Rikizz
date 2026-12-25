@@ -2932,7 +2932,7 @@ async function loadRows(table,fields,order='created_at'){
  if(currentVillage)q=q.eq('village_id',currentVillage);
  const {data,error}=await q;if(error)throw error;return data||[];
 }
-document.querySelectorAll('[data-print-letter]').forEach(b=>b.addEventListener('click',()=>printOfficeLetter(l.find(x=>x.id===b.dataset.printLetter))));
+document.addEventListener('click',event=>{const button=event.target.closest('[data-print-letter]');if(!button)return;const item=(l||[]).find(x=>String(x.id)===String(button.dataset.printLetter));printOfficeLetter(item);});
 function printOfficeLetter(x){
  if(!x||x.status!=='Selesai'||!x.letter_number||!x.verification_token){message('appMsg','Surat belum selesai atau belum memiliki nomor verifikasi.',true);return}
  const verifyUrl=location.origin+location.pathname.replace(/[^/]*$/,'')+'verifikasi-surat.html?token='+encodeURIComponent(x.verification_token);
