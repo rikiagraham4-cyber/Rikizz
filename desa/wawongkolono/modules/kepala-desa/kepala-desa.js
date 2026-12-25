@@ -410,7 +410,7 @@
     };
     const cfg=configs[tab];if(!cfg)return;
     const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    root.innerHTML='<button type="button" class="secondary md-kades-back" data-oversight-back>← Kembali ke Ruang Kepala Desa</button><header class="md-kades-head"><div class="md-kades-icon" aria-hidden="true">⌕</div><div><span class="pill">PENGAWASAN PIMPINAN · WAWONGKOLONO</span><h2>'+cfg.title+'</h2><p>'+cfg.intro+'</p></div></header><section class="md-summary-panel"><div class="md-summary-toolbar"><label>Periode <input id="mdOversightMonth" type="month"></label><button type="button" class="secondary" id="mdOversightRefresh">Muat ulang</button></div><p id="mdOversightMessage" class="md-task-message" role="status">Memuat data...</p><div id="mdOversightStats" class="md-summary-stats"></div><div class="md-oversight-table"><table><thead><tr>'+cfg.columns.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody id="mdOversightRows"><tr><td colspan="'+cfg.columns.length+'">Memuat...</td></tr></tbody></table></div><div class="md-summary-exports"><button type="button" class="secondary" id="mdOversightPrint">Cetak / Simpan PDF</button><button type="button" class="secondary" id="mdOversightWord">Unduh Word</button><button type="button" class="secondary" id="mdOversightExcel">Unduh Excel</button></div><p class="md-summary-privacy">Ruang ini khusus akun Kepala Desa sesuai desa penugasan. Data dibaca sesuai kebijakan akses Supabase; ekspor hanya memakai kolom yang ditampilkan.</p></section>';
+    root.innerHTML='<button type="button" class="secondary md-kades-back" data-oversight-back>← Kembali ke Ruang Kepala Desa</button><header class="md-kades-head"><div class="md-kades-icon" aria-hidden="true">⌕</div><div><span class="pill">PENGAWASAN PIMPINAN · WAWONGKOLONO</span><h2>'+cfg.title+'</h2><p>'+cfg.intro+'</p></div></header><section class="md-summary-panel"><div class="md-summary-toolbar"><label>Periode <input id="mdOversightMonth" type="month"></label><button type="button" class="secondary" id="mdOversightRefresh">Muat ulang</button></div><p id="mdOversightMessage" class="md-task-message" role="status">Memuat data...</p><div id="mdOversightStats" class="md-summary-stats"></div><div class="md-oversight-table"><table><thead><tr>'+cfg.columns.map(c=>'<th>'+c[1]+'</th>').join('')+(['letters','fieldReports'].includes(tab)?'<th>Tindakan</th>':'')+'</tr></thead><tbody id="mdOversightRows"><tr><td colspan="'+cfg.columns.length+'">Memuat...</td></tr></tbody></table></div><div class="md-summary-exports"><button type="button" class="secondary" id="mdOversightPrint">Cetak / Simpan PDF</button><button type="button" class="secondary" id="mdOversightWord">Unduh Word</button><button type="button" class="secondary" id="mdOversightExcel">Unduh Excel</button></div><p class="md-summary-privacy">Ruang ini khusus akun Kepala Desa sesuai desa penugasan. Data dibaca sesuai kebijakan akses Supabase; ekspor hanya memakai kolom yang ditampilkan.</p></section>';
     root.querySelector('[data-oversight-back]').onclick=()=>mount(options);
     const msg=root.querySelector('#mdOversightMessage'),tbody=root.querySelector('#mdOversightRows');
     let rows=[];
@@ -434,11 +434,49 @@
           cards.push(['Permohonan Masuk',sum('requests_received')],['Selesai',sum('requests_completed')],['Tertunda',sum('requests_pending')]);
         }
         root.querySelector('#mdOversightStats').innerHTML=cards.map(x=>'<article class="md-summary-stat"><span>'+esc(x[0])+'</span><strong>'+Number(x[1]).toLocaleString('id-ID')+'</strong></article>').join('');
-        tbody.innerHTML=rows.map(row=>'<tr>'+cfg.columns.map(([key])=>'<td>'+esc(key==='created_at'||key==='received_at'||key==='effective_date'||key==='report_month'?(row[key]?new Date(row[key]).toLocaleDateString('id-ID'): '—'):row[key])+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+cfg.columns.length+'">Belum ada data pada periode ini.</td></tr>';
+        tbody.innerHTML=rows.map(row=>'<tr>'+cfg.columns.map(([key])=>'<td>'+esc(key==='created_at'||key==='received_at'||key==='effective_date'||key==='report_month'?(row[key]?new Date(row[key]).toLocaleDateString('id-ID'): '—'):row[key])+'</td>').join('')+(['letters','fieldReports'].includes(tab)?'<td>'+actionMarkup(row)+'</td>':'')+'</tr>').join('')||'<tr><td colspan="'+(cfg.columns.length+(['letters','fieldReports'].includes(tab)?1:0))+'">Belum ada data pada periode ini.</td></tr>';
         msg.textContent=rows.length+' catatan dimuat. Tidak ada kolom identitas warga yang diminta.';
       }catch(err){rows=[];tbody.innerHTML='<tr><td colspan="'+cfg.columns.length+'">Data tidak dapat dimuat: '+esc(err.message||'Kesalahan database')+'</td></tr>';root.querySelector('#mdOversightStats').innerHTML='';msg.textContent='Pemeriksaan database diperlukan. Tidak ada perubahan data yang dilakukan.';}
       finally{refresh.disabled=false;}
     }
+    function actionMarkup(row){
+      if(tab==='letters'){
+        if(row.status==='Verifikasi')return '<button type="button" class="md-kades-action" data-kades-action="approve" data-row-id="'+esc(row.id)+'">Setujui</button>';
+        if(row.status==='Persetujuan')return '<button type="button" class="md-kades-action" data-kades-action="publish" data-row-id="'+esc(row.id)+'">Terbitkan</button>';
+        return '<span class="md-kades-muted">Tidak ada tindakan</span>';
+      }
+      if(tab==='fieldReports'&&['Baru','Ditindaklanjuti'].includes(row.status)){
+        return '<div class="md-kades-action-stack"><button type="button" class="md-kades-action" data-kades-action="follow" data-row-id="'+esc(row.id)+'">Tindak lanjuti</button><button type="button" class="md-kades-action" data-kades-action="complete" data-row-id="'+esc(row.id)+'">Tandai selesai</button><button type="button" class="md-kades-action md-kades-action-muted" data-kades-action="reject" data-row-id="'+esc(row.id)+'">Tolak</button></div>';
+      }
+      return '<span class="md-kades-muted">Sudah ditutup</span>';
+    }
+    async function runOversightAction(action,id){
+      const row=rows.find(item=>String(item.id)===String(id));if(!row)return;
+      try{
+        if(tab==='letters'){
+          const next=action==='approve'?'Persetujuan':action==='publish'?'Selesai':null;
+          const allowed={Verifikasi:'Persetujuan',Persetujuan:'Selesai'};
+          if(!next||allowed[row.status]!==next)throw new Error('Tahap surat sudah berubah atau bukan kewenangan akun ini.');
+          if(action==='publish'&&!window.confirm('Terbitkan surat ini? Pastikan berkas sudah diperiksa dan siap diterbitkan.'))return;
+          const {data,error}=await db.from('office_letters').update({status:next,reviewed_by:options.user.id,updated_at:new Date().toISOString()}).eq('id',row.id).eq('village_id',profile.village_id).eq('status',row.status).select('id').maybeSingle();
+          if(error)throw error;if(!data)throw new Error('Status tidak berubah. Muat ulang dan periksa kembali.');
+          msg.textContent=action==='approve'?'Surat disetujui dan diteruskan ke tahap penerbitan.':'Surat berhasil diterbitkan.';
+        }else if(tab==='fieldReports'){
+          const next=action==='follow'?'Ditindaklanjuti':action==='complete'?'Selesai':action==='reject'?'Ditolak':null;
+          if(!next||!['Baru','Ditindaklanjuti'].includes(row.status))throw new Error('Laporan sudah ditutup atau status tidak sesuai.');
+          const note=window.prompt('Catatan pemeriksaan / tindak lanjut (wajib):',row.review_note||'');
+          if(note===null)return;if(!note.trim())throw new Error('Catatan wajib diisi.');if(note.trim().length>1500)throw new Error('Catatan maksimal 1.500 karakter.');
+          const {data,error}=await db.from('office_village_field_reports').update({status:next,review_note:note.trim(),reviewed_by:options.user.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',row.id).eq('village_id',profile.village_id).eq('status',row.status).select('id').maybeSingle();
+          if(error)throw error;if(!data)throw new Error('Laporan tidak berubah. Muat ulang dan periksa kembali.');
+          msg.textContent='Status laporan diperbarui menjadi '+next+'.';
+        }
+        await load();
+      }catch(err){msg.textContent='Tindakan gagal: '+(err.message||'Kesalahan database');}
+    }
+    tbody.addEventListener('click',event=>{
+      const button=event.target.closest('[data-kades-action]');if(!button)return;
+      button.disabled=true;runOversightAction(button.dataset.kadesAction,button.dataset.rowId).finally(()=>{button.disabled=false;});
+    });
     function tableData(){return [cfg.columns.map(c=>c[1]),...rows.map(row=>cfg.columns.map(([key])=>row[key]??''))];}
     function htmlDoc(){const data=tableData();return '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'+esc(cfg.title)+'</title><style>body{font:10pt Arial;margin:24px}h1,h2{text-align:center}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{border:1px solid #777;padding:7px;text-align:left}th{background:#f4e9c5}.note{font-size:9pt;color:#555}</style></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>'+esc(cfg.title.toUpperCase())+'</h2><p>Dicetak: '+new Date().toLocaleString('id-ID')+'</p><table>'+data.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><p class="note">Laporan sesuai hak akses Kepala Desa. Periksa kelengkapan data sumber sebelum digunakan sebagai dokumen resmi.</p></body></html>';}
     root.querySelector('#mdOversightPrint').onclick=()=>{if(!rows.length){msg.textContent='Tidak ada data untuk dicetak.';return;}const w=window.open('','_blank');if(!w){msg.textContent='Izinkan pop-up untuk mencetak.';return;}w.document.write(htmlDoc());w.document.close();w.onload=()=>w.print();};
