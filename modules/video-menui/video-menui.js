@@ -1,8 +1,8 @@
 (()=> {
- const URL='https://vunoxzeeigqlokdjmglb.supabase.co';
+ const SUPABASE_URL='https://vunoxzeeigqlokdjmglb.supabase.co';
  const KEY='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
  const $=id=>document.getElementById(id);
- const client=window.supabase?.createClient(URL,KEY);
+ const client=window.supabase?.createClient(SUPABASE_URL,KEY);
  const feed=$('vmFeed'),notice=$('vmNotice');
  let currentUser=null,currentCommentPost=null,observer=null;
  const say=t=>{notice.textContent=t;};
@@ -134,7 +134,7 @@
   const {error}=await client.from('menui_social_comments').insert({post_id:currentCommentPost,author_id:currentUser.id,author_name:nameOf(currentUser),body});
   button.disabled=false;
   if(error){$('vmCommentStatus').textContent='Komentar gagal dikirim: '+error.message;return;}
-  $('vmCommentInput').value='';$('vmCommentStatus').textContent='Komentar terkirim.';await openComments(currentCommentPost);await loadFeed();
+  $('vmCommentInput').value='';$('vmCommentStatus').textContent='Komentar terkirim.';const activePost=currentCommentPost;const countNode=feed.querySelector('[data-post-id="'+CSS.escape(activePost)+'"] .vm-comments small');if(countNode)countNode.textContent=Number(countNode.textContent)+1;closeDialog('vmCommentsDialog');await openComments(activePost);
  });
 
  async function init(){
