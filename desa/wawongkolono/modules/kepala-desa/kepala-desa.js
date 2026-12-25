@@ -320,6 +320,83 @@
   }
 
 
+
+  function renderVillageSummary(root,options,kind){
+    const {db,profile}=options;
+    const isHead=profile?.scope_type==='desa'&&profile?.role==='kepala_desa';
+    const villageId=profile?.village_id;
+    const family=kind==='households';
+    const title=family?'Ringkasan Keluarga':'Ringkasan Data Penduduk';
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    root.innerHTML='<button type="button" class="secondary md-kades-back" data-summary-back>← Kembali ke Ruang Kepala Desa</button>'+
+      '<header class="md-kades-head"><div class="md-kades-icon" aria-hidden="true">'+(family?'⌂':'♧')+'</div><div><span class="pill">RINGKASAN PIMPINAN · WAWONGKOLONO</span><h2>'+title+'</h2><p>'+(family?'Rekap jumlah keluarga berdasarkan data yang dapat diakses. Nomor KK dan identitas anggota keluarga tidak ditampilkan.':'Statistik agregat kependudukan. NIK, nomor KK, nama, dan rincian alamat warga tidak ditampilkan.')+'</p></div></header>'+
+      '<section class="md-summary-panel"><div class="md-summary-toolbar"><span id="mdSummaryPeriod">Data terkini</span><div><button type="button" class="secondary" id="mdSummaryRefresh">Muat ulang</button></div></div><p id="mdSummaryMessage" class="md-task-message" role="status">Mengambil ringkasan dari basis data...</p><div id="mdSummaryStats" class="md-summary-stats"><div class="md-summary-skeleton">Memuat...</div></div><div id="mdSummaryDetails"></div><div class="md-summary-exports"><button type="button" class="secondary" id="mdSummaryPrint">Cetak / Simpan PDF</button><button type="button" class="secondary" id="mdSummaryWord">Unduh Word</button><button type="button" class="secondary" id="mdSummaryExcel">Unduh Excel</button></div><p class="md-summary-privacy">Perlindungan data: ruang ini hanya meminta hitungan agregat dari Supabase. Tidak mengambil atau menampilkan NIK, nomor KK, nama warga, maupun alamat rinci.</p></section>';
+    root.querySelector('[data-summary-back]').onclick=()=>mount(options);
+    if(!isHead||!villageId){
+      root.querySelector('#mdSummaryMessage').textContent='Akses ditolak. Ruang ringkasan hanya tersedia untuk akun Kepala Desa dengan penugasan desa yang sah.';
+      root.querySelector('#mdSummaryRefresh').disabled=true;return;
+    }
+    let reportRows=[];
+    const count=async(table,filters=[])=>{
+      let q=db.from(table).select('id',{count:'exact',head:true}).eq('village_id',villageId);
+      for(const [method,key,value] of filters){q=method==='is'?q.is(key,value):q.eq(key,value);}
+      const {count:total,error}=await q;
+      if(error)throw error;
+      return Number(total||0);
+    };
+    function renderStats(items){
+      root.querySelector('#mdSummaryStats').innerHTML=items.map(x=>'<article class="md-summary-stat"><span>'+esc(x[0])+'</span><strong>'+Number(x[1]).toLocaleString('id-ID')+'</strong></article>').join('');
+      root.querySelector('#mdSummaryDetails').innerHTML='<p class="md-summary-note">Ringkasan ini menggunakan jumlah baris yang diizinkan oleh kebijakan akses database. Angka dapat berbeda jika ada data yang belum dicatat atau belum diverifikasi.</p>';
+      reportRows=[['Indikator','Jumlah'],...items.map(x=>[x[0],x[1]])];
+    }
+    function reportHtml(){
+      return '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'+esc(title)+' - Desa Wawongkolono</title><style>body{font:11pt Arial;margin:28px;color:#222}h1,h2{text-align:center}h1{font-size:16pt}h2{font-size:13pt}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border:1px solid #777;padding:9px;text-align:left}th{background:#f3e7bd}.note{font-size:9pt;color:#555;margin-top:20px}@media print{body{margin:12mm}}</style></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>'+esc(title.toUpperCase())+'</h2><p>Waktu dibuat: '+new Date().toLocaleString('id-ID')+'</p><table>'+reportRows.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><p class="note">Laporan agregat internal. Tidak memuat NIK, nomor KK, nama, atau alamat rinci warga. Gunakan sesuai kewenangan.</p></body></html>';
+    }
+    function printReport(){
+      if(!reportRows.length){root.querySelector('#mdSummaryMessage').textContent='Belum ada data ringkasan untuk dicetak.';return;}
+      const w=window.open('','_blank','width=1000,height=750');if(!w){root.querySelector('#mdSummaryMessage').textContent='Izinkan pop-up browser untuk mencetak atau menyimpan PDF.';return;}
+      w.document.open();w.document.write(reportHtml());w.document.close();w.onload=()=>w.print();
+    }
+    function wordReport(){
+      if(!reportRows.length){root.querySelector('#mdSummaryMessage').textContent='Belum ada data ringkasan untuk diunduh.';return;}
+      const blob=new Blob(['\ufeff',reportHtml()],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=(family?'ringkasan-keluarga':'ringkasan-penduduk')+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    function excelReport(){
+      if(!reportRows.length){root.querySelector('#mdSummaryMessage').textContent='Belum ada data ringkasan untuk diunduh.';return;}
+      if(!window.XLSX){root.querySelector('#mdSummaryMessage').textContent='Pustaka Excel belum tersedia. Muat ulang halaman atau hubungi administrator.';return;}
+      const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(reportRows);ws['!cols']=[{wch:32},{wch:18}];XLSX.utils.book_append_sheet(wb,ws,'Ringkasan');
+      XLSX.writeFile(wb,(family?'ringkasan-keluarga':'ringkasan-penduduk')+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.xlsx');
+    }
+    root.querySelector('#mdSummaryPrint').onclick=printReport;root.querySelector('#mdSummaryWord').onclick=wordReport;root.querySelector('#mdSummaryExcel').onclick=excelReport;
+    async function load(){
+      const msg=root.querySelector('#mdSummaryMessage'),refresh=root.querySelector('#mdSummaryRefresh');refresh.disabled=true;msg.textContent='Mengambil hitungan agregat...';
+      try{
+        let items;
+        if(family){
+          const total=await count('office_households');
+          items=[['Total Keluarga',total]];
+        }else{
+          const [total,active,moved,deceased,male,female]=await Promise.all([
+            count('office_residents',[['is','archived_at',null]]),
+            count('office_residents',[['eq','status','Aktif'],['is','archived_at',null]]),
+            count('office_residents',[['eq','status','Pindah']]),
+            count('office_residents',[['eq','status','Meninggal']]),
+            count('office_residents',[['eq','gender','L'],['is','archived_at',null]]),
+            count('office_residents',[['eq','gender','P'],['is','archived_at',null]])
+          ]);
+          items=[['Total Penduduk Aktif/Tercatat',total],['Penduduk Aktif',active],['Pindah',moved],['Meninggal',deceased],['Laki-laki',male],['Perempuan',female]];
+        }
+        renderStats(items);msg.textContent='Ringkasan berhasil dimuat. Hanya angka agregat yang diminta; tidak ada identitas warga yang ditampilkan.';
+        root.querySelector('#mdSummaryPeriod').textContent='Diperbarui: '+new Date().toLocaleString('id-ID');
+      }catch(err){
+        reportRows=[];root.querySelector('#mdSummaryStats').innerHTML='';
+        msg.textContent='Data ringkasan belum dapat dimuat: '+(err?.message||'Kesalahan tidak diketahui')+'. Tidak ada data identitas yang dibuka. Periksa koneksi, nama tabel, dan kebijakan akses database.';
+      }finally{refresh.disabled=false;}
+    }
+    root.querySelector('#mdSummaryRefresh').onclick=load;load();
+  }
+
   function mount(options){
     const root=options&&options.root;
     if(!root)return false;
