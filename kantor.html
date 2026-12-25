@@ -2866,6 +2866,10 @@ let apbdesReady=false;
 function apbdesMessage(text,isError=false){const el=$('apbdesStatus');if(el){el.className=isError?'msg err':'msg';el.textContent=text;}}
 function renderApbdesWorkspace(){
  const role=profile?.role,village=currentVillage;if(!$('apbdesStatus'))return;
+ if(!['bendahara_desa','kepala_desa','camat'].includes(role)){
+  apbdesMessage('Ruang APBDes hanya tersedia untuk Bendahara Desa, Kepala Desa, dan Camat.');
+  return;
+ }
  $('apbdesBudgetForm')?.classList.toggle('hidden',role!=='bendahara_desa');
  $('apbdesRequestForm')?.classList.toggle('hidden',role!=='bendahara_desa');
  $('apbdesBudgetArea')?.classList.toggle('hidden',!['bendahara_desa','kepala_desa','camat'].includes(role));
