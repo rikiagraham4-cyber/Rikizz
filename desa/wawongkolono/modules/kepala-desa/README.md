@@ -5,22 +5,27 @@ Folder ini berisi antarmuka dan fungsi khusus ruang Kepala Desa Wawongkolono.
 ## File
 - `kepala-desa.js`: registrasi menu, alur ruang kerja, dan fungsi khusus Kepala Desa.
 - `kepala-desa.css`: gaya responsif khusus ruang Kepala Desa.
-- `ALUR-KERJA.md`: spesifikasi tujuh menu prioritas, alur lintas jabatan, keamanan, ekspor, dan kriteria uji.\n- `AUDIT-AWAL.md`: hasil audit awal, perubahan tahap 1, dan status pemeriksaan.
+- `ALUR-KERJA.md`: spesifikasi tujuh menu, alur kerja, batas kewenangan, dan kriteria uji.
+- `AUDIT-AWAL.md`: catatan audit, skema/RLS, perubahan, dan status pengujian.
 
 ## Prinsip integrasi
 - Autentikasi, profil, koneksi Supabase, dan otorisasi tetap memakai sistem pusat.
-- Scope data wajib mengikuti profil desa terverifikasi dan kebijakan RLS.
-- Ruang Kepala Desa hanya untuk profil `scope_type=desa` dan `role=kepala_desa`.
-- Jangan mengubah modul Sekretaris Desa, Operator, Bendahara, atau desa lain tanpa persetujuan terpisah.
+- Scope data mengikuti profil desa terverifikasi dan kebijakan RLS.
+- Ruang ini hanya untuk profil `scope_type=desa`, `role=kepala_desa`, dan `village_id` yang sah.
+- Tidak mengubah modul Sekretaris Desa, Operator, Bendahara, atau desa lain.
 - Ringkasan pimpinan tidak menampilkan NIK, nomor KK, atau identitas warga yang dibatasi.
 
-## Status saat ini
-- Ringkasan Data Penduduk dan Ringkasan Keluarga: renderer agregat khusus pimpinan sudah dibuat.
-- Lima ruang pengawasan (mutasi, persetujuan surat, surat/disposisi, pelayanan masyarakat, laporan dusun): renderer khusus sudah dibuat.
-- Seluruh ruang baru membatasi query ke `profile.village_id` dan tidak mengambil kolom identitas warga yang dibatasi pada ringkasan mutasi.
-- Persetujuan surat: Kepala Desa dapat menyetujui status `Verifikasi` menjadi `Persetujuan`, lalu menerbitkan status `Persetujuan` menjadi `Selesai`, mengikuti kebijakan RLS yang ada. Pengembalian/penolakan belum tersedia karena skema `office_letters` tidak menyediakan kolom catatan keputusan dan kebijakan update tidak mengizinkan status `Ditolak` untuk Kepala Desa.
-- Laporan Dusun: Kepala Desa dapat menandai `Ditindaklanjuti`, `Selesai`, atau `Ditolak` dengan catatan wajib; aksi memakai kolom `review_note`, `reviewed_by`, dan `reviewed_at` yang sudah ada.
-- Mutasi dan laporan pelayanan tetap baca/pantau. Disposisi belum dapat disimpan dari ruang ini; kolom penerima dan instruksi sudah ada, tetapi alur penerima, validasi, dan jejak audit perlu diuji lebih lanjut.
-- Keberadaan renderer belum membuktikan koneksi data, RLS produksi, dan ekspor browser telah lulus. Uji akun Kepala Desa, HP/laptop, serta regresi tetap wajib sebelum merge.
+## Status implementasi
+- Ringkasan Data Penduduk dan Ringkasan Keluarga memakai query hitungan agregat tanpa mengambil baris identitas.
+- Lima ruang pengawasan memiliki renderer khusus, filter periode, dan ekspor tampilan ke cetak/PDF, Word, serta XLSX.
+- Semua query ruang pengawasan dibatasi ke `profile.village_id`.
+- Antrean persetujuan surat hanya memuat status `Verifikasi` dan `Persetujuan`. Kepala Desa dapat mengubah `Verifikasi` menjadi `Persetujuan`, lalu `Persetujuan` menjadi `Selesai`, sesuai policy RLS yang sudah ada.
+- Pengembalian surat dengan catatan belum tersedia. Tabel `office_letters` belum memiliki kolom catatan keputusan dan policy update Kepala Desa belum mengizinkan alur pengembalian.
+- Laporan Dusun dapat diberi status `Ditindaklanjuti`, `Selesai`, atau `Ditolak` dengan catatan wajib. Kolom review yang digunakan: `review_note`, `reviewed_by`, dan `reviewed_at`.
+- Mutasi penduduk dan laporan pelayanan masih baca/pantau karena policy Kepala Desa tidak menyediakan hak update.
+- Disposisi belum dapat disimpan dari modul ini. Skema memiliki kolom penugasan, tetapi pilihan penerima, validasi, dan jejak audit belum selesai diuji.
 
-Lihat [ALUR-KERJA.md](./ALUR-KERJA.md) untuk spesifikasi dan kriteria penerimaan.
+## Status pengujian
+Pemeriksaan sintaks JavaScript V8 lulus. Skema dan policy RLS tabel terkait telah diperiksa melalui metadata Supabase. Belum dilakukan uji login dan aksi dengan sesi akun Kepala Desa, pengujian browser HP/laptop, unduhan/cetak, serta regresi portal. Karena itu modul belum dinyatakan lulus operasional dan PR belum boleh digabung.
+
+Lihat [ALUR-KERJA.md](./ALUR-KERJA.md) dan [AUDIT-AWAL.md](./AUDIT-AWAL.md).
