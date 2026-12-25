@@ -1,16 +1,16 @@
 # Alur Kerja Ruang Kepala Desa Wawongkolono
 
-## Tujuan
-Ruang Kepala Desa adalah ruang pimpinan untuk meninjau, mengarahkan, menyetujui sesuai kewenangan, dan mengawasi tindak lanjut. Pencatatan teknis tetap dilakukan jabatan pelaksana masing-masing.
+## Tujuan dan batas peran
+Ruang Kepala Desa adalah ruang pimpinan untuk meninjau, memberi arahan, menyetujui sesuai kewenangan, dan mengawasi tindak lanjut. Input teknis tetap dilakukan jabatan pelaksana masing-masing.
 
 ## Tujuh menu prioritas
-1. **Ringkasan Data Penduduk** — statistik dan laporan agregat; NIK, nomor KK, alamat rinci, dan identitas terbatas tidak ditampilkan.
-2. **Ringkasan Keluarga** — rekap keluarga menurut wilayah/status yang diizinkan; nomor KK dan rincian identitas tidak ditampilkan.
-3. **Pengawasan Mutasi Penduduk** — meninjau usulan masuk/keluar, status verifikasi petugas, alasan dan jejak tindak lanjut; bukan menggantikan input/verifikasi operator.
-4. **Persetujuan Pelayanan Surat** — hanya surat yang sudah diverifikasi Sekretaris Desa masuk antrean Kepala Desa. Kepala Desa menyetujui atau mengembalikan dengan catatan. Status siap cetak mengikuti tahapan tanda tangan yang sah.
-5. **Surat Masuk, Keluar & Disposisi** — membaca surat dinas, memberi arahan, menetapkan penerima dan tenggat, lalu memantau tindak lanjut.
-6. **Pengawasan Pelayanan Masyarakat** — memantau volume permohonan, lama penyelesaian, keluhan, hambatan, dan status tindak lanjut.
-7. **Laporan Dusun & Lingkungan** — meninjau laporan Kepala Dusun, kondisi warga, kebutuhan wilayah, dan tindak lanjut.
+1. **Ringkasan Data Penduduk** — statistik agregat; tidak menampilkan NIK, nomor KK, nama, atau alamat rinci.
+2. **Ringkasan Keluarga** — rekap keluarga tanpa nomor KK atau rincian identitas.
+3. **Pengawasan Mutasi Penduduk** — meninjau jenis mutasi, tanggal, dusun asal/tujuan, dan status; bukan menggantikan input/verifikasi Operator.
+4. **Persetujuan Pelayanan Surat** — antrean hanya menampilkan surat pada tahap `Verifikasi` dan `Persetujuan`. Kepala Desa menyetujui lalu meneruskan ke tahap selesai sesuai policy yang aktif. Pengembalian dengan catatan belum tersedia karena skema dan policy belum mendukungnya.
+5. **Surat Masuk, Keluar & Disposisi** — membaca metadata surat dan memantau disposisi. Penyimpanan disposisi dari ruang Kepala Desa belum diaktifkan.
+6. **Pengawasan Pelayanan Masyarakat** — memantau laporan agregat pelayanan, jumlah permohonan, waktu penyelesaian, kendala, dan rencana tindak lanjut.
+7. **Laporan Dusun & Lingkungan** — meninjau laporan Kepala Dusun serta memberi status tindak lanjut dengan catatan.
 
 ## Alur lintas jabatan
 ```mermaid
@@ -20,50 +20,44 @@ flowchart TD
   C --> D{"Perlu keputusan Kepala Desa?"}
   D -->|Tidak| E["Petugas melanjutkan proses sesuai tupoksi"]
   D -->|Ya| F["Kepala Desa meninjau"]
-  F --> G{"Keputusan"}
-  G -->|Setujui| H["Persetujuan sesuai kewenangan"]
-  G -->|Kembalikan| I["Catatan perbaikan kepada penanggung jawab"]
-  H --> J["Pelaksana menyelesaikan proses / tanda tangan bila diwajibkan"]
-  I --> B
+  F --> G{"Hasil pemeriksaan"}
+  G -->|Setujui| H["Status surat menjadi Persetujuan"]
+  H --> I["Tahap penerbitan menjadi Selesai"]
+  G -->|Pengembalian| J["Belum tersedia: menunggu dukungan kolom dan policy catatan keputusan"]
   E --> K["Tindak lanjut dan bukti"]
-  J --> K
+  I --> K
   K --> L["Pemantauan, arsip, dan laporan"]
 ```
 
-## Standar dokumen
-Setiap ruang yang menampilkan laporan harus menyediakan keluaran yang sesuai jenis data:
-- PDF untuk laporan siap dibagikan/diarsipkan.
-- Word untuk dokumen naratif yang perlu disunting.
-- Excel XLSX untuk data tabular dan rekap.
-- Cetak langsung melalui dialog print browser.
+## Tindakan yang tersedia
+- Surat: `Verifikasi` → `Persetujuan` → `Selesai`. Update memakai filter ID, desa, dan status sebelumnya agar perubahan tidak menimpa status yang telah berubah.
+- Laporan Dusun: `Baru` atau `Ditindaklanjuti` dapat diproses menjadi `Ditindaklanjuti`, `Selesai`, atau `Ditolak`. Catatan wajib disimpan bersama petugas dan waktu review.
+- Mutasi penduduk dan laporan pelayanan: baca/pantau saja.
+- Disposisi: baca/pantau saja sampai alur penerima, validasi, dan audit perubahan selesai diuji.
 
-Ekspor harus memakai data yang sedang difilter, menampilkan periode dan waktu cetak, menyamarkan data terbatas, dan tidak melewati RLS/hak akses. Jika pustaka ekspor tidak tersedia, tampilkan pesan yang jelas; jangan membuat file kosong seolah berhasil.
+## Standar dokumen
+- PDF melalui dialog cetak browser.
+- Word (.doc) untuk dokumen naratif.
+- Excel (.xlsx) untuk data tabular.
+- Cetak langsung.
+Ekspor memakai data yang sedang ditampilkan, kolom terbatas, dan mengikuti hak akses. Ketersediaan tombol ekspor belum membuktikan keberhasilan pada semua perangkat.
 
 ## Pengamanan wajib
-- Scope desa harus berasal dari profil/sesi terverifikasi, bukan parameter URL atau input.
+- Scope desa berasal dari profil/sesi terverifikasi dan RLS, bukan parameter URL.
 - Jangan menampilkan NIK/nomor KK pada ringkasan pimpinan.
-- Jangan mengizinkan Kepala Desa mengubah data teknis yang menjadi tugas Operator, Sekretaris Desa, atau Bendahara.
-- Keputusan, disposisi, dan perubahan status harus tercatat oleh mekanisme audit yang tersedia.
+- Jangan memberi Kepala Desa hak input teknis milik Operator, Sekretaris Desa, atau Bendahara.
+- Jangan menampilkan seluruh surat; antrean persetujuan dibatasi pada tahap yang relevan.
 - Jangan menghapus permanen data penduduk atau riwayat administrasi.
 
 ## Kriteria uji penerimaan
 1. Akun selain Kepala Desa tidak dapat membuka ruang ini.
-2. Ketujuh menu membuka ruang kerja yang benar, bukan halaman kosong atau modul milik jabatan lain.
+2. Ketujuh menu membuka ruang yang benar.
 3. Semua query dibatasi ke desa dari profil terverifikasi.
-4. Ringkasan penduduk/keluarga tidak membocorkan NIK dan nomor KK.
-5. Antrean surat hanya menampilkan surat yang sudah diverifikasi Sekretaris Desa.
-6. Persetujuan dan pengembalian wajib menyimpan catatan/jejak keputusan.
-7. Disposisi menyimpan penerima, instruksi, tenggat, dan status tindak lanjut.
-8. Laporan dusun dan pelayanan menampilkan status serta riwayat yang sesuai hak akses.
-9. PDF, Word, XLSX, dan cetak diuji dengan data nyata yang diizinkan.
-10. Tampilan HP dan laptop diperiksa; modul jabatan lain tidak berubah.
+4. Ringkasan tidak membocorkan identitas terbatas.
+5. Antrean surat hanya menampilkan tahap yang dapat ditindaklanjuti.
+6. Update surat dan laporan dusun ditolak oleh RLS jika akun tidak berwenang.
+7. Disposisi baru diaktifkan setelah penerima dan audit tervalidasi.
+8. Ekspor, cetak, HP, laptop, dan regresi portal diuji dengan data yang diizinkan.
 
 ## Status
-Dokumen ini adalah spesifikasi kerja. Menu yang sudah tercantum pada antarmuka belum otomatis berarti seluruh proses, koneksi database, hak akses, dan ekspor sudah lulus pengujian.
-
-## Implementasi yang sudah disesuaikan dengan database aktif
-- Antrean Kepala Desa menampilkan jenis surat dan status tanpa nama pemohon. Aksi yang tersedia mengikuti RLS: `Verifikasi` → `Persetujuan` → `Selesai`.
-- Pengembalian surat dengan catatan belum dapat dilakukan dari ruang Kepala Desa karena tabel `office_letters` belum memiliki kolom catatan keputusan dan policy update Kepala Desa hanya mengizinkan hasil `Persetujuan` atau `Selesai`. Ini menjadi pekerjaan skema/policy terpisah sebelum fitur pengembalian dibuat.
-- Laporan Dusun dapat diberi status `Ditindaklanjuti`, `Selesai`, atau `Ditolak` dengan catatan wajib. Catatan petugas dan waktu pemeriksaan disimpan pada kolom review yang tersedia.
-- Mutasi penduduk dan laporan pelayanan tetap berupa pemantauan karena policy RLS yang aktif belum memberikan hak update kepada Kepala Desa.
-- Disposisi belum memiliki tombol simpan pada modul Kepala Desa. Walaupun kolom penugasan tersedia dan policy update mencakup Kepala Desa, penerima yang sah dan pencatatan audit harus divalidasi terlebih dahulu.
+Spesifikasi dan implementasi saat ini belum dinyatakan lulus operasional. Uji browser menggunakan akun Kepala Desa dan uji perangkat masih diperlukan.
