@@ -460,6 +460,11 @@
       '<section class="md-kades-docs"><h3>Standar dokumen dan formulir</h3><p>Formulir pada setiap ruang kerja harus mengikuti tugas menu: identitas kegiatan/perkara, tanggal, uraian, penanggung jawab, status, tenggat, lampiran, dan catatan pemeriksaan sesuai kebutuhan. Dokumen yang tersedia dapat diekspor PDF, dicetak, atau diunduh sebagai Excel/Word sesuai bentuk datanya.</p><p class="md-kades-warning"><strong>Batas kewenangan:</strong> Kepala Desa mengarahkan, memeriksa, menyetujui, dan mengawasi. Sekretaris Desa mengoordinasikan administrasi; Operator mengelola input teknis; Bendahara mengelola pencatatan keuangan; Kepala Dusun menyampaikan laporan wilayah. Jangan tampilkan NIK, nomor KK, kata sandi, atau data pribadi yang tidak diperlukan.</p></section>';
     root.querySelectorAll('[data-kades-tab]').forEach(button=>button.addEventListener('click',()=>{
       const tab=button.dataset.kadesTab;
+      if(['mutations','letters','correspondence','serviceMonitor','fieldReports'].includes(tab)){
+        renderOversightWorkspace(root,options,tab);
+        root.scrollIntoView({behavior:'smooth',block:'start'});
+        return;
+      }
       if(tab==='residents'||tab==='households'){
         renderVillageSummary(root,options,tab);
         root.scrollIntoView({behavior:'smooth',block:'start'});
