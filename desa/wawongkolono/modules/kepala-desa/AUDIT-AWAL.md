@@ -30,3 +30,17 @@ Basis pemeriksaan: branch `main`, folder `desa/wawongkolono/modules/kepala-desa/
 
 ## Batas klaim
 Audit ini adalah pemeriksaan kode statis. Belum ada uji login langsung, uji RLS dengan akun Kepala Desa, pengujian database produksi, atau uji browser perangkat. Belum ada status lulus.
+
+## Implementasi tahap 1 — Ringkasan Penduduk dan Keluarga
+- Ditambahkan renderer khusus Kepala Desa untuk menu Ringkasan Data Penduduk dan Ringkasan Keluarga.
+- Query menggunakan hitungan agregat Supabase `select('id', {count:'exact', head:true})`; tidak mengambil baris identitas penduduk atau keluarga.
+- Filter desa menggunakan `profile.village_id` dari profil akun dan hanya dijalankan jika `scope_type=desa` serta `role=kepala_desa`.
+- Ringkasan penduduk menghitung jumlah tercatat non-arsip, aktif, pindah, meninggal, laki-laki, dan perempuan. Ringkasan keluarga menghitung jumlah KK tanpa mengambil nomor KK.
+- Ditambahkan ekspor ringkasan agregat ke PDF melalui cetak browser, Word (.doc), dan Excel (.xlsx), serta tampilan kartu responsif.
+- Navigasi kedua menu diarahkan ke renderer khusus, bukan lagi modul tabel administrasi umum.
+
+## Pemeriksaan tahap 1
+- Pemeriksaan sintaks JavaScript dengan parser V8: **lulus**.
+- Pemeriksaan statis bahwa query memakai `head:true` dan tidak memilih kolom identitas: **lulus**.
+- Uji akun Kepala Desa langsung, verifikasi RLS produksi, validasi hasil hitungan terhadap data sumber, uji unduhan di browser HP/laptop, dan uji cetak: **belum dilakukan**.
+- Karena itu, fitur tahap 1 belum boleh dinyatakan lulus operasional.
