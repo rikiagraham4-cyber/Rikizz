@@ -87,3 +87,7 @@ Audit ini adalah pemeriksaan kode statis. Belum ada uji login langsung, uji RLS 
 - Pemeriksaan sintaks JavaScript V8 setelah pembatasan antrean surat: **lulus**.
 - Pemeriksaan statis folder perubahan: tetap hanya lima file dalam `desa/wawongkolono/modules/kepala-desa/`.
 - Uji browser, login akun Kepala Desa, update RLS melalui sesi pengguna, unduh/cetak, dan regresi: **belum dilakukan**.
+## Catatan keamanan penting — validasi transisi di server
+- Policy RLS `office_letters_update_head` membatasi status lama ke `Verifikasi`/`Persetujuan` dan status baru ke `Persetujuan`/`Selesai`, tetapi policy tersebut belum memastikan pasangan transisi satu-per-satu (misalnya mencegah lompatan langsung dari `Verifikasi` ke `Selesai`). Renderer memeriksa pasangan transisi di sisi antarmuka dan memakai filter status lama, namun validasi sisi klien bukan pengganti validasi server.
+- Policy update laporan dusun membatasi peran dan akses desa, sedangkan pilihan status/catatan saat ini divalidasi di antarmuka. Batas transisi harus ditegakkan di server sebelum fitur dinyatakan aman operasional.
+- Sebelum merge dan pemakaian nyata, perlu migrasi database terpisah yang menegakkan transisi status dan catatan wajib di sisi server (trigger/RPC dengan izin terbatas). Migrasi ini belum dibuat atau diterapkan.
