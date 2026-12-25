@@ -15,6 +15,10 @@ Folder ini berisi antarmuka dan fungsi khusus ruang Kepala Desa Wawongkolono.
 - Ringkasan pimpinan tidak menampilkan NIK, nomor KK, atau identitas warga yang dibatasi.
 
 ## Status saat ini
-Antarmuka menu dan beberapa ruang kerja pendukung sudah ada di `kepala-desa.js`. Keberadaan menu tidak membuktikan bahwa semua ruang kerja terhubung dengan benar, seluruh proses database aman, atau seluruh ekspor berfungsi. Setiap menu harus diuji terhadap integrasi portal, data, hak akses, dan tampilan HP/laptop sebelum dinyatakan lulus.
+- Ringkasan Data Penduduk dan Ringkasan Keluarga: renderer agregat khusus pimpinan sudah dibuat.
+- Lima ruang pengawasan (mutasi, persetujuan surat, surat/disposisi, pelayanan masyarakat, laporan dusun): renderer baca/pantau sudah dibuat.
+- Seluruh ruang baru membatasi query ke `profile.village_id` dan tidak mengambil kolom identitas warga yang dibatasi pada ringkasan mutasi.
+- Aksi persetujuan/pengembalian surat dan penyimpanan disposisi belum diaktifkan pada renderer baru sampai skema catatan, penerima, dan audit trail diverifikasi.
+- Keberadaan renderer belum membuktikan koneksi data, RLS produksi, dan ekspor browser telah lulus. Uji akun Kepala Desa, HP/laptop, serta regresi tetap wajib sebelum merge.
 
 Lihat [ALUR-KERJA.md](./ALUR-KERJA.md) untuk spesifikasi dan kriteria penerimaan.
