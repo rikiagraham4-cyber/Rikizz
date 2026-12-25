@@ -442,7 +442,7 @@
     }
     function actionMarkup(row){
       if(tab==='letters'){
-        if(row.status==='Verifikasi')return '<div class="md-kades-action-stack"><label for="mdKadesReason-'+esc(row.id)+'">Alasan keputusan (isi jika mengembalikan atau menolak)</label><textarea id="mdKadesReason-'+esc(row.id)+'" data-kades-reason="'+esc(row.id)+'" maxlength="2000" rows="3" placeholder="Ketik alasan dengan jelas (minimal 3 karakter)...">'+esc(row.review_note||'')+'</textarea><button type="button" class="md-kades-action" data-kades-action="approve" data-row-id="'+esc(row.id)+'">Setujui</button><button type="button" class="md-kades-action" data-kades-action="return" data-row-id="'+esc(row.id)+'">Kirim Alasan & Kembalikan ke Sekdes</button><button type="button" class="md-kades-action md-kades-action-muted" data-kades-action="reject" data-row-id="'+esc(row.id)+'">Kirim Alasan & Tolak Pengajuan</button></div>';
+        if(row.status==='Verifikasi')return '<div class="md-kades-action-stack"><label for="mdKadesReason-'+esc(row.id)+'">Catatan / alasan keputusan Kepala Desa (wajib untuk semua keputusan)</label><textarea id="mdKadesReason-'+esc(row.id)+'" data-kades-reason="'+esc(row.id)+'" maxlength="2000" rows="3" placeholder="Ketik alasan dengan jelas (minimal 3 karakter)...">'+esc(row.review_note||'')+'</textarea><button type="button" class="md-kades-action" data-kades-action="approve" data-row-id="'+esc(row.id)+'">Setujui & Simpan Catatan</button><button type="button" class="md-kades-action" data-kades-action="return" data-row-id="'+esc(row.id)+'">Kirim Alasan & Kembalikan ke Sekdes</button><button type="button" class="md-kades-action md-kades-action-muted" data-kades-action="reject" data-row-id="'+esc(row.id)+'">Kirim Alasan & Tolak Pengajuan</button></div>';
         if(row.status==='Persetujuan')return '<button type="button" class="md-kades-action" data-kades-action="publish" data-row-id="'+esc(row.id)+'">Terbitkan & Cetak Surat</button>';
         return '<span class="md-kades-muted">Tidak ada tindakan</span>';
       }
@@ -460,7 +460,7 @@
           const allowed={Verifikasi:['Persetujuan','Pengajuan','Ditolak'],Persetujuan:['Selesai']};
           if(!next||!allowed[row.status]?.includes(next))throw new Error('Tahap surat sudah berubah atau bukan kewenangan akun ini.');
           let note=null;
-          if(['return','reject'].includes(action)){
+          if(['approve','return','reject'].includes(action)){
             note=String(typedReason||'').trim();
             if(note.length<3)throw new Error('Alasan minimal 3 karakter.');
             if(note.length>2000)throw new Error('Alasan maksimal 2.000 karakter.');
@@ -495,7 +495,7 @@
     tbody.addEventListener('click',event=>{
       const button=event.target.closest('[data-kades-action]');if(!button)return;
       const action=button.dataset.kadesAction,id=button.dataset.rowId,reason=tbody.querySelector('[data-kades-reason="'+id+'"]')?.value||'';
-      if(['return','reject'].includes(action)&&reason.trim().length<3){msg.textContent='Silakan ketik alasan terlebih dahulu (minimal 3 karakter).';tbody.querySelector('[data-kades-reason="'+id+'"]')?.focus();return;}
+      if(['approve','return','reject'].includes(action)&&reason.trim().length<3){msg.textContent='Silakan ketik alasan terlebih dahulu (minimal 3 karakter).';tbody.querySelector('[data-kades-reason="'+id+'"]')?.focus();return;}
       button.disabled=true;runOversightAction(action,id,reason).finally(()=>{button.disabled=false;});
     });
     function tableData(){return [cfg.columns.map(c=>c[1]),...rows.map(row=>cfg.columns.map(([key])=>row[key]??''))];}
