@@ -1,7 +1,7 @@
 # Audit Awal Ruang Kepala Desa Wawongkolono
 
 Tanggal audit: 2026-12-26
-Basis pemeriksaan: branch `main`, folder `desa/wawongkolono/modules/kepala-desa/` dan integrasi `kantor.html`.
+Basis pemeriksaan: branch `feature/kades-wawongkolono-workspace`, folder `desa/wawongkolono/modules/kepala-desa/` dan integrasi `kantor.html`.
 
 ## Temuan terkonfirmasi
 1. Modul Kepala Desa sudah memiliki tujuh menu prioritas yang diminta pada kelompok pelayanan dan administrasi.
@@ -62,3 +62,19 @@ Audit ini adalah pemeriksaan kode statis. Belum ada uji login langsung, uji RLS 
 - Pemeriksaan statis bahwa query mutasi tidak memilih nama/NIK/nomor KK/alamat rinci: **lulus**.
 - Uji langsung dengan akun Kepala Desa, RLS Supabase, kecocokan skema semua tabel di proyek aktif, serta pengujian ekspor/cetak di HP/laptop: **belum dilakukan**.
 - Dengan demikian, tahap 2 belum dinyatakan lulus operasional.
+
+## Audit tahap 3 — Validasi skema dan tindakan terbatas
+- Proyek Supabase yang dipakai `kantor.html` dikonfirmasi dari `SUPABASE_URL`: `vunoxzeeigqlokdjmglb` (nama proyek di dashboard: Poling menui, status aktif).
+- Struktur kolom diverifikasi langsung untuk `office_residents`, `office_households`, `office_resident_mutations`, `office_letters`, `office_correspondence`, `office_village_service_reports`, dan `office_village_field_reports`. Semua tabel tersebut memiliki RLS aktif.
+- Kebijakan RLS `office_letters_update_head` mengizinkan Kepala Desa mengubah status dari `Verifikasi` ke `Persetujuan`, serta `Persetujuan` ke `Selesai`. Renderer kini menyediakan tombol Setujui dan Terbitkan dengan pemeriksaan status saat ini, filter `village_id`, serta pencatatan `reviewed_by` dan `updated_at`.
+- Skema `office_letters` tidak memiliki kolom catatan pengembalian dan kebijakan update Kepala Desa tidak mengizinkan status `Ditolak`. Karena itu tombol kembalikan/tolak tidak dibuat agar tidak melewati aturan database.
+- Kebijakan RLS `office_village_field_reports_review_update` mengizinkan Kepala Desa meninjau laporan dusun. Renderer kini menyediakan tindakan `Ditindaklanjuti`, `Selesai`, dan `Ditolak` dengan catatan wajib pada `review_note`, serta `reviewed_by` dan `reviewed_at`.
+- Mutasi penduduk hanya memiliki kebijakan SELECT bagi Kepala Desa pada tabel utama; tidak ditemukan kebijakan UPDATE untuk Kepala Desa. Ruang mutasi tetap baca/pantau dan tidak diberi tombol keputusan.
+- `office_village_service_reports` memiliki kebijakan SELECT bagi Kepala Desa, tetapi tidak menyediakan hak UPDATE khusus Kepala Desa. Ruang pelayanan tetap baca/pantau.
+- `office_correspondence` memiliki kebijakan UPDATE yang mencakup Kepala Desa dan kolom disposisi tersedia. Namun alur penugasan penerima, pilihan penerima sah, serta audit perubahan belum diuji menyeluruh; tombol simpan disposisi belum dibuat.
+
+## Pemeriksaan tahap 3
+- Pemeriksaan skema dan kebijakan RLS via metadata Supabase: **selesai untuk tabel dan kebijakan yang disebutkan di atas**.
+- Pemeriksaan sintaks JavaScript V8 setelah penambahan tombol persetujuan surat dan tinjauan laporan dusun: **lulus**.
+- Uji update dengan sesi akun Kepala Desa, validasi hasil update RLS, pengujian browser HP/laptop, ekspor, serta regresi portal: **belum dilakukan**.
+- PR tetap draft dan belum digabung. Belum ada status lulus operasional.
