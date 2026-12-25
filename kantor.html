@@ -1057,6 +1057,7 @@ function escapeOperatorExport(value){
 function renderVillageHome(){
  const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
  home?.classList.remove('bendahara-workspace');
+ if(home)delete home.dataset.bendaharaModuleMounted;
  const villageNav=$('nav');if(villageNav)villageNav.classList.toggle('hidden',role==='bendahara_desa');
  const catalog={
   sekretaris_desa:{title:'Ruang Kerja Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, agenda, dan pelaporan kepada Kepala Desa.',tabs:['letters','correspondence','mutations','tasks','agendas','serviceMonitor','fieldReports','officeAttendance','reports','archive']},
@@ -1145,6 +1146,7 @@ function renderVillageHome(){
   }else if(villageSlug==='wawongkolono'&&window.MenuiWawongkolonoBendahara){
    const mounted=window.MenuiWawongkolonoBendahara.mount({root:home,profile,villageSlug});
    if(!mounted){home.hidden=false;home.classList.remove('hidden');home.textContent='Modul Bendahara belum dapat dimuat. Muat ulang portal atau hubungi administrator.';}
+   else{home.dataset.bendaharaModuleMounted='true';}
   }else{
   const financeGroups=[
    {title:'Pembukuan dan Kas Desa',items:[['Buku Kas Umum','Catat penerimaan, lihat saldo berjalan, dan cetak BKU.','bukuKasUmum'],['Buku Pembantu Bank','Lihat transaksi kas melalui rekening bank dan cetak buku pembantu.','bukuPembantuBank']]},
@@ -1179,9 +1181,11 @@ function renderVillageHome(){
  }
  if(role==='bendahara_desa'){
   $('stats')?.closest('.card')?.classList.add('hidden');
-  $('dataProtectionCard')?.classList.add('hidden');
-  $('welcome')?.closest('.card')?.classList.add('hidden');
   $('roleHouseHome')?.classList.add('hidden');
+  if(home.dataset.bendaharaModuleMounted==='true'){
+   $('dataProtectionCard')?.classList.add('hidden');
+   $('welcome')?.closest('.card')?.classList.add('hidden');
+  }
  }
  // Setiap tombol ruang kerja diberi handler langsung setelah kartu dibuat.
  // Ini menghindari kegagalan delegasi klik pada tombol yang dirender dinamis.
@@ -1217,9 +1221,11 @@ function renderVillageHome(){
    target.style.setProperty('display','block','important');
    if(role==='bendahara_desa'){
     $('stats')?.closest('.card')?.classList.add('hidden');
-    $('dataProtectionCard')?.classList.add('hidden');
-    $('welcome')?.closest('.card')?.classList.add('hidden');
     $('roleHouseHome')?.classList.add('hidden');
+    if(home.dataset.bendaharaModuleMounted==='true'){
+     $('dataProtectionCard')?.classList.add('hidden');
+     $('welcome')?.closest('.card')?.classList.add('hidden');
+    }
    }
    if(moduleId==='correspondence')document.querySelectorAll('[data-letter-view]').forEach(tab=>{
     const active=tab.dataset.letterView==='registry';
