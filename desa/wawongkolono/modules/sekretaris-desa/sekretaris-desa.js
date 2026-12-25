@@ -18,6 +18,10 @@
       { tab: 'agendas', title: 'Agenda dan Rapat Desa', detail: 'Atur agenda rapat dan koordinasi perangkat desa.' },
       { tab: 'circulars', title: 'Surat Edaran dan Instruksi', detail: 'Catat instruksi dan pantau tindak lanjutnya.' }
     ]},
+    { group: 'Administrasi Kependudukan', icon: '👥', items: [
+      { tab: 'residents', title: 'Data Penduduk Desa', detail: 'Tinjau data penduduk, status, hubungan keluarga, dan validasi identitas sesuai kewenangan.' },
+      { tab: 'households', title: 'Data Kartu Keluarga', detail: 'Periksa data KK, anggota keluarga, dan dokumen pendukung.' }
+    ]},
     { group: 'Pengawasan dan Pelaporan', icon: '📊', items: [
       { tab: 'mutations', title: 'Pemeriksaan Mutasi Penduduk', detail: 'Pantau catatan penduduk masuk, keluar, dan perubahan status sesuai kewenangan.' },
       { tab: 'serviceMonitor', title: 'Monitoring Pelayanan Desa', detail: 'Periksa rekap pelayanan dan pekerjaan yang masih tertunda.' },
