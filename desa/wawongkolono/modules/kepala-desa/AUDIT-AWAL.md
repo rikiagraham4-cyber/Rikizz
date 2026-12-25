@@ -78,3 +78,12 @@ Audit ini adalah pemeriksaan kode statis. Belum ada uji login langsung, uji RLS 
 - Pemeriksaan sintaks JavaScript V8 setelah penambahan tombol persetujuan surat dan tinjauan laporan dusun: **lulus**.
 - Uji update dengan sesi akun Kepala Desa, validasi hasil update RLS, pengujian browser HP/laptop, ekspor, serta regresi portal: **belum dilakukan**.
 - PR tetap draft dan belum digabung. Belum ada status lulus operasional.
+## Koreksi audit dan pemeriksaan tahap 4
+- Catatan tahap 2 yang menyebut seluruh aksi masih baca/pantau merupakan catatan sebelum tindakan tahap 3 ditambahkan. Status terbaru dijelaskan pada bagian ini dan README.
+- Query antrean surat sekarang dibatasi ke status `Verifikasi` dan `Persetujuan`; surat `Pengajuan`, `Selesai`, dan `Ditolak` tidak ditampilkan dalam antrean tindakan Kepala Desa.
+- Struktur database memastikan `office_letters` memiliki kolom `reviewed_by`, `issued_at`, `printed_at`, dan status check `Pengajuan`, `Verifikasi`, `Persetujuan`, `Selesai`, `Ditolak`. Renderer mengikuti transisi status yang juga digunakan oleh handler persetujuan portal utama.
+- `office_village_field_reports` memiliki status check `Baru`, `Ditindaklanjuti`, `Selesai`, `Ditolak` serta kolom catatan dan metadata review. Aksi review menggunakan status yang diizinkan constraint.
+- Dokumentasi README dan ALUR-KERJA diperbarui agar tidak lagi menyatakan pengembalian surat tersedia, dan menjelaskan bahwa disposisi belum memiliki aksi simpan.
+- Pemeriksaan sintaks JavaScript V8 setelah pembatasan antrean surat: **lulus**.
+- Pemeriksaan statis folder perubahan: tetap hanya lima file dalam `desa/wawongkolono/modules/kepala-desa/`.
+- Uji browser, login akun Kepala Desa, update RLS melalui sesi pengguna, unduh/cetak, dan regresi: **belum dilakukan**.
