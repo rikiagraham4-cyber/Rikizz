@@ -2932,7 +2932,7 @@ async function loadRows(table,fields,order='created_at'){
  if(currentVillage)q=q.eq('village_id',currentVillage);
  const {data,error}=await q;if(error)throw error;return data||[];
 }
-document.addEventListener('click',event=>{const button=event.target.closest('[data-print-letter]');if(!button)return;const item=(l||[]).find(x=>String(x.id)===String(button.dataset.printLetter));printOfficeLetter(item);});
+document.addEventListener('click',event=>{const button=event.target.closest('[data-print-letter]');if(!button)return;const item=(window.__menuiOfficeLettersForPrint||[]).find(x=>String(x.id)===String(button.dataset.printLetter));printOfficeLetter(item);});
 function printOfficeLetter(x){
  if(!x||x.status!=='Selesai'||!x.letter_number||!x.verification_token){message('appMsg','Surat belum selesai atau belum memiliki nomor verifikasi.',true);return}
  const verifyUrl=location.origin+location.pathname.replace(/[^/]*$/,'')+'verifikasi-surat.html?token='+encodeURIComponent(x.verification_token);
@@ -3308,6 +3308,7 @@ function renderFirstKtpAge17(residents){
 async function refreshAll(){
  try{
  const [r,h,l,c,a,f]=await Promise.all([
+ window.__menuiOfficeLettersForPrint=[];
  loadRows('office_residents','id,family_id,full_name,birth_date,dusun,status,village_id,employment_status,employment_detail,education_status,education_detail'),
  loadRows('office_households','id,head_name,kk_number,dusun,address,village_id'),
  loadRows('office_letters','id,applicant_name,letter_type,purpose,status,review_note,created_at,village_id,letter_number,tracking_code,verification_token,issued_at,requested_by'),
@@ -3315,6 +3316,7 @@ async function refreshAll(){
  loadRows('office_activities','id,title,location,activity_date,progress,village_id'),
  ['admin_sistem','camat','kepala_desa','bendahara_desa'].includes(profile.role)?loadRows('office_finance_entries','id,entry_date,direction,category,amount,description,village_id','entry_date'):Promise.resolve([])
  ]);
+ window.__menuiOfficeLettersForPrint=l;
  let identityRows=[];if(['operator_desa','sekretaris_desa','kepala_desa'].includes(profile.role)&&currentVillage){const {data:identity,error:identityError}=await db.from('office_resident_identity').select('resident_id,village_id,nik,kk_number,validation_status,validation_institution,validation_reference,validated_at').eq('village_id',currentVillage).limit(10000);if(identityError)throw identityError;identityRows=identity||[];}residentDirectoryResidents=r;residentDirectoryHouseholds=h;residentIdentityCache=identityRows;
  const vname=id=>villages.find(v=>v.id===id)?.name||'Kecamatan';
  let populationSummary=[];
