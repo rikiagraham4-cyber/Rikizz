@@ -403,7 +403,7 @@
     const allowed=profile?.scope_type==='desa'&&profile?.role==='kepala_desa'&&!!profile?.village_id;
     const configs={
       mutations:{title:'Pengawasan Mutasi Penduduk',table:'office_resident_mutations',fields:'id,mutation_type,effective_date,status,origin_dusun,destination_dusun,created_at',date:'effective_date',columns:[['effective_date','Tanggal'],['mutation_type','Jenis Mutasi'],['origin_dusun','Dusun Asal'],['destination_dusun','Dusun Tujuan'],['status','Status']],intro:'Menampilkan jenis, tanggal, wilayah dusun, dan status mutasi. Nama, NIK, nomor KK, alamat rinci, serta isi dokumen pribadi tidak ditampilkan.'},
-      letters:{title:'Persetujuan Pelayanan Surat',table:'office_letters',fields:'id,letter_type,status,created_at,expires_at,updated_at,review_note',date:'created_at',columns:[['created_at','Tanggal Pengajuan'],['expires_at','Batas 3 Hari'],['letter_type','Jenis Surat'],['status','Status'],['review_note','Catatan Keputusan']],intro:'Antrean surat yang sudah diverifikasi Sekretaris Desa. Kepala Desa dapat menyetujui, mengembalikan dengan alasan, atau menolak dengan alasan.'},
+      letters:{title:'Persetujuan Pelayanan Surat',table:'office_letters',fields:'id,village_id,letter_type,status,created_at,expires_at,updated_at,review_note,applicant_name,purpose,verification_token,tracking_code,letter_number',date:'created_at',columns:[['created_at','Tanggal Pengajuan'],['expires_at','Batas 3 Hari'],['applicant_name','Nama Pemohon'],['letter_type','Jenis Surat'],['purpose','Keperluan'],['status','Status'],['review_note','Catatan Keputusan']],intro:'Antrean surat yang sudah diverifikasi Sekretaris Desa. Kepala Desa dapat menyetujui, mengembalikan dengan alasan, atau menolak dengan alasan.'},
       correspondence:{title:'Surat Masuk, Keluar & Disposisi',table:'office_correspondence',fields:'id,direction,reference_number,subject,received_at,status,disposition,assignment_instruction,due_date,follow_up_status',date:'received_at',columns:[['received_at','Tanggal'],['direction','Arah'],['reference_number','Nomor Surat'],['subject','Perihal'],['status','Status'],['disposition','Disposisi'],['assignment_instruction','Instruksi'],['due_date','Tenggat'],['follow_up_status','Tindak Lanjut']],intro:'Ringkasan surat dinas dan status disposisi. Dokumen/lampiran tidak diunduh otomatis.'},
       serviceMonitor:{title:'Pengawasan Pelayanan Masyarakat',table:'office_village_service_reports',fields:'id,report_month,service_category,requests_received,requests_completed,requests_pending,average_completion_days,obstacles,follow_up_plan',date:'report_month',columns:[['report_month','Bulan'],['service_category','Bidang'],['requests_received','Permohonan Masuk'],['requests_completed','Selesai'],['requests_pending','Tertunda'],['average_completion_days','Rata-rata Hari'],['obstacles','Kendala'],['follow_up_plan','Tindak Lanjut']],intro:'Rekap laporan bulanan pelayanan yang diinput petugas. Angka bukan hitungan otomatis seluruh permohonan.'},
       fieldReports:{title:'Laporan Dusun & Lingkungan',table:'office_village_field_reports',fields:'id,dusun,report_type,title,priority,status,created_at,review_note,reviewed_at',date:'created_at',columns:[['created_at','Tanggal'],['dusun','Dusun'],['report_type','Bidang'],['title','Judul Laporan'],['priority','Prioritas'],['status','Status'],['review_note','Catatan Tindak Lanjut']],intro:'Meninjau laporan Kepala Dusun dan tindak lanjut. Uraian rinci dan lokasi detail tidak ditampilkan pada ringkasan pimpinan.'}
@@ -443,7 +443,7 @@
     function actionMarkup(row){
       if(tab==='letters'){
         if(row.status==='Verifikasi')return '<div class="md-kades-action-stack"><button type="button" class="md-kades-action" data-kades-action="approve" data-row-id="'+esc(row.id)+'">Setujui</button><button type="button" class="md-kades-action" data-kades-action="return" data-row-id="'+esc(row.id)+'">Tidak Setuju / Kembalikan ke Sekdes</button><button type="button" class="md-kades-action md-kades-action-muted" data-kades-action="reject" data-row-id="'+esc(row.id)+'">Tolak Pengajuan</button></div>';
-        if(row.status==='Persetujuan')return '<button type="button" class="md-kades-action" data-kades-action="publish" data-row-id="'+esc(row.id)+'">Terbitkan</button>';
+        if(row.status==='Persetujuan')return '<button type="button" class="md-kades-action" data-kades-action="publish" data-row-id="'+esc(row.id)+'">Terbitkan & Cetak Surat</button>';
         return '<span class="md-kades-muted">Tidak ada tindakan</span>';
       }
       if(tab==='fieldReports'&&['Baru','Ditindaklanjuti'].includes(row.status)){
@@ -453,6 +453,7 @@
     }
     async function runOversightAction(action,id){
       const row=rows.find(item=>String(item.id)===String(id));if(!row)return;
+      let printWindow=null,numberForIssue=null;
       try{
         if(tab==='letters'){
           const next=action==='approve'?'Persetujuan':action==='return'?'Pengajuan':action==='reject'?'Ditolak':action==='publish'?'Selesai':null;
@@ -466,12 +467,21 @@
             if(note.length<3)throw new Error('Alasan minimal 3 karakter.');
             if(note.length>2000)throw new Error('Alasan maksimal 2.000 karakter.');
           }
-          if(action==='publish'&&!window.confirm('Terbitkan surat ini? Pastikan berkas sudah diperiksa dan siap diterbitkan.'))return;
+          if(action==='publish'){
+            const number=window.prompt('Masukkan nomor surat resmi sesuai buku agenda Desa Wawongkolono:','');
+            if(number===null)return;
+            if(number.trim().length<3||number.trim().length>100)throw new Error('Nomor surat wajib diisi (3–100 karakter).');
+            numberForIssue=number.trim();
+            if(!window.confirm('Terbitkan surat dengan nomor '+number.trim()+'? Pastikan isi dan berkas pendukung sudah diperiksa.'))return;
+            printWindow=window.open('about:blank','_blank');
+          }
           const update={status:next,reviewed_by:options.user.id,updated_at:new Date().toISOString()};
+          if(action==='publish'){update.letter_number=numberForIssue;update.issued_at=new Date().toISOString();}
           if(note!==null)update.review_note=note;
           const {data,error}=await db.from('office_letters').update(update).eq('id',row.id).eq('village_id',profile.village_id).eq('status',row.status).select('id').maybeSingle();
           if(error)throw error;if(!data)throw new Error('Status tidak berubah. Muat ulang dan periksa kembali.');
-          msg.textContent=action==='approve'?'Surat disetujui dan diteruskan ke tahap penerbitan.':action==='return'?'Surat dikembalikan ke Sekretaris Desa dengan alasan.':action==='reject'?'Pengajuan surat ditolak dengan alasan.':'Surat berhasil diterbitkan.';
+          msg.textContent=action==='approve'?'Surat disetujui dan diteruskan ke tahap penerbitan.':action==='return'?'Surat dikembalikan ke Sekretaris Desa dengan alasan.':action==='reject'?'Pengajuan surat ditolak dengan alasan.':'Surat berhasil diterbitkan dan dokumen cetak disiapkan.';
+          if(action==='publish'&&printWindow)printWindow.location.href='./cetak-surat.html?id='+encodeURIComponent(row.id);
         }else if(tab==='fieldReports'){
           const next=action==='follow'?'Ditindaklanjuti':action==='complete'?'Selesai':action==='reject'?'Ditolak':null;
           if(!next||!['Baru','Ditindaklanjuti'].includes(row.status))throw new Error('Laporan sudah ditutup atau status tidak sesuai.');
@@ -482,7 +492,7 @@
           msg.textContent='Status laporan diperbarui menjadi '+next+'.';
         }
         await load();
-      }catch(err){msg.textContent='Tindakan gagal: '+(err.message||'Kesalahan database');}
+      }catch(err){if(printWindow&&!printWindow.closed)printWindow.close();msg.textContent='Tindakan gagal: '+(err.message||'Kesalahan database');}
     }
     tbody.addEventListener('click',event=>{
       const button=event.target.closest('[data-kades-action]');if(!button)return;
