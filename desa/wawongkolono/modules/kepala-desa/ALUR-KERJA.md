@@ -60,3 +60,10 @@ Ekspor harus memakai data yang sedang difilter, menampilkan periode dan waktu ce
 
 ## Status
 Dokumen ini adalah spesifikasi kerja. Menu yang sudah tercantum pada antarmuka belum otomatis berarti seluruh proses, koneksi database, hak akses, dan ekspor sudah lulus pengujian.
+
+## Implementasi yang sudah disesuaikan dengan database aktif
+- Antrean Kepala Desa menampilkan jenis surat dan status tanpa nama pemohon. Aksi yang tersedia mengikuti RLS: `Verifikasi` → `Persetujuan` → `Selesai`.
+- Pengembalian surat dengan catatan belum dapat dilakukan dari ruang Kepala Desa karena tabel `office_letters` belum memiliki kolom catatan keputusan dan policy update Kepala Desa hanya mengizinkan hasil `Persetujuan` atau `Selesai`. Ini menjadi pekerjaan skema/policy terpisah sebelum fitur pengembalian dibuat.
+- Laporan Dusun dapat diberi status `Ditindaklanjuti`, `Selesai`, atau `Ditolak` dengan catatan wajib. Catatan petugas dan waktu pemeriksaan disimpan pada kolom review yang tersedia.
+- Mutasi penduduk dan laporan pelayanan tetap berupa pemantauan karena policy RLS yang aktif belum memberikan hak update kepada Kepala Desa.
+- Disposisi belum memiliki tombol simpan pada modul Kepala Desa. Walaupun kolom penugasan tersedia dan policy update mencakup Kepala Desa, penerima yang sah dan pencatatan audit harus divalidasi terlebih dahulu.
