@@ -5,7 +5,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./modules/mutasi-penduduk/mutasi-penduduk.css?v=mutasi-23des-final">
-<link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-desa/kepala-desa.css?v=3"><link rel="stylesheet" href="./modules/document-tools/document-tools.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.css?v=1"><meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
+<link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-desa/kepala-desa.css?v=3"><link rel="stylesheet" href="./desa/wawongkolono/modules/bendahara-desa/bendahara-desa.css?v=1"><link rel="stylesheet" href="./modules/document-tools/document-tools.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.css?v=1"><meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f6f8;color:#15384a;font:15px/1.55 system-ui,Arial,sans-serif}
 header{background:linear-gradient(125deg,#082f49,#075985,#0e8295);color:#fff;padding:25px 18px 65px}
@@ -440,7 +440,7 @@ img,svg,video{max-width:100%}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="./modules/mutasi-penduduk/mutasi-penduduk.js?v=mutasi-23des-final"></script>
-<script src="./modules/document-tools/document-tools.js?v=1"></script><script src="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-desa/kepala-desa.js?v=4"></script>
+<script src="./modules/document-tools/document-tools.js?v=1"></script><script src="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-desa/kepala-desa.js?v=4"></script><script src="./desa/wawongkolono/modules/bendahara-desa/bendahara-desa.js?v=1"></script>
 <script>
 window.addEventListener('error',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Aplikasi mengalami kendala saat dimuat. Periksa koneksi internet, lalu muat ulang halaman. Jika masih terjadi, kirim tangkapan layar kepada administrator.</div>';}console.error('Kesalahan portal:',e.message);void trackSecurity('app_error','',e.message||'Kesalahan JavaScript');});
 window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Layanan portal gagal merespons. Periksa koneksi internet dan coba lagi.</div>';}console.error('Kesalahan layanan portal:',e.reason);void trackSecurity('app_error','',String(e.reason||'Kesalahan layanan'));});
@@ -1137,6 +1137,15 @@ function renderVillageHome(){
   }
 }else if(role==='bendahara_desa'){
   home.classList.add('bendahara-workspace');
+  const assignedVillage=villages.find(v=>String(v.id)===String(profile?.village_id));
+  const villageSlug=String(assignedVillage?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const sessionVillageMatches=!!profile?.village_id&&String(currentVillage)===String(profile.village_id);
+  if(profile?.scope_type!=='desa'||!sessionVillageMatches){
+   home.innerHTML='<div class="leadership-note">Akses ruang Bendahara ditolak karena wilayah pada sesi tidak cocok dengan penugasan akun.</div>';
+  }else if(villageSlug==='wawongkolono'&&window.MenuiWawongkolonoBendahara){
+   const mounted=window.MenuiWawongkolonoBendahara.mount({root:home,profile,villageSlug});
+   if(!mounted){home.hidden=false;home.classList.remove('hidden');home.textContent='Modul Bendahara belum dapat dimuat. Muat ulang portal atau hubungi administrator.';}
+  }else{
   const financeGroups=[
    {title:'Pembukuan dan Kas Desa',items:[['Buku Kas Umum','Catat penerimaan, lihat saldo berjalan, dan cetak BKU.','bukuKasUmum'],['Buku Pembantu Bank','Lihat transaksi kas melalui rekening bank dan cetak buku pembantu.','bukuPembantuBank']]},
    {title:'Anggaran dan Pengeluaran APBDes',items:[['Anggaran, Pengajuan, dan Realisasi APBDes','Pagu DD/ADD serta pengajuan pengeluaran menunggu aktivasi database.','programFinance']]},
@@ -1145,7 +1154,8 @@ function renderVillageHome(){
   ];
   const content=financeGroups.map((g,i)=>'<details class="leadership-group"><summary>'+g.title+'</summary><div class="leadership-shortcuts">'+g.items.map(item=>'<button type="button" class="leadership-shortcut" data-village-tab="'+item[2]+'"><strong>'+item[0]+'</strong><small>'+item[1]+'</small><span class="muted">Buka →</span></button>').join('')+'</div></details>').join('');
   home.innerHTML='<div class="leadership-head"><div class="leadership-mark">💰</div><div><span class="pill">RUANG KERJA BENDAHARA DESA</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Pilih kelompok menu untuk membuka alat kerja di dalamnya. Fitur APBDes dan layanan lain hanya dianggap aktif setelah database serta prosesnya berhasil diuji. Catatan transaksi yang sudah ada tetap dipertahankan.</div>';
- }else if(role==='operator_desa'){
+   }
+}else if(role==='operator_desa'){
   names.officeAttendance='Absensi Operator · Kamera + GPS';
   const groups=[
    {title:'1. Pendataan Penduduk dan Keluarga',ids:['residents','households','mutations']},
@@ -1167,6 +1177,12 @@ function renderVillageHome(){
   const logout=$('logout'),head=home.querySelector('.leadership-head');
   if(logout&&head&&!head.contains(logout))head.appendChild(logout);
  }
+ if(role==='bendahara_desa'){
+  $('stats')?.closest('.card')?.classList.add('hidden');
+  $('dataProtectionCard')?.classList.add('hidden');
+  $('welcome')?.closest('.card')?.classList.add('hidden');
+  $('roleHouseHome')?.classList.add('hidden');
+ }
  // Setiap tombol ruang kerja diberi handler langsung setelah kartu dibuat.
  // Ini menghindari kegagalan delegasi klik pada tombol yang dirender dinamis.
  home.querySelectorAll('[data-village-tab]').forEach(button=>{
@@ -1176,6 +1192,10 @@ function renderVillageHome(){
    event.preventDefault();
    event.stopPropagation();
    const moduleId=button.dataset.villageTab;
+   const allowedTabs=role==='bendahara_desa'
+    ? ['finance','programFinance','reports','archive','tasks','officeAttendance','bukuKasUmum','bukuPembantuBank']
+    : c.tabs;
+   if(!allowedTabs.includes(moduleId)){console.warn('Menu tidak termasuk ruang kerja jabatan:',moduleId);return;}
    const target=document.getElementById(moduleId);
    if(!target||!target.classList.contains('module')){
     console.error('Ruang kerja tidak ditemukan:',moduleId);
