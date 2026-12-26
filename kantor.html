@@ -1073,7 +1073,7 @@ function renderVillageHome(){
  const visible=c.tabs.filter(id=>{const m=document.getElementById(id);return !!m&&m.classList.contains('module');});
  home.classList.remove('hidden');
  if(isSecretary){
-  const villageSlug=String(villages.find(v=>v.id===currentVillage)?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const villageSlug=String(villages.find(v=>v.id===currentVillage)?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
   if(villageSlug==='wawongkolono'&&window.MenuiWawongkolonoSekdes){
    home.replaceChildren();
    const mounted=window.MenuiWawongkolonoSekdes.mount({
