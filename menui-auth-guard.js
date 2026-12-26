@@ -3,7 +3,7 @@
  const LOGIN='masuk.html';
  const path=location.pathname.split('/').pop()||'index.html';
  if(path===LOGIN)return;
- const publicFiles=new Set(['manifest.webmanifest','service-worker.js']);
+ const publicFiles=new Set(['manifest.webmanifest','service-worker.js','verifikasi-surat.html']);
  if(publicFiles.has(path))return;
  const supabaseUrl='https://vunoxzeeigqlokdjmglb.supabase.co';
  const supabaseKey='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
