@@ -1,11 +1,45 @@
 # Inventaris Halaman dan Menu Menui Digital
 
-**Tanggal audit:** 24 Desember 2026  
+**Tanggal audit awal:** 24 Desember 2026  
+**Audit ulang:** 26 Desember 2026  
 **Repositori:** `rikiagraham4-cyber/Rikizz`  
-**Baseline yang diperiksa:** `main@fc2ea4a9bfd660e9936dae6f57960b4d80a08a6f`  
+**Baseline audit awal:** `main@fc2ea4a9bfd660e9936dae6f57960b4d80a08a6f`  
+**Baseline audit ulang:** `main@5b9efb96e51f8c30643312a658c9b9602b92981d`  
 **Tujuan:** memetakan halaman, menu, pemilik tugas, status kode, integrasi data, dan batas akses sebelum implementasi lanjutan.
 
 > **Batas audit:** status di bawah berasal dari pemeriksaan struktur GitHub dan pembacaan kode statis. Ini bukan bukti bahwa semua tombol, query, RLS, unggah/unduh, atau alur kerja telah berhasil diuji di browser dengan akun nyata. Tidak ada data produksi, skema, autentikasi, RLS, akun Admin, atau deployment yang diubah dalam audit ini.
+
+## 0. Audit ulang struktur — 26 Desember 2026
+
+### Snapshot repositori terbaru
+- Baseline `main`: `5b9efb96e51f8c30643312a658c9b9602b92981d`.
+- Tree GitHub recursive: **160 entri**.
+- Halaman root dengan ekstensi `.html`: **31**. File lama bernama `index. html` (spasi sebelum `html`) juga masih ada dan tidak dihitung sebagai `*.html` biasa; jangan dihapus sebelum rujukannya ditelusuri.
+- Folder wilayah khusus yang ada di `main`: hanya `desa/wawongkolono/`. Belum ada folder `kelurahan/`, `kecamatan/`, atau `dinas/`.
+- `kantor.html` masih menjadi portal pusat besar (sekitar 450 KB) untuk banyak role dan panel.
+- Cakupan wilayah tetap 13 desa: Buranga, Kofalagadi, Morompaitonga, Ngapaea, Padalaa, Padei Darat, Padei Laut, Samarengga, Tafagapi, Terebino, Torukuno, Ulunipa, Wawongkolono; serta **Kelurahan Ulunambo**. Jangan mengubah label Ulunambo menjadi desa.
+- `kecamatan.html` masih menjadi pintu redirect ke `kantor.html?portal=kecamatan`. Halaman/unit Perhubungan masih berupa file root, belum folder instansi tersendiri.
+
+### Halaman root baru/temuan tambahan sejak audit awal
+| Halaman | Tujuan dan UI | Integrasi yang terlihat | Status dan batas akses |
+|---|---|---|---|
+| `cetak-surat.html` | Tata letak surat resmi A4, kop, identitas surat, tanda tangan, QR/verifikasi, toolbar cetak | Memeriksa user melalui `auth.getUser()`, membaca `office_letters` berdasarkan ID dan status `Selesai`, lalu mengambil nama desa dari `office_villages` | Ada kode cetak; belum diuji browser. Query klien memakai ID surat, sehingga RLS wajib memastikan user hanya dapat membuka surat yang memang boleh diakses dan desa surat tidak boleh ditentukan dari URL saja |
+| `video-menui.html` | Feed video warga, unggah video, pratinjau, komentar, dan muat ulang | Memuat `modules/video-menui/video-menui.js`; feed memakai `menui_social_posts`, interaksi memakai `menui_social_likes` dan `menui_social_comments`, file memakai Storage `menui-media` | UI dan query ditemukan; belum diuji ujung-ke-ujung. Unggah memeriksa login, MIME MP4/WebM, dan ukuran maksimal 80 MB. Kode yang diperiksa belum memvalidasi durasi video 30 menit; RLS tabel dan bucket perlu diuji |
+
+### Modul dan perubahan struktur baru
+- `modules/video-menui/`: JS/CSS untuk feed, suka, komentar, unggah, dan Storage. Kode memakai public URL untuk media; kebijakan baca/tulis dan moderasi harus diuji.
+- `modules/public-home/`: shell beranda terpisah dengan iframe ke `video-menui.html`. `index.html` root saat audit ini belum memanggil `modules/public-home/index.html`, sehingga shell tersebut belum menjadi entry point utama. File `modules/public-home/index.html` memuat teks literal `\n` setelah stylesheet link; rapikan markup sebelum integrasi.
+- `desa/wawongkolono/modules/kegiatan-desa/`: JS/CSS khusus alur kegiatan. Kode mengenali hak buat, review Sekdes, persetujuan Kepala Desa, dan progres petugas; bucket bukti bernama `office-activity-evidence`. Uji sesi nyata, RLS, Storage, dan regresi belum dilakukan.
+- `desa/wawongkolono/modules/kepala-desa/ALUR-KERJA.md` dan `AUDIT-AWAL.md`: dokumentasi tambahan tentang batas kewenangan, alur surat/laporan, risiko NIK/KK, dan pekerjaan yang belum diuji.
+- Terdapat tujuh migration baru setelah baseline audit awal, terkait pemantauan kehadiran, payroll, interaksi video, validasi keputusan surat, dan alur kegiatan desa. Keberadaan file migration di Git tidak dengan sendirinya membuktikan seluruhnya telah diterapkan pada database produksi.
+- Folder `desa/wawongkolono/modules/bpd/` pada `main` masih hanya memiliki README singkat. Implementasi renderer BPD terpisah berada pada Draft PR #78 dan belum menjadi bagian `main`.
+
+### Catatan kualitas dan pekerjaan audit berikutnya
+- Batas durasi video maksimal 30 menit belum ditegakkan oleh kode unggah yang diperiksa; saat ini validasi yang terlihat adalah jenis file dan ukuran 80 MB.
+- `modules/public-home/` belum terhubung ke `index.html` root dan memiliki teks literal `\\n` yang perlu diperbaiki.
+- `cetak-surat.html` perlu uji akses lintas desa: ID surat tidak boleh cukup untuk membuka surat desa lain tanpa otorisasi server/RLS.
+- Belum ada folder mandiri untuk 12 desa selain Wawongkolono, Kelurahan Ulunambo, Kecamatan Menui, dan Dinas Perhubungan. Kerangka wilayah harus dibuat bertahap setelah kontrak tenant dan role disepakati.
+- Semua status ini berasal dari inspeksi statis GitHub. Belum ada uji browser, JWT/RLS lintas wilayah, atau uji akun nyata dalam audit ulang ini.
 
 ## 1. Ringkasan cakupan wilayah
 
