@@ -3308,7 +3308,6 @@ function renderFirstKtpAge17(residents){
 async function refreshAll(){
  try{
  const [r,h,l,c,a,f]=await Promise.all([
- window.__menuiOfficeLettersForPrint=[];
  loadRows('office_residents','id,family_id,full_name,birth_date,dusun,status,village_id,employment_status,employment_detail,education_status,education_detail'),
  loadRows('office_households','id,head_name,kk_number,dusun,address,village_id'),
  loadRows('office_letters','id,applicant_name,letter_type,purpose,status,review_note,created_at,village_id,letter_number,tracking_code,verification_token,issued_at,requested_by'),
