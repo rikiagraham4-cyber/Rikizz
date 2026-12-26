@@ -5,7 +5,8 @@ Modul UI khusus Sekretaris Desa. File dipisahkan dari halaman desa dan modul jab
 ## Isi modul
 - `sekretaris-desa.js`: renderer UI terisolasi.
 - `sekretaris-desa.css`: gaya dengan prefix `md-sekdes__` agar tidak menimpa gaya global.
-- Kartu menu memakai tab portal pusat yang sudah ada: `letters`, `correspondence`, `tasks`, `agendas`, `circulars`, `mutations`, `serviceMonitor`, `fieldReports`, `officeAttendance`, `reports`, dan `evaluations`.
+- Kartu menu memakai tab portal pusat yang sudah ada: `letters`, `correspondence`, `tasks`, `agendas`, `circulars`, `residents`, `households`, `mutations`, `serviceMonitor`, `fieldReports`, `officeAttendance`, `reports`, dan `evaluations`.
+- Sekretaris dapat meninjau data penduduk dan KK sesuai desa penugasan. Input/pemutakhiran teknis tetap dikoordinasikan dengan Operator; akses data pribadi dibatasi oleh RLS.
 
 ## Kontrak integrasi
 Panggil `window.MenuiWawongkolonoSekdes.mount({ root, profile, villageSlug, onNavigate })` hanya setelah portal pusat memverifikasi sesi dan profil.
