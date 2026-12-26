@@ -6,6 +6,7 @@
 
   const EXPECTED_VILLAGE = 'wawongkolono';
   const ROLE = 'bpd';
+  const mountedRoots = new WeakMap();
   const GROUPS = [
     {
       title: 'Pengawasan Pemerintahan Desa',
@@ -35,6 +36,9 @@
     if (!root || typeof root.replaceChildren !== 'function') {
       throw new TypeError('Elemen ruang kerja BPD tidak ditemukan.');
     }
+
+    const previousDestroy = mountedRoots.get(root);
+    if (previousDestroy) previousDestroy();
 
     const validSession =
       opts.sessionValidated === true &&
@@ -124,13 +128,17 @@
     };
 
     root.addEventListener('click', handler);
-    return {
-      destroy() {
-        root.removeEventListener('click', handler);
-        root.replaceChildren();
-        root.hidden = true;
-      }
+    let destroyed = false;
+    const destroy = () => {
+      if (destroyed) return;
+      destroyed = true;
+      root.removeEventListener('click', handler);
+      root.replaceChildren();
+      root.hidden = true;
+      if (mountedRoots.get(root) === destroy) mountedRoots.delete(root);
     };
+    mountedRoots.set(root, destroy);
+    return { destroy };
   }
 
   global.MenuiWawongkolonoBPD = Object.freeze({ mount });
