@@ -2953,17 +2953,22 @@ async function loadRows(table,fields,order='created_at'){
  const {data,error}=await q;if(error)throw error;return data||[];
 }
 document.addEventListener('click',event=>{const button=event.target.closest('[data-print-letter]');if(!button)return;const item=(window.__menuiOfficeLettersForPrint||[]).find(x=>String(x.id)===String(button.dataset.printLetter));printOfficeLetter(item);});
-function printOfficeLetter(x){
+async function printOfficeLetter(x){
  if(!x||x.status!=='Selesai'||!x.letter_number||!x.verification_token){message('appMsg','Surat belum selesai atau belum memiliki nomor verifikasi.',true);return}
+ if(!window.QRCode?.toDataURL){message('appMsg','Pustaka QR belum termuat. Periksa internet lalu muat ulang halaman.',true);return}
  const verifyUrl=location.origin+location.pathname.replace(/[^/]*$/,'')+'verifikasi-surat.html?token='+encodeURIComponent(x.verification_token);
- const qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(verifyUrl);
  const village=villages.find(v=>v.id===x.village_id)?.name||'Pemerintah Desa';
  const w=window.open('','_blank','width=850,height=950');
  if(!w){message('appMsg','Izinkan pop-up browser untuk mencetak surat.',true);return}
- w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'+esc(x.letter_type)+'</title><style>body{font:15px/1.6 Georgia,serif;color:#111;margin:42px}h2{text-align:center;text-transform:uppercase;font-size:18px;margin:0}p{margin:7px 0}.line{text-align:center;border-bottom:3px double #111;margin:10px 0 24px}.center{text-align:center}.number{text-decoration:underline}.content{margin:28px 28px}.qr{display:flex;justify-content:space-between;align-items:end;margin-top:50px}.qr img{width:120px;height:120px}.small{font:11px Arial;color:#555}</style></head><body><h2>PEMERINTAH KABUPATEN MOROWALI</h2><h2>KECAMATAN MENUI KEPULAUAN</h2><h2>'+esc(village.toUpperCase())+'</h2><div class="line"></div><h2>'+esc(x.letter_type.toUpperCase())+'</h2><p class="center number">Nomor: '+esc(x.letter_number)+'</p><div class="content"><p>Yang bertanda tangan di bawah ini, Pemerintah '+esc(village)+', menerangkan bahwa permohonan surat dengan data sebagai berikut telah diproses melalui sistem administrasi.</p><p>Nama pemohon: <b>'+esc(x.applicant_name)+'</b></p><p>Keperluan: '+esc(x.purpose||'-')+'</p><p>Surat ini diterbitkan setelah melalui tahapan pemeriksaan dan persetujuan pejabat yang berwenang.</p></div><div class="qr"><div><p>Dokumen diterbitkan secara elektronik.</p><p>Tanggal: '+new Date(x.issued_at||Date.now()).toLocaleDateString('id-ID')+'</p><p class="small">Pindai QR untuk memeriksa status keaslian surat.</p><p class="small">Catatan: format ini merupakan template awal. Lengkapi kop, dasar hukum, dan tanda tangan pejabat sesuai format resmi desa.</p></div><div class="center"><img src="'+qr+'" alt="QR verifikasi"><div class="small">Verifikasi dokumen</div></div></div>\n<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("PWA service worker:",err)));}<\/script>\n</body></html>');
- w.document.close();
- setTimeout(()=>w.print(),900);
- db.from('office_letters').update({printed_at:new Date().toISOString()}).eq('id',x.id);
+ try{
+  const qr=await QRCode.toDataURL(verifyUrl,{width:420,margin:2,errorCorrectionLevel:'M'});
+  w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(x.letter_type)+'</title><style>body{font:15px/1.6 Georgia,serif;color:#111;margin:42px}h2{text-align:center;text-transform:uppercase;font-size:18px;margin:0}p{margin:7px 0}.line{text-align:center;border-bottom:3px double #111;margin:10px 0 24px}.center{text-align:center}.number{text-decoration:underline}.content{margin:28px 28px}.qr{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-top:50px}.qr img{width:120px;height:120px}.small{font:11px Arial;color:#555;overflow-wrap:anywhere}a{color:#111;text-decoration:none}@media print{body{margin:20mm}}</style></head><body><h2>PEMERINTAH KABUPATEN MOROWALI</h2><h2>KECAMATAN MENUI KEPULAUAN</h2><h2>'+esc(village.toUpperCase())+'</h2><div class="line"></div><h2>'+esc(x.letter_type.toUpperCase())+'</h2><p class="center number">Nomor: '+esc(x.letter_number)+'</p><div class="content"><p>Yang bertanda tangan di bawah ini, Pemerintah '+esc(village)+', menerangkan bahwa permohonan surat dengan data sebagai berikut telah diproses melalui sistem administrasi.</p><p>Nama pemohon: <b>'+esc(x.applicant_name)+'</b></p><p>Keperluan: '+esc(x.purpose||'-')+'</p><p>Surat ini diterbitkan setelah melalui tahapan pemeriksaan dan persetujuan pejabat yang berwenang.</p></div><div class="qr"><div><p>Dokumen diterbitkan secara elektronik.</p><p>Tanggal: '+new Date(x.issued_at||Date.now()).toLocaleDateString('id-ID')+'</p><p class="small">Pindai QR atau buka tautan berikut untuk memeriksa keaslian surat secara online:</p><p class="small"><a href="'+esc(verifyUrl)+'">'+esc(verifyUrl)+'</a></p></div><div class="center"><img src="'+qr+'" alt="QR verifikasi surat"><div class="small">VERIFIKASI SURAT ONLINE</div></div></div><script>window.onload=()=>window.print();<\/script></body></html>');
+  w.document.close();
+  db.from('office_letters').update({printed_at:new Date().toISOString()}).eq('id',x.id);
+ }catch(error){
+  w.close();
+  message('appMsg','Gagal menyiapkan QR/cetak surat: '+(error.message||'Kesalahan sistem'),true);
+ }
 }
 
 
