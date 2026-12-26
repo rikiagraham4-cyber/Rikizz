@@ -1526,7 +1526,7 @@ function attendanceOfficeChoice(){
 }
 function setupOfficeAttendance(){
  const assignedVillageName=villages.find(v=>v.id===profile?.village_id)?.name||'';
- const assignedVillageKey=String(assignedVillageName).trim().toLowerCase().replace(/^desa\\s+/,'');
+ const assignedVillageKey=String(assignedVillageName).trim().toLowerCase().replace(/^desa\s+/,'');
  const isWawongkolonoBendahara=profile?.role==='bendahara_desa'&&assignedVillageKey==='wawongkolono'&&profile?.scope_type==='desa';
  const isWawongkolonoSekdes=profile?.role==='sekretaris_desa'&&assignedVillageKey==='wawongkolono'&&profile?.scope_type==='desa';
  if(isWawongkolonoSekdes){
