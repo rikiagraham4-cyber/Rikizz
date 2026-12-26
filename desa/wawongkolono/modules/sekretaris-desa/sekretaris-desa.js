@@ -19,6 +19,8 @@
       { tab: 'circulars', title: 'Surat Edaran dan Instruksi', detail: 'Catat instruksi dan pantau tindak lanjutnya.' }
     ]},
     { group: 'Pengawasan dan Pelaporan', icon: '📊', items: [
+      { tab: 'residents', title: 'Data Penduduk Desa', detail: 'Tinjau daftar dan kelengkapan data penduduk; koordinasikan pemutakhiran teknis dengan Operator.' },
+      { tab: 'households', title: 'Data Kartu Keluarga', detail: 'Tinjau daftar KK dan anggota keluarga sesuai desa penugasan.' },
       { tab: 'mutations', title: 'Pemeriksaan Mutasi Penduduk', detail: 'Pantau catatan penduduk masuk, keluar, dan perubahan status sesuai kewenangan.' },
       { tab: 'serviceMonitor', title: 'Monitoring Pelayanan Desa', detail: 'Periksa rekap pelayanan dan pekerjaan yang masih tertunda.' },
       { tab: 'fieldReports', title: 'Pemeriksaan Laporan Dusun', detail: 'Terima dan tindak lanjuti laporan Kepala Dusun.' },
