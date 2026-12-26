@@ -1059,7 +1059,7 @@ function renderVillageHome(){
  home?.classList.remove('bendahara-workspace');
  const villageNav=$('nav');if(villageNav)villageNav.classList.toggle('hidden',role==='bendahara_desa');
  const catalog={
-  sekretaris_desa:{title:'Ruang Kerja Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, agenda, dan pelaporan kepada Kepala Desa.',tabs:['letters','correspondence','mutations','tasks','agendas','serviceMonitor','fieldReports','officeAttendance','reports','archive']},
+  sekretaris_desa:{title:'Ruang Kerja Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, agenda, dan pelaporan kepada Kepala Desa.',tabs:['residents','households','letters','correspondence','mutations','tasks','agendas','serviceMonitor','fieldReports','officeAttendance','reports','archive']},
   operator_desa:{title:'Dashboard Operator Desa',desc:'Pusat kerja administrasi harian Operator. Kelola data warga dan keluarga, catat mutasi penduduk, siapkan pelayanan surat, catat surat dan kegiatan, susun laporan, arsipkan dokumen, catat kehadiran sendiri, serta selesaikan tugas dari Sekdes.',tabs:['residents','households','mutations','letters','correspondence','activities','reports','archive','officeAttendance','tasks']},
   bendahara_desa:{title:'Ruang Bendahara Desa Wawongkolono',desc:'Pusat pembukuan, penatausahaan transaksi, pengawasan realisasi anggaran, dan pertanggungjawaban keuangan desa.',tabs:['finance','programFinance','reports','archive','tasks','officeAttendance']},
   bpd:{title:'Ruang Kerja BPD',desc:'Pengawasan pemerintahan desa dan penyaluran aspirasi masyarakat.',tabs:['programMonitor','programEvidence','programFinance','reports','fieldReports']},
@@ -1069,7 +1069,7 @@ function renderVillageHome(){
  const names={tasks:'Tugas dari Sekdes',mutations:'Mutasi Penduduk',letters:'Pelayanan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat Desa',reports:'Laporan Administrasi',serviceMonitor:'Monitoring Pelayanan Masyarakat',officeAttendance:'Absensi Operator',archive:'Arsip Digital dan Dokumen',circulars:'Surat Edaran dan Instruksi',residents:'Data Penduduk',households:'Data Kartu Keluarga',activities:'Data Kegiatan Desa',fieldReports:'Pemeriksaan Laporan Dusun',finance:'Buku Keuangan',programFinance:'Realisasi Keuangan Program',programMonitor:'Pemantauan Program',programEvidence:'Dokumentasi Program'};
  const descriptions={tasks:'Baca penugasan dari Sekdes, perhatikan tenggat, lalu kirim laporan hasil pekerjaan.',mutations:'Catat pindah datang, pindah keluar, kelahiran, dan kematian dengan riwayat yang dapat ditelusuri.',letters:'Terima permohonan warga, periksa kelengkapan awal, dan siapkan berkas untuk verifikasi Sekdes.',correspondence:'Catat surat yang diterima dan diterbitkan desa serta tindak lanjuti disposisi sesuai arahan.',agendas:'Lihat jadwal rapat dan kegiatan desa serta pantau pelaksanaannya.',reports:'Himpun rekap administrasi dan siapkan laporan berkala untuk Sekdes.',serviceMonitor:'Periksa rekap pelayanan, laporan layanan, dan pekerjaan yang masih tertunda.',officeAttendance:'Catat kehadiran akun Operator sendiri dan lihat riwayat kehadiran pribadi.',archive:'Unggah, cari, buka, dan unduh dokumen resmi desa sesuai hak akses.',fieldReports:'Periksa laporan Kepala Dusun dan petugas lingkungan serta catat tindak lanjut.',residents:'Input dan perbarui data penduduk sesuai dokumen sumber.',households:'Kelola data KK dan hubungan anggota keluarga.',activities:'Catat kegiatan desa dan perbarui informasi administrasi kegiatan.',finance:'Khusus Bendahara Desa; tidak ditampilkan sebagai alat kerja Operator.',programFinance:'Khusus Bendahara Desa; tidak ditampilkan sebagai alat kerja Operator.',programMonitor:'Tinjau perkembangan program sesuai kewenangan.',programEvidence:'Periksa bukti kegiatan.'};
  const isSecretary=role==='sekretaris_desa';
- if(isSecretary){names.tasks='Koordinasi Tugas Perangkat';names.letters='Pemeriksaan Pengajuan Surat';names.officeAttendance='Absensi Sekretaris Desa';names.archive='Arsip dan Dokumentasi Resmi';}
+ if(isSecretary){names.tasks='Koordinasi Tugas Perangkat';names.letters='Pemeriksaan Pengajuan Surat';names.residents='Pendataan dan Pemeriksaan Penduduk';names.households='Pemeriksaan Data Kartu Keluarga';names.officeAttendance='Absensi Khusus Sekretaris Desa';names.archive='Arsip dan Dokumentasi Resmi';descriptions.officeAttendance='Absen pribadi Sekretaris Desa menggunakan kamera depan, foto bukti, dan GPS; lihat riwayat kehadiran sendiri.';}
  const visible=c.tabs.filter(id=>{const m=document.getElementById(id);return !!m&&m.classList.contains('module');});
  home.classList.remove('hidden');
  if(isSecretary){
@@ -1080,6 +1080,7 @@ function renderVillageHome(){
     root:home,
     profile,
     villageSlug,
+    villageId:currentVillage,
     onNavigate(tab){
      const target=document.getElementById(tab);
      if(!target||!target.classList.contains('module'))return;
@@ -1117,6 +1118,7 @@ function renderVillageHome(){
     $('dataProtectionCard')?.classList.add('hidden');
     $('welcome')?.closest('.card')?.classList.add('hidden');
     $('roleHouseHome')?.classList.add('hidden');
+    $('nav')?.closest('.card')?.classList.add('hidden');
     const logout=$('logout'),head=home.querySelector('.md-sekdes__header');
     if(logout&&head)head.appendChild(logout);
    }
@@ -1520,6 +1522,18 @@ function attendanceOfficeChoice(){
 function setupOfficeAttendance(){
  const assignedVillageName=villages.find(v=>v.id===profile?.village_id)?.name||'';
  const isWawongkolonoBendahara=profile?.role==='bendahara_desa'&&assignedVillageName==='Wawongkolono'&&profile?.scope_type==='desa';
+ const isWawongkolonoSekdes=profile?.role==='sekretaris_desa'&&assignedVillageName==='Wawongkolono'&&profile?.scope_type==='desa';
+ if(isWawongkolonoSekdes){
+  const heading=$('officeAttendance')?.querySelector('h2');
+  const intro=$('officeAttendance')?.querySelector(':scope > p.muted');
+  if(heading)heading.textContent='Absensi Khusus Sekretaris Desa Wawongkolono';
+  if(intro)intro.textContent='Absensi pribadi Sekretaris Desa Wawongkolono. Gunakan kamera depan untuk mengambil foto bukti, ambil GPS, lalu kirim absen masuk atau pulang. Catatan kehadiran terikat pada akun Sekretaris Desa dan titik Kantor Desa Wawongkolono.';
+  const cameraStart=$('attendanceCameraStart');if(cameraStart)cameraStart.textContent='Aktifkan Kamera Depan Sekretaris Desa';
+  const cameraCapture=$('attendanceCameraCapture');if(cameraCapture)cameraCapture.textContent='Ambil Foto Sekretaris Desa + GPS';
+  const checkIn=$('attendanceCheckIn');if(checkIn)checkIn.textContent='Kirim Hadir Masuk';
+  const checkOut=$('attendanceCheckOut');if(checkOut)checkOut.textContent='Kirim Absen Pulang';
+  const requestTitle=$('attendanceRequestPanel')?.querySelector('h3');if(requestTitle)requestTitle.textContent='Pengajuan Izin, Sakit, dan Cuti Sekretaris Desa';
+ }
  if(isWawongkolonoBendahara){
   const heading=$('officeAttendance')?.querySelector('h2');
   const intro=$('officeAttendance')?.querySelector(':scope > p.muted');
@@ -1555,7 +1569,7 @@ function setupOfficeAttendance(){
  const siteName=type==='kecamatan'?'Kantor Camat Menui Kepulauan':(siteAssignedVillageName==='Ulunambo'?'Kantor Kelurahan Ulunambo':'Kantor Desa '+siteAssignedVillageName);
  if(profile.role!=='admin_sistem')$('attendanceOfficeName').value=siteName;
  if($('villageAttendanceMonth'))$('villageAttendanceMonth').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'}).slice(0,7);
- $('attendanceAssignedOffice').textContent='Penugasan: '+(type==='kecamatan'?'Kantor Camat Menui Kepulauan':siteName)+'.';
+ $('attendanceAssignedOffice').textContent=isWawongkolonoSekdes?'Penugasan: Kantor Desa Wawongkolono • Jabatan: Sekretaris Desa.':(isWawongkolonoBendahara?'Penugasan: Kantor Desa Wawongkolono • Jabatan: Bendahara Desa.':'Penugasan: '+(type==='kecamatan'?'Kantor Camat Menui Kepulauan':siteName)+'.');
  loadAttendanceSiteOverview();
  const capture=()=>new Promise((resolve,reject)=>{
   if(!navigator.geolocation)return reject(new Error('Browser tidak mendukung GPS.'));
