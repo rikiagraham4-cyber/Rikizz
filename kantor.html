@@ -1576,6 +1576,19 @@ function setupOfficeAttendance(){
   const checkIn=$('attendanceCheckIn');if(checkIn)checkIn.textContent='Kirim Hadir Masuk';
   const checkOut=$('attendanceCheckOut');if(checkOut)checkOut.textContent='Kirim Absen Pulang';
   const requestTitle=$('attendanceRequestPanel')?.querySelector('h3');if(requestTitle)requestTitle.textContent='Pengajuan Izin, Sakit, dan Cuti Sekretaris Desa';
+  const sekdesRequestForm=$('attendanceRequestForm');
+  if(sekdesRequestForm&&!$('sekdesAttendanceQuickStatus')){
+   const quick=document.createElement('div');quick.id='sekdesAttendanceQuickStatus';quick.className='card';
+   quick.style.cssText='margin:10px 0;padding:12px;border:1px solid #d8e2e8';
+   quick.innerHTML='<b>Pilih status kehadiran / pengajuan</b><p class="muted">Hadir dicatat melalui tombol foto + GPS. Untuk Sakit, Izin, atau Cuti, pilih status lalu isi alasan/komentar.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-sekdes-status="Sakit" class="secondary">Sakit</button><button type="button" data-sekdes-status="Izin" class="secondary">Izin</button><button type="button" data-sekdes-status="Cuti" class="secondary">Cuti</button></div>';
+   sekdesRequestForm.insertBefore(quick,sekdesRequestForm.firstChild);
+   quick.querySelectorAll('[data-sekdes-status]').forEach(button=>button.addEventListener('click',()=>{
+    const type=$('attendanceRequestType');if(type)type.value=button.dataset.sekdesStatus;
+    quick.querySelectorAll('[data-sekdes-status]').forEach(item=>{item.classList.toggle('active',item===button);item.classList.toggle('secondary',item!==button);});
+    const reason=$('attendanceRequestReason');if(reason){reason.focus();reason.placeholder='Tuliskan alasan '+button.dataset.sekdesStatus.toLowerCase()+' dan keterangan yang perlu diketahui Kepala Desa...';}
+   }));
+   const reasonLabel=sekdesRequestForm.querySelector('label[for="attendanceRequestReason"]');if(reasonLabel)reasonLabel.textContent='Alasan / komentar (wajib diisi)';
+  }
  }
  if(isWawongkolonoBendahara){
   const heading=$('officeAttendance')?.querySelector('h2');
