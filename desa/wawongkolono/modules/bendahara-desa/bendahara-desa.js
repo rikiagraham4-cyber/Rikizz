@@ -4,7 +4,7 @@
   const MODULE = Object.freeze({
     id: "bendahara-desa",
     village: "wawongkolono",
-    role: "bendahara",
+    role: "bendahara_desa",
     title: "Bendahara Desa",
     description: "Pengelolaan APBDes, penatausahaan penerimaan/pengeluaran, bukti transaksi, pajak, laporan realisasi, serta absensi kamera khusus bendahara.",
     menu: [{"label":"Ringkasan Keuangan","route":"finance_summary"},{"label":"APBDes & Pagu Anggaran","route":"budget"},{"label":"Buku Kas Umum","route":"cash_book"},{"label":"Penerimaan dan Pengeluaran","route":"cash_transactions"},{"label":"Bukti Transaksi & Arsip","route":"receipts"},{"label":"Pajak dan Setoran","route":"tax_deposits"},{"label":"Laporan Realisasi","route":"realization_reports"},{"label":"Absensi Kamera Bendahara","route":"bendahara_attendance"}]
