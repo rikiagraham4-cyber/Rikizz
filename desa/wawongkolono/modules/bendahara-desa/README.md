@@ -8,7 +8,7 @@ Pengelolaan APBDes, penatausahaan penerimaan/pengeluaran, bukti transaksi, pajak
 
 ## Integrasi dan keamanan
 - Hanya boleh dipanggil setelah sistem pusat memverifikasi sesi, status akun, jabatan, dan desa.
-- Profil harus memiliki `scope_type=desa`, `role=bendahara`, dan `village_id` yang sama dengan desa pada sesi.
+- Profil harus memiliki `scope_type=desa`, `role=bendahara_desa`, dan `village_id` yang sama dengan desa pada sesi.
 - `villageId` harus berasal dari profil terverifikasi, bukan URL atau input pengguna.
 - Autentikasi, koneksi Supabase, dan otorisasi database/RLS tetap terpusat.
 - Modul ini tidak melakukan query atau perubahan data secara langsung. Setiap menu perlu dihubungkan ke fungsi backend/RLS yang sesuai sebelum digunakan operasional.
