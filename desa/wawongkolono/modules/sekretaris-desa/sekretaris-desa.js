@@ -8,6 +8,10 @@
   const EXPECTED_VILLAGE = 'wawongkolono';
   const ROLE = 'sekretaris_desa';
   const ITEMS = [
+    { group: 'Administrasi Kependudukan', icon: '👥', items: [
+      { tab: 'residents', title: 'Pendataan dan Pemeriksaan Penduduk', detail: 'Tinjau data warga, kelengkapan NIK/KK, validasi identitas, dan daftar KTP usia 17 tahun. Input data baru tetap melalui Operator Desa.' },
+      { tab: 'households', title: 'Pemeriksaan Data Kartu Keluarga', detail: 'Periksa data KK, kepala keluarga, hubungan anggota, dan kelengkapan dokumen keluarga.' }
+    ]},
     { group: 'Administrasi dan Persuratan', icon: '✉️', items: [
       { tab: 'letters', title: 'Pemeriksaan Pengajuan Surat', detail: 'Periksa kelengkapan permohonan dan teruskan ke Kepala Desa.' },
       { tab: 'correspondence', title: 'Surat Masuk dan Keluar', detail: 'Catat surat resmi dan pantau tindak lanjut administrasinya.' },
@@ -23,7 +27,7 @@
       { tab: 'serviceMonitor', title: 'Monitoring Pelayanan Desa', detail: 'Periksa rekap pelayanan dan pekerjaan yang masih tertunda.' },
       { tab: 'fieldReports', title: 'Pemeriksaan Laporan Dusun', detail: 'Terima dan tindak lanjuti laporan Kepala Dusun.' },
       { tab: 'activities', title: 'Program dan Kegiatan Desa', detail: 'Periksa pengajuan, pantau progres, bukti kegiatan, dan laporan kegiatan desa.' },
-      { tab: 'officeAttendance', title: 'Absensi Sekretaris Desa', detail: 'Buka pencatatan dan riwayat kehadiran akun sendiri.' },
+      { tab: 'officeAttendance', title: 'Absensi Khusus Sekretaris Desa', detail: 'Absen pribadi menggunakan kamera depan, foto bukti, dan GPS; lihat riwayat kehadiran sendiri.' },
       { tab: 'reports', title: 'Rekap Laporan untuk Kepala Desa', detail: 'Siapkan rekap administrasi sebagai bahan laporan pimpinan.' },
       { tab: 'evaluations', title: 'Evaluasi Administrasi', detail: 'Catat hasil pemeriksaan dan tindak lanjut administrasi.' }
     ]}
@@ -34,7 +38,7 @@
     const root = opts.root;
     const profile = opts.profile;
     if (!(root instanceof Element)) throw new TypeError('Elemen ruang kerja Sekdes tidak ditemukan.');
-    if (!profile || profile.role !== ROLE || profile.scope_type !== 'desa') {
+    if (!profile || profile.role !== ROLE || profile.scope_type !== 'desa' || !profile.village_id || String(opts.villageId || '') !== String(profile.village_id)) {
       root.replaceChildren();
       root.hidden = true;
       return false;
