@@ -38,3 +38,11 @@ Lihat [ALUR-KERJA.md](./ALUR-KERJA.md) dan [AUDIT-AWAL.md](./AUDIT-AWAL.md).
 - Review laporan dari ruang Kepala Desa menggunakan RPC `review_village_field_report`.
 - Perubahan laporan dusun kini dicatat oleh trigger audit pusat.
 - Pengujian SQL simulasi transisi sah/tidak sah berhasil; semua data uji dan catatan audit uji di-rollback. Pengujian browser dengan sesi pengguna nyata tetap diperlukan.
+
+## Dokumen pada ruang kerja pembangunan dan pelaporan
+- Unggah PDF, Word (.doc/.docx), Excel (.xls/.xlsx), serta foto JPG/PNG/WebP ke bucket privat `office-archives` melalui RPC arsip yang sudah tersedia.
+- Berkas dibatasi maksimal 20 MB dan dicatat sebagai dokumen untuk Desa Wawongkolono.
+- Menu Arsip menampilkan metadata dan tautan unduh sementara dari storage privat.
+- Ekspor laporan yang sedang ditampilkan: Excel asli `.xlsx` (melalui pustaka XLSX portal), Word kompatibel `.doc`, CSV, serta cetak ke PDF melalui dialog browser.
+- Ekspor hanya mengambil kolom yang tampil pada laporan; tautan unduh sementara tidak dimasukkan sebagai isi laporan.
+- Belum ada konversi otomatis file unggahan antarformat. File PDF/Word/Excel diunduh dalam format aslinya.

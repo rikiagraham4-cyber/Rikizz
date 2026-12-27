@@ -58,3 +58,28 @@
 .md-kades-action-stack{display:flex;flex-wrap:wrap;gap:5px;min-width:150px}
 .md-kades-action-muted{background:#fff0ee;border-color:#efc7c2;color:#8a3434}
 .md-kades-muted{font-size:12px;color:#687b84}
+
+.md-kop-upload{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border-radius:10px;background:#fff2bd;border:1px solid #ead58a;color:#674b00;font-size:13px;font-weight:800;cursor:pointer}
+.md-kop-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.md-summary-exports{align-items:center}
+@media(max-width:540px){.md-kop-upload{width:100%;grid-column:1/-1}}
+
+/* Warna kartu Kepala Desa mengikuti urutan grup A-D setelah panel alur kerja */
+.md-kades-group:nth-of-type(2) .md-kades-item{background:linear-gradient(145deg,#fff7df,#fff);border-color:#edcf7c;color:#765400}
+.md-kades-group:nth-of-type(3) .md-kades-item{background:linear-gradient(145deg,#eef6ff,#fff);border-color:#9ec5f5;color:#16477a}
+.md-kades-group:nth-of-type(4) .md-kades-item{background:linear-gradient(145deg,#eafaf2,#fff);border-color:#9bd8b5;color:#17613c}
+.md-kades-group:nth-of-type(5) .md-kades-item{background:linear-gradient(145deg,#f3efff,#fff);border-color:#c3b3f2;color:#50358a}
+.md-kades-group .md-kades-item:hover{filter:saturate(1.12);transform:translateY(-1px)}
+.md-kop-workflow{margin:12px 0;padding:14px 16px;border:1px solid #b9d5ee;border-left:5px solid #1766b1;border-radius:13px;background:linear-gradient(120deg,#eef7ff,#fff)}
+.md-kop-workflow h3{margin:0 0 8px;color:#174f83;font-size:15px}
+.md-kop-workflow ol{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 20px}
+.md-kop-workflow li{padding:5px 3px;color:#284b68;font-size:12px;line-height:1.5}
+.md-kop-workflow p{margin:10px 0 0;padding:9px;border-radius:8px;background:#fff4ce;color:#72500a;font-size:12px;line-height:1.5}
+.md-kop-head-programMonitor .md-kades-icon{background:#dceeff;color:#155da5}
+.md-kop-head-programFinance .md-kades-icon{background:#dcf7e8;color:#167345}
+.md-kop-head-programEvidence .md-kades-icon{background:#e9e2ff;color:#6040a6}
+.md-kop-head-finance .md-kades-icon{background:#fff0d8;color:#945800}
+.md-kop-head-reports .md-kades-icon{background:#dff5f2;color:#126b62}
+.md-kop-head-archive .md-kades-icon{background:#f0e9ff;color:#5d4390}
+.md-kop-head-circulars .md-kades-icon{background:#e4efff;color:#245a9c}
+@media(max-width:540px){.md-kop-workflow ol{grid-template-columns:1fr}}
