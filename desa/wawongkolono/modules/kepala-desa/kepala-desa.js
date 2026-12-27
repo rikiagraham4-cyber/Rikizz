@@ -614,7 +614,7 @@
     root.querySelector('#mdKopExcel').onclick=()=>{
       if(!rows.length){msg.textContent='Tidak ada data untuk diekspor.';return;}
       if(!window.XLSX){msg.textContent='Pustaka Excel belum tersedia. Muat ulang halaman.';return;}
-      const matrix=[headers.map(h=>h[1]),...rows.map(r=>headers.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'')))];
+      const exportHeaders=headers.filter(h=>!['file_download','file_preview'].includes(h[0]));const matrix=[exportHeaders.map(h=>h[1]),...rows.map(r=>exportHeaders.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'')))];
       const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(matrix),'Laporan Kepala Desa');
       XLSX.writeFile(wb,'kepala-desa-'+tab+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.xlsx');
     };
@@ -640,7 +640,7 @@
     };
     root.querySelector('#mdKopCsv').onclick=()=>{
       if(!rows.length){msg.textContent='Tidak ada data untuk diekspor.';return;}
-      const csv=[headers.map(h=>h[1]),...rows.map(r=>headers.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'').replace(/"/g,'""')))].map(row=>row.map(v=>'"'+String(v??'')+'"').join(',')).join('\r\n');
+      const exportHeaders=headers.filter(h=>!['file_download','file_preview'].includes(h[0]));const csv=[exportHeaders.map(h=>h[1]),...rows.map(r=>exportHeaders.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'').replace(/"/g,'""')))].map(row=>row.map(v=>'"'+String(v??'')+'"').join(',')).join('\r\n');
       const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
     };
     root.querySelector('#mdKopPrint').onclick=()=>{
