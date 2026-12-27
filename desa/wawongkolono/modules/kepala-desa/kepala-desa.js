@@ -644,7 +644,7 @@
         const village=await db.from('office_villages').select('name').eq('id',villageId).maybeSingle();if(village.error)throw village.error;if(!village.data?.name)throw new Error('Nama desa tidak dapat diverifikasi.');
         const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-110),path=user.id+'/'+crypto.randomUUID()+'-'+clean;
         const up=await db.storage.from('office-archives').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type||types[ext]});if(up.error)throw up.error;
-        const saved=await db.rpc('office_archive_create_document',{p_title:cfg.title+' - '+file.name,p_category:cfg.title,p_description:'Unggahan dari ruang Kepala Desa: '+cfg.title,p_target_type:'desa',p_target_name:village.data.name,p_file_path:path,p_file_name:file.name,p_mime_type:file.type||types[ext],p_file_size:file.size});
+        const saved=await db.rpc('office_archive_create_document',{p_title:cfg.title+' - '+file.name,p_category:({programMonitor:'Perencanaan',programFinance:'Keuangan',programEvidence:'Kegiatan',finance:'Keuangan',reports:'Laporan',archive:'Arsip Umum',circulars:'Surat'})[tab]||'Lainnya',p_description:'Unggahan dari ruang Kepala Desa: '+cfg.title,p_target_type:'desa',p_target_name:village.data.name,p_file_path:path,p_file_name:file.name,p_mime_type:file.type||types[ext],p_file_size:file.size});
         if(saved.error){await db.storage.from('office-archives').remove([path]);throw saved.error;}
         status.textContent='Berkas berhasil disimpan pada Arsip Digital privat. Buka menu Arsip untuk melihat dan mengunduh.';e.target.value='';
       }catch(err){status.textContent='Unggah gagal: '+(err.message||'Periksa akses arsip.');}
