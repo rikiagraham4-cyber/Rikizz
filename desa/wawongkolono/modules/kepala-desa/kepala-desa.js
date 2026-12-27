@@ -530,6 +530,17 @@
       archive:{title:'Arsip, Keputusan & Dokumen Resmi',intro:'Telusuri metadata arsip resmi yang ditujukan kepada Desa Wawongkolono. Akses file tetap mengikuti kebijakan penyimpanan dan hak akses.'},
       circulars:{title:'Surat Edaran & Instruksi Kecamatan',intro:'Pantau surat/instruksi Kecamatan yang ditujukan kepada desa, tenggat, disposisi, dan status tindak lanjut.'}
     };
+    const workflows={
+      programMonitor:{steps:['Pilih kegiatan dan periksa lokasi serta sumber dana','Bandingkan target waktu dengan progres lapangan','Tandai keterlambatan atau kendala yang perlu arahan','Tugaskan pelaksana untuk mengirim pembaruan dan bukti'],decision:'Kepala Desa memberi arahan dan evaluasi; pelaksana teknis memperbarui rencana dan progres.'},
+      programFinance:{steps:['Pilih program pembangunan','Bandingkan pagu/rencana dengan catatan realisasi yang tersedia','Periksa nomor bukti dan kecocokan kegiatan','Minta Bendahara/pelaksana menjelaskan selisih atau bukti yang belum lengkap'],decision:'Hanya tinjauan. Pembukuan, pencatatan transaksi, dan koreksi tetap oleh Bendahara/pelaksana berwenang.'},
+      programEvidence:{steps:['Pilih program dan tahap dokumentasi','Periksa foto/dokumen sebelum, selama, dan sesudah kegiatan','Cocokkan tanggal, keterangan, serta bukti pendukung','Minta pelaksana melengkapi bukti bila belum memadai'],decision:'Kepala Desa memeriksa bukti; pengambilan dan pengunggahan bukti lapangan dilakukan petugas pelaksana.'},
+      finance:{steps:['Pilih periode APB Desa','Tinjau ringkasan penerimaan, pengeluaran, dan sumber dana','Cari transaksi/uraian yang perlu klarifikasi','Catat arahan pemeriksaan kepada Bendahara'],decision:'Tidak tersedia input atau edit buku kas pada ruang Kepala Desa. Bendahara tetap pemegang pembukuan.'},
+      reports:{steps:['Pilih periode laporan','Tinjau capaian kegiatan, pelayanan, dan laporan dusun','Identifikasi kendala dan tindak lanjut yang belum selesai','Minta perbaikan laporan atau tetapkan arahan berikutnya'],decision:'Kepala Desa menilai dan mengesahkan sesuai kewenangan; penyusun laporan tetap perangkat/petugas terkait.'},
+      archive:{steps:['Cari arsip berdasarkan judul, kategori, atau kode','Periksa metadata, versi, dan tanggal dokumen','Buka/unduh berkas melalui tautan privat yang tersedia','Pastikan keputusan/dokumen final memiliki jejak persetujuan'],decision:'Akses dokumen mengikuti hak akses. Unggahan disimpan privat; jangan mengunggah NIK/KK atau data pribadi yang tidak diperlukan.'},
+      circulars:{steps:['Pilih instruksi/surat dari Kecamatan','Periksa nomor surat, perihal, dan tenggat','Tentukan perangkat pelaksana melalui disposisi resmi','Pantau status dan catatan tindak lanjut sampai selesai'],decision:'Kepala Desa mengarahkan tindak lanjut; perangkat yang ditunjuk melaporkan hasil dan bukti.'}
+    };
+    const workflow=workflows[tab];
+    if(!workflow)return;
     const cfg=configs[tab];if(!cfg)return;
     const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const money=v=>'Rp '+Number(v||0).toLocaleString('id-ID');
