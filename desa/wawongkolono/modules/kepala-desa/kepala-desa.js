@@ -646,7 +646,7 @@
     root.querySelector('#mdKopPrint').onclick=()=>{
       if(!rows.length){msg.textContent='Tidak ada data untuk dicetak.';return;}
       const w=window.open('','_blank','width=1100,height=800');if(!w){msg.textContent='Izinkan pop-up untuk mencetak atau menyimpan PDF.';return;}
-      const body=[headers.map(h=>h[1]),...rows.map(r=>headers.map(h=>h[2]?h[2](r[h[0]],r):r[h[0]]??'—'))];
+      const printHeaders=headers.filter(h=>!['file_download','file_preview'].includes(h[0]));const body=[printHeaders.map(h=>h[1]),...rows.map(r=>printHeaders.map(h=>h[2]?h[2](r[h[0]],r):r[h[0]]??'—'))];
       w.document.write('<!doctype html><html lang="id"><meta charset="utf-8"><title>'+esc(cfg.title)+'</title><style>body{font:11px Arial;margin:20px}h1,h2{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:6px;text-align:left;vertical-align:top}th{background:#eee}</style><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>'+esc(cfg.title)+'</h2><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p><table>'+body.map((r,i)=>'<tr>'+r.map(v=>i?'<td>'+esc(v)+'</td>':'<th>'+esc(v)+'</th>').join('')+'</tr>').join('')+'</table></html>');w.document.close();w.onload=()=>w.print();
     };
     load();
