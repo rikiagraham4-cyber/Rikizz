@@ -541,10 +541,10 @@
       const term=search.value.trim().toLowerCase();
       const visible=rows.filter(r=>!term||Object.values(r).some(v=>String(v??'').toLowerCase().includes(term)));
       thead.innerHTML='<tr>'+headers.map(h=>'<th>'+esc(h[1])+'</th>').join('')+'</tr>';
-      tbody.innerHTML=visible.map(r=>'<tr>'+headers.map(h=>'<td>'+esc(h[2]?h[2](r[h[0]],r):r[h[0]])+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+headers.length+'">Tidak ada catatan pada periode/pencarian ini.</td></tr>';
+      tbody.innerHTML=visible.map(r=>'<tr>'+headers.map(h=>'<td>'+(h[0]==='file_preview'&&r.file_preview?'<a href="'+esc(r.file_preview)+'" target="_blank" rel="noopener">Buka file sementara</a>':esc(h[2]?h[2](r[h[0]],r):r[h[0]]))+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+headers.length+'">Tidak ada catatan pada periode/pencarian ini.</td></tr>';
       msg.textContent=visible.length+' dari '+rows.length+' catatan ditampilkan.';
     }
-    function stats(items){root.querySelector('#mdKopStats').innerHTML=items.map(x=>'<article class="md-summary-stat"><span>'+esc(x[0])+'</span><strong>'+esc(Number(x[1]||0).toLocaleString('id-ID'))+'</strong></article>').join('');}
+    function stats(items){root.querySelector('#mdKopStats').innerHTML=items.map(x=>'<article class="md-summary-stat"><span>'+esc(x[0])+'</span><strong>'+esc(typeof x[1]==='number'?x[1].toLocaleString('id-ID'):x[1])+'</strong></article>').join('');}
     async function load(){
       const btn=root.querySelector('#mdKopRefresh');btn.disabled=true;msg.textContent='Mengambil data sesuai hak akses...';rows=[];headers=[];
       try{
@@ -564,10 +564,10 @@
           const names=new Map((p.data||[]).map(x=>[x.id,x]));
           rows=(f.data||[]).map(x=>({...x,program_title:names.get(x.program_id)?.title||'Program tidak ditemukan'}));
           headers=[['program_title','Nama program'],['entry_date','Tanggal',date],['entry_type','Jenis catatan'],['amount','Nilai',money],['description','Uraian'],['reference_number','Nomor bukti'],['evidence_reference','Referensi bukti']];
-          const total=(type)=>rows.filter(x=>String(x.entry_type||'').toLowerCase().includes(type)).reduce((n,x)=>n+Number(x.amount||0),0);
-          stats([['Program terdaftar',(p.data||[]).length],['Catatan realisasi',rows.length],['Nilai masuk',money(total('masuk')+total('penerimaan'))],['Nilai keluar',money(total('keluar')+total('belanja'))]]);
+          const total=(type)=>rows.filter(x=>x.entry_type===type).reduce((n,x)=>n+Number(x.amount||0),0);
+          stats([['Program terdaftar',(p.data||[]).length],['Catatan realisasi',rows.length],['Pencairan',money(total('Pencairan'))],['Pengeluaran',money(total('Pengeluaran'))]]);
         }else if(tab==='programEvidence'){
-          const {data,error}=await db.from('office_village_program_evidence').select('program_id,phase,captured_at,caption,file_path,mime_type,file_size_bytes').eq('village_id',villageId).order('captured_at',{ascending:false}).limit(500);
+          const {data,error}=await db.from('office_village_program_evidence').select('program_id,phase,captured_at,caption,file_path,mime_type,file_size_bytes').eq('village_id',villageId).order('captured_at',{ascending:false}).limit(150);
           if(error)throw error;const p=await db.from('office_village_programs').select('id,title').eq('village_id',villageId).limit(300);if(p.error)throw p.error;
           const names=new Map((p.data||[]).map(x=>[x.id,x.title]));rows=(data||[]).map(x=>({...x,program_title:names.get(x.program_id)||'Program tidak ditemukan'}));
           headers=[['program_title','Program'],['phase','Tahap dokumentasi'],['captured_at','Tanggal foto/dokumen',date],['caption','Keterangan'],['mime_type','Jenis file'],['file_size_bytes','Ukuran',v=>Math.round(Number(v||0)/1024)+' KB']];
@@ -579,8 +579,8 @@
           if(period.value)q=q.gte('entry_date',period.value+'-01').lt('entry_date',new Date(Number(period.value.slice(0,4)),Number(period.value.slice(5,7)),1).toISOString().slice(0,10));
           const {data,error}=await q;if(error)throw error;rows=data||[];
           headers=[['entry_date','Tanggal',date],['direction','Arus'],['category','Kategori'],['description','Uraian'],['amount','Nilai',money],['account_code','Kode rekening'],['funding_source','Sumber dana'],['reference_number','Nomor referensi'],['proof_number','Nomor bukti']];
-          const sum=(v)=>rows.filter(x=>String(x.direction||'').toLowerCase()===v).reduce((n,x)=>n+Number(x.amount||0),0);
-          stats([['Transaksi',rows.length],['Penerimaan',money(sum('masuk')+sum('penerimaan'))],['Pengeluaran',money(sum('keluar')+sum('pengeluaran'))],['Saldo bersih',money(sum('masuk')+sum('penerimaan')-sum('keluar')-sum('pengeluaran'))]]);
+          const sum=(v)=>rows.filter(x=>x.direction===v).reduce((n,x)=>n+Number(x.amount||0),0);
+          stats([['Transaksi',rows.length],['Penerimaan',money(sum('Pemasukan'))],['Pengeluaran',money(sum('Pengeluaran'))],['Saldo bersih',money(sum('Pemasukan')-sum('Pengeluaran'))]]);
         }else if(tab==='reports'){
           const [a,s,f]=await Promise.all([
             db.from('office_activities').select('title,activity_date,status,progress,pic_name,progress_note,review_note').eq('village_id',villageId).order('activity_date',{ascending:false}).limit(300),
