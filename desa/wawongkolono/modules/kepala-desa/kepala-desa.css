@@ -65,10 +65,10 @@
 @media(max-width:540px){.md-kop-upload{width:100%;grid-column:1/-1}}
 
 /* Warna kartu Kepala Desa: identitas per ruang kerja, tetap kontras dan responsif */
-.md-kades-group:nth-of-type(2) .md-kades-item{background:linear-gradient(145deg,#eef6ff,#fff);border-color:#9ec5f5;color:#16477a}
-.md-kades-group:nth-of-type(3) .md-kades-item{background:linear-gradient(145deg,#eafaf2,#fff);border-color:#9bd8b5;color:#17613c}
-.md-kades-group:nth-of-type(4) .md-kades-item{background:linear-gradient(145deg,#fff5e7,#fff);border-color:#f1c27d;color:#80500b}
-.md-kades-group:nth-of-type(5) .md-kades-item{background:linear-gradient(145deg,#f3efff,#fff);border-color:#c3b3f2;color:#50358a}
+.md-kades-group:nth-of-type(3) .md-kades-item{background:linear-gradient(145deg,#eef6ff,#fff);border-color:#9ec5f5;color:#16477a}
+.md-kades-group:nth-of-type(4) .md-kades-item{background:linear-gradient(145deg,#eafaf2,#fff);border-color:#9bd8b5;color:#17613c}
+.md-kades-group:nth-of-type(5) .md-kades-item{background:linear-gradient(145deg,#fff5e7,#fff);border-color:#f1c27d;color:#80500b}
+.md-kades-group:nth-of-type(6) .md-kades-item{background:linear-gradient(145deg,#f3efff,#fff);border-color:#c3b3f2;color:#50358a}
 .md-kades-group .md-kades-item:hover{filter:saturate(1.12);transform:translateY(-1px)}
 .md-kop-workflow{margin:12px 0;padding:14px 16px;border:1px solid #b9d5ee;border-left:5px solid #1766b1;border-radius:13px;background:linear-gradient(120deg,#eef7ff,#fff)}
 .md-kop-workflow h3{margin:0 0 8px;color:#174f83;font-size:15px}
