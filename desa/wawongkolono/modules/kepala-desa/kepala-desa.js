@@ -530,7 +530,7 @@
       '<p id="mdKopMessage" class="md-task-message" role="status">Memuat data dari basis data desa...</p><div id="mdKopStats" class="md-summary-stats"></div>'+
       '<label for="mdKopSearch">Cari catatan</label><input id="mdKopSearch" type="search" placeholder="Cari judul, lokasi, status, nomor dokumen...">'+
       '<div class="md-oversight-table"><table><thead id="mdKopHead"></thead><tbody id="mdKopRows"><tr><td>Memuat...</td></tr></tbody></table></div>'+
-      '<div class="md-summary-exports"><button type="button" class="secondary" id="mdKopPrint">Cetak / Simpan PDF</button><button type="button" class="secondary" id="mdKopCsv">Unduh CSV / Excel</button></div>'+
+      '<div class="md-summary-exports"><button type="button" class="secondary" id="mdKopPrint">Cetak / Simpan PDF</button><button type="button" class="secondary" id="mdKopWord">Unduh Word (.doc)</button><button type="button" class="secondary" id="mdKopExcel">Unduh Excel (.xlsx)</button><button type="button" class="secondary" id="mdKopCsv">Unduh CSV</button><label class="md-kop-upload">Unggah PDF / Word / Excel<input id="mdKopFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp"></label></div><p id="mdKopFileStatus" class="md-task-message" role="status">Berkas diunggah ke Arsip Digital privat Desa Wawongkolono.</p>'+
       '<p class="md-summary-privacy">Data dibatasi ke Desa Wawongkolono dan hak akses akun. Panel ini adalah alat pemantauan pimpinan; bukan pengganti pencatatan teknis oleh Sekdes, Operator, atau Bendahara.</p></section>';
     root.querySelector('[data-kop-back]').onclick=()=>mount(options);
     const msg=root.querySelector('#mdKopMessage'),thead=root.querySelector('#mdKopHead'),tbody=root.querySelector('#mdKopRows'),period=root.querySelector('#mdKopMonth'),search=root.querySelector('#mdKopSearch');
@@ -541,7 +541,7 @@
       const term=search.value.trim().toLowerCase();
       const visible=rows.filter(r=>!term||Object.values(r).some(v=>String(v??'').toLowerCase().includes(term)));
       thead.innerHTML='<tr>'+headers.map(h=>'<th>'+esc(h[1])+'</th>').join('')+'</tr>';
-      tbody.innerHTML=visible.map(r=>'<tr>'+headers.map(h=>'<td>'+(h[0]==='file_preview'&&r.file_preview?'<a href="'+esc(r.file_preview)+'" target="_blank" rel="noopener">Buka file sementara</a>':esc(h[2]?h[2](r[h[0]],r):r[h[0]]))+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+headers.length+'">Tidak ada catatan pada periode/pencarian ini.</td></tr>';
+      tbody.innerHTML=visible.map(r=>'<tr>'+headers.map(h=>'<td>'+((h[0]==='file_preview'||h[0]==='file_download')&&r[h[0]]?'<a href="'+esc(r[h[0]])+'" target="_blank" rel="noopener">Buka / Unduh</a>':esc(h[2]?h[2](r[h[0]],r):r[h[0]]))+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+headers.length+'">Tidak ada catatan pada periode/pencarian ini.</td></tr>';
       msg.textContent=visible.length+' dari '+rows.length+' catatan ditampilkan.';
     }
     function stats(items){root.querySelector('#mdKopStats').innerHTML=items.map(x=>'<article class="md-summary-stat"><span>'+esc(x[0])+'</span><strong>'+esc(typeof x[1]==='number'?x[1].toLocaleString('id-ID'):x[1])+'</strong></article>').join('');}
@@ -594,9 +594,9 @@
         }else if(tab==='archive'){
           const village=await db.from('office_villages').select('name').eq('id',villageId).maybeSingle();if(village.error)throw village.error;
           if(!village.data?.name)throw new Error('Nama desa tidak dapat diverifikasi.');
-          const {data,error}=await db.from('office_documents').select('title,category,description,target_type,target_name,file_name,mime_type,file_size,created_at,archive_code').eq('target_type','desa').eq('target_name',village.data.name).order('created_at',{ascending:false}).limit(500);
+          const {data,error}=await db.from('office_documents').select('title,category,description,target_type,target_name,file_name,file_path,mime_type,file_size,created_at,archive_code').eq('target_type','desa').eq('target_name',village.data.name).order('created_at',{ascending:false}).limit(500);
           if(error)throw error;rows=data||[];
-          headers=[['archive_code','Kode arsip'],['title','Nama dokumen'],['category','Kategori'],['description','Keterangan'],['file_name','Nama file'],['mime_type','Format'],['file_size','Ukuran',v=>Math.round(Number(v||0)/1024)+' KB'],['created_at','Tanggal arsip',date]];
+          headers=[['archive_code','Kode arsip'],['title','Nama dokumen'],['category','Kategori'],['description','Keterangan'],['file_name','Nama file'],['mime_type','Format'],['file_size','Ukuran',v=>Math.round(Number(v||0)/1024)+' KB'],['created_at','Tanggal arsip',date],['file_download','Unduh',v=>v]];\n          for(const row of rows){try{const signed=await db.storage.from('office-archives').createSignedUrl(row.file_path,300);row.file_download=signed.data?.signedUrl||'';}catch(_){row.file_download='';}}
           stats([['Dokumen tersimpan',rows.length],['Keputusan',rows.filter(x=>/keputusan/i.test(x.category||'')).length],['Dokumen resmi',rows.filter(x=>/resmi|pemerintahan/i.test(x.category||'')).length]]);
         }else if(tab==='circulars'){
           const {data,error}=await db.from('office_correspondence').select('direction,reference_number,subject,received_at,status,disposition,assignment_instruction,due_date,follow_up_status,follow_up_note').or('village_id.eq.'+villageId+',assigned_village_id.eq.'+villageId).order('received_at',{ascending:false}).limit(500);
@@ -609,6 +609,34 @@
       finally{btn.disabled=false;}
     }
     root.querySelector('#mdKopRefresh').onclick=load;period.onchange=load;search.oninput=render;
+
+    root.querySelector('#mdKopExcel').onclick=()=>{
+      if(!rows.length){msg.textContent='Tidak ada data untuk diekspor.';return;}
+      if(!window.XLSX){msg.textContent='Pustaka Excel belum tersedia. Muat ulang halaman.';return;}
+      const matrix=[headers.map(h=>h[1]),...rows.map(r=>headers.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'')))];
+      const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(matrix),'Laporan Kepala Desa');
+      XLSX.writeFile(wb,'kepala-desa-'+tab+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.xlsx');
+    };
+    root.querySelector('#mdKopWord').onclick=()=>{
+      if(!rows.length){msg.textContent='Tidak ada data untuk diekspor.';return;}
+      const matrix=[headers.map(h=>h[1]),...rows.map(r=>headers.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'')))];
+      const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(cfg.title)+'</title></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>'+esc(cfg.title)+'</h2><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p><table border="1" cellspacing="0" cellpadding="5">'+matrix.map((row,i)=>'<tr>'+row.map(v=>i?'<td>'+esc(v)+'</td>':'<th>'+esc(v)+'</th>').join('')+'</tr>').join('')+'</table></body></html>';
+      const blob=new Blob(['\\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-wawongkolono.doc';a.click();URL.revokeObjectURL(url);
+    };
+    root.querySelector('#mdKopFile').onchange=async e=>{
+      const file=e.target.files?.[0];if(!file)return;const status=root.querySelector('#mdKopFileStatus');status.textContent='Memeriksa berkas...';
+      try{
+        if(file.size<1||file.size>20*1024*1024)throw new Error('Ukuran berkas maksimal 20 MB.');
+        const ext=(file.name.split('.').pop()||'').toLowerCase(),types={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};
+        if(!types[ext]||(file.type&&file.type!==types[ext]))throw new Error('Format berkas tidak didukung atau tipe file tidak cocok.');
+        const village=await db.from('office_villages').select('name').eq('id',villageId).maybeSingle();if(village.error)throw village.error;if(!village.data?.name)throw new Error('Nama desa tidak dapat diverifikasi.');
+        const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-110),path=user.id+'/'+crypto.randomUUID()+'-'+clean;
+        const up=await db.storage.from('office-archives').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type||types[ext]});if(up.error)throw up.error;
+        const saved=await db.rpc('office_archive_create_document',{p_title:cfg.title+' - '+file.name,p_category:cfg.title,p_description:'Unggahan dari ruang Kepala Desa: '+cfg.title,p_target_type:'desa',p_target_name:village.data.name,p_file_path:path,p_file_name:file.name,p_mime_type:file.type||types[ext],p_file_size:file.size});
+        if(saved.error){await db.storage.from('office-archives').remove([path]);throw saved.error;}
+        status.textContent='Berkas berhasil disimpan pada Arsip Digital privat. Buka menu Arsip untuk melihat dan mengunduh.';e.target.value='';
+      }catch(err){status.textContent='Unggah gagal: '+(err.message||'Periksa akses arsip.');}
+    };
     root.querySelector('#mdKopCsv').onclick=()=>{
       if(!rows.length){msg.textContent='Tidak ada data untuk diekspor.';return;}
       const csv=[headers.map(h=>h[1]),...rows.map(r=>headers.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'').replace(/"/g,'""')))].map(row=>row.map(v=>'"'+String(v??'')+'"').join(',')).join('\r\n');
