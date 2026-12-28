@@ -5,7 +5,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./modules/mutasi-penduduk/mutasi-penduduk.css?v=mutasi-23des-final">
-<link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-desa/kepala-desa.css?v=4"><link rel="stylesheet" href="./modules/document-tools/document-tools.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.css?v=1"><meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
+<link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-desa/kepala-desa.css?v=4"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-dusun/kepala-dusun.css?v=1"><link rel="stylesheet" href="./modules/document-tools/document-tools.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.css?v=1"><meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f6f8;color:#15384a;font:15px/1.55 system-ui,Arial,sans-serif}
 header{background:linear-gradient(125deg,#082f49,#075985,#0e8295);color:#fff;padding:25px 18px 65px}
@@ -462,7 +462,7 @@ window.ensureMenuiQRCode=async function(){
 </script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="./modules/mutasi-penduduk/mutasi-penduduk.js?v=mutasi-23des-final"></script>
-<script src="./modules/document-tools/document-tools.js?v=1"></script><script src="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-desa/kepala-desa.js?v=4"></script>
+<script src="./modules/document-tools/document-tools.js?v=1"></script><script src="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-desa/kepala-desa.js?v=4"></script><script src="./desa/wawongkolono/modules/kepala-dusun/kepala-dusun.js?v=1"></script>
 <script>
 window.addEventListener('error',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Aplikasi mengalami kendala saat dimuat. Periksa koneksi internet, lalu muat ulang halaman. Jika masih terjadi, kirim tangkapan layar kepada administrator.</div>';}console.error('Kesalahan portal:',e.message);void trackSecurity('app_error','',e.message||'Kesalahan JavaScript');});
 window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Layanan portal gagal merespons. Periksa koneksi internet dan coba lagi.</div>';}console.error('Kesalahan layanan portal:',e.reason);void trackSecurity('app_error','',String(e.reason||'Kesalahan layanan'));});
@@ -1078,6 +1078,9 @@ function escapeOperatorExport(value){
 
 function renderVillageHome(){
  const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
+ const assignedVillageName=villages.find(v=>v.id===currentVillage)?.name||'';
+ const villageSlug=String(assignedVillageName).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
+ const isWawongkolonoKepalaDusun=role==='kepala_dusun'&&villageSlug==='wawongkolono';
  home?.classList.remove('bendahara-workspace');
  const villageNav=$('nav');if(villageNav)villageNav.classList.toggle('hidden',role==='bendahara_desa');
  const catalog={
@@ -1085,17 +1088,17 @@ function renderVillageHome(){
   operator_desa:{title:'Dashboard Operator Desa',desc:'Pusat kerja administrasi harian Operator. Kelola data warga dan keluarga, catat mutasi penduduk, siapkan pelayanan surat, catat surat dan kegiatan, susun laporan, arsipkan dokumen, catat kehadiran sendiri, serta selesaikan tugas dari Sekdes.',tabs:['residents','households','mutations','letters','correspondence','activities','reports','archive','officeAttendance','tasks']},
   bendahara_desa:{title:'Ruang Bendahara Desa Wawongkolono',desc:'Pusat pembukuan, penatausahaan transaksi, pengawasan realisasi anggaran, dan pertanggungjawaban keuangan desa.',tabs:['finance','programFinance','reports','archive','tasks','officeAttendance']},
   bpd:{title:'Ruang Kerja BPD',desc:'Pengawasan pemerintahan desa dan penyaluran aspirasi masyarakat.',tabs:['programMonitor','programEvidence','programFinance','reports','fieldReports']},
-  kepala_dusun:{title:'Ruang Kepala Dusun',desc:'Pelayanan warga dan pelaporan kondisi wilayah dusun penugasan.',tabs:['fieldReports','residents','agendas','circulars']}
+  kepala_dusun:{title:'Ruang Kepala Dusun',desc:'Pelayanan warga dan pelaporan kondisi wilayah dusun penugasan.',tabs:['fieldReports','residents','activities','agendas','circulars','officeAttendance']}
  };
  const c=catalog[role];if(!c){home.classList.add('hidden');return;}if(other)other.classList.add('hidden');
  const names={tasks:'Tugas dari Sekdes',mutations:'Mutasi Penduduk',letters:'Pelayanan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat Desa',reports:'Laporan Administrasi',serviceMonitor:'Monitoring Pelayanan Masyarakat',officeAttendance:'Absensi Operator',archive:'Arsip Digital dan Dokumen',circulars:'Surat Edaran dan Instruksi',residents:'Data Penduduk',households:'Data Kartu Keluarga',activities:'Data Kegiatan Desa',fieldReports:'Pemeriksaan Laporan Dusun',finance:'Buku Keuangan',programFinance:'Realisasi Keuangan Program',programMonitor:'Pemantauan Program',programEvidence:'Dokumentasi Program'};
  const descriptions={tasks:'Baca penugasan dari Sekdes, perhatikan tenggat, lalu kirim laporan hasil pekerjaan.',mutations:'Catat pindah datang, pindah keluar, kelahiran, dan kematian dengan riwayat yang dapat ditelusuri.',letters:'Terima permohonan warga, periksa kelengkapan awal, dan siapkan berkas untuk verifikasi Sekdes.',correspondence:'Catat surat yang diterima dan diterbitkan desa serta tindak lanjuti disposisi sesuai arahan.',agendas:'Lihat jadwal rapat dan kegiatan desa serta pantau pelaksanaannya.',reports:'Himpun rekap administrasi dan siapkan laporan berkala untuk Sekdes.',serviceMonitor:'Periksa rekap pelayanan, laporan layanan, dan pekerjaan yang masih tertunda.',officeAttendance:'Catat kehadiran akun Operator sendiri dan lihat riwayat kehadiran pribadi.',archive:'Unggah, cari, buka, dan unduh dokumen resmi desa sesuai hak akses.',fieldReports:'Periksa laporan Kepala Dusun dan petugas lingkungan serta catat tindak lanjut.',residents:'Input dan perbarui data penduduk sesuai dokumen sumber.',households:'Kelola data KK dan hubungan anggota keluarga.',activities:'Catat kegiatan desa dan perbarui informasi administrasi kegiatan.',finance:'Khusus Bendahara Desa; tidak ditampilkan sebagai alat kerja Operator.',programFinance:'Khusus Bendahara Desa; tidak ditampilkan sebagai alat kerja Operator.',programMonitor:'Tinjau perkembangan program sesuai kewenangan.',programEvidence:'Periksa bukti kegiatan.'};
  const isSecretary=role==='sekretaris_desa';
  if(isSecretary){names.tasks='Koordinasi Tugas Perangkat';names.letters='Pemeriksaan Pengajuan Surat';names.residents='Pendataan dan Pemeriksaan Penduduk';names.households='Pemeriksaan Data Kartu Keluarga';names.officeAttendance='Absensi Khusus Sekretaris Desa';names.archive='Arsip dan Dokumentasi Resmi';descriptions.officeAttendance='Absen pribadi Sekretaris Desa menggunakan kamera depan, foto bukti, dan GPS; lihat riwayat kehadiran sendiri.';}
+  if(role==='kepala_dusun'){names.officeAttendance='Absensi Pribadi Kepala Dusun';descriptions.officeAttendance='Catat absen masuk/pulang dan lihat riwayat kehadiran akun sendiri.';}
  const visible=c.tabs.filter(id=>{const m=document.getElementById(id);return !!m&&m.classList.contains('module');});
  home.classList.remove('hidden');
  if(isSecretary){
-  const villageSlug=String(villages.find(v=>v.id===currentVillage)?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
   if(villageSlug==='wawongkolono'&&window.MenuiWawongkolonoSekdes){
    home.replaceChildren();
    const mounted=window.MenuiWawongkolonoSekdes.mount({
@@ -1179,6 +1182,18 @@ function renderVillageHome(){
    const content=groups.map(g=>{const ids=g.ids.filter(id=>visible.includes(id));if(!ids.length)return '';return '<section class="leadership-group"><h3>'+g.title+'</h3><div class="leadership-shortcuts">'+ids.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small><span class="muted">Buka ruang kerja →</span></button>').join('')+'</div></section>';}).join('');
    home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA SEKRETARIS DESA</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Alur kerja: perangkat desa, Operator, dan Kepala Dusun menyampaikan data/laporan → Sekretaris memeriksa, mengoordinasikan, dan merekap → Kepala Desa menerima laporan serta mengambil keputusan.</div>';
   }
+}else if(isWawongkolonoKepalaDusun && window.MenuiWawongkolonoKepalaDusun?.mount){
+  home.replaceChildren();
+  const mounted=window.MenuiWawongkolonoKepalaDusun.mount({root:home,profile,villageSlug,villageId:currentVillage,userId:user?.id,sessionValidated:Boolean(user?.id&&profile?.user_id===user.id&&profile?.is_active===true)});
+  if(mounted?.ok){
+   $('stats')?.closest('.card')?.classList.add('hidden');
+   $('dataProtectionCard')?.classList.add('hidden');
+   $('welcome')?.closest('.card')?.classList.add('hidden');
+   $('roleHouseHome')?.classList.add('hidden');
+   $('nav')?.classList.add('hidden');
+   const logout=$('logout'),head=home.querySelector('.md-kepala-dusun__header');
+   if(logout&&head&&!head.contains(logout))head.appendChild(logout);
+  }
 }else if(role==='bendahara_desa'){
   home.classList.add('bendahara-workspace');
   const financeGroups=[
@@ -1203,12 +1218,12 @@ function renderVillageHome(){
  }else{
   home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA KHUSUS</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div><div class="leadership-shortcuts">'+visible.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small></button>').join('')+'</div><div class="leadership-note">Menu mengikuti jabatan dan hak akses. Data dibatasi pada desa serta wilayah penugasan akun.</div>';
  }
- if(isSecretary){
+ if(isSecretary || isWawongkolonoKepalaDusun){
   $('stats')?.closest('.card')?.classList.add('hidden');
   $('dataProtectionCard')?.classList.add('hidden');
   $('welcome')?.closest('.card')?.classList.add('hidden');
   $('roleHouseHome')?.classList.add('hidden');
-  const logout=$('logout'),head=home.querySelector('.leadership-head');
+  const logout=$('logout'),head=home.querySelector('.leadership-head,.md-kepala-dusun__header');
   if(logout&&head&&!head.contains(logout))head.appendChild(logout);
  }
  // Setiap tombol ruang kerja diberi handler langsung setelah kartu dibuat.
@@ -1239,7 +1254,7 @@ function renderVillageHome(){
    target.classList.add('active');
    target.hidden=false;
    target.style.setProperty('display','block','important');
-   if(role==='bendahara_desa'){
+   if(role==='bendahara_desa'||isWawongkolonoKepalaDusun){
     $('stats')?.closest('.card')?.classList.add('hidden');
     $('dataProtectionCard')?.classList.add('hidden');
     $('welcome')?.closest('.card')?.classList.add('hidden');
@@ -1257,7 +1272,8 @@ function renderVillageHome(){
     back=document.createElement('button');
     back.type='button';
     back.className='secondary';
-    back.textContent='← Kembali ke '+(role==='operator_desa'?'Dashboard Operator Desa':role==='sekretaris_desa'?'Ruang Kerja Sekretaris Desa':'Ruang Kerja Bendahara Desa');
+    const homeTitle=role==='operator_desa'?'Dashboard Operator Desa':role==='sekretaris_desa'?'Ruang Kerja Sekretaris Desa':isWawongkolonoKepalaDusun?'Ruang Kerja Kepala Dusun':'Ruang Kerja Bendahara Desa';
+    back.textContent='← Kembali ke '+homeTitle;
     back.setAttribute('data-back-to-village-home','');
     back.addEventListener('click',()=>{
      document.querySelectorAll('.module').forEach(module=>{
@@ -1266,19 +1282,19 @@ function renderVillageHome(){
       module.style.setProperty('display','none','important');
      });
      home.classList.remove('hidden');
-     if(isSecretary){
+     if(isSecretary || isWawongkolonoKepalaDusun){
       $('stats')?.closest('.card')?.classList.add('hidden');
       $('dataProtectionCard')?.classList.add('hidden');
       $('welcome')?.closest('.card')?.classList.add('hidden');
       $('roleHouseHome')?.classList.add('hidden');
-      const logout=$('logout'),head=home.querySelector('.leadership-head');
+      const logout=$('logout'),head=home.querySelector('.leadership-head,.md-kepala-dusun__header');
       if(logout&&head&&!head.contains(logout))head.appendChild(logout);
      }
      home.scrollIntoView({behavior:'smooth',block:'start'});
     });
     target.insertBefore(back,target.firstChild);
    }
-   if(isSecretary){
+   if(isSecretary || isWawongkolonoKepalaDusun){
     const logout=$('logout');
     if(logout&&logout.parentElement!==target)target.insertBefore(logout,back.nextSibling);
    }
@@ -2224,8 +2240,9 @@ function initFieldReportCenter(){
  $('fieldReportForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=$('fieldReportSubmit');btn.disabled=true;
   try{
-   const villageId=currentVillage||profile.village_id;
+   const villageId=narrowScope?profile.village_id:(currentVillage||profile.village_id);
    if(!villageId)throw new Error('Akun belum memiliki desa penugasan.');
+   if(narrowScope&&(!String(profile.dusun||'').trim()||String(currentVillage||'')!==String(profile.village_id||'')))throw new Error('Akun belum memiliki penugasan dusun yang tervalidasi.');
    const dusunName=dusun.value.trim();
    if(!dusunName)throw new Error('Nama dusun/lingkungan wajib diisi.');
    const {error}=await db.from('office_village_field_reports').insert({
@@ -2245,11 +2262,15 @@ function initFieldReportCenter(){
 }
 async function loadFieldReports(){
  const box=$('fieldReportList');if(!box)return;
- const villageId=currentVillage||profile?.village_id;
- if(!villageId){box.innerHTML='<p class="muted">Akun belum memiliki desa penugasan.</p>';return;}
- const {data,error}=await db.from('office_village_field_reports')
+ const narrowScope=['kepala_dusun','rt_rw'].includes(profile?.role);
+ const assignedDusun=String(profile?.dusun||'').trim();
+ const villageId=narrowScope?profile?.village_id:(currentVillage||profile?.village_id);
+ if(!villageId||(narrowScope&&(!assignedDusun||String(currentVillage||'')!==String(profile?.village_id||'')))){box.textContent='Akun belum memiliki penugasan desa dan dusun yang tervalidasi.';return;}
+ let query=db.from('office_village_field_reports')
   .select('id,dusun,report_type,title,description,location_detail,priority,status,created_at,review_note,reviewed_at')
-  .eq('village_id',villageId).order('created_at',{ascending:false}).limit(100);
+  .eq('village_id',villageId);
+ if(narrowScope)query=query.eq('dusun',assignedDusun);
+ const {data,error}=await query.order('created_at',{ascending:false}).limit(100);
  if(error){box.innerHTML='<p class="muted">Gagal memuat laporan: '+esc(error.message)+'</p>';return;}
  const rows=data||[];
  const count=s=>rows.filter(x=>x.status===s).length;
@@ -3000,6 +3021,11 @@ async function loadCorrespondenceRows(){
 async function loadRows(table,fields,order='created_at'){
  let q=db.from(table).select(fields).order(order,{ascending:false}).limit(profile?.role==='operator_desa'?1000:100);
  if(currentVillage)q=q.eq('village_id',currentVillage);
+ if(table==='office_residents'&&['kepala_dusun','rt_rw'].includes(profile?.role)){
+  const assignedDusun=String(profile?.dusun||'').trim();
+  if(!assignedDusun||String(profile?.village_id||'')!==String(currentVillage||''))return [];
+  q=q.eq('dusun',assignedDusun);
+ }
  const {data,error}=await q;if(error)throw error;return data||[];
 }
 document.addEventListener('click',event=>{const button=event.target.closest('[data-print-letter]');if(!button)return;const item=(window.__menuiOfficeLettersForPrint||[]).find(x=>String(x.id)===String(button.dataset.printLetter));printOfficeLetter(item);});
