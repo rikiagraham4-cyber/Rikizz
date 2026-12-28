@@ -80,7 +80,7 @@
       w.document.open();w.document.write(taskDocumentHtml(exportRows));w.document.close();w.onload=()=>w.print();
     }
     function downloadTaskWord(){
-      const blob=new Blob(['\\ufeff',taskDocumentHtml(exportRows)],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rekap-arahan-penugasan-wawongkolono-'+new Date().toISOString().slice(0,10)+'.doc';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+      const blob=new Blob(['\\ufeff',taskDocumentHtml(exportRows)],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rekap-arahan-penugasan-wawongkolono-'+new Date().toISOString().slice(0,10)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
     function downloadTaskExcel(){
       if(!window.XLSX){root.querySelector('#mdTaskMessage').textContent='Pustaka Excel belum tersedia. Muat ulang halaman atau hubungi administrator.';return;}
@@ -197,7 +197,7 @@
       const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
       const lines=[['Nama Aparatur','Jabatan','Hari Hadir','Absen Pulang','Belum Pulang','Catatan Terakhir'],...exportData.rows.map(x=>[x.name,x.role,x.days,x.outs,x.pending,x.last]),[],['Tanggal','Nama Aparatur','Masuk','Pulang','Status'],...exportData.daily.map(x=>[x.date,x.name,x.in,x.out,x.status])];
       const blob=new Blob(['\ufeff'+lines.map(row=>row.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rekap-absensi-aparatur-wawongkolono-'+(root.querySelector('#mdAttMonth').value||defaultMonth)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rekap-absensi-aparatur-wawongkolono-'+(root.querySelector('#mdAttMonth').value||defaultMonth)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     };
     await load();
   }
@@ -644,7 +644,7 @@
       if(!rows.length){msg.textContent='Tidak ada data untuk diekspor.';return;}
       const matrix=[headers.map(h=>h[1]),...rows.map(r=>headers.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'')))];
       const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(cfg.title)+'</title></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>'+esc(cfg.title)+'</h2><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p><table border="1" cellspacing="0" cellpadding="5">'+matrix.map((row,i)=>'<tr>'+row.map(v=>i?'<td>'+esc(v)+'</td>':'<th>'+esc(v)+'</th>').join('')+'</tr>').join('')+'</table></body></html>';
-      const blob=new Blob(['\\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-wawongkolono.doc';a.click();URL.revokeObjectURL(url);
+      const blob=new Blob(['\\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-wawongkolono.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     };
     root.querySelector('#mdKopFile').onchange=async e=>{
       const file=e.target.files?.[0];if(!file)return;const status=root.querySelector('#mdKopFileStatus');status.textContent='Memeriksa berkas...';
@@ -663,7 +663,7 @@
     root.querySelector('#mdKopCsv').onclick=()=>{
       if(!rows.length){msg.textContent='Tidak ada data untuk diekspor.';return;}
       const exportHeaders=headers.filter(h=>!['file_download','file_preview'].includes(h[0]));const csv=[exportHeaders.map(h=>h[1]),...rows.map(r=>exportHeaders.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'').replace(/"/g,'""')))].map(row=>row.map(v=>'"'+String(v??'')+'"').join(',')).join('\r\n');
-      const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
+      const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     };
     root.querySelector('#mdKopPrint').onclick=()=>{
       if(!rows.length){msg.textContent='Tidak ada data untuk dicetak.';return;}
