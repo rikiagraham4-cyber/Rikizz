@@ -199,7 +199,16 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
  select.addEventListener('change',()=>{button.disabled=!select.value;});
  button.addEventListener('click',()=>{
   if(!select.value)return;
-  location.href='./kantor.html?desa='+encodeURIComponent(select.value);
+  const portals={
+   'Buranga':'./desa/buranga/index.html','Kofalagadi':'./desa/kofalagadi/index.html',
+   'Morompaitonga':'./desa/morompaitonga/index.html','Ngapaea':'./desa/ngapaea/index.html',
+   'Padalaa':'./desa/padalaa/index.html','Padei Darat':'./desa/padei-darat/index.html',
+   'Padei Laut':'./desa/padei-laut/index.html','Samarengga':'./desa/samarengga/index.html',
+   'Tafagapi':'./desa/tafagapi/index.html','Terebino':'./desa/terebino/index.html',
+   'Torukuno':'./desa/torukuno/index.html','Ulunambo':'./kelurahan/ulunambo/index.html',
+   'Ulunipa':'./desa/ulunipa/index.html','Wawongkolono':'./desa/wawongkolono/index.html'
+  };
+  location.href=portals[select.value]||'./kantor.html?desa='+encodeURIComponent(select.value);
  });
 })();
 </script>
