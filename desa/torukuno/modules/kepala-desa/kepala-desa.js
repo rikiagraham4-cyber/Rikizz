@@ -82,7 +82,7 @@
    const id=button.dataset.detailTab;
    const data=detail[id];
    if(!data||!modal||!modalBody)return;
-   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>');
+   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>';
    const title=modal.querySelector('#torukuno-modal-title');
    if(title)title.textContent=button.querySelector('strong')?.textContent?.trim()||'Rincian Tugas Kepala Desa';
    modal.hidden=false;
