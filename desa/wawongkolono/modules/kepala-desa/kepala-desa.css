@@ -265,3 +265,23 @@ body:has(#app.md-kades-app) main{width:min(1440px,100%);max-width:1440px;margin:
  .md-kades-logout-slot #logout{font-size:10px;min-height:31px;padding:5px 9px}
 }
 @media(max-width:360px){.md-kades-grid,.md-kades-group-0 .md-kades-grid,.md-kades-group-1 .md-kades-grid{grid-template-columns:1fr}.md-kades-item{min-height:200px}.md-kades-item-photo{height:110px;flex-basis:110px}}
+
+
+/* Program oversight: follow-ups and field inspection */
+.md-program-oversight{margin-top:18px}
+.md-program-oversight>h3{margin:4px 0 8px}
+.md-program-oversight>p{color:var(--muted,#64748b);line-height:1.55}
+.md-program-form{display:grid;gap:9px;margin:16px 0 22px;padding:16px;border:1px solid var(--border,#dbe3ec);border-radius:14px;background:var(--surface,#fff)}
+.md-program-form label,.md-program-update-form label{font-weight:650;font-size:.9rem;color:var(--text,#172033)}
+.md-program-form input,.md-program-form select,.md-program-form textarea,.md-program-update-form select,.md-program-update-form textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border,#cbd5e1);border-radius:9px;background:var(--surface,#fff);color:var(--text,#172033);font:inherit}
+.md-program-form textarea,.md-program-update-form textarea{min-height:88px;resize:vertical}
+.md-program-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.md-program-form-grid>div{display:grid;gap:8px;min-width:0}
+.md-program-record-list{display:grid;gap:12px;margin-top:12px}
+.md-program-record{padding:14px;border:1px solid var(--border,#dbe3ec);border-radius:13px;background:var(--surface,#fff);min-width:0}
+.md-program-record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.md-program-record p{margin:9px 0;line-height:1.55;overflow-wrap:anywhere}
+.md-program-record small{color:var(--muted,#64748b);line-height:1.5}
+.md-program-update-form{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border,#e2e8f0)}
+.md-program-update-form button{justify-self:start}
+@media(max-width:700px){.md-program-form-grid{grid-template-columns:1fr}.md-program-form{padding:12px}.md-program-record{padding:12px}}
