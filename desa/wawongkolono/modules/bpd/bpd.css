@@ -1,9 +1,15 @@
 .md-bpd__shell{display:grid;gap:1rem;width:100%;color:inherit}
-.md-bpd__header{padding:1rem;border-radius:1rem;background:#fff7df;border:1px solid #f0d58a}
-.md-bpd__header h2{margin:0 0 .45rem;font-size:1.25rem}
-.md-bpd__header p{margin:0;line-height:1.55}
-.md-bpd__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.75rem}
-.md-bpd__item{min-height:3.25rem;padding:.85rem 1rem;border:1px solid #d6e2ee;border-radius:.8rem;background:#eff6ff;color:#12324a;text-align:left;font:inherit;font-weight:600;cursor:pointer}
-.md-bpd__item:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
-.md-bpd__notice{margin:0;padding:.75rem 1rem;border-left:4px solid #d69e24;background:#fffbeb;line-height:1.5}
-@media(max-width:600px){.md-bpd__grid{grid-template-columns:1fr}.md-bpd__item{width:100%}}
+.md-bpd__header{padding:1.1rem;border-radius:1rem;background:linear-gradient(130deg,#edf5ff,#f9fbff);border:1px solid #cddff2}
+.md-bpd__header h2{margin:0 0 .45rem;font-size:1.3rem;color:#193f65}
+.md-bpd__header p{margin:0;line-height:1.6}
+.md-bpd__group{padding:1rem;border:1px solid #e2e9ef;border-radius:1rem;background:#fff}
+.md-bpd__group h3{margin:0 0 .8rem;font-size:1rem;color:#27465a}
+.md-bpd__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.75rem}
+.md-bpd__item{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-height:125px;padding:1rem;border:1px solid #d6e3f0;border-radius:.85rem;background:#f4f8fd;color:#183e5e;text-align:left;font:inherit;cursor:pointer}
+.md-bpd__item strong{font-size:.98rem}
+.md-bpd__item span{font-size:.86rem;line-height:1.5;color:#4e6579}
+.md-bpd__item small{margin-top:auto;color:#176a91;font-weight:750}
+.md-bpd__item:hover{border-color:#7fa9cf;background:#eaf3fc}
+.md-bpd__item:focus-visible{outline:3px solid #5a9bd0;outline-offset:2px}
+.md-bpd__notice{margin:0;padding:.9rem 1rem;border-left:4px solid #4d8dbd;background:#f0f7fc;border-radius:.5rem;line-height:1.55}
+@media(max-width:600px){.md-bpd__grid{grid-template-columns:1fr}.md-bpd__item{min-height:105px;width:100%}}
