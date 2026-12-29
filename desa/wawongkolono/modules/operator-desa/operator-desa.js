@@ -8,7 +8,7 @@
     menu: [
       {label:"Data Penduduk",route:"residents"},{label:"Data Keluarga",route:"households"},
       {label:"Input Pengajuan Surat",route:"letters"},{label:"Arsip Dokumen",route:"archive"},
-      {label:"Data Wilayah & Dusun",route:"territory"},{label:"Layanan Administrasi",route:"serviceMonitor"},
+      {label:"Laporan Dusun & Wilayah",route:"fieldReports"},{label:"Layanan Administrasi",route:"serviceMonitor"},
       {label:"Rekap dan Laporan",route:"reports"}
     ]
   });
