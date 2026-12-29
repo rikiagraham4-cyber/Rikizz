@@ -10,7 +10,7 @@
         {
           name: "Penerimaan Aspirasi dan Pengaduan",
           detail: "Ruang penerimaan masukan, usulan, keberatan, dan pengaduan warga Desa Wawongkolono. BPD mencatat pokok persoalan, memeriksa kelengkapan informasi, menjaga kerahasiaan pelapor, serta menyalurkan aspirasi kepada pihak berwenang tanpa mengambil alih pelaksanaan tugas Pemerintah Desa.",
-          route: "fieldReports",
+          planned: true,
           output: "Register aspirasi, klasifikasi isu, catatan pemeriksaan, bahan musyawarah, rekomendasi/penyaluran, dan daftar pemantauan tindak lanjut.",
           flow: ["Warga menyampaikan aspirasi atau pengaduan", "BPD menerima dan mencatat informasi awal", "Periksa kelengkapan, lokasi, bukti, dan urgensi", "Kelompokkan bidang serta hindari data pribadi yang tidak perlu", "Bahas dalam forum BPD bila memerlukan kesepakatan", "Salurkan catatan/rekomendasi kepada pihak berwenang", "Pantau tanggapan dan catat perkembangan", "Arsipkan hasil dan tutup pemantauan setelah ada kejelasan"],
           dataFields: ["Tanggal penerimaan dan nomor agenda internal", "Dusun/lokasi kejadian atau wilayah terdampak", "Kategori: pemerintahan, peraturan desa, pembangunan, APBDes, pelayanan, sosial/lingkungan, atau lainnya", "Judul dan uraian aspirasi secara ringkas dan faktual", "Tingkat urgensi serta alasan prioritas", "Bukti pendukung yang relevan (bila ada)", "Nama/kontak pelapor hanya jika diperlukan dan atas persetujuan; jangan mencatat NIK tanpa kebutuhan sah"],
