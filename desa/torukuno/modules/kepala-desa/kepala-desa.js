@@ -232,11 +232,12 @@
   const modalBody=root.querySelector('[data-modal-body]');
   const closeModal=()=>{if(modal)modal.hidden=true;root.querySelectorAll('[data-detail-tab]').forEach(x=>x.setAttribute('aria-expanded','false'));};
   root.querySelectorAll('[data-modal-close]').forEach(button=>button.addEventListener('click',closeModal));
+  modalBody.addEventListener('click',event=>{const action=event.target.closest('[data-open-workspace]');if(!action)return;const tab=action.dataset.openWorkspace;if(!available(tab)||typeof onNavigate!=='function')return;closeModal();onNavigate(tab);});
   root.querySelectorAll('[data-detail-tab]').forEach(button=>button.addEventListener('click',()=>{
    const id=button.dataset.detailTab;
    const data=detail[id];
    if(!data||!modal||!modalBody)return;
-   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Flowchart pekerjaan kartu ini</h4><ol class="torukuno-card-flow">'+(cardFlows[id]||[]).map((step,index)=>'<li><span>'+esc(step)+'</span></li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>';
+   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Flowchart pekerjaan kartu ini</h4><ol class="torukuno-card-flow">'+(cardFlows[id]||[]).map((step,index)=>'<li><span>'+esc(step)+'</span></li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>'+(available(id)?'<div class="torukuno-card-actions"><button type="button" class="torukuno-open-workspace" data-open-workspace="'+esc(id)+'">Buka ruang kerja operasional →</button><p>Masuk ke modul kerja terkait. Hak akses akun tetap berlaku.</p></div>':'<p class="torukuno-workspace-unavailable">Modul operasional untuk kartu ini belum tersedia pada akun ini.</p>');
    const title=modal.querySelector('#torukuno-modal-title');
    if(title)title.textContent=button.querySelector('strong')?.textContent?.trim()||'Rincian Tugas Kepala Desa';
    modal.hidden=false;
