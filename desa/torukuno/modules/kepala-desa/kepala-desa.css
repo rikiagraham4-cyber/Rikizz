@@ -28,3 +28,18 @@
 .torukuno-job-boundary{padding:15px;background:#f5f9fa;color:#35596a;font-size:12px;line-height:1.6}
 .torukuno-job-boundary p{margin:7px 0 0}
 @media(max-width:560px){.torukuno-job-flow ol,.torukuno-job-grid{grid-template-columns:1fr}.torukuno-job-card{min-height:100px}.torukuno-job-header{padding:16px}}
+/* Detail kartu dibuka sebagai modal agar halaman tidak memanjang ke bawah. */
+.torukuno-detail-modal[hidden]{display:none!important}
+.torukuno-detail-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px}
+.torukuno-modal-backdrop{position:absolute;inset:0;background:rgba(8,25,35,.62);backdrop-filter:blur(3px)}
+.torukuno-modal-dialog{position:relative;z-index:1;width:min(620px,100%);max-height:min(84vh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #d5e4e9;border-radius:18px;background:#fff;box-shadow:0 22px 70px rgba(0,0,0,.28)}
+.torukuno-modal-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;background:#eff7f8;border-bottom:1px solid #dce8ed}
+.torukuno-modal-dialog>header h3{margin:0;color:#164d60;font-size:15px}
+.torukuno-modal-close{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:10px;background:#dcebed;color:#164d60;font-size:25px;line-height:1;cursor:pointer}
+.torukuno-modal-body{overflow:auto;padding:16px;color:#365665;font-size:13px;line-height:1.65;overscroll-behavior:contain}
+.torukuno-modal-body h4{margin:9px 0 3px;color:#164d60;font-size:13px}
+.torukuno-modal-body p{margin:3px 0}
+.torukuno-modal-body ol{margin:5px 0;padding-left:21px}
+.torukuno-modal-body li{margin:4px 0}
+.torukuno-modal-body .torukuno-open-workspace{margin-top:14px}
+@media(max-width:560px){.torukuno-detail-modal{padding:10px}.torukuno-modal-dialog{max-height:88vh;border-radius:15px}.torukuno-modal-body{padding:13px}}
