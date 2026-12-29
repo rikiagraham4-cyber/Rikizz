@@ -1,18 +1,20 @@
 # Badan Permusyawaratan Desa (BPD) — Desa Wawongkolono
 
-Penyaluran aspirasi masyarakat, musyawarah desa, pengawasan kinerja kepala desa, dan pembahasan peraturan serta APBDes sesuai kewenangan BPD.
+Ruang kerja BPD mengikuti fungsi permusyawaratan, penyaluran aspirasi, pembahasan rancangan peraturan desa, dan pengawasan kinerja pemerintah desa serta pelaksanaan APBDes.
 
-## Berkas
-- `bpd.js`: renderer menu terisolasi dengan namespace unik.
-- `bpd.css`: gaya responsif dengan prefix kelas khusus modul.
+## Kelompok menu
+- Aspirasi, laporan dusun, dan pengawasan wilayah.
+- Pemantauan program, realisasi anggaran, dan bukti pembangunan.
+- Evaluasi serta laporan pengawasan.
+
+## Batas kewenangan
+BPD mengawasi dan menyampaikan hasil musyawarah/temuan. BPD tidak melakukan pembukuan Bendahara, tidak mengubah data induk penduduk, dan tidak menjalankan pekerjaan teknis pemerintah desa.
 
 ## Integrasi dan keamanan
-- Hanya boleh dipanggil setelah sistem pusat memverifikasi sesi, status akun, jabatan, dan desa.
-- Profil harus memiliki `scope_type=desa`, `role=bpd`, dan `village_id` yang sama dengan desa pada sesi.
-- `villageId` harus berasal dari profil terverifikasi, bukan URL atau input pengguna.
-- Autentikasi, koneksi Supabase, dan otorisasi database/RLS tetap terpusat.
-- Modul ini tidak melakukan query atau perubahan data secara langsung. Setiap menu perlu dihubungkan ke fungsi backend/RLS yang sesuai sebelum digunakan operasional.
-- Jangan menghapus data permanen; gunakan status, arsip, dan jejak audit untuk data administrasi.
+- File JS/CSS terisolasi dengan namespace MenuiWawongkolonobpd.
+- Menggunakan panel bersama yang sudah ada; tidak menggandakan autentikasi atau klien Supabase.
+- Akses data tetap dibatasi oleh RLS dan profil desa.
+- Modul agenda musyawarah dan pembahasan Perdes khusus belum ditandai aktif sebelum tersedia tabel, alur persetujuan, dan kebijakan akses yang sesuai.
 
 ## Status
-Kerangka menu dan pemisahan file dibuat. Ini belum berarti seluruh menu sudah berfungsi atau terhubung ke database. Uji akses dengan akun jabatan terkait, uji HP/laptop, dan uji regresi wajib dilakukan sebelum aktivasi.
+Dashboard jabatan telah disusun. Uji akun BPD asli dan uji akses data tetap diperlukan sebelum dinyatakan lulus operasional.
