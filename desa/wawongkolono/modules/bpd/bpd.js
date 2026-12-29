@@ -129,6 +129,12 @@
     const back = el("button", {type:"button",className:"md-bpd__open",text:"← Kembali ke kartu BPD"});
     back.addEventListener("click", () => { panel.hidden = true; shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = false); });
     head.append(back, el("h3", {text:"Evaluasi Laporan Penyelenggaraan Pemerintahan"}), el("p", {text:"Ruang kerja privat BPD Desa Wawongkolono. Catatan evaluasi dan rekomendasi disimpan sebagai riwayat."}));
+    const toolbar = el("div", {className:"md-bpd__eval-toolbar"});
+    [["Cetak / PDF","print"],["Word (.doc)","doc"],["Excel (.xls)","xls"]].forEach(([label,kind])=>{
+      const button=el("button",{type:"button",className:"md-bpd__open",text:label});
+      button.addEventListener("click",()=>exportEvaluations(profile,kind));
+      toolbar.append(button);
+    });
     const status = el("p", {className:"md-bpd__eval-status",text:"Menghubungkan ke penyimpanan aman…"});
     const form = el("form", {className:"md-bpd__eval-form"});
     const fields = [
@@ -161,7 +167,7 @@
     form.append(save);
     const list = el("div",{className:"md-bpd__eval-list"});
     const notes = el("section",{className:"md-bpd__eval-notes"});
-    panel.append(head,status,form,el("h4",{text:"Register laporan dan riwayat evaluasi"}),list,notes);
+    panel.append(head,toolbar,status,form,el("h4",{text:"Register laporan dan riwayat evaluasi"}),list,notes);
     shell.append(panel);
     form.addEventListener("submit", async event => {
       event.preventDefault(); save.disabled=true; status.textContent="Menyimpan data…";
@@ -193,6 +199,27 @@
     await loadEvaluations(panel,profile);
   }
 
+
+  async function exportEvaluations(profile, kind) {
+    const status=document.querySelector(".md-bpd__eval-status");
+    try {
+      const db=await window.ensureOfficeSupabaseClient();
+      const {data,error}=await db.from("office_bpd_evaluations").select("report_title,report_period,report_date,completeness_status,status,report_summary,comparison_notes,forum_summary,evaluation_conclusion,recommendations,created_at").eq("village_id",profile.village_id).order("created_at",{ascending:false});
+      if(error) throw error;
+      const rows=data||[];
+      if(kind==="print"){window.print();return;}
+      const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      const cols=["report_title","report_period","report_date","completeness_status","status","report_summary","comparison_notes","forum_summary","evaluation_conclusion","recommendations"];
+      const labels=["Judul Laporan","Periode","Tanggal","Kelengkapan","Status","Ringkasan","Perbandingan Aspirasi/Temuan","Pembahasan Forum","Kesimpulan","Rekomendasi"];
+      const html="<html><head><meta charset='utf-8'></head><body><h2>Evaluasi Laporan Penyelenggaraan Pemerintahan — BPD Wawongkolono</h2><table border='1'><thead><tr>"+labels.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr>"+cols.map(key=>"<td>"+esc(row[key])+"</td>").join("")+"</tr>").join("")+"</tbody></table></body></html>";
+      const blob=new Blob(["\ufeff",html],{type:"application/msword;charset=utf-8"});
+      const finalBlob=kind==="xls"?new Blob(["\ufeff",html],{type:"application/vnd.ms-excel;charset=utf-8"}):blob;
+      const url=URL.createObjectURL(finalBlob),a=document.createElement("a");
+      a.href=url;a.download="evaluasi-laporan-bpd-wawongkolono."+(kind==="xls"?"xls":"doc");
+      document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+    } catch(error) { if(status) status.textContent="Ekspor gagal: "+error.message; }
+  }
+
   async function loadEvaluations(panel, profile) {
     const status=panel.querySelector(".md-bpd__eval-status"), list=panel.querySelector(".md-bpd__eval-list"), notes=panel.querySelector(".md-bpd__eval-notes");
     try {
@@ -201,6 +228,11 @@
       if(error) throw error;
       list.replaceChildren();
       if(!data?.length) list.append(el("p",{text:"Belum ada laporan evaluasi. Silakan daftarkan laporan pertama."}));
+      const noteIds=(data||[]).map(row=>row.id);
+      const noteResult=noteIds.length?await db.from("office_bpd_evaluation_notes").select("evaluation_id,note_type,note_text,source_reference,created_at").in("evaluation_id",noteIds).order("created_at",{ascending:false}):{data:[],error:null};
+      if(noteResult.error) throw noteResult.error;
+      const notesById=new Map();
+      (noteResult.data||[]).forEach(note=>{if(!notesById.has(note.evaluation_id))notesById.set(note.evaluation_id,[]);notesById.get(note.evaluation_id).push(note);});
       (data||[]).forEach(record=>{
         const card=el("article",{className:"md-bpd__eval-record"});
         card.append(el("h5",{text:record.report_title}),el("p",{text:"Periode: "+record.report_period+" · Kelengkapan: "+record.completeness_status+" · Status: "+record.status}));
@@ -213,7 +245,12 @@
         const add=el("button",{type:"submit",className:"md-bpd__open",text:"Tambah catatan"});
         noteForm.append(kind,noteText,add);
         noteForm.addEventListener("submit",async e=>{e.preventDefault();add.disabled=true;try{const {data:{user}}=await db.auth.getUser();const {error}=await db.from("office_bpd_evaluation_notes").insert({evaluation_id:record.id,village_id:profile.village_id,note_type:kind.value,note_text:noteText.value.trim(),created_by:user.id});if(error)throw error;await db.from("office_bpd_evaluation_events").insert({evaluation_id:record.id,village_id:profile.village_id,event_type:"Catatan "+kind.value,event_note:noteText.value.trim(),actor_id:user.id});noteText.value="";status.textContent="Catatan ditambahkan ke riwayat.";await loadEvaluations(panel,profile);}catch(err){status.textContent="Gagal menambah catatan: "+err.message;}finally{add.disabled=false;}});
-        card.append(detail,noteForm);list.append(card);
+        const history=el("div",{className:"md-bpd__eval-history"});
+        history.append(el("strong",{text:"Riwayat catatan BPD"}));
+        const savedNotes=notesById.get(record.id)||[];
+        if(!savedNotes.length) history.append(el("p",{text:"Belum ada catatan evaluasi."}));
+        savedNotes.forEach(note=>history.append(el("p",{text:note.note_type+": "+note.note_text+" · "+new Date(note.created_at).toLocaleString("id-ID")})));
+        card.append(detail,noteForm,history);list.append(card);
       });
       notes.replaceChildren();
       status.textContent="Terhubung · "+(data?.length||0)+" laporan tersimpan. Data dibatasi untuk akun BPD Desa Wawongkolono.";
