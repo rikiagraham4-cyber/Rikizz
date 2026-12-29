@@ -58,36 +58,14 @@
    const id=button.dataset.detailTab;
    const data=detail[id];
    if(!data||!modal||!modalBody)return;
-   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p><button type="button" class="torukuno-open-workspace" data-open-tab="'+esc(id)+'">Buka ruang kerja terkait →</button>';
+   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>';
    const title=modal.querySelector('#torukuno-modal-title');
    if(title)title.textContent=button.querySelector('strong')?.textContent?.trim()||'Rincian Tugas Kepala Desa';
    modal.hidden=false;
    button.setAttribute('aria-expanded','true');
   }));
   root.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal();});
-  root.addEventListener('click',event=>{
-   const button=event.target.closest('[data-open-tab]');
-   if(!button||!root.contains(button))return;
-   closeModal();
-   const tab=button.dataset.openTab;
-   const target=document.getElementById(tab);
-   if(!available(tab)||!target){button.textContent='Ruang kerja belum tersedia';button.disabled=true;return;}
-   if(typeof onNavigate==='function')onNavigate(tab);
-   root.classList.add('hidden');
-   let back=target.querySelector('.torukuno-back-home');
-   if(!back){
-    back=document.createElement('button');
-    back.type='button';back.className='torukuno-back-home';back.textContent='← Kembali ke kartu Kepala Desa Torukuno';
-    back.addEventListener('click',()=>{
-     document.querySelectorAll('.module').forEach(module=>{module.classList.remove('active');module.hidden=true;module.style.setProperty('display','none','important');});
-     root.classList.remove('hidden');
-     back.remove();
-     root.scrollIntoView({behavior:'smooth',block:'start'});
-    });
-    target.prepend(back);
-   }
-   target.scrollIntoView({behavior:'smooth',block:'start'});
-  });
+
   return true;
  }
  window.MenuiTorukunoKepalaDesa={mount};
