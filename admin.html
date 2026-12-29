@@ -483,6 +483,7 @@ async function load(){
  el('login').classList.add('hidden');el('data').classList.remove('hidden');
  void startAdminPresence();
  initAdminRooms();
+ void window.initAdminSecurityGuardian?.();
  void window.initAdminStorage?.();
  void loadAdminComplaints();
  void loadDistrictOfficeOverview();
