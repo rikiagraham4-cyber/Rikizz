@@ -39,7 +39,7 @@
         { name: "Dokumentasi dan Bukti Pengawasan", detail: "Kumpulkan rujukan dokumen, foto kegiatan, berita acara, dan bukti pendukung secara tertib tanpa mengubah dokumen sumber.", route: "programEvidence", output: "Indeks bukti, dokumentasi per kegiatan, tanggal, lokasi, dan catatan pemeriksaan.", flow: ["Tentukan kegiatan yang diperiksa", "Kumpulkan bukti yang tersedia", "Periksa tanggal dan keterkaitan bukti", "Kelompokkan menurut kegiatan", "Catat kekurangan atau temuan", "Simpan sebagai bahan laporan"] }
       ]},
       { title: "4. Evaluasi dan Administrasi Kelembagaan BPD", items: [
-        { name: "Evaluasi Laporan Penyelenggaraan Pemerintahan", detail: "Pelajari laporan keterangan Kepala Desa, rangkum hal penting, susun pertanyaan atau catatan evaluasi, dan dokumentasikan hasilnya.", planned: true, output: "Ringkasan telaah, catatan evaluasi BPD, dan rekomendasi sesuai kewenangan.", flow: ["Terima dan pelajari laporan", "Periksa kelengkapan informasi", "Bandingkan dengan aspirasi dan temuan", "Bahas dalam forum BPD", "Susun catatan evaluasi", "Sampaikan hasil sesuai ketentuan"] },
+        { name: "Evaluasi Laporan Penyelenggaraan Pemerintahan", detail: "Ruang digital untuk menerima dan menelaah laporan keterangan Kepala Desa, memeriksa kelengkapan, mencatat pertanyaan dan temuan, mendokumentasikan pembahasan, serta menyusun rekomendasi BPD.", workspace: "evaluation", output: "Register laporan, ringkasan telaah, catatan evaluasi, dokumentasi forum, rekomendasi, dan riwayat tindak lanjut.", flow: ["Terima dan daftarkan laporan Kepala Desa", "Periksa kelengkapan informasi dan dokumen", "Telaah serta bandingkan dengan aspirasi dan temuan BPD", "Bahas dalam forum dan catat hasilnya", "Susun catatan evaluasi dan rekomendasi", "Dokumentasikan serta sampaikan hasil sesuai ketentuan"], dataFields: ["Judul dan periode laporan", "Tanggal laporan dan tanggal penerimaan", "Status kelengkapan dokumen", "Ringkasan penyelenggaraan pemerintahan", "Perbandingan dengan aspirasi dan temuan BPD", "Ringkasan forum pembahasan", "Kesimpulan evaluasi dan rekomendasi"], checklist: ["Identitas dan periode laporan jelas", "Bagian laporan diperiksa kelengkapannya", "Ringkasan memisahkan fakta, keterangan, dan pertanyaan", "Temuan didukung dokumen atau rujukan yang tercatat", "Pendapat berbeda dalam forum dicatat secara berimbang", "Rekomendasi tetap dalam kewenangan BPD"], statuses: ["Draf", "Dalam Telaah", "Dibahas", "Selesai Disampaikan"], documents: ["Laporan keterangan Kepala Desa", "Daftar periksa kelengkapan", "Ringkasan telaah", "Catatan pertanyaan dan temuan", "Notulen/berita acara forum", "Dokumen rekomendasi BPD"] },
         { name: "Laporan Kinerja dan Kegiatan BPD", detail: "Rekap kegiatan, rapat, aspirasi yang disalurkan, hasil pengawasan, dan tindak lanjut BPD secara berkala.", route: "reports", output: "Laporan kegiatan BPD per periode beserta lampiran dan status tindak lanjut.", flow: ["Kumpulkan catatan kegiatan", "Periksa tanggal dan bukti", "Kelompokkan menurut bidang", "Susun ringkasan hasil", "Periksa dan sahkan secara internal", "Arsipkan laporan BPD"] },
         { name: "Arsip Digital BPD", detail: "Kelola arsip surat, agenda, notulen, berita acara, keputusan, laporan, dan dokumen pengawasan sesuai hak akses.", route: "archive", output: "Arsip terindeks berdasarkan jenis dokumen, tanggal, kegiatan, dan status.", flow: ["Terima dokumen BPD", "Periksa jenis dan kelengkapan", "Beri nama dan kategori arsip", "Simpan pada folder yang sesuai", "Catat lokasi dan metadata", "Cari atau unduh sesuai hak akses"] }
       ]},
@@ -106,6 +106,120 @@
     return wrap;
   }
 
+
+  function el(tag, attrs, value) {
+    const node = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([key, val]) => {
+      if (key === "className") node.className = val;
+      else if (key === "text") node.textContent = val;
+      else if (key === "value") node.value = val;
+      else if (key === "type") node.type = val;
+      else node.setAttribute(key, val);
+    });
+    if (value != null) node.textContent = value;
+    return node;
+  }
+
+  async function openEvaluationWorkspace(shell, profile) {
+    shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = true);
+    let panel = shell.querySelector(".md-bpd__evaluation");
+    if (panel) { panel.hidden = false; await loadEvaluations(panel, profile); return; }
+    panel = el("section", {className:"md-bpd__evaluation"});
+    const head = el("div", {className:"md-bpd__evaluation-head"});
+    const back = el("button", {type:"button",className:"md-bpd__open",text:"← Kembali ke kartu BPD"});
+    back.addEventListener("click", () => { panel.hidden = true; shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = false); });
+    head.append(back, el("h3", {text:"Evaluasi Laporan Penyelenggaraan Pemerintahan"}), el("p", {text:"Ruang kerja privat BPD Desa Wawongkolono. Catatan evaluasi dan rekomendasi disimpan sebagai riwayat."}));
+    const status = el("p", {className:"md-bpd__eval-status",text:"Menghubungkan ke penyimpanan aman…"});
+    const form = el("form", {className:"md-bpd__eval-form"});
+    const fields = [
+      ["report_title","Judul laporan Kepala Desa","text",true],
+      ["report_period","Periode laporan (contoh: Tahun 2026)","text",true],
+      ["report_date","Tanggal laporan","date",false],
+      ["report_summary","Ringkasan isi laporan","textarea",false],
+      ["comparison_notes","Perbandingan dengan aspirasi dan temuan BPD","textarea",false],
+      ["forum_summary","Ringkasan forum pembahasan / notulen","textarea",false],
+      ["evaluation_conclusion","Kesimpulan evaluasi BPD","textarea",false],
+      ["recommendations","Rekomendasi BPD sesuai kewenangan","textarea",false]
+    ];
+    const controls = {};
+    fields.forEach(([key,label,type,required]) => {
+      const wrap = el("label", {className:"md-bpd__eval-field"});
+      wrap.append(el("span", {text:label}));
+      const input = type === "textarea" ? el("textarea", {rows:"3"}) : el("input", {type});
+      input.name = key; input.required = !!required;
+      controls[key] = input; wrap.append(input); form.append(wrap);
+    });
+    const completeness = el("select", {});
+    ["Belum Diperiksa","Lengkap","Perlu Dilengkapi"].forEach(v => completeness.append(el("option",{value:v,text:v})));
+    const state = el("select", {});
+    ["Draf","Dalam Telaah","Dibahas","Selesai Disampaikan"].forEach(v => state.append(el("option",{value:v,text:v})));
+    const selectField = (label,node) => {const wrap=el("label",{className:"md-bpd__eval-field"});wrap.append(el("span",{text:label}),node);form.append(wrap);};
+    selectField("Status kelengkapan",completeness); selectField("Status evaluasi",state);
+    const upload = el("input",{type:"file",accept:".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx"});
+    selectField("Lampiran laporan (maks. 20 MB)",upload);
+    const save = el("button",{type:"submit",className:"md-bpd__open",text:"Simpan laporan / evaluasi"});
+    form.append(save);
+    const list = el("div",{className:"md-bpd__eval-list"});
+    const notes = el("section",{className:"md-bpd__eval-notes"});
+    panel.append(head,status,form,el("h4",{text:"Register laporan dan riwayat evaluasi"}),list,notes);
+    shell.append(panel);
+    form.addEventListener("submit", async event => {
+      event.preventDefault(); save.disabled=true; status.textContent="Menyimpan data…";
+      try {
+        const db=await window.ensureOfficeSupabaseClient();
+        const {data:{user},error:userError}=await db.auth.getUser(); if(userError||!user) throw new Error("Sesi login tidak ditemukan.");
+        const payload={village_id:profile.village_id,created_by:user.id,updated_by:user.id};
+        fields.forEach(([key])=>payload[key]=controls[key].value.trim());
+        payload.completeness_status=completeness.value; payload.status=state.value;
+        payload.report_date=controls.report_date.value||null;
+        const selected=upload.files?.[0];
+        if(selected){
+          if(selected.size>20*1024*1024) throw new Error("Ukuran lampiran melebihi 20 MB.");
+          const safeName=selected.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+          const path=profile.village_id+"/"+crypto.randomUUID()+"/"+safeName;
+          const {error:uploadError}=await db.storage.from("wawongkolono-bpd-evaluations").upload(path,selected,{upsert:false,contentType:selected.type||"application/octet-stream"});
+          if(uploadError) throw uploadError;
+          payload.source_document_path=path; payload.source_document_name=selected.name;
+        }
+        const {data,error}=await db.from("office_bpd_evaluations").insert(payload).select("id").single();
+        if(error) throw error;
+        await db.from("office_bpd_evaluation_events").insert({evaluation_id:data.id,village_id:profile.village_id,event_type:"Laporan diterima dan didaftarkan",event_note:payload.report_title,actor_id:user.id});
+        form.reset(); completeness.value="Belum Diperiksa";state.value="Draf";
+        status.textContent="Laporan berhasil disimpan.";
+        await loadEvaluations(panel,profile);
+      } catch(error){status.textContent="Gagal menyimpan: "+(error.message||"Periksa koneksi dan hak akses.");}
+      finally{save.disabled=false;}
+    });
+    await loadEvaluations(panel,profile);
+  }
+
+  async function loadEvaluations(panel, profile) {
+    const status=panel.querySelector(".md-bpd__eval-status"), list=panel.querySelector(".md-bpd__eval-list"), notes=panel.querySelector(".md-bpd__eval-notes");
+    try {
+      const db=await window.ensureOfficeSupabaseClient();
+      const {data,error}=await db.from("office_bpd_evaluations").select("id,report_title,report_period,report_date,completeness_status,status,report_summary,comparison_notes,forum_summary,evaluation_conclusion,recommendations,source_document_path,source_document_name,created_at").eq("village_id",profile.village_id).order("created_at",{ascending:false});
+      if(error) throw error;
+      list.replaceChildren();
+      if(!data?.length) list.append(el("p",{text:"Belum ada laporan evaluasi. Silakan daftarkan laporan pertama."}));
+      (data||[]).forEach(record=>{
+        const card=el("article",{className:"md-bpd__eval-record"});
+        card.append(el("h5",{text:record.report_title}),el("p",{text:"Periode: "+record.report_period+" · Kelengkapan: "+record.completeness_status+" · Status: "+record.status}));
+        const detail=el("details",{});detail.append(el("summary",{text:"Buka ringkasan dan catatan evaluasi"}));
+        [["Ringkasan laporan",record.report_summary],["Perbandingan aspirasi/temuan",record.comparison_notes],["Pembahasan forum",record.forum_summary],["Kesimpulan",record.evaluation_conclusion],["Rekomendasi",record.recommendations]].forEach(([label,value])=>{detail.append(el("strong",{text:label}),el("p",{text:value||"Belum diisi"}));});
+        if(record.source_document_path){const file=el("button",{type:"button",className:"md-bpd__open",text:"Buka lampiran privat"});file.addEventListener("click",async()=>{const {data:link,error}=await db.storage.from("wawongkolono-bpd-evaluations").createSignedUrl(record.source_document_path,60);if(error){status.textContent=error.message;return;}window.open(link.signedUrl,"_blank","noopener");});detail.append(file);}
+        const noteForm=el("form",{className:"md-bpd__eval-note-form"});
+        const kind=el("select",{});["Pertanyaan","Temuan","Catatan Evaluasi","Rekomendasi","Tindak Lanjut"].forEach(v=>kind.append(el("option",{value:v,text:v})));
+        const noteText=el("textarea",{rows:"2",placeholder:"Tulis catatan faktual, pertanyaan, atau rekomendasi…"});
+        const add=el("button",{type:"submit",className:"md-bpd__open",text:"Tambah catatan"});
+        noteForm.append(kind,noteText,add);
+        noteForm.addEventListener("submit",async e=>{e.preventDefault();add.disabled=true;try{const {data:{user}}=await db.auth.getUser();const {error}=await db.from("office_bpd_evaluation_notes").insert({evaluation_id:record.id,village_id:profile.village_id,note_type:kind.value,note_text:noteText.value.trim(),created_by:user.id});if(error)throw error;await db.from("office_bpd_evaluation_events").insert({evaluation_id:record.id,village_id:profile.village_id,event_type:"Catatan "+kind.value,event_note:noteText.value.trim(),actor_id:user.id});noteText.value="";status.textContent="Catatan ditambahkan ke riwayat.";await loadEvaluations(panel,profile);}catch(err){status.textContent="Gagal menambah catatan: "+err.message;}finally{add.disabled=false;}});
+        card.append(detail,noteForm);list.append(card);
+      });
+      notes.replaceChildren();
+      status.textContent="Terhubung · "+(data?.length||0)+" laporan tersimpan. Data dibatasi untuk akun BPD Desa Wawongkolono.";
+    } catch(error){status.textContent="Data belum dapat dimuat: "+(error.message||"Periksa koneksi, sesi, dan kebijakan akses.");}
+  }
+
   function mount(options) {
     const o = options || {}, root = o.root, profile = o.profile || {};
     if (!root || !root.replaceChildren) throw new Error("Root BPD tidak tersedia.");
@@ -155,7 +269,12 @@
         card.append(top, createFlow(item));
         const actions = document.createElement("div");
         actions.className = "md-bpd__actions";
-        if (item.route) {
+        if (item.workspace === "evaluation") {
+          const button = document.createElement("button");
+          button.type = "button"; button.className = "md-bpd__open"; button.textContent = "Buka ruang evaluasi";
+          button.addEventListener("click", () => openEvaluationWorkspace(shell, profile));
+          actions.append(button);
+        } else if (item.route) {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "md-bpd__open";
