@@ -41,7 +41,4 @@ window.initAdminSecurityGuardian=function(){
  if(timer)clearInterval(timer);
  timer=setInterval(()=>{const room=$('admin-ai-guardian');if(room&&!room.classList.contains('hidden'))void refresh();},60000);
 };
-document.addEventListener('DOMContentLoaded',()=>{window.initAdminSecurityGuardian?.();});
-const old=window.initAdminRooms;
-if(typeof old==='function')window.initAdminRooms=function(){old();window.initAdminSecurityGuardian?.();};
 })();
