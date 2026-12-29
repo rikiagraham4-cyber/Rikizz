@@ -1,0 +1,27 @@
+#admin-storage .vault-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#admin-storage .vault-toolbar p{margin:4px 0}
+#admin-storage .vault-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+#admin-storage .vault-stat{background:#f1f7f8;border:1px solid #dce9eb;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+#admin-storage .vault-stat b{font-size:19px;color:#145e66;overflow-wrap:anywhere}
+#admin-storage .vault-stat span{font-size:11px;color:#607681}
+#admin-storage .vault-ai{border:1px solid #d9e6e8;background:#f7fafb;border-radius:12px;padding:13px;margin:12px 0}
+#admin-storage .vault-ai p{margin:6px 0;font-size:13px}
+#admin-storage .vault-ai small{color:#647780}
+#admin-storage .vault-form{border:1px solid #dce7eb;border-radius:12px;padding:14px;margin:12px 0}
+#admin-storage .vault-form h3,#admin-storage .vault-list-head h3{margin:0 0 10px}
+#admin-storage .vault-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#admin-storage .vault-fields label{min-width:0}
+#admin-storage .vault-list-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+#admin-storage .vault-list-head h3{margin-right:auto}
+#admin-storage .vault-list-head input{flex:1;min-width:180px}
+#admin-storage .vault-table-wrap{max-width:100%;overflow:auto;border:1px solid #e0e9ed;border-radius:10px}
+#admin-storage .vault-table{width:100%;min-width:650px;border-collapse:collapse}
+#admin-storage .vault-table th,#admin-storage .vault-table td{padding:9px 10px;text-align:left;border-bottom:1px solid #e7eef1;font-size:12px;vertical-align:middle}
+#admin-storage .vault-table th{background:#eef5f7;white-space:nowrap}
+#admin-storage .vault-table small{display:block;color:#6b7d86;margin-top:3px}
+#admin-storage .vault-actions{display:flex;gap:6px}
+#admin-storage .vault-actions button{margin:0;padding:7px 9px;min-height:34px;font-size:11px}
+#admin-storage .vault-actions .danger{background:#a8323c;color:#fff}
+#admin-storage .msg.error{color:#a12a35}
+#admin-storage .msg.success{color:#176d4a}
+@media(max-width:640px){#admin-storage .vault-stats{grid-template-columns:1fr 1fr}#admin-storage .vault-fields{grid-template-columns:1fr}#admin-storage .vault-list-head{align-items:stretch}#admin-storage .vault-list-head h3{width:100%}#admin-storage .vault-list-head input,#admin-storage .vault-list-head select{width:100%;max-width:100%}}
