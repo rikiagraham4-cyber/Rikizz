@@ -81,3 +81,10 @@
 .md-bpd__eval-note-form{display:grid;grid-template-columns:minmax(0,180px) 1fr auto;align-items:start;gap:.5rem}
 .md-bpd__eval-note-form button{white-space:nowrap}
 @media(max-width:650px){.md-bpd__eval-form{grid-template-columns:1fr}.md-bpd__eval-field:nth-of-type(n+4){grid-column:auto}.md-bpd__eval-note-form{grid-template-columns:1fr}.md-bpd__eval-note-form button{justify-self:start}}
+
+.md-bpd__eval-toolbar{display:flex;flex-wrap:wrap;gap:.5rem}
+.md-bpd__eval-toolbar .md-bpd__open{font-size:.78rem}
+.md-bpd__eval-history{padding:.7rem;border-radius:.6rem;background:#f6f9fc;border:1px solid #e2eaf1}
+.md-bpd__eval-history strong{font-size:.78rem;color:#24516f}
+.md-bpd__eval-history p{margin:.35rem 0;font-size:.8rem;line-height:1.45}
+@media print{.md-bpd__evaluation-head button,.md-bpd__eval-toolbar,.md-bpd__eval-form,.md-bpd__eval-note-form{display:none!important}.md-bpd__evaluation{border:0;background:#fff}}
