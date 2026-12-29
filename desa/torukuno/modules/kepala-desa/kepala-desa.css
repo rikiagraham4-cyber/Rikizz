@@ -10,12 +10,21 @@
 .torukuno-job-flow li small{margin-top:3px;color:#627985;font-size:12px;line-height:1.5}
 .torukuno-job-group>p{margin:0;padding:10px 15px;color:#627985;font-size:12px;line-height:1.55}
 .torukuno-job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
-.torukuno-job-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:125px;padding:13px;border:1px solid #dce8ed;border-radius:12px;background:#f8fbfc;color:#173f53;text-align:left;box-shadow:none}
+.torukuno-job-item{min-width:0;border:1px solid #dce8ed;border-radius:12px;background:#f8fbfc;overflow:hidden}
+.torukuno-job-card{display:flex;width:100%;height:100%;min-height:125px;flex-direction:column;align-items:flex-start;gap:7px;padding:13px;border:0;border-radius:0;background:transparent;color:#173f53;text-align:left;box-shadow:none;cursor:pointer;touch-action:manipulation}
 .torukuno-job-card strong{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4}
 .torukuno-job-card strong span{font-size:18px;color:#087e86}
 .torukuno-job-card small{font-size:11px;line-height:1.5;color:#617783;font-weight:500}
 .torukuno-job-card em{margin-top:auto;color:#087e86;font-size:11px;font-style:normal;font-weight:800}
-.torukuno-job-card:hover{border-color:#83b8c4;background:#eff8fa}
+.torukuno-job-card:hover,.torukuno-job-card[aria-expanded=true]{background:#eff8fa}
+.torukuno-job-detail{padding:13px;border-top:1px solid #dce8ed;background:#fff;color:#365665;font-size:12px;line-height:1.6}
+.torukuno-job-detail[hidden]{display:none}
+.torukuno-job-detail h4{margin:9px 0 3px;color:#164d60;font-size:12px}
+.torukuno-job-detail p{margin:3px 0}
+.torukuno-job-detail ol{margin:4px 0;padding-left:20px}
+.torukuno-job-detail li{margin:3px 0}
+.torukuno-open-workspace,.torukuno-back-home{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:10px;padding:9px 13px;border:1px solid #087e86;border-radius:9px;background:#087e86;color:#fff;font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.torukuno-back-home{margin:0 0 12px;background:#eef8f8;color:#075e66}
 .torukuno-job-boundary{padding:15px;background:#f5f9fa;color:#35596a;font-size:12px;line-height:1.6}
 .torukuno-job-boundary p{margin:7px 0 0}
 @media(max-width:560px){.torukuno-job-flow ol,.torukuno-job-grid{grid-template-columns:1fr}.torukuno-job-card{min-height:100px}.torukuno-job-header{padding:16px}}
