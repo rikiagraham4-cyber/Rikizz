@@ -2312,11 +2312,30 @@ function initFieldReportCenter(){
   const submit=$('fieldReportSubmit');if(submit)submit.textContent='Catat Aspirasi BPD';
   const type=$('fieldReportType');
   if(type&&!type.dataset.bpdOptions){
-   [['Pemerintahan Desa','Pemerintahan Desa'],['Peraturan Desa','Peraturan Desa'],['Pembangunan','Pembangunan'],['APBDes','APBDes'],['Pelayanan Masyarakat','Pelayanan Masyarakat']].forEach(([value,label])=>{
-    const option=document.createElement('option');option.value=value;option.textContent=label;type.insertBefore(option,type.querySelector('option[value="Lainnya"]'));
+   type.replaceChildren();
+   [['Pemerintahan Desa','Pemerintahan Desa'],['Peraturan Desa','Peraturan Desa'],['Pembangunan','Pembangunan'],['APBDes','APBDes'],['Pelayanan Masyarakat','Pelayanan Masyarakat'],['Sosial dan Lingkungan','Sosial dan Lingkungan'],['Lainnya','Lainnya']].forEach(([value,label])=>{
+    const option=document.createElement('option');option.value=value;option.textContent=label;type.append(option);
    });
    type.dataset.bpdOptions='true';
   }
+  const labels=[
+   ['fieldReportDusun','Dusun / Lokasi Wilayah Terdampak'],
+   ['fieldReportPriority','Tingkat Urgensi Aspirasi'],
+   ['fieldReportLocation','Lokasi Detail (RT/RW atau patokan)'],
+   ['fieldReportTitle','Pokok Aspirasi / Pengaduan'],
+   ['fieldReportDescription','Uraian Aspirasi, Kronologi, dan Harapan Warga']
+  ];
+  labels.forEach(([id,label])=>{const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=label;});
+  const desc=$('fieldReportDescription');
+  if(desc)desc.placeholder='Tuliskan fakta, waktu kejadian, dampak bagi warga, dan harapan penyelesaian. Hindari mencantumkan NIK atau data pribadi yang tidak diperlukan.';
+  const priority=$('fieldReportPriority');
+  if(priority&&!priority.dataset.bpdOptions){
+   priority.replaceChildren();
+   [['Rendah','Rendah'],['Sedang','Sedang'],['Tinggi','Tinggi'],['Mendesak','Mendesak']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;priority.append(option);});
+   priority.value='Sedang';priority.dataset.bpdOptions='true';
+  }
+  const privacy=$('fieldReportMessage');
+  if(privacy)privacy.textContent='Catat informasi seperlunya. Jangan masukkan NIK, nomor KK, atau dokumen pribadi yang tidak relevan.';
  }
  if(isSecretary){
   reportForm?.classList.add('hidden');
