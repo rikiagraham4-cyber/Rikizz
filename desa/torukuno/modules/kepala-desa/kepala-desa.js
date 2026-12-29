@@ -47,6 +47,160 @@
  };
  Object.keys(reviewChecks).forEach(id=>{if(detail[id])detail[id].review=reviewChecks[id];});
 
+ const cardFlows={
+   "evaluations": [
+     "Terima masalah, usulan, atau laporan",
+     "Periksa dasar dan kewenangan",
+     "Tetapkan arahan, alasan, penanggung jawab, dan tenggat",
+     "Pantau pelaksanaan dan bukti",
+     "Minta perbaikan bila belum sesuai",
+     "Tutup dan arsipkan tindak lanjut"
+   ],
+   "tasks": [
+     "Buat penugasan sesuai kewenangan",
+     "Tetapkan penerima, target, dan tenggat",
+     "Perangkat melaksanakan tugas",
+     "Perangkat mengirim laporan dan bukti",
+     "Kepala Desa mengevaluasi hasil",
+     "Minta perbaikan atau tutup tugas"
+   ],
+   "agendas": [
+     "Susun agenda dan tujuan",
+     "Tentukan jadwal, tempat, dan peserta",
+     "Siapkan undangan serta bahan",
+     "Laksanakan rapat atau musyawarah",
+     "Catat notulen dan keputusan",
+     "Pantau tindak lanjut dan arsipkan"
+   ],
+   "officeAttendance": [
+     "Ambil rekap kehadiran resmi",
+     "Periksa hadir, izin, sakit, dan cuti",
+     "Identifikasi catatan yang perlu klarifikasi",
+     "Minta penjelasan petugas terkait",
+     "Catat tindak lanjut sesuai aturan",
+     "Arsipkan hasil pengawasan"
+   ],
+   "residents": [
+     "Tinjau ringkasan data penduduk",
+     "Periksa temuan atau perubahan data",
+     "Teruskan verifikasi kepada Operator",
+     "Operator memeriksa dokumen dan data",
+     "Tinjau hasil koreksi serta riwayat",
+     "Arsipkan hasil pengawasan"
+   ],
+   "households": [
+     "Tinjau ringkasan data KK",
+     "Identifikasi data ganda atau tidak lengkap",
+     "Tugaskan Operator melakukan verifikasi",
+     "Operator memeriksa dokumen keluarga",
+     "Tinjau hasil dan jejak perubahan",
+     "Arsipkan status pemeriksaan"
+   ],
+   "mutations": [
+     "Terima pengajuan dan dokumen mutasi",
+     "Operator memeriksa identitas dan berkas",
+     "Sekdes memeriksa administrasi",
+     "Tentukan tahap keputusan sesuai kewenangan",
+     "Catat alasan keputusan dan tindak lanjut",
+     "Simpan dokumen serta riwayat mutasi"
+   ],
+   "letters": [
+     "Terima permohonan yang telah diverifikasi",
+     "Periksa identitas, jenis surat, dan persyaratan",
+     "Sekdes memastikan kelengkapan administrasi",
+     "Kepala Desa menyetujui atau mengembalikan dengan alasan bila berwenang",
+     "Pejabat berwenang menandatangani dan petugas menerbitkan",
+     "Arsipkan surat dan status pelayanan"
+   ],
+   "correspondence": [
+     "Terima dan registrasi surat",
+     "Periksa nomor, tanggal, asal, perihal, dan lampiran",
+     "Kepala Desa menelaah dan memberi disposisi",
+     "Tentukan penerima disposisi dan tenggat",
+     "Perangkat menindaklanjuti dan menyiapkan jawaban",
+     "Arsipkan surat dan bukti tindak lanjut"
+   ],
+   "serviceMonitor": [
+     "Ambil rekap pelayanan",
+     "Periksa jumlah, waktu, dan status layanan",
+     "Tinjau keluhan serta layanan tertunda",
+     "Minta klarifikasi perangkat pelaksana",
+     "Tetapkan perbaikan dan penanggung jawab",
+     "Ukur hasil perbaikan dan arsipkan evaluasi"
+   ],
+   "fieldReports": [
+     "Terima laporan dari dusun atau wilayah",
+     "Periksa pelapor, waktu, lokasi, dan bukti",
+     "Klasifikasikan urgensi dan kebutuhan",
+     "Tentukan perangkat atau instansi penanggung jawab",
+     "Pantau penanganan dan informasikan perkembangan",
+     "Arsipkan laporan dan hasil"
+   ],
+   "programMonitor": [
+     "Tinjau rencana dan dokumen APBDes",
+     "Periksa lokasi, target, jadwal, dan pelaksana",
+     "Pantau progres fisik dan kendala",
+     "Bandingkan progres dengan target",
+     "Minta klarifikasi atau tindakan koreksi",
+     "Catat hasil pengawasan dan arsipkan"
+   ],
+   "programEvidence": [
+     "Pelaksana mengunggah foto dan dokumen",
+     "Periksa tanggal, lokasi, dan jenis kegiatan",
+     "Cocokkan bukti dengan laporan pekerjaan",
+     "Periksa berita acara dan dokumen pendukung",
+     "Minta pelengkap bila bukti belum cukup",
+     "Validasi dan arsipkan dokumentasi"
+   ],
+   "activities": [
+     "Tetapkan tujuan, sasaran, dan rencana kegiatan",
+     "Tentukan jadwal, lokasi, dan pelaksana",
+     "Laksanakan kegiatan bersama masyarakat",
+     "Catat peserta, keluaran, dan dokumentasi",
+     "Evaluasi manfaat serta kendala",
+     "Tentukan tindak lanjut dan arsipkan"
+   ],
+   "finance": [
+     "Terima ringkasan APBDes dan laporan keuangan",
+     "Periksa pagu dan realisasi",
+     "Tinjau bukti pendukung yang tersedia",
+     "Minta klarifikasi Bendahara atas selisih atau kekurangan",
+     "Catat temuan dan tindak lanjut pengawasan",
+     "Arsipkan hasil pemeriksaan"
+   ],
+   "programFinance": [
+     "Pilih program dan tinjau anggarannya",
+     "Periksa nilai realisasi dan bukti transaksi",
+     "Tinjau progres fisik kegiatan",
+     "Bandingkan realisasi keuangan dengan progres fisik",
+     "Minta klarifikasi bila ada perbedaan",
+     "Catat evaluasi dan arsipkan"
+   ],
+   "reports": [
+     "Himpun laporan dari perangkat",
+     "Periksa periode dan kelengkapan data",
+     "Tinjau capaian, indikator, dan bukti",
+     "Minta koreksi bila ada ketidaksesuaian",
+     "Tinjau laporan final dan penyampaiannya",
+     "Arsipkan laporan serta bukti pengiriman"
+   ],
+   "archive": [
+     "Terima dokumen final",
+     "Periksa nomor, tanggal, klasifikasi, dan versi",
+     "Tetapkan hak akses sesuai tingkat kerahasiaan",
+     "Simpan dan indekskan dokumen",
+     "Catat perubahan atau peminjaman bila tersedia",
+     "Pastikan dokumen dapat ditemukan kembali"
+   ],
+   "circulars": [
+     "Terima surat edaran atau instruksi Kecamatan",
+     "Periksa keaslian, isi, dan tenggat",
+     "Tentukan perangkat penanggung jawab",
+     "Buat disposisi dan pantau pelaksanaan",
+     "Kumpulkan bukti serta laporan tindak lanjut",
+     "Kirim laporan bila diminta dan arsipkan"
+   ]
+ };
  const groups=[
   {title:'1. Kepemimpinan dan Tata Kelola Pemerintahan',desc:'Memimpin, menetapkan arahan, mengoordinasikan tindak lanjut, dan mengawasi aparatur.',items:[['evaluations','Arahan, Disposisi & Tindak Lanjut','Tetapkan arahan, penanggung jawab, tenggat, dan keputusan.','✓'],['tasks','Penugasan dan Evaluasi Hasil','Pantau tugas perangkat, kemajuan, hasil, dan perbaikan.','▤'],['agendas','Agenda dan Rapat Pemerintahan','Tinjau agenda, rapat, notulen, dan keputusan.','▦'],['officeAttendance','Pengawasan Kehadiran Aparatur','Tinjau rekap kehadiran dan tindak lanjut ketidakhadiran.','◷']]},
   {title:'2. Pelayanan dan Administrasi Masyarakat',desc:'Mengawasi data, proses pelayanan, persuratan, dan kualitas layanan tanpa mengambil alih input teknis.',items:[['residents','Pengawasan Data Penduduk','Tinjau ringkasan dan laporan kependudukan.','♧'],['households','Pengawasan Data Keluarga','Tinjau rekap KK dan temuan administrasi.','⌂'],['mutations','Persetujuan dan Pengawasan Mutasi','Periksa hasil verifikasi dan keputusan mutasi.','↔'],['letters','Persetujuan Pelayanan Surat','Tinjau permohonan yang telah diverifikasi.','✉'],['correspondence','Surat Masuk, Keluar dan Disposisi','Berikan disposisi dan pantau tindak lanjut surat.','▧'],['serviceMonitor','Evaluasi Pelayanan Masyarakat','Pantau volume, waktu, keluhan, dan hambatan layanan.','▥']]},
@@ -82,7 +236,7 @@
    const id=button.dataset.detailTab;
    const data=detail[id];
    if(!data||!modal||!modalBody)return;
-   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>';
+   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Flowchart pekerjaan kartu ini</h4><ol class="torukuno-card-flow">'+(cardFlows[id]||[]).map((step,index)=>'<li><span>'+esc(step)+'</span></li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>';
    const title=modal.querySelector('#torukuno-modal-title');
    if(title)title.textContent=button.querySelector('strong')?.textContent?.trim()||'Rincian Tugas Kepala Desa';
    modal.hidden=false;
