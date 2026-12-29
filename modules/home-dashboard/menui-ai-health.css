@@ -20,3 +20,19 @@
 #menuiAiHub .mai-alert{padding:11px;border-radius:12px;background:#eef6fa;color:#244c60;font-size:13px;margin:10px 0}
 #menuiAiHub .mai-alert.warn{background:#fff0ec;color:#8a2e1b}
 @media(max-width:560px){#menuiAiHub .mai-grid{grid-template-columns:1fr}#menuiAiHub{padding:14px}}
+
+#menuiAiHub .mai-chat-card{grid-column:1/-1}
+#menuiAiHub .mai-chat-log{height:260px;overflow:auto;border:1px solid #dce8ed;border-radius:13px;padding:10px;background:#f8fbfc;margin:10px 0}
+#menuiAiHub .mai-welcome{padding:12px;background:#eaf4f7;border-radius:12px;color:#23495b;font-size:14px;line-height:1.5}
+#menuiAiHub .mai-message{max-width:94%;padding:10px 12px;border-radius:13px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
+#menuiAiHub .mai-message p{white-space:pre-wrap;color:#213f50;font-size:14px;margin:5px 0}
+#menuiAiHub .mai-user{margin-left:auto;background:#dff2f6}
+#menuiAiHub .mai-assistant{margin-right:auto;background:white;border:1px solid #dce8ed}
+#menuiAiHub .mai-pending{font-size:13px;color:#486778;padding:8px}
+#menuiAiHub .mai-chat-form{display:flex;gap:8px;align-items:stretch}
+#menuiAiHub .mai-chat-form textarea{flex:1;min-width:0;border:1px solid #cadce4;border-radius:12px;padding:11px;font:inherit;resize:vertical}
+#menuiAiHub .mai-chat-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+#menuiAiHub .mai-chat-tools label{display:flex;gap:5px;align-items:center;font-size:12px;color:#345767}
+#menuiAiHub .mai-sources{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e4edf0;padding-top:7px;margin-top:7px;font-size:12px}
+#menuiAiHub .mai-sources a{color:#075c78;text-decoration:underline}
+@media(max-width:560px){#menuiAiHub .mai-chat-form{flex-direction:column}#menuiAiHub .mai-chat-form button{width:100%}#menuiAiHub .mai-chat-log{height:230px}}
