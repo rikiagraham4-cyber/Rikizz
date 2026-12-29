@@ -49,16 +49,22 @@
    ).join('')+'</div></section>';
   }).join('');
   root.classList.remove('hidden');
-  root.innerHTML='<header class="torukuno-job-header"><span>KEPALA DESA · TORUKUNO</span><h2>Ruang Kerja dan Pelaksanaan Tugas Kepala Desa</h2><p>Pusat pekerjaan pimpinan Desa Torukuno: memimpin, memutuskan, membina, mengawasi, mengevaluasi, dan mempertanggungjawabkan penyelenggaraan pemerintahan desa.</p></header><section class="torukuno-job-flow"><h3>Alur kerja Kepala Desa</h3><ol>'+flow.map(x=>'<li><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small></li>').join('')+'</ol></section>'+rendered+'<section class="torukuno-job-boundary"><strong>Batas kewenangan jabatan</strong><p>Kepala Desa memimpin dan mengawasi. Sekretaris Desa mengoordinasikan administrasi; Operator melakukan input dan pengolahan data; Bendahara mencatat transaksi dan pembayaran; pelaksana kegiatan mengerjakan pekerjaan teknis. Setiap keputusan harus memiliki dasar, catatan, alasan, dan jejak tindak lanjut.</p><p>Data warga dan keuangan tetap mengikuti hak akses akun serta wilayah penugasan Desa Torukuno.</p></section>';
+  root.innerHTML='<header class="torukuno-job-header"><span>KEPALA DESA · TORUKUNO</span><h2>Ruang Kerja dan Pelaksanaan Tugas Kepala Desa</h2><p>Pusat pekerjaan pimpinan Desa Torukuno: memimpin, memutuskan, membina, mengawasi, mengevaluasi, dan mempertanggungjawabkan penyelenggaraan pemerintahan desa.</p></header><section class="torukuno-job-flow"><h3>Alur kerja Kepala Desa</h3><ol>'+flow.map(x=>'<li><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small></li>').join('')+'</ol></section>'+rendered+'<section class="torukuno-job-boundary"><strong>Batas kewenangan jabatan</strong><p>Kepala Desa memimpin dan mengawasi. Sekretaris Desa mengoordinasikan administrasi; Operator melakukan input dan pengolahan data; Bendahara mencatat transaksi dan pembayaran; pelaksana kegiatan mengerjakan pekerjaan teknis. Setiap keputusan harus memiliki dasar, catatan, alasan, dan jejak tindak lanjut.</p><p>Data warga dan keuangan tetap mengikuti hak akses akun serta wilayah penugasan Desa Torukuno.</p></section>'+'<div class="torukuno-detail-modal" data-torukuno-modal hidden><div class="torukuno-modal-backdrop" data-modal-close></div><section class="torukuno-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="torukuno-modal-title"><header><h3 id="torukuno-modal-title">Rincian Tugas Kepala Desa</h3><button type="button" class="torukuno-modal-close" data-modal-close aria-label="Tutup">×</button></header><div class="torukuno-modal-body" data-modal-body></div></section></div>';
+  const modal=root.querySelector('[data-torukuno-modal]');
+  const modalBody=root.querySelector('[data-modal-body]');
+  const closeModal=()=>{if(modal)modal.hidden=true;root.querySelectorAll('[data-detail-tab]').forEach(x=>x.setAttribute('aria-expanded','false'));};
+  root.querySelectorAll('[data-modal-close]').forEach(button=>button.addEventListener('click',closeModal));
   root.querySelectorAll('[data-detail-tab]').forEach(button=>button.addEventListener('click',()=>{
    const id=button.dataset.detailTab;
    const panel=root.querySelector('[data-detail-panel="'+id+'"]');
-   const open=button.getAttribute('aria-expanded')!=='true';
-   root.querySelectorAll('[data-detail-tab]').forEach(x=>x.setAttribute('aria-expanded','false'));
-   root.querySelectorAll('[data-detail-panel]').forEach(x=>x.hidden=true);
-   button.setAttribute('aria-expanded',String(open));
-   if(panel)panel.hidden=!open;
+   if(!panel||!modal||!modalBody)return;
+   modalBody.innerHTML=panel.innerHTML;
+   const title=modal.querySelector('#torukuno-modal-title');
+   if(title)title.textContent=button.querySelector('strong')?.textContent?.trim()||'Rincian Tugas Kepala Desa';
+   modal.hidden=false;
+   button.setAttribute('aria-expanded','true');
   }));
+  root.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal();});
   root.querySelectorAll('[data-open-tab]').forEach(button=>button.addEventListener('click',()=>{
    const tab=button.dataset.openTab;
    const target=document.getElementById(tab);
