@@ -2304,7 +2304,20 @@ function initTaskCenter(){
 
 function initFieldReportCenter(){
  const isSecretary=profile?.role==='sekretaris_desa';
+ const isBpd=profile?.role==='bpd'&&profile?.scope_type==='desa';
  const reportForm=$('fieldReportForm');
+ if(isBpd){
+  const heading=$('fieldReports')?.querySelector('h2');if(heading)heading.textContent='Penerimaan Aspirasi dan Pengaduan Masyarakat — BPD';
+  const intro=$('fieldReports')?.querySelector('p.muted');if(intro)intro.textContent='Catat aspirasi, pengaduan, dan temuan warga Desa Wawongkolono. BPD memeriksa informasi, mengelompokkan isu, membahas atau menyalurkan kepada Pemerintah Desa, lalu memantau tindak lanjut. Status penyelesaian ditetapkan oleh petugas Pemerintah Desa yang berwenang.';
+  const submit=$('fieldReportSubmit');if(submit)submit.textContent='Catat Aspirasi BPD';
+  const type=$('fieldReportType');
+  if(type&&!type.dataset.bpdOptions){
+   [['Pemerintahan Desa','Pemerintahan Desa'],['Peraturan Desa','Peraturan Desa'],['Pembangunan','Pembangunan'],['APBDes','APBDes'],['Pelayanan Masyarakat','Pelayanan Masyarakat']].forEach(([value,label])=>{
+    const option=document.createElement('option');option.value=value;option.textContent=label;type.insertBefore(option,type.querySelector('option[value="Lainnya"]'));
+   });
+   type.dataset.bpdOptions='true';
+  }
+ }
  if(isSecretary){
   reportForm?.classList.add('hidden');
   const heading=$('fieldReports')?.querySelector('h2');if(heading)heading.textContent='Pemeriksaan Laporan Dusun dan Lingkungan';
