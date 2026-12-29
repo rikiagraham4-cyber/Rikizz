@@ -49,6 +49,349 @@
     ]
   });
 
+  const CARD_CONTENT = {
+  "Musyawarah dan Penyaluran Aspirasi": {
+    "dataFields": [
+      "Nomor agenda, tanggal, tempat, dan jenis forum",
+      "Daftar aspirasi yang dibahas beserta nomor register",
+      "Tujuan pembahasan dan dasar kewenangan BPD",
+      "Unsur peserta/undangan dan daftar hadir",
+      "Pokok pendapat, usulan, serta perbedaan pandangan",
+      "Rumusan kesimpulan dan rekomendasi yang disepakati",
+      "Pihak tujuan, penanggung jawab pemantauan, dan tenggat tanggapan"
+    ],
+    "checklist": [
+      "Agenda dan tujuan rapat ditetapkan sebelum undangan dikirim",
+      "Bahan rapat dibagikan dan sumber informasinya dicatat",
+      "Kehadiran peserta diverifikasi",
+      "Notulen membedakan fakta, usulan, dan kesepakatan",
+      "Keberatan atau pendapat berbeda dicatat secara berimbang",
+      "Berita acara diperiksa sebelum ditandatangani",
+      "Hasil disampaikan kepada pihak berwenang dan dipantau"
+    ],
+    "statuses": [
+      "Persiapan",
+      "Undangan Dikirim",
+      "Siap Dimusyawarahkan",
+      "Sudah Dibahas",
+      "Berita Acara Diperiksa",
+      "Hasil Disampaikan",
+      "Tindak Lanjut Dipantau",
+      "Selesai"
+    ],
+    "documents": [
+      "Agenda dan bahan musyawarah",
+      "Undangan rapat",
+      "Daftar hadir",
+      "Notulen lengkap",
+      "Berita acara",
+      "Rumusan rekomendasi",
+      "Surat penyampaian dan catatan tindak lanjut"
+    ]
+  },
+  "Pembahasan Rancangan Peraturan Desa": {
+    "dataFields": [
+      "Nama/nomor rancangan dan tanggal diterima",
+      "Pengusul dan dasar pengajuan",
+      "Pokok materi dan pasal yang ditelaah",
+      "Kesesuaian dengan peraturan lebih tinggi (catatan untuk konsultasi)",
+      "Dampak terhadap hak, kewajiban, layanan, dan kelompok warga",
+      "Masukan masyarakat dan sumbernya",
+      "Usulan perbaikan per pasal",
+      "Hasil pembahasan dan status tindak lanjut"
+    ],
+    "checklist": [
+      "Naskah rancangan dan lampiran diterima lengkap",
+      "Pasal yang berdampak pada warga ditandai",
+      "Masukan masyarakat dicatat tanpa mengubah makna",
+      "Catatan BPD berupa telaah dan usulan, bukan penetapan sepihak",
+      "Perubahan naskah dapat ditelusuri versinya",
+      "Hasil pembahasan dituangkan dalam berita acara"
+    ],
+    "statuses": [
+      "Rancangan Diterima",
+      "Pemeriksaan Dokumen",
+      "Telaah Materi",
+      "Konsultasi/Masukan",
+      "Pembahasan Bersama",
+      "Rumusan Hasil",
+      "Diarsipkan"
+    ],
+    "documents": [
+      "Naskah rancangan dan lampiran",
+      "Daftar telaah pasal",
+      "Matriks masukan BPD",
+      "Catatan konsultasi",
+      "Notulen pembahasan",
+      "Berita acara hasil pembahasan"
+    ]
+  },
+  "Pengawasan Kinerja Pemerintah Desa": {
+    "dataFields": [
+      "Bidang/objek pengawasan dan alasan pemilihan",
+      "Periode serta lokasi pemeriksaan",
+      "Indikator atau dasar pembanding",
+      "Dokumen/laporan sumber dan tanggal diterima",
+      "Fakta hasil pemantauan dan bukti pendukung",
+      "Pertanyaan klarifikasi dan jawaban pihak terkait",
+      "Catatan perbedaan atau kekurangan informasi",
+      "Rekomendasi BPD dan target pemantauan"
+    ],
+    "checklist": [
+      "Objek pengawasan berada dalam kewenangan BPD",
+      "Penilaian didasarkan pada bukti dan periode yang jelas",
+      "Fakta dipisahkan dari dugaan atau pendapat",
+      "Pihak terkait diberi kesempatan klarifikasi",
+      "Data pribadi yang tidak diperlukan tidak dicatat",
+      "Rekomendasi tidak mengambil alih pekerjaan eksekutif",
+      "Tindak lanjut dan tanggapan dicatat"
+    ],
+    "statuses": [
+      "Rencana Pengawasan",
+      "Bukti Dikumpulkan",
+      "Dalam Pemeriksaan",
+      "Menunggu Klarifikasi",
+      "Catatan Disusun",
+      "Rekomendasi Disampaikan",
+      "Tindak Lanjut Dipantau",
+      "Ditutup"
+    ],
+    "documents": [
+      "Rencana/agenda pengawasan",
+      "Daftar dokumen yang diperiksa",
+      "Catatan pemantauan",
+      "Permintaan dan jawaban klarifikasi",
+      "Matriks temuan dan bukti",
+      "Rekomendasi BPD",
+      "Catatan tindak lanjut"
+    ]
+  },
+  "Pemantauan Program Pembangunan": {
+    "dataFields": [
+      "Nama program/kegiatan dan pelaksana",
+      "Lokasi/dusun dan kelompok penerima manfaat",
+      "Sumber dana serta tahun anggaran (sebagai informasi)",
+      "Target keluaran dan jadwal rencana",
+      "Progres yang dilaporkan dan tanggal pembaruan",
+      "Hasil tinjauan lapangan dan bukti foto/dokumen",
+      "Kendala, dampak, dan pihak yang perlu dimintai klarifikasi",
+      "Rekomendasi dan status tindak lanjut"
+    ],
+    "checklist": [
+      "Program berada di Desa Wawongkolono",
+      "Rencana dan target dibandingkan dengan progres aktual",
+      "Lokasi dan waktu dokumentasi dicatat",
+      "Foto/bukti terkait langsung dengan kegiatan",
+      "Perubahan rencana dicatat sebagai keterangan, bukan diubah BPD",
+      "Temuan diverifikasi dan diklarifikasi",
+      "BPD tidak mengarahkan teknis pelaksanaan pekerjaan"
+    ],
+    "statuses": [
+      "Dipilih untuk Dipantau",
+      "Dokumen Ditelaah",
+      "Menunggu Tinjauan",
+      "Tinjauan Dilakukan",
+      "Perlu Klarifikasi",
+      "Rekomendasi Disampaikan",
+      "Tindak Lanjut Dipantau",
+      "Selesai"
+    ],
+    "documents": [
+      "Ringkasan rencana program",
+      "Catatan pemantauan lokasi",
+      "Foto/dokumen bukti",
+      "Daftar kendala dan klarifikasi",
+      "Catatan hasil pengawasan",
+      "Rekomendasi dan tindak lanjut"
+    ]
+  },
+  "Pengawasan Pelaksanaan APBDes": {
+    "dataFields": [
+      "Tahun anggaran dan bidang/program yang ditinjau",
+      "Pagu/rencana anggaran dari dokumen resmi",
+      "Realisasi yang dilaporkan beserta tanggal data",
+      "Persentase/selisih untuk bahan telaah",
+      "Nomor atau nama bukti yang dirujuk",
+      "Pertanyaan atas perbedaan atau informasi yang belum jelas",
+      "Jawaban/klarifikasi dari pihak berwenang",
+      "Catatan dan rekomendasi pengawasan BPD"
+    ],
+    "checklist": [
+      "Menggunakan dokumen APBDes/perubahan yang sah sebagai rujukan",
+      "Angka rencana dibedakan dari realisasi",
+      "Sumber dan tanggal setiap angka dicantumkan",
+      "BPD hanya membaca dan menelaah, tidak mengubah transaksi",
+      "Tidak menginput pembayaran atau membuat pembukuan",
+      "Selisih tidak langsung dianggap penyimpangan sebelum klarifikasi",
+      "Dokumen sensitif hanya diakses sesuai izin"
+    ],
+    "statuses": [
+      "Dokumen Diterima",
+      "Ringkasan Ditelaah",
+      "Perbandingan Dilakukan",
+      "Perlu Klarifikasi",
+      "Klarifikasi Diterima",
+      "Catatan Pengawasan Disusun",
+      "Rekomendasi Disampaikan",
+      "Selesai"
+    ],
+    "documents": [
+      "Dokumen APBDes dan perubahan",
+      "Ringkasan realisasi resmi",
+      "Daftar rujukan bukti",
+      "Matriks telaah anggaran/realisasi",
+      "Permintaan dan jawaban klarifikasi",
+      "Catatan/rekomendasi pengawasan"
+    ]
+  },
+  "Dokumentasi dan Bukti Pengawasan": {
+    "dataFields": [
+      "Kode/nomor bukti dan nama kegiatan",
+      "Jenis dokumen atau foto",
+      "Tanggal dibuat/diterima dan tanggal kegiatan",
+      "Lokasi dan pihak/sumber dokumen",
+      "Uraian hubungan bukti dengan objek pengawasan",
+      "Status verifikasi dan catatan keaslian",
+      "Tautan ke temuan atau laporan terkait",
+      "Klasifikasi akses dan masa retensi"
+    ],
+    "checklist": [
+      "Bukti berasal dari sumber yang dapat dijelaskan",
+      "Tanggal, lokasi, dan konteks tercatat",
+      "File dapat dibuka dan tidak rusak",
+      "Dokumen asli tidak ditimpa atau diubah",
+      "Duplikasi diberi penanda, bukan dihitung dua kali",
+      "Dokumen berisi data pribadi dibatasi aksesnya",
+      "Bukti terhubung dengan agenda/temuan yang tepat"
+    ],
+    "statuses": [
+      "Diterima",
+      "Menunggu Pemeriksaan",
+      "Terverifikasi",
+      "Perlu Keterangan",
+      "Duplikat",
+      "Diarsipkan"
+    ],
+    "documents": [
+      "Indeks bukti pengawasan",
+      "Foto kegiatan berketerangan",
+      "Salinan dokumen sumber",
+      "Berita acara pemeriksaan",
+      "Daftar bukti yang belum lengkap",
+      "Daftar arsip dan rujukan temuan"
+    ]
+  },
+  "Laporan Kinerja dan Kegiatan BPD": {
+    "dataFields": [
+      "Periode laporan dan tanggal penyusunan",
+      "Rapat/musyawarah yang dilaksanakan",
+      "Aspirasi diterima dan disalurkan (rekap, tanpa membuka identitas)",
+      "Kegiatan pembahasan rancangan peraturan",
+      "Pengawasan yang dilakukan dan objeknya",
+      "Rekomendasi serta status tindak lanjut",
+      "Kendala kelembagaan dan rencana perbaikan",
+      "Pengesahan internal dan tanggal penyampaian"
+    ],
+    "checklist": [
+      "Periode laporan konsisten dan tidak tumpang tindih",
+      "Setiap kegiatan memiliki tanggal dan bukti",
+      "Angka rekap sesuai register sumber",
+      "Hasil dan tindak lanjut dibedakan",
+      "Informasi pelapor/warga dianonimkan bila tidak diperlukan",
+      "Laporan diperiksa pengurus BPD sebelum disahkan",
+      "Salinan final diarsipkan"
+    ],
+    "statuses": [
+      "Draf",
+      "Mengumpulkan Data",
+      "Pemeriksaan Internal",
+      "Perlu Perbaikan",
+      "Disahkan Internal",
+      "Disampaikan",
+      "Diarsipkan"
+    ],
+    "documents": [
+      "Rekap agenda dan rapat",
+      "Rekap aspirasi dan penyaluran",
+      "Rekap pembahasan peraturan",
+      "Rekap pengawasan dan rekomendasi",
+      "Lampiran bukti kegiatan",
+      "Laporan kinerja BPD final"
+    ]
+  },
+  "Arsip Digital BPD": {
+    "dataFields": [
+      "Nomor/kode arsip dan judul dokumen",
+      "Kategori: surat, undangan, notulen, berita acara, keputusan, laporan, bukti",
+      "Tanggal dokumen dan tanggal diterima",
+      "Asal/pihak penerbit",
+      "Kegiatan atau kartu BPD terkait",
+      "Kata kunci pencarian",
+      "Tingkat akses/kerahasiaan",
+      "Lokasi penyimpanan dan status berkas"
+    ],
+    "checklist": [
+      "Nama file jelas dan konsisten",
+      "Kategori dan tanggal diisi",
+      "File dapat dibuka dan terbaca",
+      "Versi final dibedakan dari draf",
+      "Dokumen rahasia tidak dibagikan ke publik",
+      "Berkas duplikat ditandai",
+      "Dokumen penting memiliki cadangan sesuai kebijakan"
+    ],
+    "statuses": [
+      "Diterima",
+      "Diperiksa",
+      "Terindeks",
+      "Diarsipkan",
+      "Perlu Perbaikan",
+      "Dibatasi Akses"
+    ],
+    "documents": [
+      "Register arsip BPD",
+      "Dokumen asli/salinan resmi",
+      "Metadata dan indeks pencarian",
+      "Riwayat versi",
+      "Daftar akses dokumen",
+      "Daftar arsip yang perlu diperbarui"
+    ]
+  },
+  "Absensi Anggota BPD": {
+    "dataFields": [
+      "Nama/identitas internal anggota BPD",
+      "Tanggal dan jenis kegiatan/rapat",
+      "Status hadir, izin, sakit, atau tanpa keterangan",
+      "Waktu pencatatan dan keterangan seperlunya",
+      "Nama petugas pencatat/verifikator",
+      "Koreksi kehadiran beserta alasan dan jejak perubahan"
+    ],
+    "checklist": [
+      "Jadwal/kegiatan sudah ditetapkan",
+      "Satu anggota hanya memiliki satu catatan per kegiatan",
+      "Status izin/sakit tidak meminta rincian medis sensitif",
+      "Koreksi menyimpan alasan dan pelaku perubahan",
+      "Anggota hanya dapat melihat data yang menjadi haknya",
+      "Rekap periode diperiksa sebelum dicetak"
+    ],
+    "statuses": [
+      "Belum Dicatat",
+      "Hadir",
+      "Izin",
+      "Sakit",
+      "Tanpa Keterangan",
+      "Perlu Verifikasi",
+      "Dikoreksi dengan Jejak Audit"
+    ],
+    "documents": [
+      "Daftar jadwal rapat/kegiatan",
+      "Daftar hadir",
+      "Rekap kehadiran per anggota/periode",
+      "Keterangan izin seperlunya",
+      "Catatan verifikasi/koreksi"
+    ]
+  }
+};
+
   function createFlow(item) {
     const wrap = document.createElement("div");
     wrap.className = "md-bpd__flow-wrap";
@@ -287,6 +630,7 @@
       const grid = document.createElement("div");
       grid.className = "md-bpd__grid";
       group.items.forEach(item => {
+        const cardData = Object.assign({}, item, CARD_CONTENT[item.name] || {});
         const card = document.createElement("article");
         card.className = "md-bpd__card";
         const top = document.createElement("div");
@@ -295,35 +639,35 @@
         kicker.className = "md-bpd__card-kicker";
         kicker.textContent = "TUGAS DAN FUNGSI BPD";
         const name = document.createElement("h4");
-        name.textContent = item.name;
+        name.textContent = cardData.name;
         const detail = document.createElement("p");
         detail.className = "md-bpd__detail";
-        detail.textContent = item.detail;
+        detail.textContent = cardData.detail;
         const state = document.createElement("span");
-        state.className = item.route ? "md-bpd__card-state is-ready" : "md-bpd__card-state is-guide";
-        state.textContent = item.route ? "Ruang kerja tersedia" : "Panduan alur kerja";
+        state.className = (cardData.route || cardData.workspace === "evaluation") ? "md-bpd__card-state is-ready" : "md-bpd__card-state is-guide";
+        state.textContent = (cardData.route || cardData.workspace === "evaluation") ? "Ruang kerja tersedia" : "Panduan kerja BPD";
         top.append(kicker, name, detail, state);
-        card.append(top, createFlow(item));
+        card.append(top, createFlow(cardData));
         const actions = document.createElement("div");
         actions.className = "md-bpd__actions";
-        if (item.workspace === "evaluation") {
+        if (cardData.workspace === "evaluation") {
           const button = document.createElement("button");
           button.type = "button"; button.className = "md-bpd__open"; button.textContent = "Buka ruang evaluasi";
           button.addEventListener("click", () => openEvaluationWorkspace(shell, profile));
           actions.append(button);
-        } else if (item.route) {
+        } else if (cardData.route) {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "md-bpd__open";
           button.textContent = "Buka ruang kerja";
           button.addEventListener("click", () => {
-            if (typeof o.onNavigate === "function") o.onNavigate(item.route);
+            if (typeof o.onNavigate === "function") o.onNavigate(cardData.route);
           });
           actions.append(button);
         } else {
           const status = document.createElement("span");
           status.className = "md-bpd__planned";
-          status.textContent = "Alur disiapkan — fitur digital belum diaktifkan";
+          status.textContent = "Panduan lengkap tersedia; ruang simpan digital khusus kartu ini belum diaktifkan.";
           actions.append(status);
         }
         card.append(actions);
