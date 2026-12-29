@@ -75,12 +75,25 @@
       ["Tahapan/status pemantauan", item.statuses],
       ["Dokumen keluaran", item.documents]
     ];
-    detailSections.forEach(([headingText, values]) => {
+    const result = document.createElement("p");
+    result.className = "md-bpd__output";
+    const resultLabel = document.createElement("strong");
+    resultLabel.textContent = "Hasil yang diharapkan";
+    const resultText = document.createElement("span");
+    resultText.textContent = item.output;
+    result.append(resultLabel, resultText);
+    wrap.append(label, list, result);
+    detailSections.forEach(([headingText, values], index) => {
       if (!Array.isArray(values) || !values.length) return;
       const section = document.createElement("section");
       section.className = "md-bpd__subsection";
       const heading = document.createElement("strong");
-      heading.textContent = headingText;
+      const marker = document.createElement("span");
+      marker.className = "md-bpd__subsection-index";
+      marker.textContent = String(index + 1).padStart(2, "0");
+      const headingLabel = document.createElement("span");
+      headingLabel.textContent = headingText;
+      heading.append(marker, headingLabel);
       const ul = document.createElement("ul");
       values.forEach(value => {
         const li = document.createElement("li");
@@ -90,12 +103,6 @@
       section.append(heading, ul);
       wrap.append(section);
     });
-    const result = document.createElement("p");
-    result.className = "md-bpd__output";
-    const resultLabel = document.createElement("strong");
-    resultLabel.textContent = "Hasil yang diharapkan: ";
-    result.append(resultLabel, document.createTextNode(item.output));
-    wrap.append(label, list, result);
     return wrap;
   }
 
@@ -133,12 +140,18 @@
         card.className = "md-bpd__card";
         const top = document.createElement("div");
         top.className = "md-bpd__card-top";
+        const kicker = document.createElement("span");
+        kicker.className = "md-bpd__card-kicker";
+        kicker.textContent = "TUGAS DAN FUNGSI BPD";
         const name = document.createElement("h4");
         name.textContent = item.name;
         const detail = document.createElement("p");
         detail.className = "md-bpd__detail";
         detail.textContent = item.detail;
-        top.append(name, detail);
+        const state = document.createElement("span");
+        state.className = item.route ? "md-bpd__card-state is-ready" : "md-bpd__card-state is-guide";
+        state.textContent = item.route ? "Ruang kerja tersedia" : "Panduan alur kerja";
+        top.append(kicker, name, detail, state);
         card.append(top, createFlow(item));
         const actions = document.createElement("div");
         actions.className = "md-bpd__actions";
