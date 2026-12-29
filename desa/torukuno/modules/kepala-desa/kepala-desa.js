@@ -45,7 +45,7 @@
    const items=group.items.filter(item=>available(item[0]));
    if(!items.length)return '';
    return '<section class="torukuno-job-group"><h3>'+esc(group.title)+'</h3><p>'+esc(group.desc)+'</p><div class="torukuno-job-grid">'+items.map(item=>
-    '<article class="torukuno-job-item"><button type="button" class="torukuno-job-card" data-detail-tab="'+esc(item[0])+'" aria-expanded="false"><strong><span>'+esc(item[3])+'</span>'+esc(item[1])+'</strong><small>'+esc(item[2])+'</small><em>Lihat isi kartu ↓</em></button><div class="torukuno-job-detail" data-detail-panel="'+esc(item[0])+'" hidden><h4>Ruang lingkup pekerjaan</h4><p>'+esc(detail[item[0]].purpose)+'</p><h4>Langkah kerja</h4><ol>'+detail[item[0]].steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Hasil yang harus tersedia</h4><p>'+esc(detail[item[0]].output)+'</p><h4>Batas kewenangan</h4><p>'+esc(detail[item[0]].authority)+'</p><button type="button" class="torukuno-open-workspace" data-open-tab="'+esc(item[0])+'">Buka ruang kerja terkait →</button></div></article>'
+    '<article class="torukuno-job-item"><button type="button" class="torukuno-job-card" data-detail-tab="'+esc(item[0])+'" aria-expanded="false"><strong><span>'+esc(item[3])+'</span>'+esc(item[1])+'</strong><small>'+esc(item[2])+'</small><em>Lihat isi kartu ↓</em></button></article>'
    ).join('')+'</div></section>';
   }).join('');
   root.classList.remove('hidden');
@@ -56,16 +56,19 @@
   root.querySelectorAll('[data-modal-close]').forEach(button=>button.addEventListener('click',closeModal));
   root.querySelectorAll('[data-detail-tab]').forEach(button=>button.addEventListener('click',()=>{
    const id=button.dataset.detailTab;
-   const panel=root.querySelector('[data-detail-panel="'+id+'"]');
-   if(!panel||!modal||!modalBody)return;
-   modalBody.innerHTML=panel.innerHTML;
+   const data=detail[id];
+   if(!data||!modal||!modalBody)return;
+   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p><button type="button" class="torukuno-open-workspace" data-open-tab="'+esc(id)+'">Buka ruang kerja terkait →</button>';
    const title=modal.querySelector('#torukuno-modal-title');
    if(title)title.textContent=button.querySelector('strong')?.textContent?.trim()||'Rincian Tugas Kepala Desa';
    modal.hidden=false;
    button.setAttribute('aria-expanded','true');
   }));
   root.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal();});
-  root.querySelectorAll('[data-open-tab]').forEach(button=>button.addEventListener('click',()=>{
+  root.addEventListener('click',event=>{
+   const button=event.target.closest('[data-open-tab]');
+   if(!button||!root.contains(button))return;
+   closeModal();
    const tab=button.dataset.openTab;
    const target=document.getElementById(tab);
    if(!available(tab)||!target){button.textContent='Ruang kerja belum tersedia';button.disabled=true;return;}
@@ -84,7 +87,7 @@
     target.prepend(back);
    }
    target.scrollIntoView({behavior:'smooth',block:'start'});
-  }));
+  });
   return true;
  }
  window.MenuiTorukunoKepalaDesa={mount};
