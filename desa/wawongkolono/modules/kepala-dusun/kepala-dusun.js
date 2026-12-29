@@ -11,7 +11,7 @@
    ]},
    {title:"2. Kegiatan dan Koordinasi",items:[
     ["Kegiatan dan Gotong Royong","Lihat kegiatan desa dan informasi pelaksanaan pada wilayah dusun.","activities"],
-    ["Tugas dan Arahan","Buka panel tugas yang diberikan Sekretaris Desa/Kepala Desa jika tersedia untuk akun ini.","tasks"]
+    ["Agenda Desa","Lihat agenda, rapat, dan jadwal kegiatan yang berkaitan dengan wilayah dusun.","agendas"]
    ]}
   ]
  });
