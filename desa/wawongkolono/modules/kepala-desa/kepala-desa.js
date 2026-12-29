@@ -571,12 +571,32 @@
       const btn=root.querySelector('#mdKopRefresh');btn.disabled=true;msg.textContent='Mengambil data sesuai hak akses...';rows=[];headers=[];
       try{
         if(tab==='programMonitor'){
-          let q=db.from('office_village_programs').select('id,title,category,description,funding_source,budget_estimate,period_start,period_end,progress_percent,progress_note,status,review_note').eq('village_id',villageId).order('period_start',{ascending:false}).limit(300);
+          let q=db.from('office_village_programs').select('id,title,category,description,funding_source,budget_estimate,period_start,period_end,progress_percent,progress_note,evidence_note,status,review_note,updated_at').eq('village_id',villageId).order('period_start',{ascending:false}).limit(300);
           if(period.value)q=q.gte('period_start',period.value+'-01').lt('period_start',new Date(Number(period.value.slice(0,4)),Number(period.value.slice(5,7)),1).toISOString().slice(0,10));
-          const {data,error}=await q;if(error)throw error;rows=data||[];
-          headers=[['title','Nama kegiatan'],['category','Bidang'],['funding_source','Sumber dana'],['budget_estimate','Pagu rencana',v=>money(v)],['period_start','Mulai',date],['period_end','Target selesai',date],['progress_percent','Progres',v=>Number(v||0)+'%'],['status','Status'],['progress_note','Kendala / perkembangan'],['review_note','Catatan pemeriksaan']];
+          const [programResult,evidenceResult,financeResult]=await Promise.all([
+            q,
+            db.from('office_village_program_evidence').select('program_id,phase').eq('village_id',villageId).limit(1500),
+            db.from('office_village_program_finance').select('program_id,entry_type,amount').eq('village_id',villageId).limit(1500)
+          ]);
+          if(programResult.error)throw programResult.error;
+          if(evidenceResult.error)throw evidenceResult.error;
+          if(financeResult.error)throw financeResult.error;
+          rows=programResult.data||[];
+          const evidenceByProgram=new Map(),financeByProgram=new Map();
+          (evidenceResult.data||[]).forEach(x=>{const a=evidenceByProgram.get(x.program_id)||{total:0,phases:new Set()};a.total++;a.phases.add(String(x.phase||'').toLowerCase());evidenceByProgram.set(x.program_id,a);});
+          (financeResult.data||[]).forEach(x=>{const a=financeByProgram.get(x.program_id)||0;financeByProgram.set(x.program_id,a+Number(x.amount||0));});
+          const today=new Date();today.setHours(0,0,0,0);
+          rows=rows.map(x=>{
+            const end=x.period_end?new Date(x.period_end+'T00:00:00'):null;
+            const progress=Math.max(0,Math.min(100,Number(x.progress_percent||0)));
+            const late=!!(end&&end<today&&progress<100&&!/selesai/i.test(x.status||''));
+            const risk=late?'Terlambat':(/kendala|terhenti|bermasalah/i.test(x.progress_note||'')?'Perlu perhatian':progress>=100||/selesai/i.test(x.status||'')?'Selesai':progress===0?'Belum dimulai':'Berjalan');
+            const ev=evidenceByProgram.get(x.id)||{total:0,phases:new Set()};
+            return {...x,progress_percent:progress,monitor_status:risk,evidence_count:ev.total,evidence_phases:[...ev.phases].join(', ')||'Belum ada',finance_recorded:financeByProgram.get(x.id)||0,days_to_target:end?Math.ceil((end-today)/86400000):null};
+          });
+          headers=[['title','Nama kegiatan'],['category','Bidang'],['funding_source','Sumber dana'],['budget_estimate','Pagu rencana',v=>money(v)],['period_start','Mulai',date],['period_end','Target selesai',date],['progress_percent','Progres',v=>Number(v||0)+'%'],['monitor_status','Indikator pengawasan'],['evidence_count','Bukti foto/dokumen'],['finance_recorded','Catatan nilai realisasi',money],['progress_note','Kendala / perkembangan'],['review_note','Catatan pemeriksaan']];
           const avg=rows.length?Math.round(rows.reduce((n,x)=>n+Number(x.progress_percent||0),0)/rows.length):0;
-          stats([['Program',rows.length],['Rata-rata progres',avg+'%'],['Belum dimulai',rows.filter(x=>x.status==='Belum Dimulai').length],['Selesai',rows.filter(x=>x.status==='Selesai').length]]);
+          stats([['Program',rows.length],['Rata-rata progres',avg+'%'],['Terlambat',rows.filter(x=>x.monitor_status==='Terlambat').length],['Perlu perhatian',rows.filter(x=>x.monitor_status==='Perlu perhatian').length],['Bukti belum ada',rows.filter(x=>!x.evidence_count).length],['Selesai',rows.filter(x=>x.monitor_status==='Selesai').length]]);
         }else if(tab==='programFinance'){
           const [p,f]=await Promise.all([
             db.from('office_village_programs').select('id,title,category,budget_estimate,status').eq('village_id',villageId).limit(300),
