@@ -2413,7 +2413,7 @@ fieldReports:['kepala_desa','sekretaris_desa','bpd','kepala_dusun','kaur_desa','
 residents:['kepala_desa','sekretaris_desa','operator_desa','kepala_dusun'],households:['kepala_desa','sekretaris_desa','operator_desa'],mutations:['operator_desa','sekretaris_desa','kepala_desa'],
 letters:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
 correspondence:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
-activities:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun','kasi_desa'],
+activities:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kepala_dusun','kasi_desa'],
 finance:['kepala_desa','bendahara_desa'],staff:['admin_sistem','camat','sekretaris_kecamatan'],
 reports:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd'],
 districtPerformance:['camat','sekretaris_kecamatan'],
@@ -2464,9 +2464,14 @@ document.querySelectorAll('#nav button').forEach(b=>{
  }[profile.role]||'residents';
  const target=[...document.querySelectorAll('#nav button')].find(b=>b.dataset.tab===preferred&&!b.classList.contains('hidden'))
   ||[...document.querySelectorAll('#nav button')].find(b=>!b.classList.contains('hidden'));
- if(profile.role==='sekretaris_desa'){
-  document.querySelectorAll('.module').forEach(x=>x.classList.remove('active'));
+ if(profile.role==='sekretaris_desa'||profile.role==='bpd'){
+  document.querySelectorAll('.module').forEach(x=>{
+   x.classList.remove('active');
+   x.hidden=true;
+   x.style.setProperty('display','none','important');
+  });
   $('leadershipHome')?.classList.remove('hidden');
+  if(profile.role==='bpd')$('nav')?.classList.add('hidden');
  }else if(target)showTab(target.dataset.tab);
 }
 
