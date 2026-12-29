@@ -62,3 +62,22 @@
 .md-bpd__open:hover{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){.md-bpd__card,.md-bpd__open{transition:none}.md-bpd__card:hover,.md-bpd__open:hover{transform:none}}
 @media(max-width:600px){.md-bpd__flow-step{align-items:flex-start}.md-bpd__card-state{font-size:.68rem}}
+
+.md-bpd__evaluation{display:grid;gap:1rem;padding:1rem;border:1px solid #cbddea;border-radius:1rem;background:#f8fbfe;color:#1c3f5b}
+.md-bpd__evaluation-head h3{margin:.8rem 0 .25rem;color:#1c4d70}
+.md-bpd__evaluation-head p,.md-bpd__eval-status{margin:.25rem 0;color:#536d80;font-size:.88rem;line-height:1.5}
+.md-bpd__eval-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;padding:1rem;border:1px solid #d9e5ef;border-radius:.8rem;background:#fff}
+.md-bpd__eval-field{display:grid;gap:.35rem;min-width:0;color:#294c68;font-size:.8rem;font-weight:750}
+.md-bpd__eval-field input,.md-bpd__eval-field textarea,.md-bpd__eval-field select,.md-bpd__eval-note-form textarea,.md-bpd__eval-note-form select{box-sizing:border-box;width:100%;min-width:0;padding:.65rem;border:1px solid #cbd9e5;border-radius:.55rem;background:#fff;color:#203f58;font:inherit;font-size:.86rem}
+.md-bpd__eval-field:nth-of-type(n+4){grid-column:1/-1}
+.md-bpd__eval-form>button{justify-self:start}
+.md-bpd__eval-list{display:grid;gap:.75rem}
+.md-bpd__eval-record{display:grid;gap:.65rem;padding:1rem;border:1px solid #d6e3ed;border-radius:.8rem;background:#fff}
+.md-bpd__eval-record h5{margin:0;color:#1c4d70;font-size:1rem}
+.md-bpd__eval-record p{margin:.2rem 0;color:#526c7f;font-size:.84rem;line-height:1.5}
+.md-bpd__eval-record details{display:grid;gap:.45rem;padding:.7rem;border-radius:.6rem;background:#f3f7fb}
+.md-bpd__eval-record summary{cursor:pointer;color:#23577e;font-weight:750}
+.md-bpd__eval-record details strong{display:block;margin-top:.6rem;font-size:.78rem;color:#28516f}
+.md-bpd__eval-note-form{display:grid;grid-template-columns:minmax(0,180px) 1fr auto;align-items:start;gap:.5rem}
+.md-bpd__eval-note-form button{white-space:nowrap}
+@media(max-width:650px){.md-bpd__eval-form{grid-template-columns:1fr}.md-bpd__eval-field:nth-of-type(n+4){grid-column:auto}.md-bpd__eval-note-form{grid-template-columns:1fr}.md-bpd__eval-note-form button{justify-self:start}}
