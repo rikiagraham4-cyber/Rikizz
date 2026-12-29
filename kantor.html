@@ -5,7 +5,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./modules/mutasi-penduduk/mutasi-penduduk.css?v=mutasi-23des-final">
-<link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-desa/kepala-desa.css?v=6"><link rel="stylesheet" href="./modules/document-tools/document-tools.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.css?v=1"><meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
+<link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/operator-desa/operator-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-desa/kepala-desa.css?v=6"><link rel="stylesheet" href="./modules/document-tools/document-tools.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.css?v=1"><meta name="theme-color" content="#075985"><title>Portal Pemerintahan Menui Kepulauan</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f6f8;color:#15384a;font:15px/1.55 system-ui,Arial,sans-serif}
 header{background:linear-gradient(125deg,#082f49,#075985,#0e8295);color:#fff;padding:25px 18px 65px}
@@ -462,7 +462,7 @@ window.ensureMenuiQRCode=async function(){
 </script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="./modules/mutasi-penduduk/mutasi-penduduk.js?v=mutasi-23des-final"></script>
-<script src="./modules/document-tools/document-tools.js?v=1"></script><script src="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-desa/kepala-desa.js?v=7"></script>
+<script src="./modules/document-tools/document-tools.js?v=1"></script><script src="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/operator-desa/operator-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-desa/kepala-desa.js?v=7"></script>
 <script>
 window.addEventListener('error',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Aplikasi mengalami kendala saat dimuat. Periksa koneksi internet, lalu muat ulang halaman. Jika masih terjadi, kirim tangkapan layar kepada administrator.</div>';}console.error('Kesalahan portal:',e.message);void trackSecurity('app_error','',e.message||'Kesalahan JavaScript');});
 window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Layanan portal gagal merespons. Periksa koneksi internet dan coba lagi.</div>';}console.error('Kesalahan layanan portal:',e.reason);void trackSecurity('app_error','',String(e.reason||'Kesalahan layanan'));});
@@ -1178,6 +1178,45 @@ function renderVillageHome(){
    ];
    const content=groups.map(g=>{const ids=g.ids.filter(id=>visible.includes(id));if(!ids.length)return '';return '<section class="leadership-group"><h3>'+g.title+'</h3><div class="leadership-shortcuts">'+ids.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small><span class="muted">Buka ruang kerja →</span></button>').join('')+'</div></section>';}).join('');
    home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA SEKRETARIS DESA</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Alur kerja: perangkat desa, Operator, dan Kepala Dusun menyampaikan data/laporan → Sekretaris memeriksa, mengoordinasikan, dan merekap → Kepala Desa menerima laporan serta mengambil keputusan.</div>';
+  }
+}else if(role==='operator_desa'){
+  const assignedVillage=(villages||[]).find(v=>String(v.id)===String(profile.village_id));
+  const villageSlug=String(assignedVillage?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
+  if(villageSlug==='wawongkolono'&&window.MenuiWawongkolonooperatorDesa?.mount){
+   const nav=$('nav');
+   if(nav?.closest('.card'))nav.closest('.card').classList.add('hidden');
+   home.replaceChildren();
+   const mounted=window.MenuiWawongkolonooperatorDesa.mount({
+    root:home,profile,villageSlug,villageId:currentVillage,db,user,
+    onNavigate(tab){
+     const target=document.getElementById(tab);
+     if(!target||!target.classList.contains('module')){
+      const note=home.querySelector('.md-operator-desa__tasks');
+      if(note)note.insertAdjacentHTML('beforeend','<p class="md-operator-desa__message">Panel '+tab+' belum tersedia pada portal ini.</p>');
+      return;
+     }
+     home.classList.add('hidden');
+     document.querySelectorAll('.module').forEach(module=>{module.classList.remove('active');module.hidden=true;module.style.setProperty('display','none','important');});
+     if(!showTab(tab)){home.classList.remove('hidden');return;}
+     target.classList.remove('hidden');target.classList.add('active');target.hidden=false;target.style.setProperty('display','block','important');
+     let back=target.querySelector('[data-back-to-operator-home]');
+     if(!back){
+      back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Kembali ke Ruang Kerja Operator';back.setAttribute('data-back-to-operator-home','');
+      back.addEventListener('click',()=>{
+       document.querySelectorAll('.module').forEach(module=>{module.classList.remove('active');module.hidden=true;module.style.setProperty('display','none','important');});
+       home.classList.remove('hidden');home.scrollIntoView({behavior:'smooth',block:'start'});
+       const logout=$('logout');if(logout&&logout.parentElement!==home)home.querySelector('.md-operator-desa__header')?.appendChild(logout);
+      });
+      target.insertBefore(back,target.firstChild);
+     }
+     const logout=$('logout');if(logout&&logout.parentElement!==target)target.insertBefore(logout,back.nextSibling);
+     target.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+   });
+   if(mounted){
+    $('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');
+    const logout=$('logout'),head=home.querySelector('.md-operator-desa__header');if(logout&&head)head.appendChild(logout);
+   }
   }
 }else if(role==='bendahara_desa'){
   home.classList.add('bendahara-workspace');
