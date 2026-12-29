@@ -517,7 +517,7 @@
   }
 
 
-  function setupProgramOversight(){
+  function setupProgramOversight(root,db,villageId,user){
     const followupForm=root.querySelector('#mdProgramFollowupForm'),inspectionForm=root.querySelector('#mdProgramInspectionForm');
     if(!followupForm||!inspectionForm)return;
     const followupMsg=root.querySelector('#mdProgramFollowupMessage'),inspectionMsg=root.querySelector('#mdProgramInspectionMessage');
@@ -709,7 +709,7 @@
       }catch(err){rows=[];headers=[];thead.innerHTML='';tbody.innerHTML='<tr><td>Data tidak dapat dimuat: '+esc(err?.message||'Kesalahan database')+'. Periksa skema dan kebijakan akses; tidak ada data yang diubah.</td></tr>';root.querySelector('#mdKopStats').innerHTML='';msg.textContent='Pemeriksaan diperlukan.';}
       finally{btn.disabled=false;}
     }
-    if(tab==='programMonitor')setupProgramOversight();
+    if(tab==='programMonitor')setupProgramOversight(root,db,villageId,user);
     root.querySelector('#mdKopRefresh').onclick=load;period.onchange=load;search.oninput=render;
 
     root.querySelector('#mdKopExcel').onclick=()=>{
