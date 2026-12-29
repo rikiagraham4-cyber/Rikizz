@@ -548,7 +548,7 @@ function applyHouseIdentity(villageName,roleName){
  identity.textContent=(villageName?'🏡 Rumah Desa '+villageName:'🏛️ Rumah Kecamatan Menui')+(roleName?' · '+roleName:'');
 }
 
-const requestedVillage=pageParams.get('desa');
+const requestedVillage=(pageParams.get('desa')||'').trim().replace(/^desa\s+/i,'').trim();
 let selectedOfficeRole=pageParams.get('jabatan')||'';
 window.addEventListener('district-room-selected',function(event){selectedOfficeRole=event.detail.role;});
 const districtFlow=!requestedVillage&&!!$('districtRooms');
