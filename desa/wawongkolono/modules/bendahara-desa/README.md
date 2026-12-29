@@ -1,18 +1,20 @@
 # Bendahara Desa — Desa Wawongkolono
 
-Pengelolaan APBDes, penatausahaan penerimaan/pengeluaran, bukti transaksi, pajak, laporan realisasi, serta absensi kamera khusus bendahara.
+Ruang kerja Bendahara disusun sesuai tupoksi penatausahaan keuangan desa:
+- Buku Kas Umum dan Buku Pembantu Bank.
+- Pencatatan penerimaan/pengeluaran dan bukti transaksi.
+- Pemantauan anggaran serta realisasi APBDes/DD/ADD.
+- Dokumentasi bukti kegiatan, laporan keuangan, dan arsip.
+- Tugas administrasi dan absensi pribadi.
 
-## Berkas
-- `bendahara-desa.js`: renderer menu terisolasi dengan namespace unik.
-- `bendahara-desa.css`: gaya responsif dengan prefix kelas khusus modul.
+## Batas kewenangan
+Bendahara mencatat transaksi dan menyiapkan pertanggungjawaban. Persetujuan pengeluaran tetap melalui Kepala Desa sesuai alur yang ditetapkan. Data teknis program tidak diubah oleh modul ini.
 
-## Integrasi dan keamanan
-- Hanya boleh dipanggil setelah sistem pusat memverifikasi sesi, status akun, jabatan, dan desa.
-- Profil harus memiliki `scope_type=desa`, `role=bendahara_desa`, dan `village_id` yang sama dengan desa pada sesi.
-- `villageId` harus berasal dari profil terverifikasi, bukan URL atau input pengguna.
-- Autentikasi, koneksi Supabase, dan otorisasi database/RLS tetap terpusat.
-- Modul ini tidak melakukan query atau perubahan data secara langsung. Setiap menu perlu dihubungkan ke fungsi backend/RLS yang sesuai sebelum digunakan operasional.
-- Jangan menghapus data permanen; gunakan status, arsip, dan jejak audit untuk data administrasi.
+## Integrasi
+- File JS/CSS terisolasi dan menggunakan namespace MenuiWawongkolonobendaharaDesa.
+- Menu membuka panel lama yang sudah tersedia agar transaksi historis tetap dipakai dan tidak dibuat ulang.
+- Autentikasi, Supabase, RLS, dan audit tetap menggunakan sistem pusat.
+- Tidak ada tabel, akun, transaksi, atau data lama yang dihapus/diubah oleh penambahan dashboard ini.
 
 ## Status
-Kerangka menu dan pemisahan file dibuat. Ini belum berarti seluruh menu sudah berfungsi atau terhubung ke database. Uji akses dengan akun jabatan terkait, uji HP/laptop, dan uji regresi wajib dilakukan sebelum aktivasi.
+Dashboard jabatan dan pengelompokan tupoksi terpasang pada branch pengembangan. Setiap panel tujuan tetap perlu diuji dengan akun Bendahara asli sebelum dinyatakan lulus operasional.

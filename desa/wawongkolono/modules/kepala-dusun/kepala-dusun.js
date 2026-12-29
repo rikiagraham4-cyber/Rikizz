@@ -1,51 +1,53 @@
-/* Modul terisolasi Kepala Dusun — Wawongkolono. Tidak mengakses Supabase secara langsung. */
-(function (window) {
-  "use strict";
-  const MODULE = Object.freeze({
-    id: "kepala-dusun",
-    village: "wawongkolono",
-    role: "kepala_dusun",
-    title: "Kepala Dusun",
-    description: "Pelayanan dan pendataan wilayah dusun, penyampaian laporan kondisi warga/lingkungan, pengantar administrasi, serta tindak lanjut aspirasi warga.",
-    menu: [{"label":"Data Warga Dusun","route":"dusun_residents"},{"label":"Laporan Kondisi Wilayah","route":"area_reports"},{"label":"Pengantar Administrasi","route":"administrative_referrals"},{"label":"Kegiatan dan Gotong Royong","route":"community_activities"},{"label":"Aspirasi dan Pengaduan","route":"dusun_complaints"},{"label":"Laporan kepada Sekretaris Desa","route":"reports_to_secretary"},{"label":"Absensi Petugas Dusun","route":"dusun_attendance"}]
-  });
-  function mount(options) {
-    const opts = options || {};
-    const root = opts.root;
-    const profile = opts.profile || {};
-    if (!root || !root.replaceChildren) throw new Error("Root modul kepala-dusun tidak tersedia.");
-    if (opts.villageSlug !== MODULE.village || profile.scope_type !== "desa" ||
-        profile.role !== MODULE.role || profile.village_id !== opts.villageId) {
-      root.textContent = "Akses ruang Kepala Dusun tidak sesuai dengan profil desa yang terverifikasi.";
-      return { destroy() { root.replaceChildren(); } };
-    }
-    const shell = document.createElement("section");
-    shell.className = "md-kepala-dusun__shell";
-    const heading = document.createElement("header");
-    heading.className = "md-kepala-dusun__header";
-    const title = document.createElement("h2");
-    title.textContent = MODULE.title;
-    const description = document.createElement("p");
-    description.textContent = MODULE.description;
-    heading.append(title, description);
-    const grid = document.createElement("div");
-    grid.className = "md-kepala-dusun__grid";
-    MODULE.menu.forEach((item) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "md-kepala-dusun__item";
-      button.textContent = item.label;
-      button.addEventListener("click", () => {
-        if (typeof opts.onNavigate === "function") opts.onNavigate(item.route);
-      });
-      grid.append(button);
-    });
-    const note = document.createElement("p");
-    note.className = "md-kepala-dusun__notice";
-    note.textContent = "Kerangka menu terisolasi. Setiap menu harus dihubungkan ke alur kerja dan kebijakan RLS sebelum dinyatakan aktif.";
-    shell.append(heading, grid, note);
-    root.replaceChildren(shell);
-    return { destroy() { root.replaceChildren(); } };
+/* Ruang kerja Kepala Dusun Wawongkolono — data dibatasi oleh penugasan dusun/RLS. */
+(function(window){
+ "use strict";
+ const MODULE=Object.freeze({
+  id:"kepala-dusun",village:"wawongkolono",role:"kepala_dusun",title:"Ruang Kerja Kepala Dusun",
+  description:"Melayani warga pada dusun penugasan, memantau kondisi lingkungan, menyampaikan laporan faktual kepada Sekretaris Desa, dan menindaklanjuti arahan pemerintah desa.",
+  groups:[
+   {title:"1. Pelayanan dan Data Wilayah",items:[
+    ["Data Warga Dusun","Lihat data warga sesuai dusun penugasan. Data identitas sensitif tetap dibatasi oleh hak akses database.","residents"],
+    ["Laporan Kondisi Wilayah","Sampaikan laporan kependudukan, infrastruktur, lingkungan, kesehatan, pendidikan, keamanan, atau aspirasi warga.","fieldReports"]
+   ]},
+   {title:"2. Kegiatan dan Koordinasi",items:[
+    ["Kegiatan dan Gotong Royong","Lihat kegiatan desa dan informasi pelaksanaan pada wilayah dusun.","activities"],
+    ["Agenda Desa","Lihat agenda, rapat, dan jadwal kegiatan yang berkaitan dengan wilayah dusun.","agendas"]
+   ]}
+  ]
+ });
+ function mount(options){
+  const o=options||{},root=o.root,p=o.profile||{};
+  if(!root||!root.replaceChildren)throw new Error("Root Kepala Dusun tidak tersedia.");
+  if(o.villageSlug!==MODULE.village||p.scope_type!=="desa"||p.role!==MODULE.role||p.village_id!==o.villageId){
+   root.textContent="Akses ruang Kepala Dusun tidak sesuai dengan profil desa yang terverifikasi.";
+   return{destroy(){root.replaceChildren();}};
   }
-  window.MenuiWawongkolonokepalaDusun = Object.freeze({ mount, metadata: MODULE });
+  const shell=document.createElement("section");shell.className="md-kepala-dusun__shell";
+  const header=document.createElement("header");header.className="md-kepala-dusun__header";
+  const h=document.createElement("h2");h.textContent=MODULE.title;
+  const desc=document.createElement("p");desc.textContent=MODULE.description;
+  const scope=document.createElement("span");scope.className="md-kepala-dusun__scope";
+  scope.textContent="Wilayah penugasan: "+(p.dusun||"Belum ditetapkan — data warga tidak dibuka sampai penugasan dusun diverifikasi");
+  header.append(h,desc,scope);shell.append(header);
+  MODULE.groups.forEach(group=>{
+   const section=document.createElement("section");section.className="md-kepala-dusun__group";
+   const title=document.createElement("h3");title.textContent=group.title;
+   const grid=document.createElement("div");grid.className="md-kepala-dusun__grid";
+   group.items.forEach(([name,detail,route])=>{
+    const button=document.createElement("button");button.type="button";button.className="md-kepala-dusun__item";
+    const strong=document.createElement("strong");strong.textContent=name;
+    const text=document.createElement("span");text.textContent=detail;
+    const action=document.createElement("small");action.textContent="Buka ruang kerja →";
+    button.append(strong,text,action);
+    button.addEventListener("click",()=>{if(typeof o.onNavigate==="function")o.onNavigate(route);});
+    grid.append(button);
+   });
+   section.append(title,grid);shell.append(section);
+  });
+  const note=document.createElement("p");note.className="md-kepala-dusun__notice";
+  note.textContent="Kepala Dusun menyampaikan laporan dan pelayanan wilayah. Perubahan data induk penduduk tetap dilakukan Operator/Sekdes; Kepala Dusun tidak menghapus atau mengubah data kependudukan.";
+  shell.append(note);root.replaceChildren(shell);
+  return{destroy(){root.replaceChildren();}};
+ }
+ window.MenuiWawongkolonokepalaDusun=Object.freeze({mount,metadata:MODULE});
 })(window);

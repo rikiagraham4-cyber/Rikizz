@@ -1,18 +1,19 @@
 # Kepala Dusun — Desa Wawongkolono
 
-Pelayanan dan pendataan wilayah dusun, penyampaian laporan kondisi warga/lingkungan, pengantar administrasi, serta tindak lanjut aspirasi warga.
+Ruang kerja Kepala Dusun berisi:
+- Data warga sesuai dusun penugasan.
+- Laporan kondisi wilayah dan aspirasi masyarakat.
+- Informasi kegiatan desa/gotong royong.
+- Tugas dan arahan dari Sekretaris Desa/Kepala Desa.
 
-## Berkas
-- `kepala-dusun.js`: renderer menu terisolasi dengan namespace unik.
-- `kepala-dusun.css`: gaya responsif dengan prefix kelas khusus modul.
+## Batas kewenangan
+Kepala Dusun melayani dan melaporkan kondisi wilayah. Pengelolaan/perubahan data induk penduduk tetap menjadi tugas Operator dan pemeriksaan Sekdes. Tidak ada penghapusan permanen data warga.
 
-## Integrasi dan keamanan
-- Hanya boleh dipanggil setelah sistem pusat memverifikasi sesi, status akun, jabatan, dan desa.
-- Profil harus memiliki `scope_type=desa`, `role=kepala_dusun`, dan `village_id` yang sama dengan desa pada sesi.
-- `villageId` harus berasal dari profil terverifikasi, bukan URL atau input pengguna.
-- Autentikasi, koneksi Supabase, dan otorisasi database/RLS tetap terpusat.
-- Modul ini tidak melakukan query atau perubahan data secara langsung. Setiap menu perlu dihubungkan ke fungsi backend/RLS yang sesuai sebelum digunakan operasional.
-- Jangan menghapus data permanen; gunakan status, arsip, dan jejak audit untuk data administrasi.
+## Keamanan
+- File JS/CSS terisolasi dengan namespace MenuiWawongkolonokepalaDusun.
+- Profil harus sesuai desa dan role; data warga tetap difilter oleh kebijakan RLS berdasarkan dusun.
+- Jika profile.dusun belum ditetapkan, dashboard memberi peringatan dan data warga tidak boleh dibuka.
+- Autentikasi dan klien Supabase tetap dikelola sistem pusat.
 
 ## Status
-Kerangka menu dan pemisahan file dibuat. Ini belum berarti seluruh menu sudah berfungsi atau terhubung ke database. Uji akses dengan akun jabatan terkait, uji HP/laptop, dan uji regresi wajib dilakukan sebelum aktivasi.
+Dashboard jabatan telah disusun dan menggunakan panel yang sudah ada. Uji akun Kepala Dusun dengan penugasan dusun yang benar masih wajib dilakukan.

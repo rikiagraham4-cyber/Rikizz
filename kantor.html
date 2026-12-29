@@ -126,6 +126,7 @@ button:not(.secondary):not(.danger),.btn:not(.secondary):not(.danger){background
 .attendance-site-status{display:inline-block;margin-top:7px;padding:4px 8px;border-radius:20px;background:#fff4d8;color:#805900;font-size:11px;font-weight:800}
 .attendance-site-status.ready{background:#e7f6ee;color:#176344}
 </style><link rel="stylesheet" href="./menui-ui.css?v=20261220">
+<link rel="stylesheet" href="./desa/wawongkolono/modules/bendahara-desa/bendahara-desa.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/bpd/bpd.css?v=1"><link rel="stylesheet" href="./desa/wawongkolono/modules/kepala-dusun/kepala-dusun.css?v=1">
 
 <style id="admin-gold-menu">
 #app.admin-mode{--admin-gold:#eab308;--admin-gold-dark:#8a5a00}
@@ -463,6 +464,7 @@ window.ensureMenuiQRCode=async function(){
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="./modules/mutasi-penduduk/mutasi-penduduk.js?v=mutasi-23des-final"></script>
 <script src="./modules/document-tools/document-tools.js?v=1"></script><script src="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/operator-desa/operator-desa.js?v=2"></script><script src="./modules/program-followups/program-followups.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-desa/kepala-desa.js?v=7"></script>
+<script src="./desa/wawongkolono/modules/bendahara-desa/bendahara-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/bpd/bpd.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-dusun/kepala-dusun.js?v=1"></script>
 <script>
 window.addEventListener('error',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Aplikasi mengalami kendala saat dimuat. Periksa koneksi internet, lalu muat ulang halaman. Jika masih terjadi, kirim tangkapan layar kepada administrator.</div>';}console.error('Kesalahan portal:',e.message);void trackSecurity('app_error','',e.message||'Kesalahan JavaScript');});
 window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Layanan portal gagal merespons. Periksa koneksi internet dan coba lagi.</div>';}console.error('Kesalahan layanan portal:',e.reason);void trackSecurity('app_error','',String(e.reason||'Kesalahan layanan'));});
@@ -967,7 +969,7 @@ async function loadApp(u){
  };
  $('roleGuidance').textContent=guidance[p.role]||'Ruang kerja sesuai penugasan akun.';
  buildForms();buildNav();
-if(['bendahara_desa','kepala_desa','lurah','sekretaris_desa','staf_desa','kaur_desa','kasi_desa','kepala_dusun','rt_rw','bpd','camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','petugas_dinas','kepala_dinas_perhubungan'].includes(profile?.role))initPayrollCenter();renderRoleHouseHome();initVillageProgramCenter();loadVillagePrograms();initVillageFinanceCenter();loadVillageFinance();initVillageEvidenceCenter();loadVillageEvidence();initVillageServiceMonitor();loadVillageServiceReports();initFieldReportCenter();loadFieldReports();initTaskCenter();loadOfficeTasks();initEvaluationCenter();loadEvaluations();initAgendaCenter();loadAgendas();initArchiveCenter();loadArchive();window.MenuiDocumentTools?.init({db,profile,user,villages});initCircularCenter();loadCirculars();if(villageRoles.includes(p.role)&&!['kepala_desa','kaur_desa','kasi_desa','staf_desa','rt_rw'].includes(p.role))renderVillageHome();if(['camat','kepala_desa'].includes(p.role))renderLeadershipWorkspace();if(p.role==='admin_sistem'){$('app').classList.add('admin-mode');$('nav').closest('.card').classList.add('admin-menu-card');$('nav').insertAdjacentHTML('beforebegin','<h3 class="admin-menu-title">MENU ADMINISTRATOR</h3><p class="muted" style="margin:0 0 12px">Pusat pengelolaan akun pengguna dan hak akses.</p>');const accountButton=$('nav').querySelector('[data-tab="staff"]');if(accountButton)accountButton.textContent='Manajemen Akun & Pengguna';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id==='staff'));$('stats').innerHTML='<div class="stat"><b>Manajemen Akun</b><span>Tambah, pantau, dan atur penugasan pengguna</span></div>';$('roleGuidance').textContent='Administrator hanya mengelola akun pengguna. Tidak memiliki akses ke ruang kerja Kecamatan maupun Desa.';await loadAdminUsers();await loadAdminSecurity();window.setInterval(()=>{if(profile?.role==='admin_sistem'&&$('securityMonitor')?.classList.contains('active'))loadAdminSecurity()},30000);return;}setupOfficeAttendance();if(['petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'].includes(p.role)){renderAgencyWorkspace();return;} if(['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kaur_desa','kasi_desa','staf_desa','rt_rw'].includes(p.role)){renderLimitedWorkspace();return;}await refreshAll();window.MenuiActivities?.mount({root:$('activityFormWrap'),db,user,profile,villages,currentVillage,esc,roleNames,refresh:refreshAll});startLetterRealtime();
+if(['bendahara_desa','kepala_desa','lurah','sekretaris_desa','staf_desa','kaur_desa','kasi_desa','kepala_dusun','rt_rw','camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','petugas_dinas','kepala_dinas_perhubungan'].includes(profile?.role))initPayrollCenter();renderRoleHouseHome();initVillageProgramCenter();loadVillagePrograms();initVillageFinanceCenter();loadVillageFinance();initVillageEvidenceCenter();loadVillageEvidence();initVillageServiceMonitor();loadVillageServiceReports();initFieldReportCenter();loadFieldReports();initTaskCenter();loadOfficeTasks();initEvaluationCenter();loadEvaluations();initAgendaCenter();loadAgendas();initArchiveCenter();loadArchive();window.MenuiDocumentTools?.init({db,profile,user,villages});initCircularCenter();loadCirculars();if(villageRoles.includes(p.role)&&!['kepala_desa','kaur_desa','kasi_desa','staf_desa','rt_rw'].includes(p.role))renderVillageHome();if(['camat','kepala_desa'].includes(p.role))renderLeadershipWorkspace();if(p.role==='admin_sistem'){$('app').classList.add('admin-mode');$('nav').closest('.card').classList.add('admin-menu-card');$('nav').insertAdjacentHTML('beforebegin','<h3 class="admin-menu-title">MENU ADMINISTRATOR</h3><p class="muted" style="margin:0 0 12px">Pusat pengelolaan akun pengguna dan hak akses.</p>');const accountButton=$('nav').querySelector('[data-tab="staff"]');if(accountButton)accountButton.textContent='Manajemen Akun & Pengguna';document.querySelectorAll('.module').forEach(x=>x.classList.toggle('active',x.id==='staff'));$('stats').innerHTML='<div class="stat"><b>Manajemen Akun</b><span>Tambah, pantau, dan atur penugasan pengguna</span></div>';$('roleGuidance').textContent='Administrator hanya mengelola akun pengguna. Tidak memiliki akses ke ruang kerja Kecamatan maupun Desa.';await loadAdminUsers();await loadAdminSecurity();window.setInterval(()=>{if(profile?.role==='admin_sistem'&&$('securityMonitor')?.classList.contains('active'))loadAdminSecurity()},30000);return;}setupOfficeAttendance();if(['petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'].includes(p.role)){renderAgencyWorkspace();return;} if(['operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kaur_desa','kasi_desa','staf_desa','rt_rw'].includes(p.role)){renderLimitedWorkspace();return;}await refreshAll();window.MenuiActivities?.mount({root:$('activityFormWrap'),db,user,profile,villages,currentVillage,esc,roleNames,refresh:refreshAll});startLetterRealtime();
 }
 
 function renderLeadershipWorkspace(){
@@ -1076,6 +1078,37 @@ function escapeOperatorExport(value){
  return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+function openWawongkolonoRoleTab(home,tab,role){
+ const target=document.getElementById(tab);
+ if(!target||!target.classList.contains('module')){
+  const note=home.querySelector('.md-bendahara-desa__notice,.md-bpd__notice,.md-kepala-dusun__notice');
+  if(note)note.textContent='Panel '+tab+' belum tersedia pada portal. Kode menu ini dicatat untuk pemeriksaan.';
+  console.error('Panel ruang kerja tidak ditemukan:',tab);return;
+ }
+ home.classList.add('hidden');
+ document.querySelectorAll('.module').forEach(module=>{module.classList.remove('active');module.hidden=true;module.style.setProperty('display','none','important');});
+ if(!showTab(tab)){home.classList.remove('hidden');return;}
+ target.classList.remove('hidden');target.classList.add('active');target.hidden=false;target.style.setProperty('display','block','important');
+ let back=target.querySelector('[data-back-to-wawongkolono-role-home]');
+ if(!back){
+  back=document.createElement('button');back.type='button';back.className='secondary';
+  back.textContent='← Kembali ke Ruang '+(role==='bendahara_desa'?'Bendahara Desa':role==='bpd'?'BPD':'Kepala Dusun');
+  back.setAttribute('data-back-to-wawongkolono-role-home','');
+  back.addEventListener('click',()=>{
+   document.querySelectorAll('.module').forEach(module=>{module.classList.remove('active');module.hidden=true;module.style.setProperty('display','none','important');});
+   home.classList.remove('hidden');
+   const logout=document.getElementById('logout'),head=home.querySelector('.md-bendahara-desa__header,.md-bpd__header,.md-kepala-dusun__header');
+   if(logout&&head&&!head.contains(logout))head.appendChild(logout);
+   home.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  target.insertBefore(back,target.firstChild);
+ }
+ const logout=document.getElementById('logout');
+ if(logout&&logout.parentElement!==target)target.insertBefore(logout,back.nextSibling);
+ if(tab==='bukuKasUmum'&&typeof loadBkuLedger==='function')void loadBkuLedger();
+ if(tab==='bukuPembantuBank'&&typeof loadBankBook==='function')void loadBankBook();
+ target.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function renderVillageHome(){
  const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
  home?.classList.remove('bendahara-workspace');
@@ -1088,6 +1121,30 @@ function renderVillageHome(){
   kepala_dusun:{title:'Ruang Kepala Dusun',desc:'Pelayanan warga dan pelaporan kondisi wilayah dusun penugasan.',tabs:['fieldReports','residents','agendas','circulars']}
  };
  const c=catalog[role];if(!c){home.classList.add('hidden');return;}if(other)other.classList.add('hidden');
+ const assignedVillage=(villages||[]).find(v=>String(v.id)===String(profile?.village_id||currentVillage));
+ const villageSlug=String(assignedVillage?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
+ const roleModules={
+  bendahara_desa:window.MenuiWawongkolonobendaharaDesa,
+  bpd:window.MenuiWawongkolonobpd,
+  kepala_dusun:window.MenuiWawongkolonokepalaDusun
+ };
+ if(villageSlug==='wawongkolono'&&roleModules[role]?.mount){
+  home.replaceChildren();
+  const mounted=roleModules[role].mount({
+   root:home,profile,villageSlug,villageId:profile.village_id||currentVillage,
+   onNavigate(tab){openWawongkolonoRoleTab(home,tab,role);}
+  });
+  if(mounted){
+   $('stats')?.closest('.card')?.classList.add('hidden');
+   $('dataProtectionCard')?.classList.add('hidden');
+   $('welcome')?.closest('.card')?.classList.add('hidden');
+   $('roleHouseHome')?.classList.add('hidden');
+   $('nav')?.classList.add('hidden');
+   const logout=$('logout'),head=home.querySelector('.md-bendahara-desa__header,.md-bpd__header,.md-kepala-dusun__header');
+   if(logout&&head&&!head.contains(logout))head.appendChild(logout);
+  }
+  return;
+ }
  const names={tasks:'Tugas dari Sekdes',mutations:'Mutasi Penduduk',letters:'Pelayanan Surat',correspondence:'Surat Masuk dan Keluar',agendas:'Agenda dan Rapat Desa',reports:'Laporan Administrasi',serviceMonitor:'Monitoring Pelayanan Masyarakat',officeAttendance:'Absensi Operator',archive:'Arsip Digital dan Dokumen',circulars:'Surat Edaran dan Instruksi',residents:'Data Penduduk',households:'Data Kartu Keluarga',activities:'Data Kegiatan Desa',fieldReports:'Pemeriksaan Laporan Dusun',finance:'Buku Keuangan',programFinance:'Realisasi Keuangan Program',programMonitor:'Pemantauan Program',programEvidence:'Dokumentasi Program'};
  const descriptions={tasks:'Baca penugasan dari Sekdes, perhatikan tenggat, lalu kirim laporan hasil pekerjaan.',mutations:'Catat pindah datang, pindah keluar, kelahiran, dan kematian dengan riwayat yang dapat ditelusuri.',letters:'Terima permohonan warga, periksa kelengkapan awal, dan siapkan berkas untuk verifikasi Sekdes.',correspondence:'Catat surat yang diterima dan diterbitkan desa serta tindak lanjuti disposisi sesuai arahan.',agendas:'Lihat jadwal rapat dan kegiatan desa serta pantau pelaksanaannya.',reports:'Himpun rekap administrasi dan siapkan laporan berkala untuk Sekdes.',serviceMonitor:'Periksa rekap pelayanan, laporan layanan, dan pekerjaan yang masih tertunda.',officeAttendance:'Catat kehadiran akun Operator sendiri dan lihat riwayat kehadiran pribadi.',archive:'Unggah, cari, buka, dan unduh dokumen resmi desa sesuai hak akses.',fieldReports:'Periksa laporan Kepala Dusun dan petugas lingkungan serta catat tindak lanjut.',residents:'Input dan perbarui data penduduk sesuai dokumen sumber.',households:'Kelola data KK dan hubungan anggota keluarga.',activities:'Catat kegiatan desa dan perbarui informasi administrasi kegiatan.',finance:'Khusus Bendahara Desa; tidak ditampilkan sebagai alat kerja Operator.',programFinance:'Khusus Bendahara Desa; tidak ditampilkan sebagai alat kerja Operator.',programMonitor:'Tinjau perkembangan program sesuai kewenangan.',programEvidence:'Periksa bukti kegiatan.'};
  const isSecretary=role==='sekretaris_desa';
@@ -2247,7 +2304,39 @@ function initTaskCenter(){
 
 function initFieldReportCenter(){
  const isSecretary=profile?.role==='sekretaris_desa';
+ const isBpd=profile?.role==='bpd'&&profile?.scope_type==='desa';
  const reportForm=$('fieldReportForm');
+ if(isBpd){
+  const heading=$('fieldReports')?.querySelector('h2');if(heading)heading.textContent='Penerimaan Aspirasi dan Pengaduan Masyarakat — BPD';
+  const intro=$('fieldReports')?.querySelector('p.muted');if(intro)intro.textContent='Catat aspirasi, pengaduan, dan temuan warga Desa Wawongkolono. BPD memeriksa informasi, mengelompokkan isu, membahas atau menyalurkan kepada Pemerintah Desa, lalu memantau tindak lanjut. Status penyelesaian ditetapkan oleh petugas Pemerintah Desa yang berwenang.';
+  const submit=$('fieldReportSubmit');if(submit)submit.textContent='Catat Aspirasi BPD';
+  const type=$('fieldReportType');
+  if(type&&!type.dataset.bpdOptions){
+   type.replaceChildren();
+   [['Pemerintahan Desa','Pemerintahan Desa'],['Peraturan Desa','Peraturan Desa'],['Pembangunan','Pembangunan'],['APBDes','APBDes'],['Pelayanan Masyarakat','Pelayanan Masyarakat'],['Sosial dan Lingkungan','Sosial dan Lingkungan'],['Lainnya','Lainnya']].forEach(([value,label])=>{
+    const option=document.createElement('option');option.value=value;option.textContent=label;type.append(option);
+   });
+   type.dataset.bpdOptions='true';
+  }
+  const labels=[
+   ['fieldReportDusun','Dusun / Lokasi Wilayah Terdampak'],
+   ['fieldReportPriority','Tingkat Urgensi Aspirasi'],
+   ['fieldReportLocation','Lokasi Detail (RT/RW atau patokan)'],
+   ['fieldReportTitle','Pokok Aspirasi / Pengaduan'],
+   ['fieldReportDescription','Uraian Aspirasi, Kronologi, dan Harapan Warga']
+  ];
+  labels.forEach(([id,label])=>{const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=label;});
+  const desc=$('fieldReportDescription');
+  if(desc)desc.placeholder='Tuliskan fakta, waktu kejadian, dampak bagi warga, dan harapan penyelesaian. Hindari mencantumkan NIK atau data pribadi yang tidak diperlukan.';
+  const priority=$('fieldReportPriority');
+  if(priority&&!priority.dataset.bpdOptions){
+   priority.replaceChildren();
+   [['Rendah','Rendah'],['Sedang','Sedang'],['Tinggi','Tinggi'],['Mendesak','Mendesak']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;priority.append(option);});
+   priority.value='Sedang';priority.dataset.bpdOptions='true';
+  }
+  const privacy=$('fieldReportMessage');
+  if(privacy)privacy.textContent='Catat informasi seperlunya. Jangan masukkan NIK, nomor KK, atau dokumen pribadi yang tidak relevan.';
+ }
  if(isSecretary){
   reportForm?.classList.add('hidden');
   const heading=$('fieldReports')?.querySelector('h2');if(heading)heading.textContent='Pemeriksaan Laporan Dusun dan Lingkungan';
@@ -2333,7 +2422,7 @@ agendas:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','kepala_
 tasks:['camat','sekretaris_kecamatan','sekretaris_desa','kepala_desa','operator_desa','bendahara_desa','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'],
 circulars:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
 archive:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
-officeAttendance:['camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw'],payroll:['bendahara_desa','kepala_desa','sekretaris_desa','staf_desa','kaur_desa','kasi_desa','kepala_dusun','rt_rw','bpd','camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','petugas_dinas','kepala_dinas_perhubungan'],securityMonitor:['admin_sistem']
+officeAttendance:['camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw'],payroll:['bendahara_desa','kepala_desa','sekretaris_desa','staf_desa','kaur_desa','kasi_desa','kepala_dusun','rt_rw','camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','petugas_dinas','kepala_dinas_perhubungan'],securityMonitor:['admin_sistem']
 };
 document.querySelectorAll('#nav button').forEach(b=>{
   const roles=allowed[b.dataset.tab]||[];
