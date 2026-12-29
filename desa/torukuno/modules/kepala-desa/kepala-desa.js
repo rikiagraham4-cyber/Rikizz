@@ -215,17 +215,28 @@
   if(!root||profile?.role!=='kepala_desa')return false;
   const nav=document.getElementById('nav');
   const available=id=>{
+   // Modul finance yang tertanam di portal pusat masih khusus Wawongkolono.
+   // Jangan pernah membuka modul itu dari akun Kepala Desa Torukuno.
+   if(id==='finance')return false;
    const button=nav?.querySelector('[data-tab="'+id+'"]');
    const module=document.getElementById(id);
    return !!button&&!button.classList.contains('hidden')&&!!module&&module.classList.contains('module');
   };
+  const cardAvailable=id=>available(id)||(id==='finance'&&profile?.role==='kepala_desa'&&profile?.scope_type==='desa');
   const rendered=groups.map(group=>{
-   const items=group.items.filter(item=>available(item[0]));
+   const items=group.items.filter(item=>cardAvailable(item[0]));
    if(!items.length)return '';
    return '<section class="torukuno-job-group"><h3>'+esc(group.title)+'</h3><p>'+esc(group.desc)+'</p><div class="torukuno-job-grid">'+items.map(item=>
     '<article class="torukuno-job-item"><button type="button" class="torukuno-job-card" data-detail-tab="'+esc(item[0])+'" aria-expanded="false"><strong><span>'+esc(item[3])+'</span>'+esc(item[1])+'</strong><small>'+esc(item[2])+'</small><em>Lihat isi kartu ↓</em></button></article>'
    ).join('')+'</div></section>';
   }).join('');
+  // Samakan istilah modul bersama dengan kewenangan dan wilayah Torukuno.
+  const programHeading=document.querySelector('#programMonitor h2');
+  const programIntro=document.querySelector('#programMonitor > p.muted');
+  if(programHeading)programHeading.textContent='Pengawasan Rencana dan Progres Pembangunan Desa Torukuno';
+  if(programIntro)programIntro.textContent='Kepala Desa Torukuno meninjau rencana, lokasi, sumber pendanaan, target, progres fisik, kendala, serta bukti pelaksanaan. Input progres dan dokumentasi dilakukan oleh perangkat/pelaksana sesuai penugasan.';
+  const financeIntro=document.querySelector('#programFinance > p.muted');
+  if(financeIntro)financeIntro.textContent='Kepala Desa Torukuno meninjau ringkasan anggaran program, realisasi yang dilaporkan, bukti pendukung, dan selisih yang perlu diklarifikasi. Pembukuan dan pembayaran tetap menjadi kewenangan Bendahara. Data transaksi tidak boleh diubah melalui ruang pengawasan ini.';
   root.classList.remove('hidden');
   root.innerHTML='<header class="torukuno-job-header"><span>KEPALA DESA · TORUKUNO</span><h2>Ruang Kerja dan Pelaksanaan Tugas Kepala Desa</h2><p>Pusat pekerjaan pimpinan Desa Torukuno: memimpin, memutuskan, membina, mengawasi, mengevaluasi, dan mempertanggungjawabkan penyelenggaraan pemerintahan desa.</p></header><section class="torukuno-job-flow"><h3>Alur kerja Kepala Desa</h3><ol>'+flow.map(x=>'<li><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small></li>').join('')+'</ol></section>'+rendered+'<section class="torukuno-job-boundary"><strong>Batas kewenangan jabatan</strong><p>Kepala Desa memimpin dan mengawasi. Sekretaris Desa mengoordinasikan administrasi; Operator melakukan input dan pengolahan data; Bendahara mencatat transaksi dan pembayaran; pelaksana kegiatan mengerjakan pekerjaan teknis. Setiap keputusan harus memiliki dasar, catatan, alasan, dan jejak tindak lanjut.</p><p>Data warga dan keuangan tetap mengikuti hak akses akun serta wilayah penugasan Desa Torukuno.</p></section>'+'<div class="torukuno-detail-modal" data-torukuno-modal hidden><div class="torukuno-modal-backdrop" data-modal-close></div><section class="torukuno-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="torukuno-modal-title"><header><h3 id="torukuno-modal-title">Rincian Tugas Kepala Desa</h3><button type="button" class="torukuno-modal-close" data-modal-close aria-label="Tutup">×</button></header><div class="torukuno-modal-body" data-modal-body></div></section></div>';
   const modal=root.querySelector('[data-torukuno-modal]');
@@ -237,7 +248,7 @@
    const id=button.dataset.detailTab;
    const data=detail[id];
    if(!data||!modal||!modalBody)return;
-   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Flowchart pekerjaan kartu ini</h4><ol class="torukuno-card-flow">'+(cardFlows[id]||[]).map((step,index)=>'<li><span>'+esc(step)+'</span></li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>'+(available(id)?'<div class="torukuno-card-actions">'+(id==='evaluations'&&profile?.role==='kepala_desa'&&profile?.scope_type==='desa'&&document.getElementById('tasks')?.classList.contains('module')?'<button type="button" class="torukuno-open-workspace" data-open-workspace="tasks">+ Ajukan Arahan / Tugaskan Perangkat</button><p>Formulir ini membuka Pusat Tugas Perangkat Desa. Isi pekerjaan, uraian, penerima tugas, dan tenggat; perangkat melaporkan hasil untuk diperiksa Kepala Desa.</p>':'')+'<button type="button" class="torukuno-open-workspace" data-open-workspace="'+esc(id)+'">Buka ruang kerja operasional →</button><p>Masuk ke modul kerja terkait. Hak akses akun tetap berlaku.</p></div>':'<p class="torukuno-workspace-unavailable">Modul operasional untuk kartu ini belum tersedia pada akun ini.</p>');
+   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Flowchart pekerjaan kartu ini</h4><ol class="torukuno-card-flow">'+(cardFlows[id]||[]).map((step,index)=>'<li><span>'+esc(step)+'</span></li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>'+(available(id)?'<div class="torukuno-card-actions">'+(id==='evaluations'&&profile?.role==='kepala_desa'&&profile?.scope_type==='desa'&&document.getElementById('tasks')?.classList.contains('module')?'<button type="button" class="torukuno-open-workspace" data-open-workspace="tasks">+ Ajukan Arahan / Tugaskan Perangkat</button><p>Formulir ini membuka Pusat Tugas Perangkat Desa. Isi pekerjaan, uraian, penerima tugas, dan tenggat; perangkat melaporkan hasil untuk diperiksa Kepala Desa.</p>':'')+'<button type="button" class="torukuno-open-workspace" data-open-workspace="'+esc(id)+'">Buka ruang kerja operasional →</button><p>Masuk ke modul kerja terkait. Hak akses akun tetap berlaku.</p></div>':'<p class="torukuno-workspace-unavailable">'+(id==='finance'?'Akses modul pembukuan dinonaktifkan untuk Torukuno karena modul yang tersedia masih terikat pada Desa Wawongkolono. Kartu pengawasan tetap ditampilkan, tetapi data keuangan lintas desa tidak akan dibuka.':'Modul operasional untuk kartu ini belum tersedia pada akun ini.')+'</p>');
    const title=modal.querySelector('#torukuno-modal-title');
    if(title)title.textContent=button.querySelector('strong')?.textContent?.trim()||'Rincian Tugas Kepala Desa';
    modal.hidden=false;
