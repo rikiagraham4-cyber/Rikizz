@@ -223,3 +223,24 @@ Urutan frontend yang direkomendasikan:
 5. Uji semua role terkait sebelum migration pembatasan policy di file `202612310002...` dipertimbangkan.
 
 Belum ada perubahan frontend yang dibuat. Ini sengaja ditahan sampai rancangan UI dan tes regresi jelas, supaya panel lama tidak rusak.
+
+
+## 20. Refactor frontend Camat — draft branch
+
+File changed: `kantor.html` on branch `ai-pengawas/wawongkolono-tupoksi-draft`.
+
+Changes:
+- Added an early branch for active Camat/Sekretaris Kecamatan in `loadOfficeAttendance()` that calls `office_camat_village_attendance_summary` before any query to `office_attendance_records`.
+- If the RPC is unavailable or returns an error, the page shows a safe error and does not fall back to employee-level attendance queries or signed photo URLs.
+- Replaced the Camat village table with aggregate columns per desa/kelurahan: active staff, employees with attendance, present staff-days, approved izin/sakit/cuti days.
+- Hid individual attendance rows, employee roster from the attendance panel, and the employee-level quarterly attendance report for district manager roles.
+- Added aggregate-only print/PDF output.
+- Kept the separate HR development and SKP tools loading from the district staff roster; that roster is not used to construct attendance data.
+- Existing non-district branches for personal attendance and Kepala Desa monitoring remain after the early district-only branch.
+
+Static verification performed:
+- Confirmed RPC call appears before the legacy attendance-record query in the district-manager branch.
+- Confirmed signed-photo URL generation remains after the district branch returns.
+- Confirmed aggregate print handler is present.
+- No browser session, authenticated role test, live RPC test, or SQL migration execution has been performed. These changes remain unmerged and undeployed.
+- Before considering the policy migration, the RPC migration must be applied only in an approved test/staging environment and tested with Camat, Sekcam, Kepala Desa, Sekdes, Bendahara, Operator, and employee test accounts.
