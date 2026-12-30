@@ -146,3 +146,27 @@ Keduanya tidak boleh dianggap tabel yang sama atau dijumlahkan tanpa menelusuri 
 - Dua fungsi database ditemukan; satu untuk mencatat absensi dan satu untuk ringkasan payroll Bendahara. Keduanya perlu dipertahankan terpisah dari desain rekap Camat.
 - Skema status izin/sakit/cuti terdiri dari dua tabel dengan label/status berbeda; sumber agregat final belum diputuskan.
 - Belum ada tes browser memakai akun Camat/Sekcam/pegawai, belum ada uji API langsung, dan belum ada migration atau perubahan policy.
+
+
+## 14. Penelusuran alur permohonan izin pegawai Kecamatan
+
+Frontend `loadAttendanceRequests()` menunjukkan:
+- Pegawai Kecamatan mengirim permohonan melalui RPC `office_attendance_request_submit`.
+- Camat/Sekretaris Kecamatan membaca antrean `office_attendance_requests`, termasuk nama pegawai, jenis permohonan, tanggal, alasan, status, dan catatan pemeriksa.
+- Camat/Sekretaris Kecamatan memutuskan permohonan melalui `office_attendance_request_review`.
+- Rapor kinerja triwulanan juga membaca status permohonan dari tabel `office_attendance_requests`.
+
+Policy aktif yang diperiksa:
+- INSERT hanya untuk pegawai aktif scope Kecamatan dan hanya atas nama sendiri.
+- SELECT untuk pegawai atas permohonan sendiri; Camat/Sekretaris Kecamatan aktif scope Kecamatan dapat membaca antrean.
+- UPDATE hanya untuk permohonan menunggu, oleh Camat/Sekretaris Kecamatan aktif scope Kecamatan; hasil dibatasi ke status Disetujui/Ditolak dan reviewed_by akun pemutus.
+
+Fungsi submit dan review memeriksa sesi, status aktif/role/scope, rentang tanggal, tipe permohonan, dan alasan. Jalur ini merupakan proses persetujuan administratif Kecamatan, berbeda dari hak Camat membaca foto/GPS absensi. Jangan mencabut akses antrean permohonan sebagai bagian dari koreksi foto/GPS tanpa keputusan tupoksi terpisah.
+
+## 15. Pemisahan alur izin desa dan kecamatan
+
+- Desa/Kelurahan menggunakan `office_staff_leave_requests` dan antrean `office_staff_leave_queue()`; persetujuan dilakukan Kepala Desa/Lurah di wilayah yang sama.
+- Kecamatan menggunakan `office_attendance_requests` dan RPC `office_attendance_request_submit/review`; persetujuan dilakukan Camat/Sekretaris Kecamatan.
+- Dengan demikian dua tabel yang ditemukan memang melayani dua kelompok wilayah berbeda. Untuk agregat Camat per desa, data permohonan izin desa harus berasal dari alur desa yang benar, bukan mengambil permohonan Kecamatan sebagai pengganti.
+- Fungsi payroll Bendahara membaca `office_staff_leave_requests` untuk pegawai dalam village_id yang sama. Fungsi ini perlu pemeriksaan tambahan atas pasangan role dan scope_type, tetapi tidak boleh diubah bersamaan dengan pengamanan dashboard Camat.
+
