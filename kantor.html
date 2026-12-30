@@ -1971,6 +1971,7 @@ async function loadOfficeAttendance(){
    const body=$(id),wrap=body?.closest('.table-wrap'),heading=wrap?.previousElementSibling;
    if(wrap)wrap.classList.add('hidden');if(heading)heading.classList.add('hidden');
   }
+  const performanceSection=$('performanceReportRows')?.closest('section');if(performanceSection)performanceSection.classList.add('hidden');
   const villageHeading=$('districtVillageAttendanceRows')?.closest('section')?.querySelector('h4');
   if(villageHeading)villageHeading.textContent='Rekap agregat per desa/kelurahan';
   $('attendanceReportLabel').textContent='Rekap agregat '+new Date(Date.UTC(yy,mm-1,1)).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'. Tidak menampilkan nama, GPS, foto, atau catatan pribadi.';
@@ -2153,6 +2154,12 @@ function printDistrictPerformanceReport(){
  const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk mencetak rapor.');return;}w.document.open();w.document.write(html);w.document.close();
 }
 function printDistrictAttendanceReport(){
+ const aggregate=window.__districtAttendanceAggregateReport;
+ if(aggregate){
+  const rows=aggregate.rows.map(x=>'<tr><td>'+esc(x.village_name==='Ulunambo'?'Kelurahan Ulunambo':'Desa '+x.village_name)+'</td><td>'+Number(x.active_staff_count||0)+'</td><td>'+Number(x.employees_with_attendance||0)+'</td><td>'+Number(x.present_staff_days||0)+'</td><td>'+Number(x.izin_staff_days||0)+'</td><td>'+Number(x.sakit_staff_days||0)+'</td><td>'+Number(x.cuti_staff_days||0)+'</td></tr>').join('');
+  const html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rekap Agregat Kehadiran Menui</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#172b3a}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #cbd5df;padding:8px;text-align:left;font-size:12px}th{background:#edf3f7}</style></head><body><h1>REKAP AGREGAT KEHADIRAN DESA/KELURAHAN</h1><b>Kecamatan Menui Kepulauan</b><p>'+esc(aggregate.label)+'</p><table><thead><tr><th>Wilayah</th><th>Pegawai Aktif</th><th>Pegawai Hadir</th><th>Hari Hadir</th><th>Izin</th><th>Sakit</th><th>Cuti</th></tr></thead><tbody>'+rows+'</tbody></table><p>Dokumen ini hanya memuat angka agregat. Tidak memuat identitas pegawai, GPS, foto, atau alasan/catatan pribadi. Hari tanpa catatan dan keterlambatan tidak disimpulkan.</p><script>window.onload=function(){window.print()}<\/script></body></html>';
+  const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk mencetak rekap.');return;}w.document.open();w.document.write(html);w.document.close();return;
+ }
  const r=window.__districtAttendanceReport;
  if(!r){alert('Muat rekap bulanan terlebih dahulu.');return;}
  const rows=r.rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.role)+'</td><td>'+x.checkIns+'</td><td>'+x.checkOuts+'</td><td>'+x.pending+'</td></tr>').join('');
