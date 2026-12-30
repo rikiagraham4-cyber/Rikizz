@@ -293,3 +293,74 @@ Metode: SELECT katalog PostgreSQL untuk definisi fungsi, constraint, dan policy.
 - Jangan mengubah policy, grant, constraint, fungsi, atau baris akun sebelum Admin menyetujui rancangan koreksi.
 
 **Bukti database ini hanya hasil baca katalog. Tidak ada akun, identitas, isi data warga, slip gaji, atau dokumen pribadi yang dibaca. Tidak ada perubahan database.**
+
+
+## Matriks hak akses dan privilege database — pemeriksaan aktif
+
+Tanggal: 30 Desember 2026. Sumber: katalog PostgreSQL aktif (pg_policies, pg_class.relacl, aclexplode, has_table_privilege). Tidak ada baris data warga atau pegawai yang dibaca.
+
+### Matriks peran dari policy yang aktif
+
+| Modul/tabel | Operator | Sekdes | Kepala Desa | Catatan |
+|---|---|---|---|---|
+| office_residents | SELECT/INSERT/UPDATE | SELECT/INSERT/UPDATE | SELECT | UI Sekdes menyatakan baca-saja untuk data induk; perlu selaraskan dengan DB |
+| office_resident_identity | SELECT/INSERT/UPDATE | SELECT/INSERT/UPDATE | tidak tercantum | Ketidaksesuaian UI dan DB untuk Sekdes |
+| office_households | SELECT/INSERT/UPDATE | SELECT/INSERT/UPDATE | SELECT | Sekdes dapat menulis di DB; pastikan sesuai kewenangan resmi |
+| office_resident_mutations | INSERT/SELECT | SELECT | SELECT | Keputusan melalui RPC Kepala Desa; tidak ada UPDATE langsung pada policy yang terlihat |
+| office_resident_mutation_files | SELECT/INSERT | SELECT/INSERT | SELECT/INSERT | metadata dokumen, uploader harus auth.uid() |
+| office_resident_mutation_events | SELECT | SELECT | SELECT | catatan riwayat baca |
+| office_letters | INSERT/SELECT; UPDATE tidak diizinkan | INSERT/SELECT; UPDATE hanya Pengajuan→Verifikasi | INSERT/SELECT; UPDATE pada status Verifikasi/Persetujuan dengan guard | Trigger status juga aktif |
+| office_tasks | INSERT sesuai target yang diizinkan; SELECT tugas terkait; tidak ada UPDATE langsung pada grant aktif | sama dengan pembatasan role pembuat/penerima; SELECT tugas terkait | dapat membagikan tugas kepada Sekdes dan pelaksana; SELECT tugas terkait | trigger guard UPDATE aktif; perlu tes status/progres |
+| office_activities | SELECT; policy write tidak mengizinkan Operator | SELECT/ALL write | SELECT/ALL write | Trigger alur kegiatan aktif; Sekdes dan Kades perlu diuji pada tiap transisi |
+| office_activity_evidence | SELECT/INSERT tidak tersedia bagi semua role; policy SELECT/INSERT memakai helper | sama | sama | hak tabel-level perlu diperhatikan di bawah |
+
+### Temuan privilege tingkat tabel
+
+Pemeriksaan `has_table_privilege` mengonfirmasi bahwa role database `authenticated` memiliki privilege TRUNCATE pada:
+- `office_activities`
+- `office_activity_evidence`
+- `office_correspondence`
+- `office_households`
+- `office_letters`
+- `office_resident_identity`
+- `office_resident_mutation_files`
+
+Pada beberapa tabel, role `authenticated` juga memiliki DELETE di tingkat tabel (misalnya activities, correspondence, households, letters), sementara policy RLS yang terdaftar tidak menunjukkan policy DELETE. RLS tidak membatasi TRUNCATE; karena itu privilege ini perlu ditinjau dan sebaiknya tidak diberikan ke role aplikasi bila tidak diperlukan.
+
+**Batas interpretasi penting:** pemeriksaan ini membuktikan privilege PostgreSQL terpasang pada role `authenticated`, tetapi belum membuktikan bahwa pengguna browser biasa dapat menjalankan TRUNCATE melalui Data API. Endpoint REST standar PostgREST tidak menyediakan operasi TRUNCATE langsung. Risiko eksploitasi nyata harus diuji terhadap jalur koneksi yang benar-benar tersedia, termasuk RPC dan konfigurasi API. Tidak ada percobaan TRUNCATE/DELETE dilakukan.
+
+### Matriks uji allow/deny yang harus dijalankan pada lingkungan uji
+
+| Akun uji | Aksi yang diharapkan boleh | Aksi yang wajib ditolak |
+|---|---|---|
+| Operator Desa A | kelola data penduduk/KK Desa A; ajukan mutasi; unggah dokumen | mengesahkan mutasi; memutus surat; akses data Desa B |
+| Sekdes Desa A | baca/periksa penduduk dan KK; verifikasi surat; periksa mutasi; tugas sesuai kewenangan | perubahan langsung data induk/identitas jika aturan resmi menetapkan baca-saja; putus mutasi; akses Desa B |
+| Kepala Desa A | baca data desa; putus mutasi; keputusan surat; pengawasan kegiatan dan tugas | mengakses data Desa B; mengubah identitas tanpa alur resmi |
+| Bendahara Desa A | akses modul keuangan dan data tugas yang ditugaskan | membaca NIK/KK penuh atau mengubah surat/mutasi tanpa kewenangan |
+| BPD Desa A | akses informasi pengawasan yang memang dibuka | menulis data penduduk, surat, mutasi, atau data keuangan internal |
+| Kepala Dusun/RT-RW Desa A | data yang dibatasi pada wilayah/dusun sesuai konfigurasi | data dusun lain dan desa lain; perubahan master penduduk tanpa izin |
+| Camat | rekap agregat/pengawasan sesuai kebijakan | detail slip gaji dan perubahan data induk desa |
+| Akun nonaktif/tanpa role | tidak ada akses aplikasi internal | semua SELECT/INSERT/UPDATE/DELETE/RPC/storage |
+| Operator/Sekdes Desa B | hanya data Desa B sesuai role | semua data dan dokumen Desa A |
+
+Catatan: ekspektasi untuk Bendahara, BPD, Kepala Dusun, RT/RW, dan Camat adalah target kebijakan yang harus dicocokkan dengan semua tabel/panel lain; matriks ini bukan bukti hasil tes.
+
+### Prioritas tindak lanjut
+
+1. **P0 — privilege TRUNCATE/DELETE:** audit default privileges dan sumber grant pada seluruh tabel aplikasi. Siapkan migration pencabutan privilege berlebih untuk `anon`/`authenticated`, tetapi jangan jalankan sebelum analisis dependency dan persetujuan Admin.
+2. **P0 — konsistensi kewenangan Sekdes:** putuskan secara tertulis apakah Sekdes benar-benar read-only pada master penduduk, identitas, dan KK. Jika ya, siapkan koreksi policy/grant dan jalur RPC resmi.
+3. **P1 — role/scope:** pastikan role desa harus `scope_type='desa'`, role kecamatan harus `scope_type='kecamatan'`, dan cakupan wilayah diverifikasi eksplisit.
+4. **P1 — surat dan tugas:** uji semua transisi status dan pembatasan field, termasuk perubahan assigned_staff_id/village_id.
+5. **P1 — keuangan dan data sensitif:** audit tabel slip gaji, transaksi, dan akses Camat/Bendahara/Operator/Pegawai secara terpisah.
+6. **P2 — tes runtime:** jalankan allow/deny dengan akun dummy di proyek staging; tidak memakai akun atau data warga asli.
+
+### Status
+
+- [x] Membaca policy aktif untuk modul penduduk, KK, mutasi, surat, tugas, kegiatan, bukti kegiatan, dan surat-menyurat.
+- [x] Memeriksa privilege tabel pada role authenticated.
+- [x] Menyusun matriks peran dan skenario allow/deny.
+- [ ] Mengidentifikasi sumber default grant dan semua jalur koneksi yang dapat memakai privilege TRUNCATE.
+- [ ] Menyusun migration koreksi sebagai draft saja setelah persetujuan Admin.
+- [ ] Menjalankan tes runtime pada lingkungan uji.
+
+**Tidak ada grant, policy, fungsi, constraint, tabel, akun, atau data yang diubah. PR #128 tetap draft dan belum digabung.**
