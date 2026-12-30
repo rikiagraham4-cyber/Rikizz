@@ -364,3 +364,51 @@ Catatan: ekspektasi untuk Bendahara, BPD, Kepala Dusun, RT/RW, dan Camat adalah 
 - [ ] Menjalankan tes runtime pada lingkungan uji.
 
 **Tidak ada grant, policy, fungsi, constraint, tabel, akun, atau data yang diubah. PR #128 tetap draft dan belum digabung.**
+
+
+## Audit privasi absensi, foto GPS, dan slip gaji — database aktif
+
+Tanggal: 30 Desember 2026. Pemeriksaan katalog/policy/kolom saja; tidak membaca isi absensi, foto, koordinat, slip gaji, atau baris pegawai.
+
+### Slip gaji
+
+Policy aktif pada `office_payroll_slips`:
+- SELECT: pegawai hanya dapat membaca slip miliknya sendiri (`employee_user_id = auth.uid()`).
+- SELECT: Bendahara Desa aktif dapat membaca slip pada desa yang sama.
+- INSERT: Bendahara Desa aktif hanya dapat membuat slip untuk desa yang sama dan `created_by = auth.uid()`.
+- Tidak ditemukan policy SELECT untuk Camat/Sekretaris Kecamatan, Operator, Kepala Desa, atau BPD pada tabel ini.
+
+Ini konsisten dengan prinsip bahwa Camat tidak membaca rincian slip gaji. Namun masih perlu memeriksa seluruh RPC/view dan storage dokumen penggajian agar tidak ada jalur akses lain. Belum ada uji akun runtime.
+
+### Catatan absensi dan foto GPS
+
+- Tabel `office_attendance_records` berisi kolom tanggal kerja, waktu masuk/keluar, koordinat latitude/longitude, akurasi GPS, dan path foto masuk/keluar.
+- Policy SELECT aktif mengizinkan pegawai membaca catatan miliknya sendiri.
+- Policy yang sama juga mengizinkan role `camat` dan `sekretaris_kecamatan` membaca seluruh baris absensi tanpa filter desa.
+- Kepala Desa aktif dengan `scope_type='desa'` hanya dapat membaca catatan pegawai yang desa-nya sama.
+- Policy Storage `office_attendance_photos_read` mengizinkan Camat/Sekretaris Kecamatan membaca foto absensi yang terhubung ke catatan absensi, juga tanpa filter desa. Kepala Desa, Sekdes, Bendahara, dan Operator dapat membaca foto pegawai pada desa yang sama.
+- Dengan demikian, akses Camat/Sekretaris Kecamatan saat ini bukan sekadar rekap agregat: policy tabel dan foto membuka data rinci termasuk koordinat dan foto pegawai. Ini tidak sesuai prinsip minimal akses bila kewenangan Camat hanya rekap/pengawasan agregat.
+
+### Rekomendasi untuk persetujuan Admin
+
+1. Untuk Camat/Sekretaris Kecamatan, ganti akses langsung ke tabel detail absensi dan foto dengan view/RPC rekap agregat yang hanya mengembalikan jumlah hadir/izin/sakit/cuti/terlambat per desa/periode, tanpa identitas, koordinat, path foto, atau catatan pribadi.
+2. Pertahankan akses pegawai pada catatan sendiri.
+3. Tetapkan apakah Kepala Desa perlu melihat koordinat/foto atau cukup status dan bukti absensi; batasi akses Sekdes/Bendahara/Operator sesuai tupoksi yang disahkan.
+4. Audit signed URL, bucket visibility, dan seluruh fungsi/view yang dapat mengembalikan path foto.
+5. Uji akun Camat dan Sekretaris Kecamatan untuk memastikan tidak dapat membaca detail pegawai atau mengunduh foto/koordinat setelah koreksi.
+
+### Catatan absensi pengajuan
+
+Policy `office_attendance_requests` yang diperiksa membatasi INSERT mandiri ke role kecamatan aktif; SELECT memberi akses pegawai sendiri dan Camat/Sekretaris Kecamatan; UPDATE review dibatasi ke Camat/Sekretaris Kecamatan untuk permintaan yang menunggu. Belum dibuktikan apakah absensi desa menggunakan tabel atau RPC lain, sehingga jangan menyimpulkan seluruh alur izin/sakit/cuti desa hanya dari policy ini.
+
+### Status penggajian dan absensi
+
+- [x] Baca policy aktif slip gaji.
+- [x] Baca policy aktif catatan absensi dan foto.
+- [x] Baca nama kolom sensitif (koordinat, akurasi, path foto, nilai gaji) tanpa membaca isi baris.
+- [x] Catat ketidaksesuaian akses rinci Camat/Sekretaris Kecamatan dengan target rekap agregat.
+- [ ] Telusuri semua RPC/view/storage bucket untuk absensi dan payroll.
+- [ ] Siapkan desain view/RPC agregat dan policy foto minimum setelah Admin menyetujui.
+- [ ] Tes akses akun pada staging.
+
+**Tidak ada perubahan pada database, policy, bucket, foto, koordinat, slip gaji, atau akun.**
