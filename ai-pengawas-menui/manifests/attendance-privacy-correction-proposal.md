@@ -120,3 +120,29 @@ File `supabase/migrations/202612240002_payroll_attendance_late_days.sql` menguba
 7. Baru ajukan review dan persetujuan Admin sebelum penerapan produksi.
 
 Status penelusuran: frontend statis sudah ditemukan; inventaris semua jalur server-side dan tes browser dengan akun peran belum selesai.
+
+
+## 11. Hasil pemeriksaan objek database tambahan (read-only)
+
+Pemeriksaan katalog database aktif:
+- Tidak ditemukan view pada schema `public` atau `private` yang definisinya merujuk langsung ke `office_attendance_records`.
+- Fungsi database yang ditemukan merujuk tabel absensi:
+  - `office_attendance_mark(...)`: SECURITY DEFINER; EXECUTE diberikan ke `authenticated`. Fungsi memeriksa sesi, pegawai aktif, role/scope, GPS, akurasi maksimum 100 meter, kepemilikan foto, lokasi kantor, dan status check-in/check-out. Fungsi ini adalah jalur tulis absensi, bukan dashboard rekap; jangan diubah dalam pekerjaan privasi dashboard kecuali tes membuktikan perlu.
+  - `office_payroll_attendance_summary(...)`: SECURITY DEFINER; EXECUTE diberikan ke `authenticated`. Fungsi membatasi pemanggil ke role Bendahara, memeriksa pegawai target aktif dalam village_id yang sama, lalu menghitung hadir dan izin/sakit/cuti dari `office_staff_leave_requests`. Pemeriksaan role yang terlihat belum memvalidasi `scope_type='desa'`; ini temuan terpisah yang perlu dikaji sebelum perubahan. Jangan gabungkan fungsi payroll ini dengan RPC rekap Camat.
+- Tidak ada data absensi individu yang dibaca dalam pemeriksaan ini; hanya definisi objek, policy, dan metadata katalog.
+
+## 12. Sumber status izin/sakit/cuti — dua tabel berbeda
+
+Katalog menunjukkan dua model permohonan:
+- `office_staff_leave_requests`: tipe `izin/sakit/cuti`, status `pending/approved/rejected`; dipakai oleh fungsi ringkasan payroll.
+- `office_attendance_requests`: tipe `Izin/Sakit/Dinas Luar/Cuti`, status `Menunggu Persetujuan/Disetujui/Ditolak`.
+
+Keduanya tidak boleh dianggap tabel yang sama atau dijumlahkan tanpa menelusuri alur UI, fungsi persetujuan, dan aturan duplikasi tanggal. RPC agregat Camat harus menetapkan sumber status yang benar dan mencegah penghitungan ganda antara catatan check-in dan permohonan yang disetujui. Istilah "terlambat" juga belum boleh dihitung sebelum aturan jam kerja/jadwal dan zona waktu disahkan.
+
+## 13. Kesimpulan audit tahap ini
+
+- Jalur dashboard Camat/Sekretaris Kecamatan ke detail absensi dan signed URL foto sudah ditemukan pada frontend.
+- Tidak ditemukan view database yang langsung merujuk tabel absensi.
+- Dua fungsi database ditemukan; satu untuk mencatat absensi dan satu untuk ringkasan payroll Bendahara. Keduanya perlu dipertahankan terpisah dari desain rekap Camat.
+- Skema status izin/sakit/cuti terdiri dari dua tabel dengan label/status berbeda; sumber agregat final belum diputuskan.
+- Belum ada tes browser memakai akun Camat/Sekcam/pegawai, belum ada uji API langsung, dan belum ada migration atau perubahan policy.
