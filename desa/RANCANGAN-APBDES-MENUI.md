@@ -74,6 +74,27 @@ Mengaktifkan alur yang sudah ditampilkan UI Bendahara/Kepala Desa:
 - Pastikan RPC idempoten: panggilan ulang tidak boleh membuat transaksi ganda.
 - Fungsi `SECURITY DEFINER` harus memiliki `search_path` yang aman, memvalidasi `auth.uid()` dan profil aktif di dalam fungsi, serta hak EXECUTE dibatasi ke `authenticated`.
 
+## Aturan alur dan validasi anggaran
+
+Status hanya boleh bergerak melalui jalur berikut:
+- `menunggu_persetujuan -> disetujui`
+- `menunggu_persetujuan -> ditolak`
+- `disetujui -> dibayar`
+
+Tidak boleh ada lompatan langsung dari pengajuan ke pembayaran, perubahan status mundur, atau pengubahan keputusan setelah pembayaran. Jika permintaan yang ditolak perlu diajukan kembali, buat pengajuan baru yang memiliki riwayat sendiri; jangan menimpa jejak audit permintaan lama.
+
+Sebelum permintaan disetujui, server perlu menghitung komitmen anggaran pada kombinasi desa, tahun, dan sumber dana yang sama. Total pembayaran dan pengajuan yang sudah disetujui tetapi belum dibayar tidak boleh melampaui pagu. Pemeriksaan dan perubahan status persetujuan harus mengunci baris pagu yang relevan dalam transaksi agar dua permintaan bersamaan tidak sama-sama lolos dan menyebabkan pagu terlampaui. Jika belum ada pagu untuk kombinasi tersebut, persetujuan harus ditolak dengan pesan yang jelas.
+
+Perubahan pagu setelah ada permintaan disetujui atau pembayaran harus dibatasi dan diaudit. Pagu tidak boleh diturunkan hingga lebih kecil dari komitmen yang sudah ada. Pembatalan atau koreksi transaksi harus menjadi proses koreksi tersendiri dengan otorisasi dan jejak audit, bukan menghapus catatan keuangan.
+
+## Ketentuan keamanan tambahan untuk RPC
+
+- Jika fungsi perlu `SECURITY DEFINER`, tetapkan schema dan `search_path` secara eksplisit, kualifikasikan nama tabel, validasi identitas/role/desa di dalam fungsi, dan cabut hak EXECUTE dari `PUBLIC` serta `anon`; berikan hanya kepada role yang memang memerlukannya.
+- Jangan menganggap `TO authenticated` sebagai pembatas desa. Setiap operasi tetap wajib memeriksa penugasan desa di sisi server.
+- Fungsi pembayaran harus mengunci baris permintaan (`FOR UPDATE`) dan memastikan `finance_entry_id` masih kosong sebelum membuat entri. Tambahkan perlindungan unik yang sesuai agar satu permintaan tidak bisa menghasilkan dua entri pembayaran.
+- Hindari mengembalikan data sensitif atau detail slip gaji dari RPC pengawasan.
+- Jangan mengubah atau memperluas hak akses fungsi lama secara massal; audit tiap fungsi dan kebutuhan aksesnya satu per satu.
+
 ## Pengujian wajib sebelum aktivasi
 
 1. Bendahara Desa A tidak dapat membaca, membuat pagu, atau mengajukan transaksi untuk Desa B.
@@ -84,7 +105,10 @@ Mengaktifkan alur yang sudah ditampilkan UI Bendahara/Kepala Desa:
 6. Penolakan tanpa alasan ditolak.
 7. Camat hanya memperoleh akses baca/pengawasan yang disetujui, bukan detail slip gaji.
 8. Cetak laporan harus menunjukkan nama desa, tahun, sumber dana, status, dan nomor bukti yang benar.
-9. Jalankan Supabase Security Advisor setelah implementasi dan periksa semua policy/RPC terkait.
+9. Dua persetujuan bersamaan untuk pagu yang hampir habis tidak boleh membuat total komitmen melampaui pagu.
+10. Pagu tidak boleh diturunkan di bawah total komitmen yang sudah disetujui/dibayar.
+11. Akun nonaktif, role salah, token tanpa sesi pengguna yang sah, dan permintaan dengan desa/tahun/sumber dana yang dimanipulasi harus ditolak.
+12. Jalankan Supabase Security Advisor setelah implementasi dan periksa semua policy/RPC terkait.
 
 ## Persetujuan dan batasan
 
