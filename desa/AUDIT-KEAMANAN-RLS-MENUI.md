@@ -36,6 +36,7 @@ Security Advisor juga mencatat 12 tabel pada schema `private` tanpa policy. Sche
 - RPC `district_create_agenda`, `district_create_circular`, `district_create_evaluation`, dan `district_review_evaluation` yang diperiksa membatasi operasi ke Camat/Sekretaris Kecamatan aktif dan memvalidasi target desa/dinas Menui.
 - RPC `office_attendance_mark` memeriksa login, akun pegawai aktif, lokasi, foto milik akun, dan titik kantor yang sesuai penugasan.
 - RPC `office_attendance_set_site` membatasi penetapan titik kantor Kecamatan ke Admin/Camat dan titik kantor desa ke Admin atau Kepala Desa desa terkait.
+- Fungsi `public.admin_get_district_office_overview()` adalah `SECURITY DEFINER`, hak eksekusinya diberikan ke `authenticated`, tetapi isi fungsi memeriksa bahwa pemanggil adalah Administrator Sistem aktif. Fungsi mengembalikan agregat lintas desa (jumlah penduduk, KK, pegawai, surat, kegiatan, dan jumlah entri keuangan), bukan rincian transaksi atau identitas warga. Tidak ditemukan pemanggilan fungsi ini pada `kantor.html` di branch yang diperiksa. Karena kebijakan peran Admin adalah fokus pada pengelolaan akun, fungsi agregat ini perlu ditinjau apakah masih diperlukan; jangan menganggapnya sebagai akses halaman kerja desa.
 - Fungsi publik lainnya yang diberi tanda Security Advisor harus diaudit satu per satu. Jangan mencabut akses `anon` secara massal karena beberapa RPC memang melayani formulir publik, pelacakan surat, statistik publik, atau verifikasi tiket.
 
 ## Dampak terhadap kartu bersama
