@@ -1134,6 +1134,15 @@ function openWawongkolonoRoleTab(home,tab,role){
 }
 function renderVillageHome(){
  const role=profile&&profile.role,home=$('leadershipHome'),other=$('roleHouseHome');
+ if(role==='bendahara_desa'){
+  const assignedName=(villages||[]).find(v=>String(v.id)===String(profile?.village_id))?.name||'Desa';
+  const setHeading=(id,value)=>{const node=$(id)?.querySelector('h2');if(node)node.textContent=value;};
+  setHeading('finance','Ruang Keuangan Desa '+assignedName);
+  setHeading('bukuKasUmum','Buku Kas Umum Desa '+assignedName);
+  setHeading('bukuPembantuBank','Buku Pembantu Bank Desa '+assignedName);
+  const apbdesHeading=$('apbdesWorkspace')?.querySelector('h3');if(apbdesHeading)apbdesHeading.textContent='APBDes '+assignedName+' · Dana Desa (DD) dan ADD';
+  const printNote=$('financePrintPanel')?.querySelector('p');if(printNote)printNote.textContent='Cetak transaksi yang sudah tercatat untuk '+assignedName+'. Gunakan rentang tanggal untuk membatasi laporan. Saldo awal dan identitas rekening tidak ditampilkan karena belum menjadi kolom pada catatan transaksi saat ini.';
+ }
  home?.classList.remove('bendahara-workspace');
  const villageNav=$('nav');if(villageNav)villageNav.classList.toggle('hidden',role==='bendahara_desa');
  const catalog={
@@ -2689,15 +2698,16 @@ async function loadBkuLedger(){
   if(error)throw error;
   bkuLedgerRows=(data||[]).filter(row=>row.village_id===assignedVillageId);
   workspace?.classList.remove('hidden');
+  const assignedVillageName=(villages||[]).find(v=>String(v.id)===String(assignedVillageId))?.name||'Desa';
   if(status)status.textContent=bkuLedgerRows.length
-   ?'Buku Kas Umum siap. '+bkuLedgerRows.length+' transaksi ditemukan untuk Desa Wawongkolono.'
+   ?'Buku Kas Umum siap. '+bkuLedgerRows.length+' transaksi ditemukan untuk '+assignedVillageName+'.'
    :'Belum ada transaksi BKU pada desa penugasan akun ini.';
   renderBkuLedger();
  }catch(e){
   bkuLedgerRows=[];
   workspace?.classList.add('hidden');
   if(status)status.textContent='BKU belum dapat dimuat: '+(e?.message||'Periksa koneksi dan hak akses akun Bendahara.');
-  console.error('BKU Desa Wawongkolono gagal dimuat:',e);
+  console.error('BKU desa penugasan gagal dimuat:',e);
  }
 }
 function getFilteredBkuRows(){
@@ -2727,12 +2737,13 @@ async function saveBkuEntry(e){
  finally{button.disabled=false}
 }
 function printBku(){
+ const villageName=(villages||[]).find(v=>String(v.id)===String(profile?.village_id))?.name||'Desa';
  const rows=getFilteredBkuRows();if(!rows.length){message('bkuStatus','Tidak ada transaksi untuk dicetak.',true);return}
  const escp=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let balance=0,income=0,expense=0;
  const body=rows.map(x=>{const n=Number(x.amount||0),inc=x.direction==='Pemasukan';if(inc){income+=n;balance+=n}else{expense+=n;balance-=n}return '<tr><td>'+escp(x.entry_date)+'</td><td>'+escp(x.proof_number||'-')+'</td><td>'+escp(x.account_code||'-')+'</td><td>'+escp((x.category||'')+' '+(x.description||''))+'</td><td>'+escp(x.funding_source||'Belum diklasifikasikan')+'</td><td>'+(inc?'Rp '+n.toLocaleString('id-ID'):'-')+'</td><td>'+(!inc?'Rp '+n.toLocaleString('id-ID'):'-')+'</td><td>Rp '+balance.toLocaleString('id-ID')+'</td></tr>'}).join('');
  const w=window.open('','_blank');if(!w){message('bkuStatus','Izinkan pop-up untuk mencetak BKU.',true);return}
- w.document.write('<!doctype html><html lang="id"><meta charset="utf-8"><title>Buku Kas Umum Wawongkolono</title><style>body{font:11px Arial;margin:24px}h2,p{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:5px;text-align:left}.sign{display:flex;justify-content:space-around;margin-top:50px}</style><h2>PEMERINTAH DESA WAWONGKOLONO</h2><h2>BUKU KAS UMUM</h2><p>Kecamatan Menui Kepulauan</p><table><thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Kode Rekening</th><th>Uraian</th><th>Sumber Dana</th><th>Penerimaan</th><th>Pengeluaran</th><th>Saldo Berjalan*</th></tr></thead><tbody>'+body+'</tbody></table><p>Total Penerimaan: Rp '+income.toLocaleString('id-ID')+' | Total Pengeluaran: Rp '+expense.toLocaleString('id-ID')+' | Pergerakan Bersih: Rp '+(income-expense).toLocaleString('id-ID')+'</p><p>*Saldo berjalan belum memperhitungkan saldo awal yang belum diverifikasi.</p><div class="sign"><div>Bendahara Desa<br><br><br>(........................)</div><div>Mengetahui,<br>Kepala Desa<br><br><br>(........................)</div></div><script>window.onload=()=>window.print();<\/script></html>');
+ w.document.write('<!doctype html><html lang="id"><meta charset="utf-8"><title>Buku Kas Umum '+escp(villageName)+'</title><style>body{font:11px Arial;margin:24px}h2,p{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:5px;text-align:left}.sign{display:flex;justify-content:space-around;margin-top:50px}</style><h2>PEMERINTAH DESA '+escp(villageName)+'</h2><h2>BUKU KAS UMUM</h2><p>Kecamatan Menui Kepulauan</p><table><thead><tr><th>Tanggal</th><th>No. Bukti</th><th>Kode Rekening</th><th>Uraian</th><th>Sumber Dana</th><th>Penerimaan</th><th>Pengeluaran</th><th>Saldo Berjalan*</th></tr></thead><tbody>'+body+'</tbody></table><p>Total Penerimaan: Rp '+income.toLocaleString('id-ID')+' | Total Pengeluaran: Rp '+expense.toLocaleString('id-ID')+' | Pergerakan Bersih: Rp '+(income-expense).toLocaleString('id-ID')+'</p><p>*Saldo berjalan belum memperhitungkan saldo awal yang belum diverifikasi.</p><div class="sign"><div>Bendahara Desa<br><br><br>(........................)</div><div>Mengetahui,<br>Kepala Desa<br><br><br>(........................)</div></div><script>window.onload=()=>window.print();<\/script></html>');
  w.document.close();
 }
 $('bkuEntryForm')?.addEventListener('submit',saveBkuEntry);
@@ -2784,7 +2795,8 @@ function printBankBook(){
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
  const income=rows.filter(x=>x.direction==='Pemasukan').reduce((n,x)=>n+Number(x.amount||0),0),expense=rows.filter(x=>x.direction!=='Pemasukan').reduce((n,x)=>n+Number(x.amount||0),0);
- w.document.write('<!doctype html><html lang="id"><meta charset="utf-8"><title>Buku Pembantu Bank Wawongkolono</title><style>body{font:12px Arial;margin:24px}h2,p{text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #555;padding:7px;text-align:left}</style><h2>PEMERINTAH DESA WAWONGKOLONO</h2><h2>BUKU PEMBANTU BANK</h2><p>Periode '+safe(start||'Awal pencatatan')+' s.d. '+safe(end||'Tanggal terbaru')+'</p><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Uraian</th><th>Jumlah</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+safe(x.entry_date)+'</td><td>'+safe(x.direction)+'</td><td>'+safe((x.category||'')+(x.description?' · '+x.description:''))+'</td><td>'+money(x.amount)+'</td></tr>').join('')+'</tbody></table><p>Total Pemasukan: '+money(income)+' | Total Pengeluaran: '+money(expense)+' | Selisih: '+money(income-expense)+'</p><p>Periksa dan cocokkan dengan rekening koran sebelum digunakan sebagai laporan resmi.</p><script>window.onload=()=>window.print();<\/script></html>');
+ const villageName=(villages||[]).find(v=>String(v.id)===String(profile?.village_id))?.name||'Desa';
+ w.document.write('<!doctype html><html lang="id"><meta charset="utf-8"><title>Buku Pembantu Bank '+safe(villageName)+'</title><style>body{font:12px Arial;margin:24px}h2,p{text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #555;padding:7px;text-align:left}</style><h2>PEMERINTAH DESA '+safe(villageName)+'</h2><h2>BUKU PEMBANTU BANK</h2><p>Periode '+safe(start||'Awal pencatatan')+' s.d. '+safe(end||'Tanggal terbaru')+'</p><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Uraian</th><th>Jumlah</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+safe(x.entry_date)+'</td><td>'+safe(x.direction)+'</td><td>'+safe((x.category||'')+(x.description?' · '+x.description:''))+'</td><td>'+money(x.amount)+'</td></tr>').join('')+'</tbody></table><p>Total Pemasukan: '+money(income)+' | Total Pengeluaran: '+money(expense)+' | Selisih: '+money(income-expense)+'</p><p>Periksa dan cocokkan dengan rekening koran sebelum digunakan sebagai laporan resmi.</p><script>window.onload=()=>window.print();<\/script></html>');
  w.document.close();
 }
 $('bankBookRefresh')?.addEventListener('click',loadBankBook);
