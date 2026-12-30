@@ -244,3 +244,52 @@ Sumber: migration pada branch `ai-pengawas/wawongkolono-tupoksi-draft`. Pemeriks
 4. Catat setiap hasil sebagai PASS/FAIL/BLOCKED hanya berdasarkan hasil tes yang benar-benar dijalankan.
 
 **Semua hasil bagian ini berasal dari pembacaan kode SQL. Tidak ada database, data, akun, role, atau deployment yang diubah.**
+
+
+## Pemeriksaan baca-saja pada database Supabase aktif
+
+Waktu: 30 Desember 2026
+Metode: SELECT katalog PostgreSQL untuk definisi fungsi, constraint, dan policy. Tidak membaca baris data warga/pegawai, tidak menjalankan RPC aplikasi, dan tidak mengubah database.
+
+### Temuan yang terkonfirmasi pada database aktif
+
+1. **Tabel identitas warga masih mengizinkan Sekdes menulis.**
+   - Policy aktif `office_resident_identity_insert` mengizinkan role `operator_desa` dan `sekretaris_desa`.
+   - Policy aktif `office_resident_identity_update` juga mengizinkan kedua role tersebut.
+   - Policy SELECT mengizinkan kedua role tersebut.
+   - Ini mengonfirmasi ketidaksesuaian yang sudah dicatat: UI Sekdes menyebut baca-saja, tetapi database aktif tetap memberi jalur INSERT/UPDATE kepada Sekdes.
+   - Policy aktif yang dibaca tidak mencantumkan Kepala Desa pada tabel identitas; ini berbeda dari daftar role pada migration sumber yang diperiksa.
+
+2. **Tabel data induk penduduk juga mengizinkan Sekdes INSERT/UPDATE.**
+   - Policy aktif `office_residents_village_insert` mengizinkan `sekretaris_desa` dan `operator_desa`.
+   - Policy aktif `office_residents_village_update` mengizinkan `sekretaris_desa` dan `operator_desa`.
+   - Ini lebih luas daripada keterangan modul penduduk Sekdes bahwa input/perubahan data induk dilakukan Operator. Harus dikonfirmasi apakah ini memang kewenangan yang disetujui atau konfigurasi lama yang belum dibatasi.
+
+3. **Helper otorisasi tidak memeriksa scope_type secara eksplisit.**
+   - Definisi aktif `private.office_can_access_village` memeriksa `user_id`, `is_active`, role yang diizinkan, dan `village_id` (atau daftar role lintas wilayah).
+   - Definisi tersebut tidak mensyaratkan `scope_type='desa'` untuk role desa.
+   - Constraint `office_staff_check` memasangkan kelompok role desa dengan `village_id IS NOT NULL`, tetapi tidak memasangkan role tersebut dengan `scope_type='desa'`.
+   - Constraint `office_staff_scope_type_check` hanya membatasi nilai scope ke daftar yang dikenal dan tercatat sebagai `NOT VALID`; constraint itu juga tidak mengikat role desa ke scope desa.
+   - Akibatnya, secara struktur database masih mungkin terdapat baris petugas dengan role desa, village_id terisi, tetapi scope_type bukan `desa`. Helper dapat tetap meloloskannya bila role dan village_id cocok. Belum ada pemeriksaan baris akun untuk membuktikan apakah konfigurasi seperti itu benar-benar ada.
+
+4. **Dua RPC mutasi tetap tidak memeriksa scope_type secara eksplisit.**
+   - `office_review_resident_mutation` memeriksa role Sekdes aktif dan village_id yang sama.
+   - `office_decide_resident_mutation` memeriksa role Kepala Desa aktif dan village_id yang sama.
+   - Keduanya perlu validasi `scope_type='desa'` setelah constraint/data role ditinjau.
+
+5. **Kebijakan lain yang berhasil dibaca:**
+   - Mutasi baru: INSERT dibatasi ke Operator, SELECT ke Operator/Sekdes/Kepala Desa.
+   - Metadata dokumen mutasi: SELECT/INSERT untuk Operator/Sekdes/Kepala Desa dengan pemeriksaan village_id dan relasi mutasi.
+   - Tugas: INSERT memeriksa aktor dan target aktif serta scope/role yang diperbolehkan; SELECT/UPDATE memiliki filter penugasan dan wilayah.
+   - Kegiatan: policy aktif membaca dan menulis menggunakan helper akses desa; trigger alur kegiatan memeriksa petugas aktif dan scope desa.
+   - Pemeriksaan ini tidak membuktikan policy Storage secara runtime atau hasil akses setiap akun.
+
+### Prioritas keamanan yang dinaikkan
+
+- **Kritis untuk dikonfirmasi sebelum klaim aman:** apakah Sekdes memang harus baca-saja pada data induk penduduk dan tabel identitas. Jika ya, policy/grant aktif harus diselaraskan melalui migration yang disetujui dan diuji.
+- **Tinggi:** pastikan konsistensi role dengan `scope_type` pada tabel `office_staff`; periksa constraint dan baris konfigurasi tanpa menampilkan data pribadi.
+- **Tinggi:** tambah validasi scope desa eksplisit pada helper dan RPC yang sesuai, setelah seluruh pemanggil dan role kecamatan diperiksa.
+- **Tinggi:** buat tes negatif lintas desa, lintas scope, role tidak aktif, dan role yang tidak berwenang.
+- Jangan mengubah policy, grant, constraint, fungsi, atau baris akun sebelum Admin menyetujui rancangan koreksi.
+
+**Bukti database ini hanya hasil baca katalog. Tidak ada akun, identitas, isi data warga, slip gaji, atau dokumen pribadi yang dibaca. Tidak ada perubahan database.**
