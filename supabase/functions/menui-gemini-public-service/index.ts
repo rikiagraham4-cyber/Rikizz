@@ -25,6 +25,43 @@ const instructions = [
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 8;
+
+// Retry hanya untuk gangguan sementara dari Gemini (429/503).
+// Maksimal 3 percobaan total; tidak mengulang error autentikasi atau permintaan.
+async function fetchGeminiWithRetry(endpoint: string, apiKey: string, payload: unknown): Promise<Response> {
+  const maxAttempts = 3;
+  const fallbackDelays = [700, 1600];
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(35000),
+    });
+
+    if (![429, 503].includes(response.status) || attempt === maxAttempts - 1) {
+      return response;
+    }
+
+    const retryAfter = response.headers.get("retry-after");
+    let delayMs = fallbackDelays[attempt] ?? 1600;
+    if (retryAfter) {
+      const seconds = Number(retryAfter);
+      const retryDate = Date.parse(retryAfter);
+      if (Number.isFinite(seconds) && seconds >= 0) {
+        delayMs = Math.min(seconds * 1000, 5000);
+      } else if (Number.isFinite(retryDate)) {
+        delayMs = Math.min(Math.max(retryDate - Date.now(), 0), 5000);
+      }
+    }
+    // Jitter kecil mencegah banyak permintaan mencoba ulang serentak.
+    delayMs += Math.floor(Math.random() * 251);
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+
+  throw new Error("Gemini retry loop ended unexpectedly");
+}
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
   const headers = { ...corsHeaders };
@@ -63,7 +100,7 @@ Deno.serve(async (req: Request) => {
     }
     const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent";
     const payload = { systemInstruction: { parts: [{ text: instructions }] }, contents, generationConfig: { temperature: 0.25, maxOutputTokens: 750 } };
-    const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify(payload), signal: AbortSignal.timeout(35000) });
+    const response = await fetchGeminiWithRetry(endpoint, apiKey, payload);
     const result = await response.json();
     if (!response.ok) {
       console.error("Gemini public service error", response.status, result?.error?.status || "unknown");
