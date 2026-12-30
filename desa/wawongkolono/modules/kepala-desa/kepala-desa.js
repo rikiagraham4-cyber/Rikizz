@@ -757,7 +757,7 @@
 
   function mount(options){
     activeVillageName=String(options?.villageName||'Wawongkolono').trim()||'Wawongkolono';
-    activeVillageSlug=activeVillageName.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'desa';
+    activeVillageSlug=activeVillageName.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'desa';
     const root=options&&options.root;
     if(!root)return false;
     const onNavigate=options.onNavigate||function(){};
