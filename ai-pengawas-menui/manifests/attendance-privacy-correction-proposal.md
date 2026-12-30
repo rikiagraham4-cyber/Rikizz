@@ -81,3 +81,42 @@ Perbaikan baru boleh diberi status selesai jika:
 ## 7. Batas persetujuan
 
 Dokumen ini hanya rancangan. Tidak menjalankan DDL, tidak mengubah policy/grant, tidak mengubah bucket, tidak membaca isi data pegawai/foto/koordinat, tidak mengubah akun/role, dan tidak menerapkan deployment. PR tetap draft dan memerlukan persetujuan eksplisit Admin.
+
+
+## 8. Hasil penelusuran frontend — temuan tambahan
+
+File yang diperiksa: `kantor.html` pada branch `main` (pemeriksaan kode statis; bukan uji login/browser).
+
+Fungsi `loadOfficeAttendance()`:
+- Menentukan Camat/Sekretaris Kecamatan sebagai `isDistrictManager`.
+- Untuk manager tersebut, query langsung ke `office_attendance_records` tidak dibatasi ke pegawai sendiri.
+- Query mengambil `id, employee_user_id, site_id, work_date, check_in_at, check_out_at, check_in_photo_path, check_out_photo_path`.
+- Kode kemudian mengambil nama pegawai dari `office_staff`, nama kantor dari `office_attendance_sites`, membuat signed URL foto selama 300 detik, lalu menampilkan baris per pegawai.
+- Bagian HTML menampilkan rekap per pegawai, nama, jabatan, jumlah masuk/pulang/belum pulang, daftar pegawai kecamatan, dan rapor kinerja triwulanan.
+
+Fungsi `loadDistrictPerformanceReport()`:
+- Mengambil catatan absensi per `employee_user_id` dan `check_in_at` untuk periode berjalan dan pembanding.
+- Menggabungkan data itu dengan daftar pegawai untuk menghitung angka per pegawai. Ini jalur lain yang perlu disesuaikan jika keputusan akhir Camat hanya menerima agregat per desa.
+
+Implikasi:
+- Menghapus akses SELECT Camat/Sekretaris Kecamatan sekarang tanpa mengubah frontend akan membuat panel bulanan gagal memuat dan berpotensi menampilkan pesan akses ditolak.
+- Koreksi harus dikerjakan sebagai satu paket: sumber data agregat aman + ubah UI Camat/Sekretaris Kecamatan + policy tabel + policy Storage + tes.
+- Jangan menganggap menyembunyikan tautan foto atau kolom di HTML sebagai pengamanan. Batas utama harus ditegakkan di database dan Storage.
+
+## 9. Migration lama yang perlu dipertimbangkan
+
+File `supabase/migrations/202612240001_restrict_village_attendance_monitor_to_kepala_desa.sql` mengganti policy `office_attendance_records_read` dan mempertahankan akses lintas pegawai untuk Camat/Sekretaris Kecamatan, sedangkan akses pengawasan desa dibatasi ke Kepala Desa di desa yang sama. Jadi koreksi baru harus menjadi migration lanjutan, bukan mengedit migration historis yang sudah pernah diterapkan.
+
+File `supabase/migrations/202612240002_payroll_attendance_late_days.sql` mengubah fungsi ringkasan kehadiran payroll milik Bendahara. Fungsi tersebut harus dipertahankan dan diuji terpisah; jangan mencampur rekap payroll Bendahara dengan rekap pengawasan Camat.
+
+## 10. Tahapan implementasi aman berikutnya
+
+1. Selesaikan inventaris semua query yang berjalan saat Camat membuka tab Absensi GPS, termasuk ringkasan hari ini, laporan bulanan, daftar pegawai, dan rapor triwulanan.
+2. Sepakati apakah Camat boleh melihat daftar nama/angka per pegawai atau hanya agregat per desa. Rancangan saat ini memilih agregat per desa.
+3. Rancang RPC agregat yang menghitung dari tabel dasar di sisi server dan hanya mengembalikan nama desa serta angka agregat; validasi akun aktif dan scope kecamatan.
+4. Ubah UI khusus Camat/Sekretaris Kecamatan agar tidak memanggil tabel detail, tidak mengambil identitas pegawai, dan tidak meminta signed URL foto. Tampilan pegawai sendiri dan Kepala Desa tetap diuji sesuai kewenangan.
+5. Buat migration lanjutan yang membatasi policy tabel dan Storage, setelah semua dependensi dipastikan.
+6. Uji di staging dengan akun per role, termasuk akses REST langsung dan Storage; jangan menguji dengan data warga/pegawai produksi.
+7. Baru ajukan review dan persetujuan Admin sebelum penerapan produksi.
+
+Status penelusuran: frontend statis sudah ditemukan; inventaris semua jalur server-side dan tes browser dengan akun peran belum selesai.
