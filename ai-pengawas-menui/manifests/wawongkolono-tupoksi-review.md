@@ -68,3 +68,55 @@ Pemeriksaan browser tidak membuktikan keamanan RLS/database, kebenaran data, ata
 - Sumber tupoksi/SOP: belum dilampirkan
 - Tanggal persetujuan: belum ada
 - Status manifest: draft
+
+
+## Hasil inventaris awal kode — 30 Desember 2026
+
+Sumber pemeriksaan: branch `main`, file `desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.js`, README modul Sekdes, dan integrasi di `kantor.html`. Pemeriksaan ini statis pada kode; belum merupakan uji browser dengan akun nyata.
+
+### Inventaris 15 kartu Sekretaris Desa
+
+Renderer aktif `MenuiWawongkolonoSekdes` mendefinisikan tepat 15 kartu dalam 4 kelompok:
+
+1. **Administrasi Kependudukan (2):**
+   - Pendataan dan Pemeriksaan Penduduk (`residents`)
+   - Pemeriksaan Data Kartu Keluarga (`households`)
+2. **Administrasi dan Persuratan (3):**
+   - Pemeriksaan Pengajuan Surat (`letters`)
+   - Surat Masuk dan Keluar (`correspondence`)
+   - Arsip Digital Resmi (`archive`)
+3. **Koordinasi Pemerintahan Desa (3):**
+   - Koordinasi Tugas Perangkat (`tasks`)
+   - Agenda dan Rapat Desa (`agendas`)
+   - Surat Edaran dan Instruksi (`circulars`)
+4. **Pengawasan dan Pelaporan (7):**
+   - Pemeriksaan Mutasi Penduduk (`mutations`)
+   - Monitoring Pelayanan Desa (`serviceMonitor`)
+   - Pemeriksaan Laporan Dusun (`fieldReports`)
+   - Program dan Kegiatan Desa (`activities`)
+   - Absensi Khusus Sekretaris Desa (`officeAttendance`)
+   - Rekap Laporan untuk Kepala Desa (`reports`)
+   - Evaluasi Administrasi (`evaluations`)
+
+**Jumlah terverifikasi dari array kode: 15 kartu.** Tidak ada perubahan nama, penghapusan, atau penambahan kartu dalam audit ini.
+
+### Integrasi dan temuan awal
+
+- `kantor.html` memuat script modul Sekdes Wawongkolono dan memanggil `MenuiWawongkolonoSekdes.mount(...)` hanya pada cabang akun Sekdes Wawongkolono.
+- Pencocokan statis menemukan elemen panel dengan ID untuk seluruh 15 tab yang dirujuk kartu.
+- Navigasi memeriksa keberadaan panel sebelum membuka; jika tidak ada, halaman menampilkan pesan bahwa panel belum terpasang.
+- Modul menyatakan dirinya sebagai renderer UI dan tidak mengakses Supabase langsung. Pemeriksaan otorisasi database/RLS tetap diperlukan.
+- Integrasi khusus yang terlihat pada kode untuk tab `residents` memasang modul pemeriksaan penduduk. Tab `tasks` memasang modul tindak lanjut program. Untuk 13 tab lainnya, inventaris ID panel belum membuktikan bahwa seluruh operasi, tombol, penyimpanan, validasi, dan alur persetujuannya berfungsi.
+- README menyebut portal lama memiliki lebih dari satu renderer Sekdes. Karena itu audit lanjutan perlu memeriksa apakah renderer lama masih dapat aktif pada konteks lain dan memastikan tidak ada menu ganda.
+- Ada perbedaan urutan penyebutan `activities` dan `archive` antara urutan kartu renderer dan daftar tab di README; bukan perubahan kartu, tetapi perlu diselaraskan setelah pemilik menyetujui.
+
+### Status
+
+- [x] Hitung dan catat 15 kartu dari sumber renderer.
+- [x] Cocokkan 15 kode tab dengan ID panel pada `kantor.html`.
+- [ ] Uji klik dan kembali untuk setiap kartu di browser dengan akun Sekdes Wawongkolono.
+- [ ] Uji tiap panel: tombol, validasi, simpan, gagal jaringan, hak akses, dan hasil cetak/unduh.
+- [ ] Periksa RLS dan RPC untuk setiap alur yang menyimpan atau membaca data.
+- [ ] Konfirmasi tupoksi resmi/SOP oleh pihak desa sebelum menyatakan kesesuaian tupoksi.
+
+**Peringatan:** keberadaan ID panel tidak sama dengan fitur yang sudah berfungsi. Belum ada klaim lulus uji atau kesesuaian tupoksi resmi.
