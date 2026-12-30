@@ -244,3 +244,27 @@ Static verification performed:
 - Confirmed aggregate print handler is present.
 - No browser session, authenticated role test, live RPC test, or SQL migration execution has been performed. These changes remain unmerged and undeployed.
 - Before considering the policy migration, the RPC migration must be applied only in an approved test/staging environment and tested with Camat, Sekcam, Kepala Desa, Sekdes, Bendahara, Operator, and employee test accounts.
+
+
+## 20. Pembaruan implementasi frontend pada branch — 31 Desember 2026
+
+Pemeriksaan ulang branch menemukan bahwa patch frontend sudah ditambahkan ke `kantor.html` setelah catatan bagian 19 dibuat. Catatan bagian 19 yang menyebut belum ada perubahan frontend adalah riwayat pada saat pemeriksaan tersebut, bukan status terkini.
+
+Perubahan yang sekarang ada di branch:
+- `loadOfficeAttendance()` memiliki cabang awal khusus Camat/Sekretaris Kecamatan.
+- Cabang tersebut meminta `office_camat_village_attendance_summary` sebelum jalur query detail; jika RPC gagal, UI menampilkan status gagal dan tidak beralih ke query detail sebagai fallback.
+- Jika RPC berhasil, panel menampilkan agregat per desa/kelurahan dan menyembunyikan tabel detail individu.
+- Jalur query detail lama masih berada setelah cabang dan hanya dapat dicapai role non-Kecamatan; perlu uji browser untuk memastikan pemisahan role benar.
+- Modul HR/pembinaan/SKP tetap memuat daftar pegawai Kecamatan melalui fungsi terpisah; itu bukan tabel absensi, tetapi tetap harus diuji berdasarkan kewenangan yang berlaku.
+- Ulunambo ditampilkan sebagai Kelurahan Ulunambo.
+
+Batas verifikasi terkini:
+- Kode telah tersimpan pada branch PR #128, bukan pada `main`.
+- Status PR tetap draft dan belum digabung.
+- RPC belum tercatat dalam riwayat migration Supabase dan belum dibuat di database aktif.
+- Migration pembatasan policy belum dijalankan.
+- Tidak ada workflow CI atau status check yang melaporkan hasil untuk commit head saat pemeriksaan.
+- Belum ada uji browser dengan akun Camat, Sekcam, Kades, pegawai, maupun uji API/Storage allow-deny.
+- Proyek Supabase tidak memiliki development branch saat diperiksa; membuat branch baru dapat menimbulkan biaya, sehingga tidak dibuat tanpa persetujuan biaya.
+
+Kesimpulan: patch frontend adalah implementasi draft yang sudah tersimpan, bukan perbaikan yang sudah teruji atau siap produksi. Jangan merge atau deploy sebelum RPC dan kebijakan diuji pada lingkungan aman serta regresi role dinyatakan lulus.
