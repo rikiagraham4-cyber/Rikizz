@@ -3,7 +3,7 @@
 
  const detail={
   evaluations:{purpose:'Mencatat arahan dan keputusan Kepala Desa agar setiap pekerjaan memiliki penanggung jawab, batas waktu, alasan, dan bukti penyelesaian.',steps:['Catat masalah, usulan, atau hasil pemeriksaan yang memerlukan arahan.','Tentukan keputusan/arahan, perangkat penanggung jawab, prioritas, dan tenggat.','Pantau laporan pelaksanaan; minta perbaikan bila hasil belum sesuai.','Tutup tindak lanjut setelah bukti dan hasil diperiksa.'],output:'Register arahan, keputusan, penanggung jawab, tenggat, status, dan riwayat tindak lanjut.',authority:'Kepala Desa menetapkan arahan/keputusan. Perangkat terkait melaksanakan dan melaporkan hasil.'},
-  tasks:{purpose:'Memantau penugasan perangkat desa dan memastikan hasil kerja disampaikan tepat waktu.',steps:['Periksa tugas, penerima tugas, dan tenggat.','Tinjau kemajuan serta kendala yang dilaporkan.','Berikan arahan atau minta perbaikan jika diperlukan.','Nilai hasil berdasarkan keluaran dan bukti pekerjaan.'],output:'Daftar tugas, status, laporan hasil, catatan evaluasi, dan pekerjaan yang terlambat.',authority:'Kepala Desa mengawasi hasil; Sekretaris Desa mengoordinasikan administrasi penugasan.'},
+  tasks:{purpose:'Menjadi pusat pencatatan arahan dan keputusan Kepala Desa sekaligus pemantauan penugasan perangkat sampai hasilnya diperiksa dan ditutup.',steps:['Catat masalah, usulan, laporan, atau hasil pemeriksaan yang memerlukan arahan.','Periksa dasar dan kewenangan; tentukan keputusan/arahan serta alasan bila diperlukan.','Tetapkan perangkat penerima tugas, target keluaran, prioritas, dan tenggat.','Pantau kemajuan serta kendala yang dilaporkan oleh penerima tugas.','Periksa laporan dan bukti hasil; minta perbaikan bila belum sesuai.','Tutup penugasan setelah hasil dinilai dan seluruh tindak lanjut dicatat.'],output:'Register arahan dan keputusan, daftar tugas, alasan, penerima tugas, target, tenggat, status, bukti hasil, evaluasi, serta riwayat tindak lanjut.',authority:'Kepala Desa menetapkan arahan/keputusan dan mengevaluasi hasil. Sekretaris Desa mengoordinasikan administrasi; perangkat penerima tugas melaksanakan dan melaporkan hasil.'},
   agendas:{purpose:'Mengendalikan agenda pemerintahan, rapat, musyawarah, dan kegiatan resmi desa.',steps:['Periksa tanggal, tempat, tujuan, dan peserta.','Pastikan bahan rapat dan penanggung jawab tersedia.','Tinjau notulen, keputusan, dan daftar tindak lanjut.','Pantau penyelesaian keputusan rapat.'],output:'Kalender agenda, daftar peserta, notulen, keputusan, dan tindak lanjut.',authority:'Kepala Desa memimpin/menetapkan agenda sesuai kewenangan; Sekretaris Desa membantu administrasi.'},
   officeAttendance:{purpose:'Mengawasi kehadiran aparatur melalui rekap yang tercatat, tanpa mengubah catatan kehadiran petugas.',steps:['Tinjau rekap hadir, izin, sakit, dan cuti.','Periksa anomali atau catatan yang memerlukan klarifikasi.','Minta penjelasan kepada petugas/atasan terkait.','Catat tindak lanjut sesuai aturan kepegawaian.'],output:'Rekap kehadiran, daftar ketidakhadiran, klarifikasi, dan tindak lanjut.',authority:'Kepala Desa melakukan pengawasan. Pencatatan dan koreksi mengikuti peran petugas berwenang.'},
   residents:{purpose:'Meninjau ringkasan kependudukan desa untuk perencanaan dan pengawasan layanan, bukan mengambil alih input operator.',steps:['Tinjau jumlah dan ringkasan penduduk.','Periksa laporan perubahan atau data yang perlu diverifikasi.','Teruskan koreksi kepada Operator/Sekretaris Desa.','Pantau penyelesaian dan riwayat perubahan.'],output:'Ringkasan penduduk, temuan data, dan daftar koreksi/tindak lanjut.',authority:'Operator melakukan input dan pemutakhiran. Kepala Desa mengawasi sesuai hak akses.'},
@@ -26,7 +26,7 @@
 
  const reviewChecks={
   evaluations:['Setiap arahan memiliki dasar dan tanggal.','Penanggung jawab serta tenggat ditetapkan.','Bukti pelaksanaan dan status tindak lanjut tersedia.'],
-  tasks:['Tugas sesuai jabatan dan surat/keputusan penugasan.','Target, tenggat, dan keluaran terukur.','Hasil diperiksa sebelum tugas ditutup.'],
+  tasks:['Arahan/keputusan memiliki dasar, tanggal, dan alasan yang tercatat.','Penerima tugas sesuai jabatan serta kewenangan.','Target keluaran, prioritas, dan tenggat ditetapkan dengan jelas.','Kemajuan, kendala, laporan, dan bukti hasil tersedia.','Hasil diperiksa; perbaikan dan penutupan memiliki riwayat.'],
   agendas:['Tujuan, peserta, tempat, dan jadwal jelas.','Bahan rapat serta undangan tersedia.','Notulen, keputusan, dan tindak lanjut tercatat.'],
   officeAttendance:['Rekap berasal dari pencatatan petugas yang berwenang.','Ketidaksesuaian diklarifikasi, bukan diubah sepihak.','Tindak lanjut mengikuti ketentuan aparatur.'],
   residents:['Ringkasan tidak membuka NIK atau data sensitif tanpa kebutuhan.','Temuan diteruskan kepada Operator untuk verifikasi.','Koreksi memiliki alasan dan riwayat.'],
@@ -57,12 +57,12 @@
      "Tutup dan arsipkan tindak lanjut"
    ],
    "tasks": [
-     "Buat penugasan sesuai kewenangan",
-     "Tetapkan penerima, target, dan tenggat",
-     "Perangkat melaksanakan tugas",
-     "Perangkat mengirim laporan dan bukti",
-     "Kepala Desa mengevaluasi hasil",
-     "Minta perbaikan atau tutup tugas"
+     "Catat masalah, usulan, laporan, atau kebutuhan arahan",
+     "Periksa dasar dan kewenangan; tetapkan keputusan serta alasan",
+     "Tentukan penerima tugas, target, prioritas, dan tenggat",
+     "Perangkat melaksanakan tugas dan melaporkan kemajuan",
+     "Kepala Desa memeriksa laporan serta bukti hasil",
+     "Minta perbaikan atau tutup dan arsipkan tindak lanjut"
    ],
    "agendas": [
      "Susun agenda dan tujuan",
