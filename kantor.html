@@ -1158,7 +1158,6 @@ function renderVillageHome(){
  const villageSlug=String(assignedVillage?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
  if(villageSlug==='torukuno'&&['bpd','kepala_dusun'].includes(role)&&!c.tabs.includes('officeAttendance'))c.tabs.push('officeAttendance');
  const roleModules={
-  bendahara_desa:window.MenuiWawongkolonobendaharaDesa,
   bpd:window.MenuiWawongkolonobpd,
   kepala_dusun:window.MenuiWawongkolonokepalaDusun
  };
