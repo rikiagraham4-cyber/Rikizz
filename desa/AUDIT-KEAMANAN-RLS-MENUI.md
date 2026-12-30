@@ -90,3 +90,29 @@ Pemeriksaan statis ulang setelah pembaruan Operator:
 - Bendahara Desa: 9 kartu, 9 kunci rute unik; seluruh target memiliki elemen modul, termasuk panel BKU dan Buku Pembantu Bank yang tidak ditampilkan sebagai tombol navigasi umum tetapi dibuka melalui callback kartu Bendahara.
 
 Keempat modul kartu meneruskan navigasi melalui callback portal pusat. Pemeriksaan ini hanya memastikan kecocokan kunci rute dan keberadaan elemen HTML, bukan membuktikan proses simpan, muat data, otorisasi RLS, atau pengalaman login berjalan benar. Uji akun nyata per jabatan dan desa tetap wajib sebelum rilis.
+
+## Pemeriksaan Arsip, Tugas, dan Laporan Wilayah Operator — 31 Desember 2026
+
+### Arsip Digital
+- Portal memuat arsip dari `office_documents`; hasil dibatasi maksimal 150 dokumen terbaru. Query tidak menambahkan filter `village_id` di sisi klien, sehingga pemisahan data bergantung pada RLS.
+- Policy SELECT `office_documents_select_scoped` membatasi desa/dusun ke dokumen bertarget desa yang nama targetnya cocok dengan nama desa penugasan pada `office_villages`; Kecamatan dan Dinas memiliki cabang scope masing-masing.
+- Upload file memakai bucket privat `office-archives`, path diawali UUID akun pengunggah, lalu metadata dibuat melalui RPC `office_archive_create_document`. RPC memeriksa akun aktif, kepemilikan path, file di bucket, batas ukuran, kategori, dan kecocokan target dengan penugasan.
+- Ini memberi kontrol scope di database, tetapi belum membuktikan tampilan dan unduh file berhasil untuk akun nyata lintas desa. Pencocokan nama desa juga perlu dijaga konsisten jika nama resmi desa berubah.
+
+### Absensi Operator
+- `loadOfficeAttendance()` membatasi akun yang bukan Camat/Sekretaris Kecamatan atau Kepala Desa ke `employee_user_id = profile.user_id || user.id`.
+- Policy SELECT `office_attendance_records_read` mengizinkan pegawai membaca catatan miliknya sendiri; Camat/Sekretaris Kecamatan dan Kepala Desa dalam desa yang sama memiliki jalur pemantauan sesuai scope.
+- Pemeriksaan ini belum membuktikan seluruh alur check-in/check-out, GPS, dan unggah foto berhasil pada perangkat nyata.
+
+### Tugas dari Sekdes
+- UI pegawai memperbarui progres melalui RPC `office_update_task_progress`; RPC hanya menerima status Sedang Dikerjakan atau Menunggu Pemeriksaan dan mewajibkan laporan hasil saat menunggu pemeriksaan.
+- Pemeriksaan pimpinan memakai RPC `district_review_staff_task`, memvalidasi jabatan dan desa/unit yang sama, serta mewajibkan catatan pemeriksaan.
+- Namun policy UPDATE langsung pada tabel `office_tasks` juga mengizinkan baris yang ditugaskan kepada pengguna untuk diperbarui langsung selama `assigned_to` tetap akun tersebut. Karena policy tidak membatasi kolom/status yang dapat diubah, pengguna berpotensi melewati RPC dan mengubah status langsung, termasuk menandai selesai tanpa pemeriksaan pimpinan. Ini adalah potensi bypass alur yang perlu diperbaiki di RLS/trigger atau dengan memisahkan hak update; belum ada bukti eksploitasi.
+- Tidak ada perubahan policy/database dilakukan. Perlu persetujuan terpisah sebelum migrasi RLS diterapkan.
+
+### Laporan Wilayah Dusun / RT / RW untuk Operator
+- Kartu Operator bersama ditambah satu kartu ke-11 yang mengarah ke panel `fieldReports` yang sudah ada, bukan membuat tabel atau panel dekoratif.
+- Panel memakai tabel `office_village_field_reports`; policy INSERT dan SELECT mencakup Operator Desa melalui `office_can_access_resident`, sedangkan policy UPDATE membatasi review pada Kepala Desa/Sekdes/Operator Desa dalam scope desa.
+- Fungsi UI sudah menyediakan form laporan wilayah dan tindakan pemeriksaan untuk Operator. Kartu baru diberi label “Laporan Wilayah Dusun / RT / RW”; ini bukan modul master data struktur Dusun/RT/RW.
+- Master data Dusun/RT/RW dan pusat notifikasi khusus Operator masih belum tersedia sebagai panel tersendiri. Tidak dibuat kartu kosong untuk keduanya.
+- Belum ada uji akun nyata, uji lintas desa, atau uji unggah/unduh arsip.
