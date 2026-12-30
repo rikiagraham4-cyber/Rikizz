@@ -116,3 +116,22 @@ Keempat modul kartu meneruskan navigasi melalui callback portal pusat. Pemeriksa
 - Fungsi UI sudah menyediakan form laporan wilayah dan tindakan pemeriksaan untuk Operator. Kartu baru diberi label “Laporan Wilayah Dusun / RT / RW”; ini bukan modul master data struktur Dusun/RT/RW.
 - Master data Dusun/RT/RW dan pusat notifikasi khusus Operator masih belum tersedia sebagai panel tersendiri. Tidak dibuat kartu kosong untuk keduanya.
 - Belum ada uji akun nyata, uji lintas desa, atau uji unggah/unduh arsip.
+
+## Direktori wilayah dan pusat aktivitas Operator — 31 Desember 2026
+
+### Direktori Wilayah Dusun
+- Belum ditemukan tabel master khusus Dusun/RT/RW pada skema publik Supabase. Data yang tersedia pada saat audit hanya menyimpan nama dusun sebagai teks pada data penduduk, KK, petugas, dan laporan wilayah.
+- Branch audit menambahkan panel baca-saja `areaDirectory` untuk Operator Desa. Panel mengambil hanya kolom `dusun,status` dari `office_residents`, membatasi query dengan `village_id` akun, lalu menampilkan hitungan per dusun. Nama, NIK, nomor KK, dan identitas penduduk tidak ditampilkan.
+- Policy SELECT `office_residents_village_read` memakai `office_can_access_resident` dengan peran Operator Desa dan pemeriksaan desa/dusun. Panel tidak menambah, mengubah, atau menghapus master wilayah.
+- Ini adalah direktori ringkasan berdasarkan data yang sudah ada, bukan CRUD master wilayah. Pengelolaan resmi nama Dusun/RT/RW memerlukan desain tabel, validasi duplikasi, pemetaan data lama, serta kebijakan RLS dan migrasi yang disetujui. Belum ada perubahan database.
+
+### Pemberitahuan Aktivitas Operator
+- Belum ditemukan tabel notifikasi khusus pada skema publik Supabase.
+- Branch audit menambahkan panel `operatorActivity` sebagai ringkasan baca-saja dari dua sumber yang sudah ada: tugas yang ditujukan kepada `auth.uid()` pada `office_tasks`, dan aktivitas laporan wilayah terbaru pada desa penugasan di `office_village_field_reports`.
+- Query tugas memakai filter `assigned_to = auth.uid()`; query laporan dibatasi `village_id` desa akun dan tetap tunduk pada RLS.
+- Panel ini bukan notifikasi tersimpan, tidak mempunyai status sudah dibaca, tidak mengirim push/WhatsApp, dan tidak membuat tabel baru. Ini adalah pusat ringkasan aktivitas awal agar Operator melihat tugas serta perkembangan laporan dari satu tempat.
+- Jika kelak diperlukan notifikasi persisten, jumlah belum dibaca, preferensi pengguna, dan riwayat pengiriman, perlu rancangan tabel dan RLS terpisah sebelum migrasi.
+
+### Batas pengujian
+- Kartu Operator bersama kini memiliki 13 tujuan: 11 panel sebelumnya ditambah Direktori Wilayah dan Pemberitahuan Aktivitas.
+- Pemeriksaan statis memastikan elemen panel, tombol navigasi, label role, serta pemanggilan pemuat data sudah ditambahkan. Belum ada browser test, akun Operator nyata, atau pengujian lintas desa.
