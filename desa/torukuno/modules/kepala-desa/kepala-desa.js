@@ -202,12 +202,28 @@
    ]
  };
  const groups=[
-  {title:'1. Kepemimpinan dan Tata Kelola Pemerintahan',desc:'Memimpin, menetapkan arahan, mengoordinasikan tindak lanjut, dan mengawasi aparatur.',items:[['evaluations','Arahan, Disposisi & Tindak Lanjut','Tetapkan arahan, penanggung jawab, tenggat, dan keputusan.','✓'],['tasks','Penugasan dan Evaluasi Hasil','Pantau tugas perangkat, kemajuan, hasil, dan perbaikan.','▤'],['agendas','Agenda dan Rapat Pemerintahan','Tinjau agenda, rapat, notulen, dan keputusan.','▦'],['officeAttendance','Pengawasan Kehadiran Aparatur','Tinjau rekap kehadiran dan tindak lanjut ketidakhadiran.','◷']]},
-  {title:'2. Pelayanan dan Administrasi Masyarakat',desc:'Mengawasi data, proses pelayanan, persuratan, dan kualitas layanan tanpa mengambil alih input teknis.',items:[['residents','Pengawasan Data Penduduk','Tinjau ringkasan dan laporan kependudukan.','♧'],['households','Pengawasan Data Keluarga','Tinjau rekap KK dan temuan administrasi.','⌂'],['mutations','Persetujuan dan Pengawasan Mutasi','Periksa hasil verifikasi dan keputusan mutasi.','↔'],['letters','Persetujuan Pelayanan Surat','Tinjau permohonan yang telah diverifikasi.','✉'],['correspondence','Surat Masuk, Keluar dan Disposisi','Berikan disposisi dan pantau tindak lanjut surat.','▧'],['serviceMonitor','Evaluasi Pelayanan Masyarakat','Pantau volume, waktu, keluhan, dan hambatan layanan.','▥']]},
-  {title:'3. Perencanaan dan Pengawasan Pembangunan Desa',desc:'Mengarahkan prioritas dan mengawasi kemajuan serta bukti pembangunan; pekerjaan teknis dilakukan pelaksana.',items:[['programMonitor','Rencana dan Progres Pembangunan','Periksa rencana, lokasi, sumber dana, target, progres, dan kendala.','◈'],['programEvidence','Dokumentasi Pembangunan','Tinjau foto, berita acara, dan bukti hasil pekerjaan.','▧']]},
-  {title:'4. Pengawasan Keuangan Desa',desc:'Meninjau anggaran dan realisasi. Pembukuan transaksi dan pembayaran tetap menjadi tugas Bendahara.',items:[['finance','Pengawasan APBDes dan Laporan Keuangan','Tinjau ringkasan anggaran, realisasi, dan bukti pendukung.','▥'],['programFinance','Realisasi Anggaran Program','Bandingkan rencana dan realisasi program.','▤']]},
-  {title:'5. Pembinaan dan Pemberdayaan Masyarakat',desc:'Menampung kebutuhan wilayah, mendorong partisipasi, dan mengevaluasi kegiatan sosial serta pemberdayaan.',items:[['fieldReports','Laporan Dusun dan Kebutuhan Wilayah','Tinjau laporan dusun, kebutuhan warga, dan usulan prioritas.','⚑'],['activities','Kegiatan dan Pemberdayaan Masyarakat','Pantau kegiatan sosial, kelembagaan, dan hasil pemberdayaan.','◉']]},
-  {title:'6. Pelaporan dan Pertanggungjawaban',desc:'Meninjau laporan pemerintahan, menjaga dokumen resmi, dan memastikan instruksi Kecamatan ditindaklanjuti.',items:[['reports','Laporan Penyelenggaraan Pemerintahan Desa','Periksa capaian, kendala, dan laporan berkala.','▧'],['archive','Arsip Keputusan dan Dokumen Resmi','Tinjau surat, keputusan, laporan, dan dokumen resmi.','▤'],['circulars','Surat Edaran dan Instruksi Kecamatan','Pantau pelaksanaan arahan dan kewajiban pelaporan.','✉']]}
+  {title:'A. Kepemimpinan, Keputusan dan Pembinaan',desc:'Memimpin, menetapkan arahan, mengoordinasikan tindak lanjut, dan mengawasi aparatur.',items:[
+   ['tasks','Pusat Arahan, Penugasan & Evaluasi Hasil','Buat arahan dan tugas, tetapkan tenggat, pantau laporan, dan evaluasi hasil.','✓'],
+   ['agendas','Agenda Pemerintahan Desa','Pantau jadwal rapat, kunjungan, kegiatan, dan peserta.','▦'],
+   ['officeAttendance','Pemantauan Kehadiran Aparatur','Pantau rekap kehadiran sesuai kewenangan.','◷'],
+   ['activities','Kegiatan Pemerintahan Desa','Pantau pelaksanaan, penanggung jawab, kendala, dan hasil.','◉']]},
+  {title:'B. Pelayanan, Administrasi dan Perlindungan Warga',desc:'Mengawasi data, proses pelayanan, persuratan, dan kualitas layanan tanpa mengambil alih input teknis.',items:[
+   ['residents','Ringkasan Data Penduduk','Tinjau statistik dan laporan kependudukan sesuai hak akses.','♧'],
+   ['households','Ringkasan Keluarga','Pantau rekap keluarga tanpa membuka identitas yang dibatasi.','⌂'],
+   ['mutations','Pengawasan Mutasi Penduduk','Tinjau usulan penduduk masuk/keluar dan status verifikasi.','↔'],
+   ['letters','Persetujuan Pelayanan Surat','Periksa surat terverifikasi dan berikan keputusan/catatan.','✉'],
+   ['correspondence','Surat Masuk, Keluar & Disposisi','Baca surat dinas dan tentukan tindak lanjut.','▤'],
+   ['serviceMonitor','Pengawasan Pelayanan Masyarakat','Pantau jumlah permohonan, penyelesaian, dan keluhan.','▥'],
+   ['fieldReports','Laporan Dusun & Lingkungan','Tinjau laporan Kepala Dusun dan kebutuhan wilayah.','⚑']]},
+  {title:'C. Pembangunan Desa dan Pengawasan Keuangan',desc:'Mengarahkan prioritas dan mengawasi kemajuan serta bukti pembangunan; pekerjaan teknis dilakukan pelaksana.',items:[
+   ['programMonitor','Rencana & Progres Pembangunan','Pantau kegiatan, lokasi, target, progres, dan kendala.','◈'],
+   ['programFinance','Realisasi Program Pembangunan','Tinjau ringkasan rencana dan realisasi kegiatan.','▤'],
+   ['programEvidence','Dokumentasi Pembangunan','Periksa foto, dokumen, berita acara, dan bukti kemajuan.','▧'],
+   ['finance','Pengawasan APB Desa','Tinjau ringkasan anggaran dan realisasi sesuai hak akses.','▥']]},
+  {title:'D. Pelaporan dan Dokumen Pemerintahan',desc:'Meninjau laporan pemerintahan, menjaga dokumen resmi, dan memastikan instruksi Kecamatan ditindaklanjuti.',items:[
+   ['reports','Laporan Penyelenggaraan Pemerintahan Desa','Tinjau capaian, masalah, dan laporan pertanggungjawaban.','▧'],
+   ['archive','Arsip, Keputusan & Dokumen Resmi','Telusuri dokumen resmi sesuai hak akses.','▤'],
+   ['circulars','Surat Edaran & Instruksi Kecamatan','Baca instruksi resmi dan pantau tindak lanjut.','✉']]}
  ];
  const flow=[['Terima aspirasi, permohonan, laporan, atau instruksi','Sumber: warga, BPD, perangkat desa, Kepala Dusun, dan Kecamatan.'],['Pilah urusan dan pastikan kewenangan','Tentukan apakah urusan menjadi kewenangan Kepala Desa, perangkat, atau instansi lain.'],['Periksa kelengkapan dan dasar keputusan','Tinjau dokumen, data pendukung, aturan, risiko, serta kebutuhan klarifikasi.'],['Tetapkan arahan, disposisi, atau keputusan','Catat dasar, hasil keputusan, alasan, penanggung jawab, dan tenggat; keputusan yang bukan kewenangan desa diteruskan.'],['Perangkat menjalankan tugas sesuai jabatan','Sekdes mengoordinasikan administrasi; Operator mengelola data; Bendahara mengelola pembukuan; pelaksana mengerjakan kegiatan.'],['Kepala Desa mengawasi hasil dan meminta perbaikan','Bandingkan keluaran dengan target, periksa bukti, dan minta klarifikasi tanpa mengambil alih pekerjaan teknis.'],['Tutup tindak lanjut dan arsipkan','Pastikan status, dokumen final, alasan, dan riwayat tindak lanjut tercatat.']];
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
