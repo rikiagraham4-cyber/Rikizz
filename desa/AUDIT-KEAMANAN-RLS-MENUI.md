@@ -71,3 +71,12 @@ Security Advisor juga mencatat 12 tabel pada schema `private` tanpa policy. Sche
 - Tabel `office_village_program_finance` tetap merupakan catatan pemantauan program terpisah; tidak boleh dianggap sebagai persetujuan pengeluaran atau bukti pembayaran BKU.
 - Dokumen rancangan rinci: `desa/RENCANA-PEMISAHAN-TRANSAKSI-KEUANGAN.md`.
 - Tidak ada SQL atau perubahan database produksi yang dijalankan. Perubahan UI hanya berada di branch `audit/standarisasi-kartu-desa`.
+
+## Pembaruan pemetaan kartu Operator — 31 Desember 2026
+
+- Kartu Operator bersama untuk desa selain Wawongkolono sebelumnya hanya memetakan 7 panel, sementara navigasi role Operator di portal menyediakan 10 panel.
+- Pada branch audit, kartu bersama diperluas menjadi 10 kartu dengan menambahkan Arsip Digital, Absensi Operator, dan Tugas dari Sekdes. Ketiganya dipetakan ke elemen modul yang memang sudah ada di `kantor.html`: `archive`, `officeAttendance`, dan `tasks`.
+- Ini menyamakan akses kartu dengan daftar panel Operator yang sudah diizinkan oleh `buildNav()`; bukan membuat tiga backend baru.
+- Kebutuhan Operator berupa pengelolaan Dusun/RT/RW khusus, pusat Upload/Unduh tersendiri, dan Notifikasi belum memiliki panel modul tersendiri pada portal yang diperiksa. Arsip Digital mungkin menyediakan sebagian fungsi dokumen, tetapi belum cukup bukti untuk menyatakan seluruh kebutuhan upload/unduh selesai. Ketiga kebutuhan itu tetap dicatat sebagai pekerjaan lanjutan, bukan dibuatkan kartu kosong.
+- Wawongkolono tetap menggunakan modul Operator khususnya; perubahan kartu bersama ini ditujukan untuk desa lain.
+- Belum dilakukan login nyata sebagai Operator pada masing-masing desa atau uji baca/tulis lintas desa.
