@@ -33,7 +33,19 @@ function mount(o){
  root.innerHTML='<section class="leadership-head"><div class="leadership-mark">🏛</div><div><span class="pill">PIMPINAN DESA</span><h2>Ruang Kendali Pemerintahan '+name+'</h2><p class="muted">Pusat pengawasan pemerintahan, pelayanan, pembangunan, dan administrasi pada desa penugasan Anda.</p></div></section>'+
  visible.map(g=>'<section class="leadership-group"><h3>'+g.title.replace(/^[A-D]\.\s*/,'')+'</h3><div class="leadership-shortcuts">'+g.items.map(x=>'<button type="button" class="leadership-shortcut" data-kades-shared="'+x[0]+'"><strong>'+x[3]+' &nbsp;'+x[1]+'</strong><small>'+x[2]+'</small></button>').join('')+'</div></section>').join('')+
  '<div class="leadership-note">Akses dibatasi pada desa penugasan akun. Pembukuan transaksi tetap menjadi kewenangan Bendahara; kartu ini berfungsi untuk pengawasan dan keputusan Kepala Desa.</div>';
- root.querySelectorAll('[data-kades-shared]').forEach(b=>b.addEventListener('click',()=>{const tab=b.dataset.kadesShared;const target=document.getElementById(tab);if(!target||!target.classList.contains('module')){b.insertAdjacentHTML('beforeend','<small>Ruang kerja belum tersedia pada halaman ini.</small>');b.disabled=true;return;}o.onNavigate?.(tab);root.classList.add('hidden');target.classList.add('active');target.hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Kembali ke Ruang Kepala Desa';back.addEventListener('click',()=>{target.classList.remove('active');target.hidden=true;root.classList.remove('hidden');root.scrollIntoView({behavior:'smooth',block:'start'});});target.prepend(back);}));
+ root.querySelectorAll('[data-kades-shared]').forEach(b=>b.addEventListener('click',()=>{
+  const tab=b.dataset.kadesShared,target=document.getElementById(tab);
+  if(!target||!target.classList.contains('module')){
+   if(!b.querySelector('[data-route-warning]'))b.insertAdjacentHTML('beforeend','<small data-route-warning>Ruang kerja belum tersedia pada halaman ini.</small>');
+   b.disabled=true;return;
+  }
+  if(typeof o.onNavigate==='function')o.onNavigate(tab);
+  root.classList.add('hidden');target.classList.add('active');target.hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});
+  target.querySelector('[data-kades-back]')?.remove();
+  const back=document.createElement('button');back.type='button';back.dataset.kadesBack='true';back.className='secondary';back.textContent='← Kembali ke Ruang Kepala Desa';
+  back.addEventListener('click',()=>{target.classList.remove('active');target.hidden=true;root.classList.remove('hidden');root.scrollIntoView({behavior:'smooth',block:'start');});
+  target.prepend(back);
+ }));
  return true;
 }
 window.MenuiSharedKepalaDesa={mount};
