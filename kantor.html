@@ -1948,6 +1948,46 @@ async function loadOfficeAttendance(){
  const startDate=month+'-01';
  const endDate=new Date(Date.UTC(yy,mm,1)).toISOString().slice(0,10);
  $('attendanceReportLabel').textContent='Memuat rekap '+new Date(Date.UTC(yy,mm-1,1)).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'...';
+ if(isDistrictManager){
+  // Load staff roster only for the separate HR/SKP tools; never use it to build attendance rows.
+  const {data:districtStaffForHR,error:districtStaffForHRError}=await db.from('office_staff').select('user_id,full_name,username,role,is_active,scope_type').eq('scope_type','kecamatan').in('role',['camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan']).order('full_name');
+  const roleLabelsForHR={camat:'Camat',sekretaris_kecamatan:'Sekretaris Kecamatan',operator_kecamatan:'Operator Kecamatan',staf_kecamatan:'Staf Kecamatan',kepala_seksi_kecamatan:'Kepala Seksi Kecamatan'};
+  if(!districtStaffForHRError&&Array.isArray(districtStaffForHR)){
+   await loadStaffDevelopmentRecords(districtStaffForHR,roleLabelsForHR);
+   await loadStaffSKPTargets(districtStaffForHR,roleLabelsForHR);
+  }
+  const inclusiveEnd=new Date(Date.UTC(yy,mm,0)).toISOString().slice(0,10);
+  const {data:summary,error:summaryError}=await db.rpc('office_camat_village_attendance_summary',{p_start_date:startDate,p_end_date:inclusiveEnd});
+  if(summaryError){
+   $('attendanceReportLabel').textContent='Rekap agregat belum tersedia: '+esc(summaryError.message);
+   $('attendanceStats').innerHTML='<div class="muted">Rekap belum dapat dimuat. Detail absensi pegawai tidak akan dibuka sebagai pengganti.</div>';
+   $('districtVillageAttendanceRows').innerHTML='<tr><td colspan="5">Rekap agregat belum tersedia.</td></tr>';
+   $('attendanceMonthlyRows').innerHTML='<tr><td colspan="5">Rekap perorangan tidak ditampilkan untuk akun Kecamatan.</td></tr>';
+   $('attendanceStaffRows').innerHTML='<tr><td colspan="4">Daftar pegawai tidak ditampilkan pada panel absensi.</td></tr>';
+   return;
+  }
+  const rows=summary||[];
+  const labels=[['Pegawai Aktif','active_staff_count'],['Pegawai dengan catatan hadir','employees_with_attendance'],['Hari-pegawai hadir','present_staff_days'],['Hari izin disetujui','izin_staff_days'],['Hari sakit disetujui','sakit_staff_days'],['Hari cuti disetujui','cuti_staff_days']];
+  $('attendanceStats').innerHTML=labels.map(([label,key])=>'<div class="stat"><b>'+rows.reduce((n,x)=>n+Number(x[key]||0),0)+'</b><span>'+label+'</span></div>').join('');
+  const head=$('districtVillageAttendanceRows')?.closest('table')?.querySelector('thead tr');
+  if(head)head.innerHTML='<th>Desa / Kelurahan</th><th>Pegawai Aktif</th><th>Pegawai Hadir</th><th>Hari Hadir</th><th>Izin</th><th>Sakit</th><th>Cuti</th>';
+  $('districtVillageAttendanceRows').innerHTML=rows.map(x=>'<tr><td>'+esc(x.village_name==='Ulunambo'?'Kelurahan Ulunambo':'Desa '+x.village_name)+'</td><td>'+Number(x.active_staff_count||0)+'</td><td>'+Number(x.employees_with_attendance||0)+'</td><td>'+Number(x.present_staff_days||0)+'</td><td>'+Number(x.izin_staff_days||0)+'</td><td>'+Number(x.sakit_staff_days||0)+'</td><td>'+Number(x.cuti_staff_days||0)+'</td></tr>').join('')||'<tr><td colspan="7">Belum ada data agregat untuk periode ini.</td></tr>';
+  $('attendanceMonthlyRows').innerHTML='<tr><td colspan="5">Rincian absensi per pegawai tidak ditampilkan kepada akun Kecamatan.</td></tr>';
+  $('attendanceStaffRows').innerHTML='<tr><td colspan="4">Daftar pegawai dipisahkan dari pemantauan absensi.</td></tr>';
+  for(const id of ['attendanceMonthlyRows','attendanceStaffRows']){
+   const body=$(id),wrap=body?.closest('.table-wrap'),heading=wrap?.previousElementSibling;
+   if(wrap)wrap.classList.add('hidden');if(heading)heading.classList.add('hidden');
+  }
+  const performanceSection=$('performanceReportRows')?.closest('section');if(performanceSection)performanceSection.classList.add('hidden');
+  const villageHeading=$('districtVillageAttendanceRows')?.closest('section')?.querySelector('h4');
+  if(villageHeading)villageHeading.textContent='Rekap agregat per desa/kelurahan';
+  $('attendanceReportLabel').textContent='Rekap agregat '+new Date(Date.UTC(yy,mm-1,1)).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'. Tidak menampilkan nama, GPS, foto, atau catatan pribadi.';
+  $('districtAttendanceOverview').querySelector('h3').textContent='Rekap Kehadiran Agregat Kecamatan';
+  $('districtAttendanceOverview').querySelector('section > p')?.remove();
+  window.__districtAttendanceAggregateReport={month,label:$('attendanceReportLabel').textContent,rows};
+  return;
+ }
+
  let attendanceQuery=db.from('office_attendance_records').select('id,employee_user_id,site_id,work_date,check_in_at,check_out_at,check_in_photo_path,check_out_photo_path').gte('work_date',startDate).lt('work_date',endDate);if(!isDistrictManager&&!isVillageManager)attendanceQuery=attendanceQuery.eq('employee_user_id',profile.user_id||user.id);const {data,error}=await attendanceQuery.order('work_date',{ascending:false}).limit(1500);
  if(error){box.innerHTML='<tr><td colspan="5">'+esc(error.message)+'</td></tr>';if($('attendanceStats'))$('attendanceStats').innerHTML='<div class="muted">'+esc(error.message)+'</div>';return;}
  const ids=[...new Set((data||[]).map(x=>x.employee_user_id))];
@@ -2121,6 +2161,12 @@ function printDistrictPerformanceReport(){
  const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk mencetak rapor.');return;}w.document.open();w.document.write(html);w.document.close();
 }
 function printDistrictAttendanceReport(){
+ const aggregate=window.__districtAttendanceAggregateReport;
+ if(aggregate){
+  const rows=aggregate.rows.map(x=>'<tr><td>'+esc(x.village_name==='Ulunambo'?'Kelurahan Ulunambo':'Desa '+x.village_name)+'</td><td>'+Number(x.active_staff_count||0)+'</td><td>'+Number(x.employees_with_attendance||0)+'</td><td>'+Number(x.present_staff_days||0)+'</td><td>'+Number(x.izin_staff_days||0)+'</td><td>'+Number(x.sakit_staff_days||0)+'</td><td>'+Number(x.cuti_staff_days||0)+'</td></tr>').join('');
+  const html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rekap Agregat Kehadiran Menui</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#172b3a}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #cbd5df;padding:8px;text-align:left;font-size:12px}th{background:#edf3f7}</style></head><body><h1>REKAP AGREGAT KEHADIRAN DESA/KELURAHAN</h1><b>Kecamatan Menui Kepulauan</b><p>'+esc(aggregate.label)+'</p><table><thead><tr><th>Wilayah</th><th>Pegawai Aktif</th><th>Pegawai Hadir</th><th>Hari Hadir</th><th>Izin</th><th>Sakit</th><th>Cuti</th></tr></thead><tbody>'+rows+'</tbody></table><p>Dokumen ini hanya memuat angka agregat. Tidak memuat identitas pegawai, GPS, foto, atau alasan/catatan pribadi. Hari tanpa catatan dan keterlambatan tidak disimpulkan.</p><script>window.onload=function(){window.print()}<\/script></body></html>';
+  const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk mencetak rekap.');return;}w.document.open();w.document.write(html);w.document.close();return;
+ }
  const r=window.__districtAttendanceReport;
  if(!r){alert('Muat rekap bulanan terlebih dahulu.');return;}
  const rows=r.rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.role)+'</td><td>'+x.checkIns+'</td><td>'+x.checkOuts+'</td><td>'+x.pending+'</td></tr>').join('');
