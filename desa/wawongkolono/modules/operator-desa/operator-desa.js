@@ -2,14 +2,16 @@
 (function (window) {
   "use strict";
   const MODULE = Object.freeze({
-    id: "operator-desa", village: "wawongkolono", role: "operator_desa",
+    id: "operator-desa", role: "operator_desa",
     title: "Operator Desa",
     description: "Ruang kerja administrasi desa dan pelaksanaan arahan Kepala Desa.",
     menu: [
       {label:"Data Penduduk",route:"residents"},{label:"Data Keluarga",route:"households"},
-      {label:"Input Pengajuan Surat",route:"letters"},{label:"Arsip Dokumen",route:"archive"},
+      {label:"Mutasi Penduduk",route:"mutations"},{label:"Input Pengajuan Surat",route:"letters"},
+      {label:"Surat Masuk dan Keluar",route:"correspondence"},{label:"Arsip Dokumen",route:"archive"},
       {label:"Laporan Dusun & Wilayah",route:"fieldReports"},{label:"Layanan Administrasi",route:"serviceMonitor"},
-      {label:"Rekap dan Laporan",route:"reports"}
+      {label:"Kegiatan Desa",route:"activities"},{label:"Absensi Operator",route:"officeAttendance"},
+      {label:"Tugas dari Sekdes",route:"tasks"},{label:"Rekap dan Laporan",route:"reports"}
     ]
   });
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -17,7 +19,7 @@
   function mount(options) {
     const opts=options||{},root=opts.root,profile=opts.profile||{},db=opts.db,user=opts.user;
     if(!root||!root.replaceChildren)throw new Error("Root modul operator-desa tidak tersedia.");
-    if(opts.villageSlug!==MODULE.village||profile.scope_type!=="desa"||profile.role!==MODULE.role||String(profile.village_id)!==String(opts.villageId)){
+    if(profile.scope_type!=="desa"||profile.role!==MODULE.role||String(profile.village_id)!==String(opts.villageId)){
       root.textContent="Akses ruang Operator Desa tidak sesuai dengan profil desa yang terverifikasi.";
       return {destroy(){root.replaceChildren();}};
     }
