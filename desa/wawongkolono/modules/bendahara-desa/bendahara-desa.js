@@ -2,7 +2,7 @@
 (function (window) {
   "use strict";
   const MODULE = Object.freeze({
-    id: "bendahara-desa", village: "wawongkolono", role: "bendahara_desa",
+    id: "bendahara-desa", role: "bendahara_desa",
     title: "Ruang Kerja Bendahara Desa",
     description: "Penatausahaan APBDes, pencatatan kas, bukti transaksi, pelaporan realisasi, dan pertanggungjawaban keuangan. Pencatatan teknis tetap berada pada Bendahara; persetujuan anggaran mengikuti kewenangan Kepala Desa.",
     groups: [
@@ -26,7 +26,7 @@
   function mount(options) {
     const o=options||{}, root=o.root, p=o.profile||{};
     if(!root||!root.replaceChildren) throw new Error("Root Bendahara Desa tidak tersedia.");
-    if(o.villageSlug!==MODULE.village||p.scope_type!=="desa"||p.role!==MODULE.role||p.village_id!==o.villageId){
+    if(p.scope_type!=="desa"||p.role!==MODULE.role||p.village_id!==o.villageId){
       root.textContent="Akses ruang Bendahara Desa tidak sesuai dengan profil desa yang terverifikasi.";
       return {destroy(){root.replaceChildren();}};
     }
