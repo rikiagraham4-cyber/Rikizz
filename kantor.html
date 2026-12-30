@@ -464,7 +464,7 @@ window.ensureMenuiQRCode=async function(){
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="./modules/mutasi-penduduk/mutasi-penduduk.js?v=mutasi-23des-final"></script>
 <script src="./modules/document-tools/document-tools.js?v=1"></script><script src="./desa/wawongkolono/modules/kegiatan-desa/kegiatan-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/sekretaris-desa.js?v=1"></script>
-<script src="./desa/shared/sekdes-cards.js?v=1"></script><script src="./desa/shared/kepala-desa-cards.js?v=1"></script><script src="./desa/wawongkolono/modules/operator-desa/operator-desa.js?v=2"></script><script src="./modules/program-followups/program-followups.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-desa/kepala-desa.js?v=7"></script><script src="./desa/torukuno/modules/kepala-desa/kepala-desa.js?v=10"></script>
+<script src="./desa/shared/sekdes-cards.js?v=1"></script><script src="./desa/shared/kepala-desa-cards.js?v=1"></script><script src="./desa/shared/operator-cards.js?v=1"></script><script src="./desa/shared/bendahara-cards.js?v=1"></script><script src="./desa/wawongkolono/modules/operator-desa/operator-desa.js?v=2"></script><script src="./modules/program-followups/program-followups.js?v=1"></script><script src="./desa/wawongkolono/modules/sekretaris-desa/penduduk/penduduk.js?v=1"></script><script src="./desa/wawongkolono/modules/kepala-desa/kepala-desa.js?v=7"></script><script src="./desa/torukuno/modules/kepala-desa/kepala-desa.js?v=10"></script>
 <script src="./desa/wawongkolono/modules/bendahara-desa/bendahara-desa.js?v=1"></script><script src="./desa/wawongkolono/modules/bpd/bpd.js?v=2"></script><script src="./desa/wawongkolono/modules/kepala-dusun/kepala-dusun.js?v=1"></script>
 <script>
 window.addEventListener('error',e=>{const box=document.getElementById('loginMsg');if(box){box.innerHTML='<div class="msg err">Aplikasi mengalami kendala saat dimuat. Periksa koneksi internet, lalu muat ulang halaman. Jika masih terjadi, kirim tangkapan layar kepada administrator.</div>';}console.error('Kesalahan portal:',e.message);void trackSecurity('app_error','',e.message||'Kesalahan JavaScript');});
@@ -1152,6 +1152,11 @@ function renderVillageHome(){
   bpd:window.MenuiWawongkolonobpd,
   kepala_dusun:window.MenuiWawongkolonokepalaDusun
  };
+ if(role==='bendahara_desa'&&villageSlug!=='wawongkolono'&&window.MenuiSharedBendahara?.mount){
+  home.replaceChildren();
+  const mounted=window.MenuiSharedBendahara.mount({root:home,profile,villageId:profile.village_id||currentVillage,villageName:assignedVillage?.name||'Desa',onNavigate:tab=>openWawongkolonoRoleTab(home,tab,role)});
+  if(mounted){$('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');return;}
+ }
  if(villageSlug==='wawongkolono'&&roleModules[role]?.mount){
   home.replaceChildren();
   const mounted=roleModules[role].mount({
@@ -1309,6 +1314,21 @@ function renderVillageHome(){
     $('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');
     const logout=$('logout'),head=home.querySelector('.md-operator-desa__header');if(logout&&head)head.appendChild(logout);
    }
+  }
+  if(villageSlug!=='wawongkolono'&&window.MenuiSharedOperator?.mount){
+   const nav=$('nav');if(nav?.closest('.card'))nav.closest('.card').classList.add('hidden');
+   home.replaceChildren();
+   const mounted=window.MenuiSharedOperator.mount({root:home,profile,villageId:currentVillage,villageName:assignedVillage?.name||'Desa',onNavigate(tab){
+    const target=document.getElementById(tab);
+    if(!target||!target.classList.contains('module')){home.insertAdjacentHTML('beforeend','<div class="leadership-note">Panel '+tab+' belum tersedia pada portal ini.</div>');return;}
+    home.classList.add('hidden');document.querySelectorAll('.module').forEach(m=>{m.classList.remove('active');m.hidden=true;m.style.setProperty('display','none','important');});
+    if(!showTab(tab)){home.classList.remove('hidden');return;}
+    target.classList.remove('hidden');target.classList.add('active');target.hidden=false;target.style.setProperty('display','block','important');
+    let back=target.querySelector('[data-back-to-operator-home]');
+    if(!back){back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Kembali ke Ruang Kerja Operator';back.setAttribute('data-back-to-operator-home','');back.addEventListener('click',()=>{document.querySelectorAll('.module').forEach(m=>{m.classList.remove('active');m.hidden=true;m.style.setProperty('display','none','important');});home.classList.remove('hidden');home.scrollIntoView({behavior:'smooth',block:'start'});});target.insertBefore(back,target.firstChild);}
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+   }});
+   if(mounted){$('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');return;}
   }
 }else if(role==='bendahara_desa'){
   home.classList.add('bendahara-workspace');
