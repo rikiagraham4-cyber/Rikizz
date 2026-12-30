@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b46">
+<meta name="description" content="Asisten AI Pelayanan Masyarakat Menui. Informasi layanan desa, kecamatan, surat, pengaduan, dan transportasi.">
+<title>AI Pelayanan Masyarakat Menui | Menui Digital</title>
+<link rel="stylesheet" href="./menui-ui.css?v=20261230">
+<style>
+:root{--navy:#102b46;--ink:#18364a;--muted:#657b89;--line:#dce7ec}
+*{box-sizing:border-box}body{margin:0;background:#f1f6f8;color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#102b46,#176d77 72%,#168b88);color:#fff;padding:22px 16px 46px}
+.wrap{width:min(900px,100%);margin:auto;padding:0 14px}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center}.topline a{color:#fff;text-decoration:none;font-weight:700;font-size:13px}
+.kicker{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#d9eeee;margin-top:25px}h1{font-size:clamp(27px,6vw,40px);line-height:1.12;margin:8px 0}.intro{max-width:680px;color:#e4f1f2;margin:0}
+main{max-width:900px;margin:-22px auto 28px;padding:0 14px;position:relative}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 9px 28px #102b4610}
+.ai-title{display:flex;align-items:center;gap:12px}.avatar{width:50px;height:50px;display:grid;place-items:center;border-radius:15px;background:#e5f5f4;font-size:27px;flex:none}
+h2{font-size:19px;margin:0;color:var(--navy)}.muted{font-size:13px;color:var(--muted);margin:4px 0 0}
+.chat-log{height:min(48vh,430px);min-height:250px;overflow:auto;background:#f7fafb;border:1px solid var(--line);border-radius:13px;padding:12px;margin:15px 0}
+.welcome{padding:12px;background:#eaf4f6;border-radius:12px;color:#244d60}.msg{max-width:96%;padding:10px 12px;border-radius:13px;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.user{margin-left:auto;background:#dff1f4}.assistant{background:#fff;border:1px solid #e0e9ed}.msg b{display:block;font-size:12px;color:#45616f;margin-bottom:4px}
+form{display:grid;gap:9px}textarea{width:100%;min-height:82px;resize:vertical;padding:12px;border:1px solid #cbdce3;border-radius:12px;font:inherit;color:var(--ink)}
+button{border:0;border-radius:12px;padding:12px 16px;background:#0b6878;color:#fff;font-weight:800;font-size:14px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.form-actions{display:flex;gap:9px;flex-wrap:wrap}.form-actions button{flex:1}.status{font-size:12px;color:#536f7e;min-height:20px;margin-top:9px}
+.notice{padding:12px;border-radius:12px;background:#fff7e8;border:1px solid #f0dfb6;color:#70531b;font-size:12px;margin-top:12px}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.links a{display:block;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:#17465b;background:#fbfdfe;font-weight:750;font-size:13px}.links small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+footer{text-align:center;color:#728591;font-size:12px;padding:10px 14px 28px}
+@media(max-width:520px){.panel{padding:14px}.links{grid-template-columns:1fr}.chat-log{height:42vh;min-height:220px}.topline{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="topline"><a href="./masuk.html">← Masuk / Daftar Menui</a><a href="./index.html">Beranda aplikasi ↗</a></div>
+<div class="kicker">LAYANAN INFORMASI PUBLIK · GRATIS</div>
+<h1>AI Pelayanan Masyarakat Menui</h1>
+<p class="intro">Asisten informasi untuk membantu warga memahami layanan desa, kelurahan, kecamatan, pengaduan, surat, dan transportasi Menui. Bisa digunakan tanpa login.</p>
+</div></header>
+<main>
+<section class="panel">
+<div class="ai-title"><div class="avatar" aria-hidden="true">🤝</div><div><h2>Tanya Asisten Menui</h2><p class="muted">Didukung Google Gemini. Tanyakan dengan bahasa sehari-hari.</p></div></div>
+<div class="chat-log" id="chatLog" role="log" aria-live="polite"><div class="welcome">Halo! Saya Asisten Pelayanan Masyarakat Menui. Saya bisa membantu menjelaskan cara menggunakan layanan dan menunjukkan halaman yang tepat. Apa yang ingin Anda ketahui?</div></div>
+<form id="chatForm">
+<label for="question"><strong>Tulis pertanyaan Anda</strong></label>
+<textarea id="question" maxlength="1200" required placeholder="Contoh: Bagaimana cara mengajukan surat keterangan usaha?"></textarea>
+<div class="form-actions"><button id="sendButton" type="submit">Kirim pertanyaan</button><button id="newChat" type="button" style="background:#e8f1f4;color:#17465b">Percakapan baru</button></div>
+</form>
+<div class="status" id="status" role="status" aria-live="polite">Siap membantu. Jangan masukkan data pribadi.</div>
+<div class="notice"><strong>Privasi dan ketepatan informasi:</strong> Pesan diproses oleh Google Gemini. Jangan kirim NIK, nomor KK/KTP, nomor HP pribadi, alamat lengkap, kata sandi, atau dokumen pribadi. AI ini bukan petugas pemerintah dan tidak menerbitkan keputusan. Untuk persyaratan atau aturan yang belum tercantum, konfirmasi kepada kantor terkait.</div>
+</section>
+<section class="panel">
+<h2>Akses cepat layanan Menui</h2>
+<p class="muted">Tautan ini membuka halaman layanan yang tersedia di aplikasi. Beberapa halaman lain masih meminta pengguna masuk.</p>
+<div class="links">
+<a href="./ajukan-surat.html">📝 Pengajuan Surat Online<small>Formulir pengajuan surat desa</small></a>
+<a href="./lacak-surat.html">🔎 Pelacakan Surat<small>Periksa status dengan kode pelacakan</small></a>
+<a href="./pengaduan.html">📣 Pengaduan Masyarakat<small>Laporan fasilitas umum dan pelayanan</small></a>
+<a href="./jadwal-kapal.html">⛴️ Jadwal Kapal<small>Dokumen PDF yang dipublikasikan operator</small></a>
+<a href="./pemerintah.html">🏛️ Pemerintah Menui<small>Informasi kantor dan wilayah administrasi</small></a>
+<a href="./dukcapil-kecamatan.html">🪪 Dukcapil Kecamatan<small>Informasi pintu layanan administrasi kependudukan</small></a>
+</div>
+</section>
+</main>
+<footer>Menui Digital · Kecamatan Menui Kepulauan · Layanan informasi AI gratis untuk masyarakat.</footer>
+<script>
+(()=> {
+ 'use strict';
+ const endpoint='https://vunoxzeeigqlokdjmglb.supabase.co/functions/v1/menui-gemini-public-service';
+ const publicKey='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
+ const $=id=>document.getElementById(id);const log=$('chatLog');let history=[],busy=false;
+ function add(role,text){const node=document.createElement('div');node.className='msg '+(role==='user'?'user':'assistant');const who=document.createElement('b');who.textContent=role==='user'?'Anda':'Asisten Menui';const body=document.createElement('div');body.textContent=text;node.append(who,body);log.appendChild(node);log.scrollTop=log.scrollHeight;}
+ function clear(){history=[];log.innerHTML='';const w=document.createElement('div');w.className='welcome';w.textContent='Percakapan baru dimulai. Silakan ajukan pertanyaan pelayanan Menui.';log.appendChild(w);$('status').textContent='Riwayat percakapan di halaman ini telah dibersihkan.';}
+ $('newChat').addEventListener('click',clear);
+ $('chatForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;const q=$('question').value.trim();if(q.length<2)return;
+  if(/\b\d{16}\b|\b(?:\+?62|0)8\d{8,12}\b|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(q)||/(nomor\s*(ktp|kartu tanda penduduk|kk)|alamat lengkap|kata sandi|password|foto\s*(ktp|kk))/i.test(q)){
+   add('assistant','Demi keamanan, jangan kirim NIK, nomor KTP/KK, nomor HP pribadi, email pribadi, alamat lengkap, kata sandi, atau foto dokumen. Silakan ajukan pertanyaan tanpa data pribadi.');$('question').value='';return;
+  }
+  history.push({role:'user',content:q});history=history.slice(-8);add('user',q);$('question').value='';busy=true;$('sendButton').disabled=true;$('status').textContent='Menghubungi Asisten Menui…';
+  const pending=document.createElement('div');pending.className='msg assistant';pending.textContent='Asisten sedang menyusun jawaban…';log.appendChild(pending);
+  try{
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':publicKey},body:JSON.stringify({messages:history})});
+   const data=await response.json();pending.remove();if(!response.ok)throw new Error(data.error||'Layanan sedang belum tersedia. Coba kembali.');
+   const reply=String(data.reply||'Maaf, saya belum memperoleh jawaban.').slice(0,7000);history.push({role:'assistant',content:reply});history=history.slice(-8);add('assistant',reply);$('status').textContent='Jawaban diterima. Riwayat hanya tersimpan sementara di halaman ini.';
+  }catch(err){pending.remove();history.pop();add('assistant',err.message||'Koneksi bermasalah. Silakan coba lagi.');$('status').textContent='Belum berhasil menghubungi layanan.';}
+  finally{busy=false;$('sendButton').disabled=false;}
+ });
+})();
+</script>
+</body></html>
