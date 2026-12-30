@@ -412,3 +412,16 @@ Policy `office_attendance_requests` yang diperiksa membatasi INSERT mandiri ke r
 - [ ] Tes akses akun pada staging.
 
 **Tidak ada perubahan pada database, policy, bucket, foto, koordinat, slip gaji, atau akun.**
+
+
+### Pemeriksaan lanjutan fungsi absensi/payroll dan bucket
+
+- Bucket `office-attendance-photos` terdaftar sebagai **private** dengan batas ukuran 5 MB dan tipe JPEG/PNG/WebP. Bucket privat mencegah akses publik tanpa autentikasi, tetapi policy SELECT tetap memberi Camat/Sekretaris Kecamatan akses ke foto rinci yang terhubung ke semua catatan absensi.
+- Fungsi `office_attendance_mark` memeriksa sesi, akun aktif, jabatan/scope yang diizinkan, GPS, akurasi, lokasi foto, pemilik foto, dan radius kantor (dengan pengecualian Operator Desa yang ditandai fleksibel). Fungsi menyimpan koordinat dan path foto pada catatan absensi. Belum diuji melalui akun.
+- Fungsi `office_payroll_attendance_summary` hanya mengizinkan Bendahara aktif meminta rekap hari hadir/izin/sakit/cuti untuk pegawai aktif pada village_id yang sama. Fungsi tidak secara eksplisit memeriksa `scope_type='desa'`.
+- Fungsi `office_payroll_approval_queue` dan `office_payroll_approve` membatasi keputusan kepada Kepala Desa/Lurah aktif pada desa yang sama; keduanya belum secara eksplisit memeriksa `scope_type='desa'`.
+- Fungsi `office_payroll_issue` membatasi penerbitan slip kepada Bendahara aktif pada desa yang sama setelah status `approved`; belum secara eksplisit memeriksa `scope_type='desa'`.
+- Tidak ditemukan jalur payroll yang memberi Camat akses ke nilai slip pada policy atau fungsi yang ditelusuri. Ini hasil pemeriksaan objek terpilih, bukan jaminan seluruh aplikasi; views, fungsi lain, storage, dan frontend masih perlu ditelusuri.
+
+**Kesimpulan sementara:** pembatasan slip gaji pada tabel terlihat baik untuk pegawai dan Bendahara, serta keputusan Kepala Desa melalui fungsi terpisah. Risiko privasi yang terkonfirmasi lebih jelas berada pada detail absensi/foto GPS yang dapat dibaca Camat/Sekretaris Kecamatan. Perbaikan sebaiknya memberi Camat rekap agregat, bukan data detail.
+
