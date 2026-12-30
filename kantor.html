@@ -2471,10 +2471,15 @@ async function loadAreaDirectory(){
  const villageId=currentVillage||profile?.village_id;
  if(!villageId){msg.textContent='Akun belum memiliki desa penugasan.';return;}
  msg.textContent='Memuat ringkasan dari data penduduk...';rowsBox.innerHTML='<tr><td colspan="4">Memuat...</td></tr>';
- const {data,error}=await db.from('office_residents').select('dusun,status').eq('village_id',villageId).limit(5000);
- if(error){msg.textContent='Ringkasan tidak dapat dimuat: '+esc(error.message);rowsBox.innerHTML='<tr><td colspan="4">Data tidak tersedia.</td></tr>';return;}
+ const data=[],pageSize=1000;
+ for(let from=0;;from+=pageSize){
+  const {data:page,error}=await db.from('office_residents').select('dusun,status').eq('village_id',villageId).range(from,from+pageSize-1);
+  if(error){msg.textContent='Ringkasan tidak dapat dimuat: '+esc(error.message);rowsBox.innerHTML='<tr><td colspan="4">Data tidak tersedia.</td></tr>';return;}
+  data.push(...(page||[]));
+  if(!page||page.length<pageSize)break;
+ }
  const groups=new Map();
- (data||[]).forEach(r=>{const name=String(r.dusun||'Belum diisi').trim()||'Belum diisi';const key=name.toLocaleLowerCase('id-ID');if(!groups.has(key))groups.set(key,{name,total:0,active:0,other:0});const g=groups.get(key);g.total++;if(String(r.status||'').toLowerCase()==='aktif')g.active++;else g.other++;});
+ data.forEach(r=>{const name=String(r.dusun||'Belum diisi').trim()||'Belum diisi';const key=name.toLocaleLowerCase('id-ID');if(!groups.has(key))groups.set(key,{name,total:0,active:0,other:0});const g=groups.get(key);g.total++;if(String(r.status||'').toLowerCase()==='aktif')g.active++;else g.other++;});
  const list=[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'id'));
  $('areaDirectoryStats').innerHTML=[['Dusun tercatat',list.filter(x=>x.name!=='Belum diisi').length],['Penduduk terbaca',list.reduce((n,x)=>n+x.total,0)],['Belum diisi dusun',groups.get('belum diisi')?.total||0]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
  rowsBox.innerHTML=list.length?list.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.total+'</td><td>'+x.active+'</td><td>'+x.other+'</td></tr>').join(''):'<tr><td colspan="4">Belum ada data penduduk pada desa ini.</td></tr>';
