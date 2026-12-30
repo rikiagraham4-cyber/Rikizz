@@ -1289,7 +1289,7 @@ function renderVillageHome(){
    if(nav?.closest('.card'))nav.closest('.card').classList.add('hidden');
    home.replaceChildren();
    const mounted=window.MenuiWawongkolonooperatorDesa.mount({
-    root:home,profile,villageSlug,villageId:currentVillage,db,user,
+    root:home,profile,villageSlug,villageId:currentVillage,villageName:assignedVillage?.name||'Desa',db,user,
     onNavigate(tab){
      const target=document.getElementById(tab);
      if(!target||!target.classList.contains('module')){
