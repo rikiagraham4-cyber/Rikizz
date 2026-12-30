@@ -166,3 +166,41 @@ Sementara modul `penduduk.js` menyatakan pemeriksaan Sekdes bersifat baca-saja d
 5. **Sedang —** konfirmasi SOP/tupoksi resmi dengan Pemerintah Desa sebelum menyatakan isi kartu telah sesuai tupoksi.
 
 **Tidak ada migration atau kode aplikasi yang diubah dalam pemeriksaan ini.**
+
+
+## Audit lanjutan SQL — Mutasi Penduduk dan pengujian keamanan
+
+Tanggal pemeriksaan: 30 Desember 2026
+Sumber: migration pada branch `ai-pengawas/wawongkolono-tupoksi-draft`. Pemeriksaan statis saja; tidak ada query ke database produksi dan tidak ada data warga yang dibaca/diubah.
+
+### Hasil pemeriksaan
+
+- Migration `202612230003_mutasi_penduduk_module.sql` membatasi fungsi keputusan mutasi dengan pemeriksaan sesi, status aktif, role `kepala_desa`, desa yang sama, dan status mutasi `Diperiksa`. Fungsi kemudian menangani pengesahan/penolakan dan pencatatan event.
+- Migration `202612230004_mutasi_review_validation.sql` membatasi fungsi pemeriksaan mutasi kepada akun aktif dengan role `sekretaris_desa`, desa yang sama, dan status mutasi `Diajukan`. Fungsi memvalidasi alasan, referensi/dokumen, data penduduk/KK, serta format NIK/KK sebelum status menjadi `Diperiksa`.
+- Kedua fungsi tersebut belum menyertakan syarat eksplisit `scope_type = 'desa'` pada pencarian akun `office_staff`. Pemeriksaan role dan village_id sudah ada, sehingga ini dicatat sebagai **celah validasi lingkup yang perlu diperketat**, bukan bukti bahwa akun kecamatan dapat mengeksploitasi fungsi. Perlu periksa constraint dan isi model `office_staff` sebelum koreksi.
+- Fungsi keputusan mutasi menggunakan `SECURITY DEFINER`, sehingga pemeriksaan otorisasi di dalam fungsi merupakan batas penting. Kode yang terlihat memeriksa role aktif dan desa yang sama; pengujian negatif lintas desa dan lintas scope tetap wajib.
+- Policy Storage untuk dokumen mutasi memeriksa bucket `office-resident-documents`, folder village/mutation/uploader, akun aktif dengan role yang diizinkan, dan kecocokan metadata file. Policy baca mengharuskan metadata file terdaftar. Policy hapus hanya untuk file yatim milik uploader, bukan dokumen yang sudah tercatat.
+- Tabel metadata `office_resident_mutation_files` memberi SELECT dan INSERT kepada authenticated, tanpa grant UPDATE/DELETE pada migration ini. Policy INSERT memeriksa uploader = auth.uid(), akses desa, dan hubungan mutation_id dengan village_id.
+- Folder `supabase/tests` tidak ditemukan pada branch yang diperiksa (permintaan direktori menghasilkan 404). Belum ditemukan bukti paket tes RLS/pgTAP di lokasi tersebut; tes bisa saja berada di lokasi lain atau di luar repo.
+
+### Matriks uji yang wajib dibuat sebelum dinyatakan aman
+
+1. Sekdes aktif Desa A: boleh memeriksa mutasi Desa A yang berstatus Diajukan; ditolak untuk Desa B.
+2. Kepala Desa aktif Desa A: boleh memutus mutasi Desa A yang berstatus Diperiksa; ditolak untuk Desa B.
+3. Operator: tidak boleh memanggil fungsi pemeriksaan Sekdes atau keputusan Kepala Desa.
+4. Akun nonaktif, tanpa sesi, role lain, atau scope kecamatan: ditolak oleh kedua fungsi.
+5. Storage: uploader yang sah dapat mengunggah dokumen untuk mutasi desanya; pengguna desa lain, role yang tidak diizinkan, folder uploader palsu, dan bucket lain ditolak.
+6. Dokumen yang metadata-nya sudah tercatat tidak dapat dihapus melalui policy orphan; file orphan hanya dapat dihapus oleh uploader yang sesuai.
+7. Uji transaksi gagal: jika validasi atau pembaruan data gagal, status mutasi, data induk, dan event tidak boleh tertinggal dalam keadaan parsial.
+
+### Status dan batas perubahan
+
+- [x] Telaah statis migration Mutasi Penduduk dan policy Storage.
+- [x] Catat syarat scope_type yang belum eksplisit pada dua fungsi.
+- [x] Catat bahwa folder tes Supabase tidak ditemukan.
+- [ ] Telusuri constraint, helper `office_can_access_village`, grant tabel induk, dan seluruh pemanggil RPC.
+- [ ] Tambahkan tes RLS/role allow-deny pada lokasi tes yang sesuai.
+- [ ] Jalankan tes pada lingkungan uji dengan akun uji, bukan data produksi.
+- [ ] Perbaiki migration hanya setelah Admin menyetujui hasil penelusuran dan rancangan koreksi.
+
+**Tidak ada perubahan pada SQL, database, data warga, akun, role, deployment, atau branch utama. PR tetap berstatus draft dan belum digabung.**
