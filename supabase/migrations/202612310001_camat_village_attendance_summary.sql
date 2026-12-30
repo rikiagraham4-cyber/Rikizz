@@ -34,8 +34,7 @@ begin
   end if;
 
   if not exists (
-    select 1
-    from public.office_staff actor
+    select 1 from public.office_staff actor
     where actor.user_id = auth.uid()
       and actor.is_active = true
       and actor.scope_type = 'kecamatan'
@@ -48,75 +47,58 @@ begin
   with village_staff as (
     select s.user_id, s.village_id
     from public.office_staff s
-    where s.is_active = true
-      and s.scope_type = 'desa'
-      and s.village_id is not null
+    where s.is_active = true and s.scope_type = 'desa' and s.village_id is not null
   ),
   attendance_days as (
-    select
-      s.village_id,
-      a.employee_user_id,
-      a.work_date
+    select s.village_id, a.employee_user_id, a.work_date
     from public.office_attendance_records a
     join village_staff s on s.user_id = a.employee_user_id
-    where a.work_date between p_start_date and p_end_date
-      and a.check_in_at is not null
+    where a.work_date between p_start_date and p_end_date and a.check_in_at is not null
     group by s.village_id, a.employee_user_id, a.work_date
   ),
   attendance_totals as (
-    select
-      d.village_id,
+    select d.village_id,
       count(distinct d.employee_user_id)::integer as employees_with_attendance,
       count(*)::integer as present_staff_days
-    from attendance_days d
-    group by d.village_id
+    from attendance_days d group by d.village_id
   ),
-  approved_leave_days as (
-    select
-      s.village_id,
-      l.employee_user_id,
-      day_item.day::date as leave_day,
-      l.leave_type
+  raw_approved_leave_days as (
+    select s.village_id, l.employee_user_id, day_item.day::date as leave_day, l.leave_type
     from public.office_staff_leave_requests l
-    join village_staff s
-      on s.user_id = l.employee_user_id
-     and s.village_id = l.village_id
+    join village_staff s on s.user_id = l.employee_user_id and s.village_id = l.village_id
     cross join lateral generate_series(
       greatest(l.date_from, p_start_date)::timestamp,
       least(l.date_to, p_end_date)::timestamp,
       interval '1 day'
     ) as day_item(day)
     where l.status = 'approved'
-      and l.date_from <= p_end_date
-      and l.date_to >= p_start_date
+      and l.date_from <= p_end_date and l.date_to >= p_start_date
       and not exists (
-        select 1
-        from attendance_days ad
-        where ad.employee_user_id = l.employee_user_id
-          and ad.work_date = day_item.day::date
+        select 1 from attendance_days ad
+        where ad.employee_user_id = l.employee_user_id and ad.work_date = day_item.day::date
       )
     group by s.village_id, l.employee_user_id, day_item.day::date, l.leave_type
   ),
+  -- Conflicting approved leave types on the same employee-day are excluded
+  -- until resolved, so one person-day cannot inflate multiple categories.
+  approved_leave_days as (
+    select d.village_id, d.employee_user_id, d.leave_day, min(d.leave_type) as leave_type
+    from raw_approved_leave_days d
+    group by d.village_id, d.employee_user_id, d.leave_day
+    having count(distinct d.leave_type) = 1
+  ),
   leave_totals as (
-    select
-      d.village_id,
-      count(distinct (d.employee_user_id, d.leave_day))
-        filter (where d.leave_type = 'izin')::integer as izin_staff_days,
-      count(distinct (d.employee_user_id, d.leave_day))
-        filter (where d.leave_type = 'sakit')::integer as sakit_staff_days,
-      count(distinct (d.employee_user_id, d.leave_day))
-        filter (where d.leave_type = 'cuti')::integer as cuti_staff_days
-    from approved_leave_days d
-    group by d.village_id
+    select d.village_id,
+      count(*) filter (where d.leave_type = 'izin')::integer as izin_staff_days,
+      count(*) filter (where d.leave_type = 'sakit')::integer as sakit_staff_days,
+      count(*) filter (where d.leave_type = 'cuti')::integer as cuti_staff_days
+    from approved_leave_days d group by d.village_id
   ),
   staff_totals as (
     select s.village_id, count(*)::integer as active_staff_count
-    from village_staff s
-    group by s.village_id
+    from village_staff s group by s.village_id
   )
-  select
-    v.id,
-    v.name,
+  select v.id, v.name,
     coalesce(st.active_staff_count, 0),
     coalesce(at.employees_with_attendance, 0),
     coalesce(at.present_staff_days, 0),
