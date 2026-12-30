@@ -1,5 +1,7 @@
 (function(){
   'use strict';
+  let activeVillageName='Wawongkolono';
+  let activeVillageSlug='wawongkolono';
   const groups=[
     {title:'A. Kepemimpinan, Keputusan dan Pembinaan',description:'Kepala Desa memimpin penyelenggaraan pemerintahan desa, menetapkan keputusan sesuai kewenangan, membina perangkat, serta mengendalikan tindak lanjut.',items:[
       ['tasks','Pusat Arahan, Penugasan & Evaluasi Hasil','Buat tugas untuk perangkat, tetapkan tenggat, pantau laporan, lalu setujui atau kembalikan untuk perbaikan','✓'],
@@ -210,7 +212,7 @@
     const fmt=v=>v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'-';
     const msg=(id,t)=>{const e=root.querySelector('#'+id);if(e)e.textContent=t;};
     root.innerHTML='<button type="button" class="secondary md-kades-back" data-agenda-back>← Kembali ke Ruang Kepala Desa</button>'+
-      '<header class="md-kades-head"><div class="md-kades-icon">▦</div><div><span class="pill">AGENDA RESMI · DESA WAWONGKOLONO</span><h2>Agenda Pemerintahan Desa</h2><p>Kelola jadwal, undangan, kehadiran, laporan kegiatan, evaluasi, dan arsip agenda.</p></div></header>'+
+      '<header class="md-kades-head"><div class="md-kades-icon">▦</div><div><span class="pill">AGENDA RESMI · DESA '+esc(activeVillageName).toUpperCase()+'</span><h2>Agenda Pemerintahan Desa</h2><p>Kelola jadwal, undangan, kehadiran, laporan kegiatan, evaluasi, dan arsip agenda.</p></div></header>'+
       '<section class="md-agenda-panel"><h3>Alur agenda</h3><div class="md-agenda-flow"><span>1. Buat agenda</span><span>2. Undang peserta</span><span>3. Catat hadir</span><span>4. Laporan kegiatan</span><span>5. Evaluasi</span><span>6. Arsip & unduh</span></div></section>'+
       (canManage?'<section class="md-agenda-panel"><h3>1. Buat agenda baru</h3><form id="mdAgendaCreate"><label>Nama / judul agenda</label><input id="mdAgendaTitle" maxlength="160" required placeholder="Contoh: Rapat koordinasi pemerintahan desa"><label>Uraian dan tujuan kegiatan</label><textarea id="mdAgendaDesc" maxlength="4000" required></textarea><div class="md-agenda-two"><div><label>Kategori</label><select id="mdAgendaCategory"><option>Rapat</option><option>Kunjungan Kerja</option><option>Kegiatan Desa</option><option>Kegiatan Dinas</option><option>Pelayanan Publik</option><option>Lainnya</option></select></div><div><label>Lokasi</label><input id="mdAgendaLocation" maxlength="200" placeholder="Balai Desa Wawongkolono"></div></div><div class="md-agenda-two"><div><label>Mulai (WITA)</label><input id="mdAgendaStart" type="datetime-local" required></div><div><label>Selesai (WITA)</label><input id="mdAgendaEnd" type="datetime-local"></div></div><button type="submit" id="mdAgendaCreateBtn">Simpan agenda</button><p id="mdAgendaCreateMsg" class="md-agenda-msg" role="status"></p></form></section>':'')+
       '<section class="md-agenda-panel"><div class="md-agenda-toolbar"><h3>Daftar agenda desa</h3><button type="button" class="secondary" id="mdAgendaRefresh">Muat ulang</button></div><div id="mdAgendaList" class="md-agenda-list">Memuat agenda...</div></section>'+
@@ -360,13 +362,13 @@
     function wordReport(){
       if(!reportRows.length){root.querySelector('#mdSummaryMessage').textContent='Belum ada data ringkasan untuk diunduh.';return;}
       const blob=new Blob(['\ufeff',reportHtml()],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download=(family?'ringkasan-keluarga':'ringkasan-penduduk')+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      a.href=url;a.download=(family?'ringkasan-keluarga':'ringkasan-penduduk')+'-'+activeVillageSlug+'-'+new Date().toISOString().slice(0,10)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
     function excelReport(){
       if(!reportRows.length){root.querySelector('#mdSummaryMessage').textContent='Belum ada data ringkasan untuk diunduh.';return;}
       if(!window.XLSX){root.querySelector('#mdSummaryMessage').textContent='Pustaka Excel belum tersedia. Muat ulang halaman atau hubungi administrator.';return;}
       const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(reportRows);ws['!cols']=[{wch:32},{wch:18}];XLSX.utils.book_append_sheet(wb,ws,'Ringkasan');
-      XLSX.writeFile(wb,(family?'ringkasan-keluarga':'ringkasan-penduduk')+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.xlsx');
+      XLSX.writeFile(wb,(family?'ringkasan-keluarga':'ringkasan-penduduk')+'-'+activeVillageSlug+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
     }
     root.querySelector('#mdSummaryPrint').onclick=printReport;root.querySelector('#mdSummaryWord').onclick=wordReport;root.querySelector('#mdSummaryExcel').onclick=excelReport;
     async function load(){
@@ -511,8 +513,8 @@
     function tableData(){return [cfg.columns.map(c=>c[1]),...rows.map(row=>cfg.columns.map(([key])=>row[key]??''))];}
     function htmlDoc(){const data=tableData();return '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'+esc(cfg.title)+'</title><style>body{font:10pt Arial;margin:24px}h1,h2{text-align:center}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{border:1px solid #777;padding:7px;text-align:left}th{background:#f4e9c5}.note{font-size:9pt;color:#555}</style></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>'+esc(cfg.title.toUpperCase())+'</h2><p>Dicetak: '+new Date().toLocaleString('id-ID')+'</p><table>'+data.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><p class="note">Laporan sesuai hak akses Kepala Desa. Periksa kelengkapan data sumber sebelum digunakan sebagai dokumen resmi.</p></body></html>';}
     root.querySelector('#mdOversightPrint').onclick=()=>{if(!rows.length){msg.textContent='Tidak ada data untuk dicetak.';return;}const w=window.open('','_blank');if(!w){msg.textContent='Izinkan pop-up untuk mencetak.';return;}w.document.write(htmlDoc());w.document.close();w.onload=()=>w.print();};
-    root.querySelector('#mdOversightWord').onclick=()=>{if(!rows.length){msg.textContent='Tidak ada data untuk diunduh.';return;}const u=URL.createObjectURL(new Blob(['\ufeff',htmlDoc()],{type:'application/msword;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='laporan-'+tab+'-wawongkolono.doc';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
-    root.querySelector('#mdOversightExcel').onclick=()=>{if(!rows.length){msg.textContent='Tidak ada data untuk diunduh.';return;}if(!window.XLSX){msg.textContent='Pustaka Excel belum tersedia.';return;}const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(tableData());XLSX.utils.book_append_sheet(wb,ws,'Laporan');XLSX.writeFile(wb,'laporan-'+tab+'-wawongkolono.xlsx');};
+    root.querySelector('#mdOversightWord').onclick=()=>{if(!rows.length){msg.textContent='Tidak ada data untuk diunduh.';return;}const u=URL.createObjectURL(new Blob(['\ufeff',htmlDoc()],{type:'application/msword;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='laporan-'+tab+'-'+activeVillageSlug+'.doc';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+    root.querySelector('#mdOversightExcel').onclick=()=>{if(!rows.length){msg.textContent='Tidak ada data untuk diunduh.';return;}if(!window.XLSX){msg.textContent='Pustaka Excel belum tersedia.';return;}const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(tableData());XLSX.utils.book_append_sheet(wb,ws,'Laporan');XLSX.writeFile(wb,'laporan-'+tab+'-'+activeVillageSlug+'.xlsx');};
     root.querySelector('#mdOversightRefresh').onclick=load;period.onchange=load;load();
   }
 
@@ -717,13 +719,13 @@
       if(!window.XLSX){msg.textContent='Pustaka Excel belum tersedia. Muat ulang halaman.';return;}
       const exportHeaders=headers.filter(h=>!['file_download','file_preview'].includes(h[0]));const matrix=[exportHeaders.map(h=>h[1]),...rows.map(r=>exportHeaders.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'')))];
       const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(matrix),'Laporan Kepala Desa');
-      XLSX.writeFile(wb,'kepala-desa-'+tab+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.xlsx');
+      XLSX.writeFile(wb,'kepala-desa-'+tab+'-'+activeVillageSlug+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
     };
     root.querySelector('#mdKopWord').onclick=()=>{
       if(!rows.length){msg.textContent='Tidak ada data untuk diekspor.';return;}
       const matrix=[headers.map(h=>h[1]),...rows.map(r=>headers.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'')))];
       const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(cfg.title)+'</title></head><body><h1>PEMERINTAH DESA WAWONGKOLONO</h1><h2>'+esc(cfg.title)+'</h2><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p><table border="1" cellspacing="0" cellpadding="5">'+matrix.map((row,i)=>'<tr>'+row.map(v=>i?'<td>'+esc(v)+'</td>':'<th>'+esc(v)+'</th>').join('')+'</tr>').join('')+'</table></body></html>';
-      const blob=new Blob(['\\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-wawongkolono.doc';a.click();URL.revokeObjectURL(url);
+      const blob=new Blob(['\\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-'+activeVillageSlug+'.doc';a.click();URL.revokeObjectURL(url);
     };
     root.querySelector('#mdKopFile').onchange=async e=>{
       const file=e.target.files?.[0];if(!file)return;const status=root.querySelector('#mdKopFileStatus');status.textContent='Memeriksa berkas...';
@@ -742,7 +744,7 @@
     root.querySelector('#mdKopCsv').onclick=()=>{
       if(!rows.length){msg.textContent='Tidak ada data untuk diekspor.';return;}
       const exportHeaders=headers.filter(h=>!['file_download','file_preview'].includes(h[0]));const csv=[exportHeaders.map(h=>h[1]),...rows.map(r=>exportHeaders.map(h=>String(h[2]?h[2](r[h[0]],r):r[h[0]]??'').replace(/"/g,'""')))].map(row=>row.map(v=>'"'+String(v??'')+'"').join(',')).join('\r\n');
-      const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-wawongkolono-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
+      const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kepala-desa-'+tab+'-'+activeVillageSlug+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
     };
     root.querySelector('#mdKopPrint').onclick=()=>{
       if(!rows.length){msg.textContent='Tidak ada data untuk dicetak.';return;}
@@ -754,6 +756,8 @@
   }
 
   function mount(options){
+    activeVillageName=String(options?.villageName||'Wawongkolono').trim()||'Wawongkolono';
+    activeVillageSlug=activeVillageName.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'desa';
     const root=options&&options.root;
     if(!root)return false;
     const onNavigate=options.onNavigate||function(){};
@@ -764,7 +768,7 @@
     if(app)app.classList.add('md-kades-app');
     root.classList.add('md-kades-dashboard');
     root.innerHTML=
-      '<section class="md-kades-hero"><div class="md-kades-brand"><span class="md-kades-brand-mark">🏛️</span><div><strong>MENUI DIGITAL</strong><small>Pemerintah Desa Wawongkolono</small></div></div><div class="md-kades-hero-copy"><span class="md-kades-eyebrow">RUANG KERJA RESMI · AKSES TERBATAS</span><h2>Memimpin Desa, Membangun Masa Depan</h2><p>Pusat kendali Kepala Desa untuk pemerintahan, pelayanan, pembangunan, dan pertanggungjawaban.</p><div class="md-kades-profile"><span class="md-kades-avatar">👤</span><span><b>'+esc(options.profile?.full_name||options.profile?.username||'Kepala Desa')+'</b><small>Kepala Desa · Wawongkolono</small></span><span class="md-kades-active">● Aktif</span></div></div><div class="md-kades-hero-actions"><span class="md-kades-village-tag">DESA WAWONGKOLONO</span><span class="md-kades-logout-slot"><button type="button" class="md-kades-logout-proxy">Keluar</button></span></div></section>'+
+      '<section class="md-kades-hero"><div class="md-kades-brand"><span class="md-kades-brand-mark">🏛️</span><div><strong>MENUI DIGITAL</strong><small>Pemerintah Desa '+esc(activeVillageName)+'</small></div></div><div class="md-kades-hero-copy"><span class="md-kades-eyebrow">RUANG KERJA RESMI · AKSES TERBATAS</span><h2>Memimpin Desa, Membangun Masa Depan</h2><p>Pusat kendali Kepala Desa untuk pemerintahan, pelayanan, pembangunan, dan pertanggungjawaban.</p><div class="md-kades-profile"><span class="md-kades-avatar">👤</span><span><b>'+esc(options.profile?.full_name||options.profile?.username||'Kepala Desa')+'</b><small>Kepala Desa · '+esc(activeVillageName)+'</small></span><span class="md-kades-active">● Aktif</span></div></div><div class="md-kades-hero-actions"><span class="md-kades-village-tag">DESA WAWONGKOLONO</span><span class="md-kades-logout-slot"><button type="button" class="md-kades-logout-proxy">Keluar</button></span></div></section>'+
       '<section class="md-kades-intro"><div><span class="md-kades-eyebrow">DASHBOARD PIMPINAN DESA</span><h2>Selamat bekerja</h2><p>Pilih bidang tugas untuk membuka ruang kerja dan memeriksa laporan terbaru.</p></div><div class="md-kades-date">🗓️ <span>Ruang kerja internal</span></div></section>'+
       '<section class="md-kades-flow" aria-label="Alur kerja Kepala Desa"><div class="md-kades-section-heading"><div><span class="md-kades-eyebrow">TATA KELOLA</span><h3>Alur kerja dan pengambilan keputusan</h3></div><span class="md-kades-section-note">7 tahap pengawasan</span></div><div class="md-kades-flow-list">'+flow.map((step,index)=>'<article class="md-kades-flow-step"><span class="md-kades-step-no">'+step[0]+'</span><div><strong>'+step[1]+'</strong><p>'+step[2]+'</p></div></article>').join('')+'</div></section>'+
       groups.map((group,index)=>'<section class="md-kades-group md-kades-group-'+index+'"><div class="md-kades-group-head"><div class="md-kades-group-letter">'+String.fromCharCode(65+index)+'</div><div><h3>'+group.title.replace(/^[A-D]\.\s*/,'')+'</h3><p>'+group.description+'</p></div></div><div class="md-kades-grid">'+group.items.map(item=>'<button type="button" class="md-kades-item" data-kades-tab="'+item[0]+'"><span class="md-kades-item-photo md-kades-photo-'+item[0]+'" aria-hidden="true"></span><span class="md-kades-item-content"><span class="md-kades-item-icon" aria-hidden="true">'+item[3]+'</span><strong>'+item[1]+'</strong><small>'+item[2]+'</small><span class="md-kades-open">Buka ruang kerja <b>→</b></span></span></button>').join('')+'</div></section>').join('')+
