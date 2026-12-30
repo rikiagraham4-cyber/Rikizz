@@ -120,3 +120,49 @@ Renderer aktif `MenuiWawongkolonoSekdes` mendefinisikan tepat 15 kartu dalam 4 k
 - [ ] Konfirmasi tupoksi resmi/SOP oleh pihak desa sebelum menyatakan kesesuaian tupoksi.
 
 **Peringatan:** keberadaan ID panel tidak sama dengan fitur yang sudah berfungsi. Belum ada klaim lulus uji atau kesesuaian tupoksi resmi.
+
+
+## Pemeriksaan lanjutan panel dan batas kewenangan
+
+### Temuan implementasi yang dapat dibuktikan dari kode
+
+- Panel `residents` dan `households` berisi tabel/form data penduduk dan KK. Kartu Sekdes mengarahkan ke panel portal pusat, bukan ke halaman terpisah.
+- Panel `letters` memiliki daftar pengajuan dan ruang pemeriksaan; panel `correspondence` memiliki form serta daftar surat masuk/keluar.
+- Panel `mutations` adalah root yang memuat modul mutasi terpisah.
+- Panel `tasks` memiliki pusat pembagian tugas. Fungsi `taskIsManager()` memasukkan Kepala Desa **dan Sekdes** sebagai pengelola tugas pada lingkup desa. Form penugasan memanggil RPC `office_list_task_assignees`.
+- Ketika tab `tasks` dibuka melalui integrasi Sekdes, `MenuiProgramFollowups.mount(...)` juga menambahkan panel lain yang memuat tugas yang ditugaskan kepada akun Sekdes. Ini berpotensi membuat dua tampilan tugas dalam satu panel; perlu uji browser dan penataan agar tidak membingungkan.
+- Kartu `tasks` menjelaskan Sekdes membuat tugas dan memeriksa hasil; hal itu memang tersedia di pusat tugas, sementara panel tambahan menampilkan tugas yang ditugaskan kepada Sekdes.
+- Panel `fieldReports` secara khusus menyembunyikan formulir pelaporan saat role Sekdes dan mengganti judul/deskripsi menjadi pemeriksaan laporan dusun.
+- Panel `officeAttendance` adalah modul absensi terpadu pusat. Kartu Sekdes menjelaskan absensi pribadi, tetapi perilaku aktual tetap perlu diuji pada akun Sekdes.
+- Panel `serviceMonitor` menjelaskan laporan agregat bulanan dan menyatakan tidak menampilkan identitas warga.
+- Panel `archive` menyediakan unggah, pencarian, buka/unduh, QR, dan hapus dokumen yang diunggah oleh pengguna sendiri. Keamanan target dan bucket privat harus diuji pada RLS/storage, tidak cukup dari tampilan.
+- Panel `agendas`, `circulars`, dan `evaluations` adalah pusat data lintas Kecamatan/desa. Hak buat/ubah dan filter wilayah perlu diverifikasi terhadap role Sekdes dan kebijakan database.
+- Panel `activities` menampilkan daftar kegiatan; perlu ditelusuri apakah alur pemeriksaan dan persetujuannya benar-benar sesuai deskripsi kartu.
+
+### Temuan penting: akses tulis tabel identitas warga
+
+Migration `202612230001_resident_identity_and_death_archive.sql`:
+- Mengaktifkan RLS pada `office_resident_identity`.
+- Memberi grant `select, insert, update` kepada role database `authenticated`.
+- Policy SELECT, INSERT, dan UPDATE menggunakan helper yang sama: `office_can_access_village(village_id, array['operator_desa','sekretaris_desa','kepala_desa'])`.
+
+Sementara modul `penduduk.js` menyatakan pemeriksaan Sekdes bersifat baca-saja dan perubahan data induk dilakukan Operator. Namun, migration tersebut secara eksplisit memberi role Sekdes jalur INSERT dan UPDATE pada tabel identitas. Ini **ketidaksesuaian antara batas UI dan batas database**. Tidak berarti sudah terjadi perubahan data, tetapi hak tulis tidak dibatasi hanya oleh tampilan read-only.
+
+**Rekomendasi untuk persetujuan Admin:** tinjau kebijakan agar Sekdes hanya SELECT pada tabel identitas jika itu memang keputusan kewenangan; INSERT/UPDATE dibatasi ke Operator dan alur resmi yang disetujui. Sebelum mengubah migration, telusuri semua RPC/proses yang sah menggunakan tabel ini, siapkan migration korektif yang aman, dan uji kasus izinkan/tolak untuk setiap role.
+
+### Keterbatasan bukti
+
+- Pemeriksaan dilakukan dari sumber kode dan migration di branch `main`, bukan dari sesi browser akun nyata.
+- Belum ada uji RLS/pgtap yang dijalankan. Belum ada verifikasi bucket storage atau data produksi.
+- Tidak ada data warga yang dibaca atau diubah dalam audit ini.
+- Menurut panduan Supabase, RLS membatasi baris sedangkan grant menentukan operasi yang boleh dilakukan; pengujian harus mencakup operasi yang diizinkan dan ditolak. Rujukan: https://supabase.com/docs/guides/database/postgres/row-level-security
+
+### Prioritas tindak lanjut
+
+1. **Tinggi —** perbaiki ketidaksesuaian hak tulis `office_resident_identity` setelah Admin menyetujui kebijakan.
+2. **Tinggi —** buat tes RLS yang membuktikan Sekdes dapat membaca data desanya tetapi tidak dapat INSERT/UPDATE identitas bila keputusan kewenangannya read-only; Operator tetap dapat menjalankan alur yang disetujui; akun desa lain ditolak.
+3. **Sedang —** uji dan rapikan kemungkinan dua panel tugas pada tab `tasks`.
+4. **Sedang —** uji semua 15 kartu pada browser, terutama surat, arsip, mutasi, absensi, agenda, instruksi, kegiatan, dan evaluasi.
+5. **Sedang —** konfirmasi SOP/tupoksi resmi dengan Pemerintah Desa sebelum menyatakan isi kartu telah sesuai tupoksi.
+
+**Tidak ada migration atau kode aplikasi yang diubah dalam pemeriksaan ini.**
