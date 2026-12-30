@@ -2725,12 +2725,15 @@ function renderBkuLedger(){
  $('bkuRows').innerHTML=html||'<tr><td colspan="8">Belum ada transaksi pada periode ini.</td></tr>';
  $('bkuSummary').innerHTML=[['Total Penerimaan',income],['Total Pengeluaran',expense],['Saldo Pergerakan',income-expense],['Jumlah Transaksi',rows.length]].map((x,i)=>'<div class="stat"><span>'+x[0]+'</span><b>'+(i===3?x[1].toLocaleString('id-ID'):'Rp '+x[1].toLocaleString('id-ID'))+'</b></div>').join('');
 }
+function assertAssignedVillageFinanceScope(){
+ if(profile?.role!=='bendahara_desa'||profile?.scope_type!=='desa'||!profile?.village_id||String(currentVillage)!==String(profile.village_id))throw new Error('Akses keuangan ditolak: desa aktif tidak sesuai dengan penugasan Bendahara.');
+ return profile.village_id;
+}
 async function saveBkuEntry(e){
  e.preventDefault();const button=$('bkuSaveButton');button.disabled=true;
  try{
-  if(profile.role!=='bendahara_desa')throw new Error('Hanya Bendahara Desa yang dapat mencatat BKU.');
+  const villageId=assertAssignedVillageFinanceScope();
   const amount=Number($('bkuAmount').value);if(!Number.isFinite(amount)||amount<=0)throw new Error('Jumlah harus lebih besar dari Rp 0.');
-  const villageId=currentVillage;if(!villageId)throw new Error('Desa penugasan tidak ditemukan.');
   await insertRow('office_finance_entries',{village_id:villageId,entry_date:$('bkuDate').value,direction:'Pemasukan',category:$('bkuSource').value,amount,description:$('bkuDescription').value.trim(),proof_number:$('bkuProof').value.trim(),account_code:$('bkuAccount').value.trim(),funding_source:$('bkuSource').value,created_by:user.id});
   e.target.reset();$('bkuDate').value=new Date().toISOString().slice(0,10);await loadBkuLedger();await refreshAll();
  }catch(err){message('bkuStatus','Pencatatan gagal: '+(err.message||'Kesalahan database'),true)}
@@ -3171,21 +3174,23 @@ async function loadApbdesWorkflow(){
  }catch(e){apbdesReady=false;apbdesMessage('Fitur APBDes belum aktif: tabel database belum tersedia atau akses belum siap. SQL migrasi APBDes harus diterapkan dan diuji di Supabase terlebih dahulu. Tidak ada transaksi yang disimpan.',true);$('apbdesBudgetRows').innerHTML='<p class="muted">Menunggu aktivasi database.</p>';$('apbdesRequestRows').innerHTML='<tr><td colspan="6">Alur belum dapat digunakan. Hubungi administrator untuk aktivasi database.</td></tr>';console.warn('APBDes belum siap:',e);}
 }
 async function saveApbdesBudget(e){e.preventDefault();if(!apbdesReady)return apbdesMessage('Database APBDes belum siap.',true);try{
+ const villageId=assertAssignedVillageFinanceScope();
  const amount=Number($('apbdesBudgetAmount').value),year=Number($('apbdesBudgetYear').value);
  if(!Number.isInteger(year)||year<2020||year>2100||!Number.isFinite(amount)||amount<0)throw new Error('Tahun atau nilai anggaran tidak valid.');
- const {error}=await db.from('office_village_budgets').upsert({village_id:currentVillage,fiscal_year:year,funding_source:$('apbdesBudgetSource').value,budget_amount:amount,notes:$('apbdesBudgetNotes').value.trim()||null,created_by:user.id,updated_at:new Date().toISOString()},{onConflict:'village_id,fiscal_year,funding_source'});
+ const {error}=await db.from('office_village_budgets').upsert({village_id:villageId,fiscal_year:year,funding_source:$('apbdesBudgetSource').value,budget_amount:amount,notes:$('apbdesBudgetNotes').value.trim()||null,created_by:user.id,updated_at:new Date().toISOString()},{onConflict:'village_id,fiscal_year,funding_source'});
  if(error)throw error;e.target.reset();$('apbdesBudgetYear').value=new Date().getFullYear();apbdesMessage('Pagu anggaran berhasil disimpan.');await loadApbdesWorkflow();
  }catch(x){apbdesMessage('Gagal menyimpan pagu: '+x.message,true);}}
 async function submitApbdesRequest(e){e.preventDefault();if(!apbdesReady)return apbdesMessage('Database APBDes belum siap.',true);try{
+ const villageId=assertAssignedVillageFinanceScope();
  const amount=Number($('apbdesRequestAmount').value),year=Number($('apbdesRequestYear').value),category=$('apbdesRequestCategory').value.trim(),description=$('apbdesRequestDescription').value.trim(),source=$('apbdesRequestSource').value;
  if(!Number.isInteger(year)||year<2020||year>2100||!category||!description||!Number.isFinite(amount)||amount<=0)throw new Error('Lengkapi tahun, kategori, uraian, dan jumlah yang valid.');
- const {error}=await db.from('office_finance_requests').insert({village_id:currentVillage,fiscal_year:year,funding_source:source,category,description,amount,status:'menunggu_persetujuan',submitted_by:user.id});
+ const {error}=await db.from('office_finance_requests').insert({village_id:villageId,fiscal_year:year,funding_source:source,category,description,amount,status:'menunggu_persetujuan',submitted_by:user.id});
  if(error)throw error;e.target.reset();$('apbdesRequestYear').value=new Date().getFullYear();apbdesMessage('Pengajuan terkirim ke Kepala Desa untuk diperiksa.');await loadApbdesWorkflow();
  }catch(x){apbdesMessage('Pengajuan gagal: '+x.message,true);}}
 async function reviewApbdesRequest(id,decision){if(!apbdesReady||profile.role!=='kepala_desa')return;const note=window.prompt(decision==='disetujui'?'Catatan persetujuan (opsional):':'Alasan penolakan (wajib):','');if(note===null)return;if(decision==='ditolak'&&!note.trim())return apbdesMessage('Alasan penolakan wajib diisi.',true);try{const {error}=await db.rpc('office_review_finance_request',{p_request_id:id,p_decision:decision,p_note:note});if(error)throw error;apbdesMessage(decision==='disetujui'?'Pengajuan disetujui. Bendahara dapat mencatat pembayaran.':'Pengajuan ditolak.');await loadApbdesWorkflow();}catch(e){apbdesMessage('Keputusan gagal disimpan: '+e.message,true);}}
-async function payApbdesRequest(id){if(!apbdesReady||profile.role!=='bendahara_desa')return;const reference=window.prompt('Nomor bukti pembayaran (opsional):','');if(reference===null)return;try{const {error}=await db.rpc('office_pay_finance_request',{p_request_id:id,p_reference_number:reference});if(error)throw error;apbdesMessage('Pembayaran tercatat. Pengeluaran otomatis masuk ke buku transaksi keuangan.');await refreshAll();await loadApbdesWorkflow();}catch(e){apbdesMessage('Pembayaran gagal dicatat: '+e.message,true);}}
+async function payApbdesRequest(id){if(!apbdesReady)return;try{assertAssignedVillageFinanceScope();}catch(scopeError){return apbdesMessage(scopeError.message,true);}const reference=window.prompt('Nomor bukti pembayaran (opsional):','');if(reference===null)return;try{const {error}=await db.rpc('office_pay_finance_request',{p_request_id:id,p_reference_number:reference});if(error)throw error;apbdesMessage('Pembayaran tercatat. Pengeluaran otomatis masuk ke buku transaksi keuangan.');await refreshAll();await loadApbdesWorkflow();}catch(e){apbdesMessage('Pembayaran gagal dicatat: '+e.message,true);}}
 
-async function saveFinance(e){e.preventDefault();try{if($('fDirection').value!=='Pemasukan')throw new Error('Pengeluaran wajib melalui pengajuan APBDes dan persetujuan Kepala Desa.');const villageId=villageForInsert('fVillage');if(!villageId)throw new Error('Pilih desa untuk pencatatan keuangan.');const amount=Number($('fAmount').value);if(!Number.isFinite(amount)||amount<=0)throw new Error('Jumlah transaksi harus lebih besar dari Rp 0.');if(!$('fCategory').value.trim())throw new Error('Kategori transaksi wajib diisi.');await insertRow('office_finance_entries',{village_id:villageId,entry_date:$('fDate').value||new Date().toISOString().slice(0,10),direction:$('fDirection').value,category:$('fCategory').value.trim(),amount,description:$('fDesc').value.trim()||null,created_by:user.id});message('appMsg','Catatan keuangan tersimpan untuk desa penugasan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
+async function saveFinance(e){e.preventDefault();try{if($('fDirection').value!=='Pemasukan')throw new Error('Pengeluaran wajib melalui pengajuan APBDes dan persetujuan Kepala Desa.');const villageId=assertAssignedVillageFinanceScope();const amount=Number($('fAmount').value);if(!Number.isFinite(amount)||amount<=0)throw new Error('Jumlah transaksi harus lebih besar dari Rp 0.');if(!$('fCategory').value.trim())throw new Error('Kategori transaksi wajib diisi.');await insertRow('office_finance_entries',{village_id:villageId,entry_date:$('fDate').value||new Date().toISOString().slice(0,10),direction:$('fDirection').value,category:$('fCategory').value.trim(),amount,description:$('fDesc').value.trim()||null,created_by:user.id});message('appMsg','Catatan keuangan tersimpan untuk desa penugasan.');e.target.reset();refreshAll()}catch(x){message('appMsg',x.message,true)}}
 let correspondenceLoadError='';
 async function loadCorrespondenceRows(){
  const rows=$('correspondenceRows');correspondenceLoadError='';
