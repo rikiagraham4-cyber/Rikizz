@@ -43,7 +43,7 @@ function mount(o){
   root.classList.add('hidden');target.classList.add('active');target.hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});
   target.querySelector('[data-kades-back]')?.remove();
   const back=document.createElement('button');back.type='button';back.dataset.kadesBack='true';back.className='secondary';back.textContent='← Kembali ke Ruang Kepala Desa';
-  back.addEventListener('click',()=>{target.classList.remove('active');target.hidden=true;root.classList.remove('hidden');root.scrollIntoView({behavior:'smooth',block:'start'});});
+  back.addEventListener('click',()=>{target.classList.remove('active');target.hidden=true;target.style.setProperty('display','none','important');root.classList.remove('hidden');root.scrollIntoView({behavior:'smooth',block:'start'});});
   target.prepend(back);
  }));
  return true;
