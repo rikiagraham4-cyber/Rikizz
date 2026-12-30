@@ -1,0 +1,53 @@
+# Audit Keamanan RLS dan Kesiapan Modul Desa Menui
+
+Tanggal pemeriksaan: 31 Desember 2026  
+Lingkup: Supabase project Menui dan cabang `audit/standarisasi-kartu-desa`  
+Metode: inspeksi metadata PostgreSQL, `pg_policies`, definisi fungsi, Supabase Security Advisor, dan pembacaan kode portal. Tidak melakukan perubahan database.
+
+## Ringkasan penting
+
+1. Tabel `public.office_finance_entries` memiliki RLS dan kebijakan baca/tulis berbasis `office_can_access_village`. Kode BKU dan catatan pemasukan memakai desa penugasan akun.
+2. **Tabel `public.office_village_budgets` dan `public.office_finance_requests` tidak ditemukan** pada katalog database saat diperiksa. Kode APBDes sudah menampilkan status gagal-aman ketika query gagal, tetapi pagu, pengajuan, persetujuan, dan pembayaran APBDes belum aktif. Fungsi RPC `office_review_finance_request` dan `office_pay_finance_request` juga belum dapat dianggap siap sebelum objek database terkait tersedia dan diuji.
+3. Sepuluh tabel publik memiliki RLS aktif tetapi tidak memiliki kebijakan RLS. Akses langsung melalui Data API akan tertutup oleh RLS; beberapa fungsi `SECURITY DEFINER` dapat menjadi jalur akses terpisah dan perlu audit fungsi masing-masing.
+4. Security Advisor melaporkan 19 fungsi `SECURITY DEFINER` dapat dipanggil oleh `anon`, 71 dapat dipanggil oleh `authenticated`, 22 tabel RLS tanpa policy (termasuk tabel privat), serta perlindungan kata sandi bocor Auth belum diaktifkan. Temuan ini bukan bukti otomatis bahwa seluruh fungsi rentan; setiap fungsi harus diperiksa untuk otorisasi, pembatasan keluaran, dan kebutuhan akses publik.
+
+## Tabel publik RLS aktif tanpa kebijakan
+
+| Tabel | Kondisi yang terlihat | Tindak lanjut |
+|---|---|---|
+| `office_agendas` | 0 baris; tidak ada policy | RPC pembuatan agenda hanya mengizinkan Camat/Sekretaris Kecamatan. Belum ada integrasi baca di `kantor.html`; jangan tandai kartu Agenda Desa sebagai aktif. |
+| `office_agenda_participants` | 0 baris; tidak ada policy | Tabel turunan agenda; butuh kebijakan yang mengikuti akses agenda induk sebelum dipakai. |
+| `office_agenda_reports` | 0 baris; tidak ada policy | Tabel laporan agenda; butuh kebijakan yang mengikuti akses agenda induk sebelum dipakai. |
+| `office_circulars` | 0 baris; tidak ada policy | RPC penerbitan hanya mengizinkan Camat/Sekretaris Kecamatan. Belum ada integrasi baca di `kantor.html`; kartu Surat Edaran belum dapat dianggap aktif. |
+| `office_circular_receipts` | 0 baris; tidak ada policy | Tabel tanda terima/tindak lanjut; butuh policy yang mengikuti sasaran surat edaran. |
+| `office_evaluations` | 0 baris; tidak ada policy | RPC buat/tinjau memeriksa role Kecamatan. Belum ada integrasi baca di `kantor.html`; kartu Evaluasi Administrasi belum aktif. |
+| `office_complaints` | 0 baris; tidak ada policy | Intake, pelacakan, dan pembacaan petugas memakai RPC `SECURITY DEFINER`; fungsi admin/instansi yang diperiksa memeriksa akun aktif dan role/scope. Audit semua RPC dan pembatasan data tetap diperlukan. |
+| `office_attendance_boundaries` | 15 baris; tidak ada policy | Komentar tabel menyatakan batas geometri belum aktif sebelum sumber dan geometri resmi diverifikasi. Jangan mengaktifkan validasi poligon. |
+| `office_presence` | 0 baris; tidak ada policy | Tidak ditemukan pemakaian tabel langsung pada `kantor.html`; periksa implementasi Edge Function sebelum mengaktifkan fitur kehadiran online. |
+| `menui_seismic_votes` | 44 baris; tidak ada policy | Di luar lingkup kartu desa; pertahankan privasi hasil polling dan audit RPC publik secara terpisah. |
+
+## Tabel privat tanpa policy
+
+Security Advisor juga mencatat 12 tabel pada schema `private` tanpa policy. Schema privat dan pola akses fungsi internal harus ditinjau satu per satu. Tidak disarankan menambahkan policy generik hanya untuk menghilangkan peringatan.
+
+## Pemeriksaan fungsi
+
+- Wrapper publik `office_can_access_village`, `office_can_access_resident`, dan `office_has_role` memanggil helper schema `private`. Helper yang diperiksa menggunakan akun `office_staff` aktif, role yang diizinkan, dan kecocokan `village_id` (serta dusun untuk akses penduduk).
+- RPC `district_create_agenda`, `district_create_circular`, `district_create_evaluation`, dan `district_review_evaluation` yang diperiksa membatasi operasi ke Camat/Sekretaris Kecamatan aktif dan memvalidasi target desa/dinas Menui.
+- RPC `office_attendance_mark` memeriksa login, akun pegawai aktif, lokasi, foto milik akun, dan titik kantor yang sesuai penugasan.
+- RPC `office_attendance_set_site` membatasi penetapan titik kantor Kecamatan ke Admin/Camat dan titik kantor desa ke Admin atau Kepala Desa desa terkait.
+- Fungsi publik lainnya yang diberi tanda Security Advisor harus diaudit satu per satu. Jangan mencabut akses `anon` secara massal karena beberapa RPC memang melayani formulir publik, pelacakan surat, statistik publik, atau verifikasi tiket.
+
+## Dampak terhadap kartu bersama
+
+- Rute kartu Sekdes (15), Kepala Desa (18), Operator (7), dan Bendahara (9) memiliki elemen modul tujuan dalam portal menurut pemeriksaan statis.
+- Keberadaan elemen modul bukan bukti bahwa fitur backend siap. Kartu Sekdes Agenda, Surat Edaran, dan Evaluasi belum memiliki alur baca/tulis yang ditemukan di `kantor.html` dan tabel terkait tidak memiliki policy. Tampilkan sebagai belum aktif sampai integrasi dan uji hak akses selesai.
+- Bendahara: BKU dan Buku Pembantu Bank menggunakan `office_finance_entries`; APBDes belum aktif karena dua tabel yang diperlukan tidak ditemukan. Jangan melakukan pengeluaran melalui jalur alternatif yang melewati persetujuan Kepala Desa.
+- Kartu Operator/Kades lain tetap memerlukan uji login per role dan RLS lintas desa. Filter frontend bukan pengganti RLS.
+
+## Batasan dan keputusan
+
+- Tidak ada SQL DDL/DML, perubahan policy, migrasi, atau perubahan data Supabase yang dilakukan.
+- Tidak ada login uji, simulasi JWT per role, atau tes lintas desa yang dijalankan.
+- PR #129 tetap draft dan belum digabung. Website produksi tidak berubah.
+- Langkah berikutnya: rancang migrasi terpisah untuk tabel APBDes dan kebijakan RLS agenda/surat edaran/evaluasi setelah alur kewenangan disetujui; audit fungsi `SECURITY DEFINER`; lalu uji dengan akun uji per role. Perubahan database memerlukan persetujuan eksplisit sebelum diterapkan.
