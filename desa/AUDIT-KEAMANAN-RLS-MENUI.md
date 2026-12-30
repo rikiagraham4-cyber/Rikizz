@@ -80,3 +80,13 @@ Security Advisor juga mencatat 12 tabel pada schema `private` tanpa policy. Sche
 - Kebutuhan Operator berupa pengelolaan Dusun/RT/RW khusus, pusat Upload/Unduh tersendiri, dan Notifikasi belum memiliki panel modul tersendiri pada portal yang diperiksa. Arsip Digital mungkin menyediakan sebagian fungsi dokumen, tetapi belum cukup bukti untuk menyatakan seluruh kebutuhan upload/unduh selesai. Ketiga kebutuhan itu tetap dicatat sebagai pekerjaan lanjutan, bukan dibuatkan kartu kosong.
 - Wawongkolono tetap menggunakan modul Operator khususnya; perubahan kartu bersama ini ditujukan untuk desa lain.
 - Belum dilakukan login nyata sebagai Operator pada masing-masing desa atau uji baca/tulis lintas desa.
+
+## Pemeriksaan rute kartu bersama lintas jabatan — 31 Desember 2026
+
+Pemeriksaan statis ulang setelah pembaruan Operator:
+- Sekretaris Desa: 15 kartu, 15 kunci rute unik; seluruh target memiliki elemen modul.
+- Kepala Desa: 18 kartu, 18 kunci rute unik; seluruh target memiliki elemen modul.
+- Operator Desa: 10 kartu, 10 kunci rute unik; seluruh target memiliki elemen modul.
+- Bendahara Desa: 9 kartu, 9 kunci rute unik; seluruh target memiliki elemen modul, termasuk panel BKU dan Buku Pembantu Bank yang tidak ditampilkan sebagai tombol navigasi umum tetapi dibuka melalui callback kartu Bendahara.
+
+Keempat modul kartu meneruskan navigasi melalui callback portal pusat. Pemeriksaan ini hanya memastikan kecocokan kunci rute dan keberadaan elemen HTML, bukan membuktikan proses simpan, muat data, otorisasi RLS, atau pengalaman login berjalan benar. Uji akun nyata per jabatan dan desa tetap wajib sebelum rilis.
