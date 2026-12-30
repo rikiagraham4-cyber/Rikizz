@@ -1162,7 +1162,7 @@ function renderVillageHome(){
   bpd:window.MenuiWawongkolonobpd,
   kepala_dusun:window.MenuiWawongkolonokepalaDusun
  };
- if(role==='bendahara_desa'&&villageSlug!=='wawongkolono'&&window.MenuiSharedBendahara?.mount){
+ if(role==='bendahara_desa'&&window.MenuiSharedBendahara?.mount){
   home.replaceChildren();
   const mounted=window.MenuiSharedBendahara.mount({root:home,profile,villageId:profile.village_id||currentVillage,villageName:assignedVillage?.name||'Desa',onNavigate:tab=>openWawongkolonoRoleTab(home,tab,role)});
   if(mounted){$('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');return;}
@@ -1289,43 +1289,8 @@ function renderVillageHome(){
 }else if(role==='operator_desa'){
   const assignedVillage=(villages||[]).find(v=>String(v.id)===String(profile.village_id));
   const villageSlug=String(assignedVillage?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
-  if(villageSlug==='wawongkolono'&&window.MenuiWawongkolonooperatorDesa?.mount){
-   const nav=$('nav');
-   if(nav?.closest('.card'))nav.closest('.card').classList.add('hidden');
-   home.replaceChildren();
-   const mounted=window.MenuiWawongkolonooperatorDesa.mount({
-    root:home,profile,villageSlug,villageId:currentVillage,db,user,
-    onNavigate(tab){
-     const target=document.getElementById(tab);
-     if(!target||!target.classList.contains('module')){
-      const note=home.querySelector('.md-operator-desa__tasks');
-      if(note)note.insertAdjacentHTML('beforeend','<p class="md-operator-desa__message">Panel '+tab+' belum tersedia pada portal ini.</p>');
-      return;
-     }
-     home.classList.add('hidden');
-     document.querySelectorAll('.module').forEach(module=>{module.classList.remove('active');module.hidden=true;module.style.setProperty('display','none','important');});
-     if(!showTab(tab)){home.classList.remove('hidden');return;}
-     target.classList.remove('hidden');target.classList.add('active');target.hidden=false;target.style.setProperty('display','block','important');
-     let back=target.querySelector('[data-back-to-operator-home]');
-     if(!back){
-      back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Kembali ke Ruang Kerja Operator';back.setAttribute('data-back-to-operator-home','');
-      back.addEventListener('click',()=>{
-       document.querySelectorAll('.module').forEach(module=>{module.classList.remove('active');module.hidden=true;module.style.setProperty('display','none','important');});
-       home.classList.remove('hidden');home.scrollIntoView({behavior:'smooth',block:'start'});
-       const logout=$('logout');if(logout&&logout.parentElement!==home)home.querySelector('.md-operator-desa__header')?.appendChild(logout);
-      });
-      target.insertBefore(back,target.firstChild);
-     }
-     const logout=$('logout');if(logout&&logout.parentElement!==target)target.insertBefore(logout,back.nextSibling);
-     target.scrollIntoView({behavior:'smooth',block:'start'});
-    }
-   });
-   if(mounted){
-    $('stats')?.closest('.card')?.classList.add('hidden');$('dataProtectionCard')?.classList.add('hidden');$('welcome')?.closest('.card')?.classList.add('hidden');$('roleHouseHome')?.classList.add('hidden');
-    const logout=$('logout'),head=home.querySelector('.md-operator-desa__header');if(logout&&head)head.appendChild(logout);
-   }
-  }
-  if(villageSlug!=='wawongkolono'&&window.MenuiSharedOperator?.mount){
+   // Semua desa memakai kartu Operator bersama; tugas dibuka melalui panel pusat office_tasks.
+if(window.MenuiSharedOperator?.mount){
    const nav=$('nav');if(nav?.closest('.card'))nav.closest('.card').classList.add('hidden');
    home.replaceChildren();
    const mounted=window.MenuiSharedOperator.mount({root:home,profile,villageId:currentVillage,villageName:assignedVillage?.name||'Desa',onNavigate(tab){
