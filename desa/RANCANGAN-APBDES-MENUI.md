@@ -89,3 +89,13 @@ Mengaktifkan alur yang sudah ditampilkan UI Bendahara/Kepala Desa:
 ## Persetujuan dan batasan
 
 Belum ada SQL yang diterapkan. Sebelum implementasi, pemilik/Admin harus menyetujui rancangan tabel, status alur, hak akses, dan kolom bukti transaksi. Setelah disetujui, buat migration melalui Supabase CLI, review SQL, terapkan di lingkungan pengujian, uji lintas desa, baru rencanakan penerapan produksi.
+
+## Jalur pengerjaan tanpa biaya tambahan
+
+Pemilik proyek memilih tidak menggunakan Supabase Preview Branch berbayar. Karena itu:
+
+1. Tidak membuat Supabase branch baru dan tidak mengaktifkan layanan berbiaya.
+2. Rancangan SQL/RLS/RPC boleh disiapkan sebagai berkas migrasi di branch GitHub untuk ditinjau, tetapi **tidak dijalankan** terhadap proyek Supabase utama.
+3. Pengujian database hanya boleh diklaim selesai jika tersedia PostgreSQL lokal gratis atau lingkungan uji gratis yang benar-benar dapat dijalankan dan hasil tesnya tercatat. Pemeriksaan statis SQL bukan pengganti uji RLS/JWT lintas desa.
+4. Jika belum ada PostgreSQL lokal yang tersedia, tahap ini berhenti pada review statis dan daftar skenario uji. Tidak mengubah tabel, policy, fungsi, data, atau konfigurasi Supabase produksi.
+5. Penerapan ke database utama tetap memerlukan persetujuan terpisah setelah rancangan dan hasil pengujian ditinjau.
