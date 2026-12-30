@@ -14,7 +14,7 @@
   </div>
   <div class="mai-card"><h3>🩺 Pemeriksaan awal</h3><p>Catat gejala yang dialami untuk mendapat saran awal yang aman.</p><button type="button" id="maiHealth">Buka pemeriksaan awal</button><div class="mai-status">Bukan diagnosis. Kamera hanya pratinjau lokal, bukan pendeteksi penyakit.</div></div>
  </div>
- <div class="mai-disclaimer"><b>Perhatian:</b> Gemini membantu edukasi, bukan menggantikan dokter. Jangan mengirim NIK, nomor KTP, alamat lengkap, kata sandi, atau identitas pribadi. Pertanyaan dikirim ke layanan Gemini untuk diproses; riwayat chat hanya berada sementara di halaman ini.</div>
+ <div class="mai-disclaimer"><b>Perhatian:</b> Gemini membantu edukasi, bukan menggantikan dokter. Jangan mengirim NIK, nomor KTP, alamat lengkap, kata sandi, atau rincian kesehatan pribadi yang dapat mengidentifikasi seseorang. Riwayat percakapan pada modul ini hanya berada di memori halaman dan tidak disimpan ke database Menui; setiap pesan yang dikirim tetap diteruskan ke Google Gemini. Penggunaan dan penyimpanan di sisi Google mengikuti ketentuan serta tingkat layanan proyek API yang dipakai, sehingga modul ini tidak menjamin data dihapus dari sistem Google.</div>
  <div class="mai-modal" id="maiHealthModal" role="dialog" aria-modal="true" aria-labelledby="maiHealthTitle"><div class="mai-dialog">
   <h3 id="maiHealthTitle">Pemeriksaan awal kesehatan</h3>
   <p>Centang keluhan yang sedang dialami. Hasil ini hanya panduan umum dan tidak memastikan penyakit.</p>
