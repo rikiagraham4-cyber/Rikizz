@@ -1949,6 +1949,13 @@ async function loadOfficeAttendance(){
  const endDate=new Date(Date.UTC(yy,mm,1)).toISOString().slice(0,10);
  $('attendanceReportLabel').textContent='Memuat rekap '+new Date(Date.UTC(yy,mm-1,1)).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'})+'...';
  if(isDistrictManager){
+  // Load staff roster only for the separate HR/SKP tools; never use it to build attendance rows.
+  const {data:districtStaffForHR,error:districtStaffForHRError}=await db.from('office_staff').select('user_id,full_name,username,role,is_active,scope_type').eq('scope_type','kecamatan').in('role',['camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan']).order('full_name');
+  const roleLabelsForHR={camat:'Camat',sekretaris_kecamatan:'Sekretaris Kecamatan',operator_kecamatan:'Operator Kecamatan',staf_kecamatan:'Staf Kecamatan',kepala_seksi_kecamatan:'Kepala Seksi Kecamatan'};
+  if(!districtStaffForHRError&&Array.isArray(districtStaffForHR)){
+   await loadStaffDevelopmentRecords(districtStaffForHR,roleLabelsForHR);
+   await loadStaffSKPTargets(districtStaffForHR,roleLabelsForHR);
+  }
   const inclusiveEnd=new Date(Date.UTC(yy,mm,0)).toISOString().slice(0,10);
   const {data:summary,error:summaryError}=await db.rpc('office_camat_village_attendance_summary',{p_start_date:startDate,p_end_date:inclusiveEnd});
   if(summaryError){
