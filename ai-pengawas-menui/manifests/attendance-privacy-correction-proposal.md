@@ -170,3 +170,38 @@ Fungsi submit dan review memeriksa sesi, status aktif/role/scope, rentang tangga
 - Dengan demikian dua tabel yang ditemukan memang melayani dua kelompok wilayah berbeda. Untuk agregat Camat per desa, data permohonan izin desa harus berasal dari alur desa yang benar, bukan mengambil permohonan Kecamatan sebagai pengganti.
 - Fungsi payroll Bendahara membaca `office_staff_leave_requests` untuk pegawai dalam village_id yang sama. Fungsi ini perlu pemeriksaan tambahan atas pasangan role dan scope_type, tetapi tidak boleh diubah bersamaan dengan pengamanan dashboard Camat.
 
+
+
+## 16. Rancangan RPC agregat — draft SQL dibuat
+
+File: `supabase/migrations/202612310001_camat_village_attendance_summary.sql`
+
+Fungsi draft: `public.office_camat_village_attendance_summary(p_start_date, p_end_date)`
+
+Ketentuan rancangan:
+- Hanya akun aktif role Camat/Sekretaris Kecamatan dengan `scope_type='kecamatan'`.
+- Periode wajib valid dan maksimal 367 hari.
+- Hanya mengembalikan ID/nama wilayah dan angka agregat: jumlah pegawai aktif, jumlah pegawai yang pernah hadir, total hari-pegawai hadir, serta hari-pegawai izin/sakit/cuti yang disetujui.
+- Tidak mengembalikan nama/ID pegawai, foto, path foto, GPS, alasan izin, atau catatan pribadi.
+- Sumber izin desa dari `office_staff_leave_requests` yang sudah disetujui, untuk pegawai aktif `scope_type='desa'` di desa yang sama.
+- Hari dengan check-in yang sah dikategorikan hadir, bukan izin.
+- Jika ada dua jenis izin disetujui yang tumpang tindih pada hari-pegawai yang sama, hari tersebut sementara tidak masuk kategori sampai konflik diperiksa; tidak menggandakan angka izin.
+- Tidak menghitung alpha/tidak hadir atau keterlambatan karena kalender hari kerja, jadwal, dan aturan keterlambatan belum diverifikasi.
+
+Catatan: fungsi ini masih rancangan. Belum dibuat di database aktif dan belum diuji menggunakan akun staging.
+
+## 17. Rancangan pembatasan akses detail — draft migration dibuat
+
+File: `supabase/migrations/202612310002_restrict_district_attendance_detail_access.sql`
+
+Rancangan mengganti policy SELECT detail absensi dan foto:
+- Pegawai tetap dapat membaca catatan/foto miliknya sendiri.
+- Kepala Desa tetap dapat membaca detail/foto pegawai aktif di desa yang sama.
+- Sekdes/Bendahara/Operator desa tetap dapat membaca foto dalam desa yang sama sesuai policy foto yang dirancang.
+- Akses lintas pegawai dan lintas foto oleh Camat/Sekretaris Kecamatan dihapus dari policy detail; mereka harus memakai RPC agregat.
+
+Urutan wajib: perbaiki frontend Camat agar memakai RPC agregat dan tidak membuat signed URL foto terlebih dahulu; uji panel dan role; baru pertimbangkan migration pembatasan policy. Jangan menjalankan migration policy lebih dulu karena dashboard lama masih meminta detail.
+
+## 18. Batas verifikasi
+
+Kedua file migration adalah draft pada branch kerja saja. Belum dijalankan, belum diuji oleh PostgreSQL, belum ada perubahan policy, bucket, atau data produksi. Pemeriksaan konflik izin hanya mencegah angka ganda dalam hasil agregat; konflik sumber tetap perlu dilaporkan untuk ditindaklanjuti secara administratif.
