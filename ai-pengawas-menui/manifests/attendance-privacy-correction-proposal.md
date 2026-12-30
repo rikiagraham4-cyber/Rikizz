@@ -205,3 +205,21 @@ Urutan wajib: perbaiki frontend Camat agar memakai RPC agregat dan tidak membuat
 ## 18. Batas verifikasi
 
 Kedua file migration adalah draft pada branch kerja saja. Belum dijalankan, belum diuji oleh PostgreSQL, belum ada perubahan policy, bucket, atau data produksi. Pemeriksaan konflik izin hanya mencegah angka ganda dalam hasil agregat; konflik sumber tetap perlu dilaporkan untuk ditindaklanjuti secara administratif.
+
+
+## 19. Pemeriksaan frontend lanjutan — prasyarat sebelum refactor
+
+Penelusuran penuh fungsi `loadOfficeAttendance()` dan `loadDistrictPerformanceReport()` menemukan hal penting:
+- `loadOfficeAttendance()` menjalankan query detail `office_attendance_records` untuk semua baris periode dan membuat signed URL foto sebelum masuk ke percabangan Camat/Sekretaris Kecamatan. Jadi menambahkan RPC setelah query lama tidak cukup; cabang Camat harus dipindahkan ke awal fungsi sebelum query detail.
+- Panel Camat saat ini juga menampilkan tabel nama pegawai Kecamatan, rekap absensi per pegawai, dan daftar foto pada panel riwayat kehadiran. Bagian detail harus disembunyikan/diganti hanya pada tampilan Camat/Sekretaris Kecamatan, tanpa mengubah tampilan pegawai dan Kepala Desa.
+- `loadDistrictPerformanceReport()` menggabungkan jumlah check-in dan permohonan izin per pegawai dengan metrik tugas. Agar data absensi tidak tetap bocor lewat laporan triwulan, kolom absensi/izin individual harus dihapus dari laporan Camat atau diganti ringkasan agregat wilayah. Metrik tugas perlu dipisahkan agar tidak mengubah alur tugas yang sudah ada.
+- Ringkasan lintas desa sebelumnya menghitung "belum pulang" dan "belum ada catatan" dari daftar individu. Rancangan agregat baru sengaja tidak menghitung keduanya karena tanpa jadwal/kalender kerja yang disahkan angka tersebut dapat menyesatkan.
+
+Urutan frontend yang direkomendasikan:
+1. Untuk Camat/Sekretaris Kecamatan, jalankan RPC agregat di awal `loadOfficeAttendance()`; jangan jalankan query detail absensi, lookup nama pegawai, atau signed URL foto.
+2. Ubah tabel Camat menjadi agregat per desa/kelurahan: pegawai aktif, hari-pegawai hadir, hari-pegawai izin, sakit, dan cuti. Beri label periode dengan jelas.
+3. Sembunyikan riwayat foto/detail dan tabel absensi individual hanya pada role Kecamatan; jangan mengubah tampilan pribadi pegawai atau pengawasan Kepala Desa.
+4. Pisahkan kolom absensi/izin individual dari rapor triwulan Camat. Pertahankan modul tugas, SKP, dan pembinaan melalui jalur yang telah ada; jangan mengubah akses atau data mereka dalam patch ini.
+5. Uji semua role terkait sebelum migration pembatasan policy di file `202612310002...` dipertimbangkan.
+
+Belum ada perubahan frontend yang dibuat. Ini sengaja ditahan sampai rancangan UI dan tes regresi jelas, supaya panel lama tidak rusak.
