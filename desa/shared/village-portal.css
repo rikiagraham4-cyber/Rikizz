@@ -1,0 +1,23 @@
+:root{color-scheme:light;--village-navy:#082f49;--village-blue:#075985;--village-teal:#0e8295;--village-line:#dce8ed}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f1f6f8;color:#15384a;font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.village-shell{width:min(1040px,100%);margin:0 auto;padding:22px 16px}
+.village-hero{padding:28px 24px;border-radius:20px;color:#fff;background:linear-gradient(125deg,var(--village-navy),var(--village-blue),var(--village-teal))}
+.village-eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;opacity:.88;margin:0 0 8px}
+.village-hero h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:0 0 8px}
+.village-hero p:last-child{margin:0;color:#e1f3f7}
+.village-panel{margin-top:16px;padding:22px;background:#fff;border:1px solid var(--village-line);border-radius:18px;box-shadow:0 8px 25px #16394b0b}
+.village-panel h2{font-size:20px;margin:0 0 6px}
+.village-muted{color:#607987;font-size:13px;margin:0 0 16px}
+.village-role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:11px}
+.village-role-card{display:flex;gap:12px;align-items:flex-start;min-height:88px;padding:14px;border:1px solid var(--village-line);border-radius:14px;background:#f8fbfc;color:#15384a;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+.village-role-card:hover{transform:translateY(-2px);border-color:#8bbac8;box-shadow:0 6px 16px #16394b10}
+.village-role-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#e3f1f5;color:var(--village-blue);font-size:19px}
+.village-role-card strong{display:block;font-size:14px;color:var(--village-blue)}
+.village-role-card small{display:block;margin-top:3px;color:#607987;font-size:12px;line-height:1.4}
+.village-note{margin-top:16px;padding:12px 14px;border:1px solid #f0dfad;border-radius:12px;background:#fff8e7;color:#70520b;font-size:13px}
+.village-back{display:inline-block;margin-bottom:12px;color:#075985;text-decoration:none;font-weight:700}
+.village-footer{padding:18px 4px;color:#607987;font-size:12px}
+.village-role-card:focus-visible,.village-back:focus-visible{outline:3px solid #eab308;outline-offset:3px}
+@media(max-width:560px){.village-shell{padding:13px}.village-hero,.village-panel{padding:18px;border-radius:15px}.village-role-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.village-role-card{min-height:104px;padding:10px;gap:8px}.village-role-icon{flex-basis:32px;width:32px;height:32px;font-size:16px}.village-role-card strong{font-size:12px}.village-role-card small{font-size:11px}}
+@media(max-width:360px){.village-role-grid{grid-template-columns:1fr}}
