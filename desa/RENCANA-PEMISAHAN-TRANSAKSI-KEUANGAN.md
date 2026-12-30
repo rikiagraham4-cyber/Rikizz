@@ -140,3 +140,16 @@ Uji penolakan harus memastikan data tidak berubah, bukan hanya mengandalkan pesa
 - Supabase Row Level Security: https://supabase.com/docs/guides/database/postgres/row-level-security
 - Supabase Column Level Security: https://supabase.com/docs/guides/database/postgres/column-level-security
 - Changelog Supabase (ditinjau 31 Desember 2026): https://supabase.com/changelog.md
+
+## 9. Kondisi tampilan APBDes yang sudah ada di portal
+
+Pemeriksaan kode `kantor.html` pada branch audit menemukan bahwa workspace APBDes sebenarnya sudah memiliki antarmuka:
+- form pagu anggaran dan pengajuan hanya ditampilkan kepada Bendahara;
+- daftar pengajuan/pagu dapat ditampilkan untuk Bendahara, Kepala Desa, dan Camat;
+- tombol keputusan hanya dirender untuk Kepala Desa pada pengajuan menunggu persetujuan;
+- tombol pembayaran hanya dirender untuk Bendahara pada pengajuan yang sudah disetujui;
+- pembayaran dirancang memanggil RPC agar pengeluaran masuk ke BKU.
+
+Namun, saat pemuatan tabel gagal, antarmuka menampilkan pesan bahwa APBDes belum aktif dan tidak menyimpan transaksi. Karena tabel `office_village_budgets`, `office_finance_requests`, serta RPC persetujuan/pembayaran belum ditemukan pada database saat audit, tombol-tombol tersebut belum dapat dipakai dan tidak boleh dipromosikan sebagai fitur aktif.
+
+Perubahan tampilan pembatasan pencatatan program di branch audit tidak mengaktifkan APBDes. Ia hanya membatasi form catatan program pada frontend kepada Bendahara; policy RLS INSERT yang lebih luas masih perlu diperbaiki pada migrasi terpisah.
