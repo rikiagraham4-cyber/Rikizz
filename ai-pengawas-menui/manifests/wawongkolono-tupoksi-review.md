@@ -204,3 +204,43 @@ Sumber: migration pada branch `ai-pengawas/wawongkolono-tupoksi-draft`. Pemeriks
 - [ ] Perbaiki migration hanya setelah Admin menyetujui hasil penelusuran dan rancangan koreksi.
 
 **Tidak ada perubahan pada SQL, database, data warga, akun, role, deployment, atau branch utama. PR tetap berstatus draft dan belum digabung.**
+
+
+## Audit lanjutan workflow surat, kegiatan, dan penugasan
+
+### Surat desa
+
+- Migration `20261225165735_kades_approval_server_validation.sql` memasang trigger untuk menjaga perubahan status surat agar mengikuti tahapan dan role.
+- Migration `20261225172312_village_letter_decision_note_guard.sql` memperketat alur: Sekdes memindahkan `Pengajuan` ke `Verifikasi`; Kepala Desa dapat memutus dari `Verifikasi` ke `Persetujuan`, `Pengajuan`, atau `Ditolak` dengan alasan 3–2.000 karakter; Kepala Desa menyelesaikan dari `Persetujuan` ke `Selesai`.
+- Trigger memakai helper `private.office_can_access_village`. Implementasi helper tidak ditemukan dalam daftar migration yang dilacak pada branch ini, sehingga arti persis pemeriksaan role/scope helper belum dapat diverifikasi dari repository saja.
+- Uji harus memastikan Operator tidak dapat mengubah status persuratan, Sekdes tidak dapat menyetujui, Kepala Desa hanya dapat memutus surat desanya, alasan wajib tidak dapat diubah terpisah, dan perubahan desa ditolak.
+
+### Kegiatan Desa
+
+- Migration `20261225_wawongkolono_kegiatan_workflow.sql` membuat metadata bukti kegiatan, policy RLS, bucket privat `office-activity-evidence`, policy baca/unggah storage, serta trigger alur status.
+- Trigger kegiatan secara eksplisit mencari petugas aktif dengan `scope_type='desa'` dan `village_id` yang sama. Sekdes hanya dapat mengubah hasil pemeriksaan pada status `Menunggu Pemeriksaan`; Kepala Desa mengelola keputusan persetujuan dan evaluasi; pelaksana tertentu memperbarui progres; Operator dapat mengirim ulang setelah perbaikan.
+- Policy baca metadata bukti memakai helper `office_can_access_village`; policy unggah memeriksa uploader, akses desa, dan hubungan kegiatan-desa. Policy Storage baca/unggah juga memeriksa staff aktif, scope, desa, dan struktur folder.
+- Belum terlihat policy UPDATE/DELETE untuk metadata bukti dalam migration ini. Itu berarti operasi tersebut belum dibuktikan tersedia melalui migration ini; bukan otomatis kesalahan jika memang sengaja append-only.
+- Perlu uji apakah bucket benar-benar privat pada lingkungan target, akses signed URL, batas file, dan penolakan lintas desa. Tidak ada pengujian storage runtime dilakukan.
+
+### Penugasan tugas
+
+- Migration `20261229102000_allow_kades_assign_tasks_to_sekdes.sql` mengizinkan Kepala Desa membagikan tugas kepada Sekdes, sedangkan Sekdes dapat membagikan tugas kepada peran pelaksana yang tercantum pada desa yang sama. Daftar penerima dibatasi pada petugas aktif dan scope yang sesuai.
+- Fungsi `office_list_task_assignees` menggunakan `SECURITY DEFINER` dan memeriksa akun aktif, scope, role, serta desa sebelum mengembalikan daftar penerima.
+- Policy INSERT `office_tasks` memeriksa pembuat adalah auth.uid(), actor aktif, target aktif, scope yang sama, dan kombinasi role yang diizinkan.
+- Uji perlu memastikan Sekdes tidak dapat menugaskan dirinya sendiri atau Kepala Desa melalui daftar/policy, tidak dapat menugaskan akun desa lain, dan akun nonaktif tidak muncul atau menerima tugas.
+
+### Keterbatasan lintas modul
+
+- Repository pada branch yang diperiksa memiliki 502 entri dan daftar migration SQL, tetapi tidak memiliki direktori `supabase/tests` maupun berkas bernama test/spec/pgTAP yang ditemukan pada tree repository.
+- Implementasi helper otorisasi pusat `private.office_can_access_village` tidak ditemukan dalam daftar file repository ini. Tanpa sumber helper dan migration dasar, policy yang memanggil helper tersebut belum bisa diaudit sepenuhnya.
+- Karena itu belum boleh memberi label `PASS` pada keamanan RLS/Storage. Semua poin di atas berstatus telaah statis dengan tes runtime masih tertunda.
+
+### Tindak lanjut prioritas diperbarui
+
+1. Dapatkan dan audit definisi helper otorisasi `office_can_access_village` / `private.office_can_access_village` beserta migration dasar dari sumber proyek yang benar.
+2. Telusuri grant dan policy tabel surat, kegiatan, tugas, arsip, dan metadata bukti secara menyeluruh.
+3. Siapkan matriks uji lintas role/scope dan jalankan pada lingkungan uji dengan akun uji.
+4. Catat setiap hasil sebagai PASS/FAIL/BLOCKED hanya berdasarkan hasil tes yang benar-benar dijalankan.
+
+**Semua hasil bagian ini berasal dari pembacaan kode SQL. Tidak ada database, data, akun, role, atau deployment yang diubah.**
