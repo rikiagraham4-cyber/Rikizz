@@ -45,6 +45,14 @@ Security Advisor juga mencatat 12 tabel pada schema `private` tanpa policy. Sche
 - Bendahara: BKU dan Buku Pembantu Bank menggunakan `office_finance_entries`; APBDes belum aktif karena dua tabel yang diperlukan tidak ditemukan. Jangan melakukan pengeluaran melalui jalur alternatif yang melewati persetujuan Kepala Desa.
 - Kartu Operator/Kades lain tetap memerlukan uji login per role dan RLS lintas desa. Filter frontend bukan pengganti RLS.
 
+
+## Ketidaksesuaian jumlah kartu dan menu Operator
+
+- Shared Operator saat ini hanya menampilkan 7 kartu: Penduduk, KK, Mutasi, Pelayanan Surat, Surat Masuk/Keluar, Kegiatan, dan Laporan.
+- Daftar navigasi yang diizinkan untuk role Operator di portal juga mencakup 3 panel tambahan: Arsip, Absensi Operator, dan Tugas dari Sekdes. Ketiganya belum dimasukkan ke kartu shared Operator.
+- Daftar kebutuhan Operator yang pernah ditetapkan juga memuat pengelolaan Dusun/RT/RW, upload/unduh, dan notifikasi. Belum ditemukan panel terpisah yang dapat dipetakan dengan aman untuk seluruh kebutuhan itu.
+- Kesimpulan: kerangka Operator untuk desa lain belum setara dengan daftar kerja yang diminta. Jangan menambah kartu dekoratif; petakan panel dan kewenangan terlebih dahulu, lalu aktifkan hanya yang benar-benar tersedia.
+
 ## Batasan dan keputusan
 
 - Tidak ada SQL DDL/DML, perubahan policy, migrasi, atau perubahan data Supabase yang dilakukan.
