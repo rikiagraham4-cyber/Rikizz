@@ -1131,8 +1131,8 @@ function renderVillageHome(){
  const villageNav=$('nav');if(villageNav)villageNav.classList.toggle('hidden',role==='bendahara_desa');
  const catalog={
   sekretaris_desa:{title:'Ruang Kerja Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, agenda, dan pelaporan kepada Kepala Desa.',tabs:['residents','households','letters','correspondence','mutations','tasks','agendas','circulars','serviceMonitor','fieldReports','officeAttendance','activities','reports','archive','evaluations']},
-  operator_desa:{title:'Dashboard Operator Desa',desc:'Pusat kerja administrasi harian Operator. Kelola data warga dan keluarga, catat mutasi penduduk, siapkan pelayanan surat, catat surat dan kegiatan, susun laporan, arsipkan dokumen, catat kehadiran sendiri, serta selesaikan tugas dari Sekdes.',tabs:['residents','households','mutations','letters','correspondence','activities','reports','archive','officeAttendance','tasks']},
-  bendahara_desa:{title:'Ruang Bendahara Desa Wawongkolono',desc:'Pusat pembukuan, penatausahaan transaksi, pengawasan realisasi anggaran, dan pertanggungjawaban keuangan desa.',tabs:['finance','programFinance','reports','archive','tasks','officeAttendance']},
+  operator_desa:{title:'Dashboard Operator Desa',desc:'Pusat kerja administrasi harian Operator. Kelola data warga dan keluarga, catat mutasi penduduk, siapkan pelayanan surat, catat surat dan kegiatan, susun laporan, arsipkan dokumen, catat kehadiran sendiri, serta selesaikan tugas dari Sekdes.',tabs:['residents','households','mutations','letters','correspondence','activities','reports','archive','officeAttendance','tasks','fieldReports','serviceMonitor']},
+  bendahara_desa:{title:'Ruang Kerja Bendahara Desa',desc:'Pusat pembukuan, penatausahaan transaksi, pengawasan realisasi anggaran, dan pertanggungjawaban keuangan desa.',tabs:['finance','programFinance','programEvidence','bukuKasUmum','bukuPembantuBank','reports','archive','tasks','officeAttendance']},
   bpd:{title:'Ruang Kerja BPD',desc:'Pengawasan pemerintahan desa dan penyaluran aspirasi masyarakat.',tabs:['programMonitor','programEvidence','programFinance','reports','fieldReports']},
   kepala_dusun:{title:'Ruang Kepala Dusun',desc:'Pelayanan warga dan pelaporan kondisi wilayah dusun penugasan.',tabs:['fieldReports','residents','agendas','circulars']}
  };
@@ -1145,6 +1145,23 @@ function renderVillageHome(){
   bpd:window.MenuiWawongkolonobpd,
   kepala_dusun:window.MenuiWawongkolonokepalaDusun
  };
+  if(role==='bendahara_desa'&&window.MenuiWawongkolonobendaharaDesa?.mount){
+   home.replaceChildren();
+   const mounted=window.MenuiWawongkolonobendaharaDesa.mount({
+    root:home,profile,villageSlug,villageId:profile.village_id||currentVillage,
+    onNavigate(tab){openWawongkolonoRoleTab(home,tab,role);}
+   });
+   if(mounted){
+    $('stats')?.closest('.card')?.classList.add('hidden');
+    $('dataProtectionCard')?.classList.add('hidden');
+    $('welcome')?.closest('.card')?.classList.add('hidden');
+    $('roleHouseHome')?.classList.add('hidden');
+    $('nav')?.classList.add('hidden');
+    const logout=$('logout'),head=home.querySelector('.md-bendahara-desa__header');
+    if(logout&&head&&!head.contains(logout))head.appendChild(logout);
+   }
+   return;
+  }
  if(villageSlug==='wawongkolono'&&roleModules[role]?.mount){
   home.replaceChildren();
   const mounted=roleModules[role].mount({
@@ -1177,13 +1194,14 @@ function renderVillageHome(){
  home.classList.remove('hidden');
  if(isSecretary){
   const villageSlug=String(villages.find(v=>v.id===currentVillage)?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
-  if(villageSlug==='wawongkolono'&&window.MenuiWawongkolonoSekdes){
+  if(window.MenuiWawongkolonoSekdes){
    home.replaceChildren();
    const mounted=window.MenuiWawongkolonoSekdes.mount({
     root:home,
     profile,
     villageSlug,
     villageId:currentVillage,
+    villageName:assignedVillage?.name||'Desa',
     onNavigate(tab){
      const target=document.getElementById(tab);
      if(!target||!target.classList.contains('module')){
@@ -1266,7 +1284,7 @@ function renderVillageHome(){
 }else if(role==='operator_desa'){
   const assignedVillage=(villages||[]).find(v=>String(v.id)===String(profile.village_id));
   const villageSlug=String(assignedVillage?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
-  if(villageSlug==='wawongkolono'&&window.MenuiWawongkolonooperatorDesa?.mount){
+  if(window.MenuiWawongkolonooperatorDesa?.mount){
    const nav=$('nav');
    if(nav?.closest('.card'))nav.closest('.card').classList.add('hidden');
    home.replaceChildren();
