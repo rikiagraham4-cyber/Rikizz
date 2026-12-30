@@ -62,3 +62,12 @@ Security Advisor juga mencatat 12 tabel pada schema `private` tanpa policy. Sche
 - Tidak ada login uji, simulasi JWT per role, atau tes lintas desa yang dijalankan.
 - PR #129 tetap draft dan belum digabung. Website produksi tidak berubah.
 - Langkah berikutnya: rancang migrasi terpisah untuk tabel APBDes dan kebijakan RLS agenda/surat edaran/evaluasi setelah alur kewenangan disetujui; audit fungsi `SECURITY DEFINER`; lalu uji dengan akun uji per role. Perubahan database memerlukan persetujuan eksplisit sebelum diterapkan.
+
+## Pembaruan alur keuangan program — 31 Desember 2026
+
+- Pemeriksaan ulang menemukan form `Catat Transaksi Program` sebelumnya ditampilkan frontend kepada Kepala Desa, Sekdes, Operator, dan Bendahara.
+- Pada branch audit, visibilitas form dan handler submit frontend sekarang dibatasi hanya untuk akun `bendahara_desa` dengan `scope_type='desa'`. Pengguna lain yang memiliki akses baca akan melihat pemberitahuan mode pemantauan/hanya baca.
+- Ini adalah perbaikan antarmuka dan guard frontend saja. **Belum menutup akses INSERT langsung melalui Data API**, karena policy RLS `office_village_program_finance` yang diperiksa sebelumnya masih memberi hak INSERT kepada beberapa role lain. Perbaikan RLS tetap diperlukan sebelum fitur dapat dinyatakan aman.
+- Tabel `office_village_program_finance` tetap merupakan catatan pemantauan program terpisah; tidak boleh dianggap sebagai persetujuan pengeluaran atau bukti pembayaran BKU.
+- Dokumen rancangan rinci: `desa/RENCANA-PEMISAHAN-TRANSAKSI-KEUANGAN.md`.
+- Tidak ada SQL atau perubahan database produksi yang dijalankan. Perubahan UI hanya berada di branch `audit/standarisasi-kartu-desa`.
