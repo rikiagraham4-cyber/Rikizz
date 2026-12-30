@@ -1148,7 +1148,7 @@ function renderVillageHome(){
  const villageNav=$('nav');if(villageNav)villageNav.classList.toggle('hidden',role==='bendahara_desa');
  const catalog={
   sekretaris_desa:{title:'Ruang Kerja Sekretaris Desa',desc:'Pusat administrasi, koordinasi perangkat, pemeriksaan persuratan, agenda, dan pelaporan kepada Kepala Desa.',tabs:['residents','households','letters','correspondence','mutations','tasks','agendas','circulars','serviceMonitor','fieldReports','officeAttendance','activities','reports','archive','evaluations']},
-  operator_desa:{title:'Dashboard Operator Desa',desc:'Pusat kerja administrasi harian Operator. Kelola data warga dan keluarga, catat mutasi penduduk, siapkan pelayanan surat, catat surat dan kegiatan, susun laporan, arsipkan dokumen, catat kehadiran sendiri, serta selesaikan tugas dari Sekdes.',tabs:['residents','households','mutations','letters','correspondence','activities','reports','archive','officeAttendance','tasks']},
+  operator_desa:{title:'Dashboard Operator Desa',desc:'Pusat kerja administrasi harian Operator. Kelola data warga dan keluarga, catat mutasi penduduk, siapkan pelayanan surat, catat surat dan kegiatan, susun laporan, arsipkan dokumen, catat kehadiran sendiri, serta selesaikan tugas dari Sekdes.',tabs:['residents','households','mutations','letters','correspondence','activities','reports','archive','officeAttendance','tasks','fieldReports']},
   bendahara_desa:{title:'Ruang Bendahara Desa Wawongkolono',desc:'Pusat pembukuan, penatausahaan transaksi, pengawasan realisasi anggaran, dan pertanggungjawaban keuangan desa.',tabs:['finance','programFinance','reports','archive','tasks','officeAttendance']},
   bpd:{title:'Ruang Kerja BPD',desc:'Pengawasan pemerintahan desa dan penyaluran aspirasi masyarakat.',tabs:['programMonitor','programEvidence','programFinance','reports','fieldReports']},
   kepala_dusun:{title:'Ruang Kepala Dusun',desc:'Pelayanan warga dan pelaporan kondisi wilayah dusun penugasan.',tabs:['fieldReports','residents','agendas','circulars']}
@@ -2473,7 +2473,7 @@ programMonitor:['camat','sekretaris_kecamatan','kepala_desa','bpd'],
 programFinance:['camat','sekretaris_kecamatan','kepala_desa','bendahara_desa','bpd'],
 programEvidence:['camat','sekretaris_kecamatan','kepala_desa','bendahara_desa','bpd'],
 serviceMonitor:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa'],
-fieldReports:['kepala_desa','sekretaris_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw'],
+fieldReports:['kepala_desa','sekretaris_desa','operator_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw'],
 residents:['kepala_desa','sekretaris_desa','operator_desa','kepala_dusun'],households:['kepala_desa','sekretaris_desa','operator_desa'],mutations:['operator_desa','sekretaris_desa','kepala_desa'],
 letters:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa'],
 correspondence:['camat','sekretaris_kecamatan','kepala_desa','sekretaris_desa','operator_desa','kaur_desa','kasi_desa','staf_desa','petugas_dinas','kepala_dinas','sekretaris_dinas','operator_dinas','staf_dinas','kepala_dinas_perhubungan'],
@@ -2515,7 +2515,7 @@ document.querySelectorAll('#nav button').forEach(b=>{
   Object.entries(villageLabels).forEach(([tab,label])=>{const b=document.querySelector('#nav button[data-tab="'+tab+'"]');if(b)b.textContent=label;});
  }
  if(profile.role==='operator_desa'){
-  const operatorLabels={residents:'Data Penduduk',households:'Data Kartu Keluarga',mutations:'Mutasi Penduduk',letters:'Pelayanan Surat',correspondence:'Surat Masuk dan Keluar',activities:'Data Kegiatan Desa',reports:'Laporan Administrasi',archive:'Arsip Digital dan Dokumen',officeAttendance:'Absensi Operator',tasks:'Tugas dari Sekdes'};
+  const operatorLabels={residents:'Data Penduduk',households:'Data Kartu Keluarga',mutations:'Mutasi Penduduk',letters:'Pelayanan Surat',correspondence:'Surat Masuk dan Keluar',activities:'Data Kegiatan Desa',reports:'Laporan Administrasi',archive:'Arsip Digital dan Dokumen',officeAttendance:'Absensi Operator',tasks:'Tugas dari Sekdes',fieldReports:'Laporan Wilayah Dusun / RT / RW'};
   Object.entries(operatorLabels).forEach(([tab,label])=>{const b=document.querySelector('#nav button[data-tab="'+tab+'"]');if(b)b.textContent=label;});
   // Operator memakai satu dashboard khusus; navigasi kedua disembunyikan agar tidak menggandakan kartu.
   const nav=document.getElementById('nav');if(nav)nav.classList.add('hidden');
