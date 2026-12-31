@@ -1,98 +1,51 @@
 (function(){
 'use strict';
-const BUCKET='menui-admin-vault';
-const $=id=>document.getElementById(id);
-const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const fmtBytes=value=>{let n=Number(value)||0;if(n<1024)return n+' B';const u=['KB','MB','GB','TB','PB'];let i=-1;do{n/=1024;i++;}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+' '+u[i];};
-const safeName=name=>String(name||'file').normalize('NFKD').replace(/[^\w.\-]+/g,'_').replace(/^_+|_+$/g,'').slice(-150)||'file';
-let bound=false, currentUser=null, files=[];
-function setMessage(message,type){const node=$('adminStorageMessage');if(node){node.textContent=message;node.className='msg '+(type||'');}}
-function render(){
- const q=($('adminStorageSearch')?.value||'').trim().toLocaleLowerCase('id-ID');
- const cat=$('adminStorageFilter')?.value||'';
- const rows=files.filter(f=>(!cat||f.category===cat)&&(!q||[f.original_name,f.village_name,f.department_name,f.description].some(v=>String(v||'').toLocaleLowerCase('id-ID').includes(q))));
- const total=files.reduce((sum,f)=>sum+(Number(f.size_bytes)||0),0);
- $('adminStorageStats').innerHTML='<div class="vault-stat"><b>'+files.length+'</b><span>File tersimpan</span></div><div class="vault-stat"><b>'+fmtBytes(total)+'</b><span>Ukuran arsip tercatat</span></div><div class="vault-stat"><b>Privat</b><span>Akses Admin saja</span></div>';
- $('adminStorageRows').innerHTML=rows.length?rows.map((f,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(f.original_name)+'</b><small>'+esc(f.mime_type)+' · '+fmtBytes(f.size_bytes)+'</small></td><td>'+esc(f.category)+'</td><td>'+esc(f.village_name||'Umum')+'</td><td>'+new Date(f.created_at).toLocaleString('id-ID')+'</td><td><div class="vault-actions"><button type="button" data-vault-download="'+esc(f.id)+'">Unduh</button><button type="button" class="danger" data-vault-delete="'+esc(f.id)+'">Hapus</button></div></td></tr>').join(''):'<tr><td colspan="6">Belum ada file yang cocok.</td></tr>';
+const BUCKET='menui-admin-vault', $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeName=n=>String(n||'file').normalize('NFKD').replace(/[^\w.\-]+/g,'_').replace(/^_+|_+$/g,'').slice(-150)||'file';
+const fmtBytes=v=>{let n=Number(v)||0;if(n<1024)return n+' B';const u=['KB','MB','GB','TB','PB'];let i=-1;do{n/=1024;i++;}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+' '+u[i];};
+let bound=false,db=null,currentUser=null,files=[],folders=[],staff=[],shares=[];
+function msg(t,type){const n=$('adminStorageMessage');if(n){n.textContent=t;n.className='msg '+(type||'');}}
+function folderLabel(id){const f=folders.find(x=>x.id===id);return f?f.name:'Arsip lama / belum dikelompokkan';}
+function options(selected,includeBlank){let out=includeBlank?'<option value="">Pilih folder...</option>':'';out+=folders.map(f=>'<option value="'+f.id+'" '+(f.id===selected?'selected':'')+'>'+esc(f.name)+'</option>').join('');return out;}
+async function audit(type,fileId,path,details){try{await db.from('admin_storage_events').insert({event_type:type,file_id:fileId||null,object_path:path||null,details:details||{},actor_id:currentUser.id});}catch(e){console.warn('Audit penyimpanan tidak tercatat',e);}}
+async function loadFolders(){const r=await db.from('admin_storage_folders').select('id,parent_id,name,created_at').order('name');if(r.error)throw r.error;folders=r.data||[];}
+async function loadStaff(){const r=await db.from('office_staff').select('user_id,full_name,role,agency_name').eq('is_active',true).neq('role','admin_sistem').order('full_name');if(r.error)throw r.error;staff=r.data||[];}
+async function loadShares(){const r=await db.from('admin_storage_shares').select('id,folder_id,grantee_user_id,permission,created_at,expires_at,revoked_at').order('created_at',{ascending:false}).limit(500);if(r.error)throw r.error;shares=r.data||[];}
+function renderFolders(){
+ const tree=folders.map(f=>{const depth=f.parent_id?1:0;return '<option value="'+f.id+'">'+(depth?'↳ ':'')+esc(f.name)+'</option>';}).join('');
+ ['adminStorageFolder','adminStorageParent','adminStorageShareFolder','adminStorageFolderFilter'].forEach(id=>{const n=$(id);if(n){const val=n.value;n.innerHTML=(id==='adminStorageParent'?'<option value="">Folder utama</option>':id==='adminStorageFolderFilter'?'<option value="">Semua folder</option>':'<option value="">Pilih folder...</option>')+tree;if(val&&folders.some(f=>f.id===val))n.value=val;}});
+ $('adminStorageFolderRows').innerHTML=folders.length?folders.map(f=>{const parent=f.parent_id?folderLabel(f.parent_id):'Folder utama';return '<tr><td><b>'+esc(f.name)+'</b><small>'+esc(parent)+'</small></td><td>'+new Date(f.created_at).toLocaleDateString('id-ID')+'</td><td><button type="button" data-copy-folder="'+f.id+'">Salin tautan arsip</button></td></tr>';}).join(''):'<tr><td colspan="3">Belum ada folder. Buat folder pertama.</td></tr>';
+}
+function renderShares(){
+ const active=shares.filter(s=>!s.revoked_at);
+ $('adminStorageShareRows').innerHTML=active.length?active.map(s=>{const person=staff.find(x=>x.user_id===s.grantee_user_id);return '<tr><td>'+esc(folderLabel(s.folder_id))+'</td><td>'+esc(person?.full_name||'Akun tidak aktif / tidak ditemukan')+'<small>'+esc(person?.role||'')+'</small></td><td>'+ (s.permission==='editor'?'Editor (lihat & unggah)':'Viewer (lihat & unduh)')+'</td><td>'+(s.expires_at?new Date(s.expires_at).toLocaleString('id-ID'):'Tidak dibatasi')+'</td><td><button type="button" class="danger" data-revoke-share="'+s.id+'">Cabut akses</button></td></tr>';}).join(''):'<tr><td colspan="5">Belum ada akses bersama yang aktif.</td></tr>';
+ $('adminStorageShareUser').innerHTML='<option value="">Pilih akun petugas...</option>'+staff.map(s=>'<option value="'+s.user_id+'">'+esc(s.full_name)+' — '+esc(s.role)+(s.agency_name?' · '+esc(s.agency_name):'')+'</option>').join('');
+}
+function renderFiles(){
+ const q=($('adminStorageSearch')?.value||'').trim().toLocaleLowerCase('id-ID'),cat=$('adminStorageFilter')?.value||'',folder=$('adminStorageFolderFilter')?.value||'';
+ const rows=files.filter(f=>(!cat||f.category===cat)&&(!folder||f.folder_id===folder)&&(!q||[f.original_name,f.village_name,f.department_name,f.description,folderLabel(f.folder_id)].some(v=>String(v||'').toLocaleLowerCase('id-ID').includes(q))));
+ const total=files.reduce((a,f)=>a+(Number(f.size_bytes)||0),0);
+ $('adminStorageStats').innerHTML='<div class="vault-stat"><b>'+files.length+'</b><span>File tersimpan</span></div><div class="vault-stat"><b>'+fmtBytes(total)+'</b><span>Ukuran arsip tercatat</span></div><div class="vault-stat"><b>'+folders.length+'</b><span>Folder aktif</span></div><div class="vault-stat"><b>'+shares.filter(s=>!s.revoked_at).length+'</b><span>Akses bersama aktif</span></div>';
+ $('adminStorageRows').innerHTML=rows.length?rows.map((f,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(f.original_name)+'</b><small>'+esc(f.mime_type)+' · '+fmtBytes(f.size_bytes)+'</small></td><td>'+esc(f.category)+'</td><td>'+esc(folderLabel(f.folder_id))+'</td><td>'+esc(f.village_name||'Umum')+'</td><td>'+new Date(f.created_at).toLocaleString('id-ID')+'</td><td><div class="vault-actions"><button type="button" data-vault-download="'+f.id+'">Unduh</button><button type="button" class="danger" data-vault-delete="'+f.id+'">Hapus</button></div></td></tr>').join(''):'<tr><td colspan="7">Belum ada file yang cocok.</td></tr>';
  const suspicious=files.filter(f=>/\.(exe|apk|bat|cmd|sh|php|js|html?)$/i.test(f.original_name)||Number(f.size_bytes)>48*1024*1024);
- $('adminStorageAudit').textContent=suspicious.length
-  ?'Pemeriksaan dasar menemukan '+suspicious.length+' file yang perlu diperiksa manual. Tidak ada file yang dihapus otomatis.'
-  :'Pemeriksaan dasar metadata selesai: belum ditemukan ekstensi berisiko atau file mendekati batas ukuran.';
+ $('adminStorageAudit').textContent=suspicious.length?'Pemeriksaan metadata menemukan '+suspicious.length+' file yang perlu diperiksa manual. Tidak ada file yang dihapus otomatis.':'Pemeriksaan dasar metadata selesai. Ini bukan pemindai malware atau antivirus.';
 }
-async function audit(eventType,fileId,path,details){
- try{await window.db.from('admin_storage_events').insert({event_type:eventType,file_id:fileId||null,object_path:path||null,details:details||{},actor_id:currentUser.id});}catch(e){console.warn('Audit penyimpanan gagal dicatat',e);}
+async function refreshFiles(){const r=await db.from('admin_storage_files').select('id,folder_id,object_path,original_name,mime_type,size_bytes,category,village_name,department_name,description,created_at').order('created_at',{ascending:false}).limit(500);if(r.error)throw r.error;files=r.data||[];renderFiles();}
+async function refreshAll(){msg('Memuat folder, hak akses, dan arsip...');try{await Promise.all([loadFolders(),loadStaff(),loadShares(),refreshFiles()]);renderFolders();renderShares();renderFiles();msg('Data penyimpanan berhasil dimuat.','success');}catch(e){msg('Gagal memuat data: '+e.message,'error');}}
+async function createFolder(e){e.preventDefault();const name=$('adminStorageFolderName').value.trim(),parent=$('adminStorageParent').value||null;if(!name){msg('Nama folder wajib diisi.','error');return;}const r=await db.from('admin_storage_folders').insert({name,parent_id:parent,created_by:currentUser.id}).select('id').single();if(r.error){msg('Folder gagal dibuat: '+r.error.message,'error');return;}await audit('folder_create',null,null,{folder_id:r.data.id,name,parent_id:parent});$('adminStorageFolderForm').reset();await refreshAll();}
+async function grantShare(e){e.preventDefault();const folderId=$('adminStorageShareFolder').value,userId=$('adminStorageShareUser').value,permission=$('adminStoragePermission').value,raw=$('adminStorageShareExpiry').value;if(!folderId||!userId){msg('Pilih folder dan akun petugas.','error');return;}const expires=raw?new Date(raw).toISOString():null;let r=await db.from('admin_storage_shares').select('id').eq('folder_id',folderId).eq('grantee_user_id',userId).is('revoked_at',null).maybeSingle();if(r.error){msg('Pemeriksaan akses gagal: '+r.error.message,'error');return;}if(r.data){r=await db.from('admin_storage_shares').update({permission,expires_at:expires}).eq('id',r.data.id);}else{r=await db.from('admin_storage_shares').insert({folder_id:folderId,grantee_user_id:userId,permission,expires_at:expires,created_by:currentUser.id});}if(r.error){msg('Akses bersama gagal disimpan: '+r.error.message,'error');return;}await audit('share_grant',null,null,{folder_id:folderId,grantee_user_id:userId,permission,expires_at:expires});$('adminStorageShareForm').reset();await refreshAll();msg('Akses folder berhasil diberikan.','success');}
+async function revokeShare(id){if(!confirm('Cabut akses folder ini dari petugas tersebut?'))return;const r=await db.from('admin_storage_shares').update({revoked_at:new Date().toISOString()}).eq('id',id);if(r.error){msg('Akses gagal dicabut: '+r.error.message,'error');return;}await audit('share_revoke',null,null,{share_id:id});await refreshAll();msg('Akses folder telah dicabut.','success');}
+async function upload(){const input=$('adminStorageFile'),file=input?.files?.[0],folderId=$('adminStorageFolder').value;if(!file){msg('Pilih file terlebih dahulu.','error');return;}if(!folderId){msg('Pilih folder tujuan terlebih dahulu.','error');return;}if(file.size>50*1024*1024){msg('Ukuran file melewati batas 50 MB.','error');return;}const category=$('adminStorageCategory').value,village=$('adminStorageVillage').value.trim(),department=$('adminStorageDepartment').value.trim(),description=$('adminStorageDescription').value.trim(),path=currentUser.id+'/'+folderId+'/'+crypto.randomUUID()+'-'+safeName(file.name),btn=$('adminStorageUpload');btn.disabled=true;msg('Mengunggah file ke folder privat...');try{const up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(up.error)throw up.error;const meta=await db.from('admin_storage_files').insert({object_path:path,original_name:file.name.slice(0,255),mime_type:file.type||'application/octet-stream',size_bytes:file.size,category,village_name:village||null,department_name:department||null,description:description||null,uploaded_by:currentUser.id,folder_id:folderId}).select('id').single();if(meta.error){await db.storage.from(BUCKET).remove([path]);throw meta.error;}await audit('upload',meta.data.id,path,{category,size_bytes:file.size,folder_id:folderId});$('adminStorageForm').reset();await refreshFiles();msg('File berhasil disimpan ke folder privat.','success');}catch(e){msg('Upload gagal: '+(e.message||'Kesalahan tidak diketahui'),'error');}finally{btn.disabled=false;}}
+async function download(id){const f=files.find(x=>x.id===id);if(!f)return;msg('Menyiapkan unduhan...');const r=await db.storage.from(BUCKET).download(f.object_path);if(r.error){msg('Unduhan gagal: '+r.error.message,'error');return;}const url=URL.createObjectURL(r.data),a=document.createElement('a');a.href=url;a.download=f.original_name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);await audit('download',f.id,f.object_path,{original_name:f.original_name});msg('Unduhan dimulai.','success');}
+async function removeFile(id){const f=files.find(x=>x.id===id);if(!f||!confirm('Hapus file '+f.original_name+' dari cloud dan indeks arsip?'))return;const r=await db.storage.from(BUCKET).remove([f.object_path]);if(r.error){msg('File tidak dihapus: '+r.error.message,'error');return;}const d=await db.from('admin_storage_files').delete().eq('id',f.id);if(d.error){msg('Objek cloud terhapus tetapi indeks gagal dihapus: '+d.error.message,'error');return;}await audit('delete',null,f.object_path,{original_name:f.original_name});await refreshFiles();msg('File berhasil dihapus.','success');}
+function bindEvents(){
+ $('adminStorageFolderForm').addEventListener('submit',createFolder);$('adminStorageShareForm').addEventListener('submit',grantShare);$('adminStorageForm').addEventListener('submit',e=>{e.preventDefault();void upload();});
+ $('adminStorageRefresh').addEventListener('click',()=>void refreshAll());$('adminStorageSearch').addEventListener('input',renderFiles);$('adminStorageFilter').addEventListener('change',renderFiles);$('adminStorageFolderFilter').addEventListener('change',renderFiles);
+ $('adminStorageRows').addEventListener('click',e=>{const d=e.target.closest('[data-vault-download]'),x=e.target.closest('[data-vault-delete]');if(d)void download(d.dataset.vaultDownload);if(x)void removeFile(x.dataset.vaultDelete);});
+ $('adminStorageShareRows').addEventListener('click',e=>{const b=e.target.closest('[data-revoke-share]');if(b)void revokeShare(b.dataset.revokeShare);});
+ $('adminStorageFolderRows').addEventListener('click',async e=>{const b=e.target.closest('[data-copy-folder]');if(!b)return;const url=location.origin+location.pathname.replace(/admin\.html?$/,'')+'shared-storage.html?folder='+b.dataset.copyFolder;try{await navigator.clipboard.writeText(url);msg('Tautan folder disalin. Petugas harus login untuk membukanya.','success');}catch(_){prompt('Salin tautan folder ini:',url);}});
 }
-async function refresh(){
- setMessage('Memuat daftar arsip...');
- const {data,error}=await window.db.from('admin_storage_files').select('id,object_path,original_name,mime_type,size_bytes,category,village_name,department_name,description,created_at').order('created_at',{ascending:false}).limit(500);
- if(error){setMessage('Gagal membaca arsip: '+error.message,'error');return;}
- files=data||[];render();setMessage('Arsip berhasil dimuat. Maksimal 500 catatan terbaru ditampilkan.','success');
-}
-async function upload(){
- const input=$('adminStorageFile'),file=input?.files?.[0];
- if(!file){setMessage('Pilih file terlebih dahulu.','error');return;}
- const max=50*1024*1024;
- if(file.size>max){setMessage('Ukuran file melewati batas 50 MB pada bucket ini.','error');return;}
- const category=$('adminStorageCategory').value;
- const village=$('adminStorageVillage').value.trim();
- const department=$('adminStorageDepartment').value.trim();
- const description=$('adminStorageDescription').value.trim();
- const now=new Date(),folder=[currentUser.id,category,String(now.getFullYear()),String(now.getMonth()+1).padStart(2,'0')].join('/');
- const path=folder+'/'+crypto.randomUUID()+'-'+safeName(file.name);
- const btn=$('adminStorageUpload');btn.disabled=true;setMessage('Mengunggah file ke cloud privat...');
- try{
-  const {error:uploadError}=await window.db.storage.from(BUCKET).upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
-  if(uploadError)throw uploadError;
-  const {data:row,error:metaError}=await window.db.from('admin_storage_files').insert({
-   object_path:path,original_name:file.name.slice(0,255),mime_type:file.type||'application/octet-stream',
-   size_bytes:file.size,category,village_name:village||null,department_name:department||null,
-   description:description||null,uploaded_by:currentUser.id
-  }).select('id').single();
-  if(metaError){await window.db.storage.from(BUCKET).remove([path]);throw metaError;}
-  await audit('upload',row?.id,path,{category,size_bytes:file.size});
-  $('adminStorageForm').reset();await refresh();setMessage('File berhasil disimpan di cloud privat.','success');
- }catch(e){setMessage('Upload gagal: '+(e?.message||'Kesalahan tidak diketahui'),'error');}
- finally{btn.disabled=false;}
-}
-async function download(id){
- const f=files.find(x=>x.id===id);if(!f)return;
- setMessage('Menyiapkan unduhan...');
- const {data,error}=await window.db.storage.from(BUCKET).download(f.object_path);
- if(error){setMessage('Unduhan gagal: '+error.message,'error');return;}
- const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=f.original_name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
- await audit('download',f.id,f.object_path,{original_name:f.original_name});setMessage('Unduhan dimulai.','success');
-}
-async function removeFile(id){
- const f=files.find(x=>x.id===id);if(!f)return;
- if(!confirm('Hapus file "'+f.original_name+'"? Tindakan ini menghapus file cloud dan catatan arsip.'))return;
- setMessage('Menghapus file...');
- const {error:storageError}=await window.db.storage.from(BUCKET).remove([f.object_path]);
- if(storageError){setMessage('File tidak dihapus: '+storageError.message,'error');return;}
- const {error:rowError}=await window.db.from('admin_storage_files').delete().eq('id',f.id);
- if(rowError){setMessage('File cloud sudah terhapus, tetapi catatan indeks gagal dihapus: '+rowError.message,'error');return;}
- await audit('delete',null,f.object_path,{original_name:f.original_name});
- await refresh();setMessage('File berhasil dihapus.','success');
-}
-window.initAdminStorage=async function(){
- const root=$('adminStorageRoot');if(!root||bound)return;
- const db=window.db;if(!db){setMessage('Koneksi database belum tersedia.','error');return;}
- try{
-  const {data:sessionData,error:sessionError}=await db.auth.getSession();
-  if(sessionError||!sessionData?.session?.user)throw new Error('Sesi Administrator tidak ditemukan.');
-  currentUser=sessionData.session.user;
-  const {data:profile,error:profileError}=await db.from('office_staff').select('role,is_active').eq('user_id',currentUser.id).maybeSingle();
-  if(profileError||!profile||profile.role!=='admin_sistem'||!profile.is_active)throw new Error('Akses ditolak. Hanya Administrator Sistem aktif yang dapat membuka penyimpanan.');
-  root.innerHTML='<div class="vault-toolbar"><div><b>Pusat Arsip Cloud Privat</b><p class="small">Semua file di bucket ini tidak memiliki URL publik.</p></div><button type="button" id="adminStorageRefresh">Muat Ulang</button></div><div id="adminStorageStats" class="vault-stats"></div><div class="vault-ai"><b>Mode AI · Pengawasan awal</b><p id="adminStorageAudit">Memeriksa metadata file...</p><small>Pemeriksaan ini berbasis aturan dasar, bukan pemindai malware atau AI antivirus. File tidak dihapus otomatis.</small></div><form id="adminStorageForm" class="vault-form"><h3>Simpan File Baru</h3><label>Pilih file (maksimal 50 MB)</label><input id="adminStorageFile" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.mp4,.webm,.zip"><div class="vault-fields"><label>Jenis arsip<select id="adminStorageCategory"><option value="dokumen">Dokumen</option><option value="foto">Foto</option><option value="video">Video</option><option value="arsip">Arsip</option><option value="backup">Backup</option><option value="lainnya">Lainnya</option></select></label><label>Desa / wilayah<input id="adminStorageVillage" maxlength="100" placeholder="Contoh: Wawongkolono"></label><label>Instansi / jabatan<input id="adminStorageDepartment" maxlength="120" placeholder="Contoh: Pemerintah Desa / BPD"></label></div><label>Keterangan<input id="adminStorageDescription" maxlength="500" placeholder="Keterangan singkat file"></label><button id="adminStorageUpload" type="submit">Unggah ke Penyimpanan</button></form><div class="vault-list-head"><h3>Daftar Arsip</h3><input id="adminStorageSearch" type="search" placeholder="Cari nama file, desa, instansi..."><select id="adminStorageFilter"><option value="">Semua jenis</option><option value="dokumen">Dokumen</option><option value="foto">Foto</option><option value="video">Video</option><option value="arsip">Arsip</option><option value="backup">Backup</option><option value="lainnya">Lainnya</option></select></div><div class="vault-table-wrap"><table class="vault-table"><thead><tr><th>No.</th><th>Nama file</th><th>Jenis</th><th>Wilayah</th><th>Waktu simpan</th><th>Aksi</th></tr></thead><tbody id="adminStorageRows"><tr><td colspan="6">Memuat...</td></tr></tbody></table></div><p id="adminStorageMessage" class="msg" aria-live="polite"></p><p class="small">Target jangka panjang 1.000 TB (1 PB) belum tersedia saat ini. Kapasitas nyata mengikuti kuota dan paket penyedia cloud; angka pemakaian di atas dihitung dari metadata file yang tercatat di ruang ini.</p>';
-  bound=true;
-  $('adminStorageForm').addEventListener('submit',e=>{e.preventDefault();void upload();});
-  $('adminStorageRefresh').addEventListener('click',()=>void refresh());
-  $('adminStorageSearch').addEventListener('input',render);
-  $('adminStorageFilter').addEventListener('change',render);
-  $('adminStorageRows').addEventListener('click',e=>{
-   const d=e.target.closest('[data-vault-download]'),x=e.target.closest('[data-vault-delete]');
-   if(d)void download(d.dataset.vaultDownload);if(x)void removeFile(x.dataset.vaultDelete);
-  });
-  await refresh();
- }catch(e){root.innerHTML='<p class="msg error">'+esc(e.message)+'</p>';}
-};
+window.initAdminStorage=async function(){const root=$('adminStorageRoot');if(!root||bound)return;db=window.db;if(!db){root.textContent='Koneksi database belum tersedia.';return;}try{const s=await db.auth.getSession();if(s.error||!s.data?.session?.user)throw new Error('Sesi Administrator tidak ditemukan.');currentUser=s.data.session.user;const p=await db.from('office_staff').select('role,is_active').eq('user_id',currentUser.id).maybeSingle();if(p.error||!p.data||p.data.role!=='admin_sistem'||!p.data.is_active)throw new Error('Akses ditolak. Hanya Administrator Sistem aktif.');root.innerHTML='<div class="vault-toolbar"><div><b>Pusat Arsip Cloud Privat</b><p class="small">Bucket privat · akses hanya Admin atau petugas yang diberi izin folder.</p></div><button type="button" id="adminStorageRefresh">Muat Ulang</button></div><div id="adminStorageStats" class="vault-stats"></div><div class="vault-ai"><b>Mode AI · Pemeriksaan awal</b><p id="adminStorageAudit">Memeriksa metadata file...</p><small>Pemeriksaan ini bukan pemindai malware/antivirus. Tidak ada file yang dihapus otomatis.</small></div><section class="vault-panel"><h3>Folder dan Subfolder</h3><form id="adminStorageFolderForm" class="vault-inline"><input id="adminStorageFolderName" maxlength="100" placeholder="Nama folder baru" required><select id="adminStorageParent"><option value="">Folder utama</option></select><button type="submit">Buat folder</button></form><div class="vault-table-wrap"><table class="vault-table"><thead><tr><th>Folder</th><th>Dibuat</th><th>Tautan</th></tr></thead><tbody id="adminStorageFolderRows"></tbody></table></div></section><section class="vault-panel"><h3>Atur Akses Bersama</h3><p class="small">Viewer dapat melihat dan mengunduh. Editor dapat melihat, mengunduh, dan mengunggah. Akses dapat kedaluwarsa atau dicabut kapan saja.</p><form id="adminStorageShareForm" class="vault-inline vault-share-form"><select id="adminStorageShareFolder" required><option value="">Pilih folder...</option></select><select id="adminStorageShareUser" required><option value="">Pilih akun petugas...</option></select><select id="adminStoragePermission"><option value="viewer">Viewer</option><option value="editor">Editor</option></select><input id="adminStorageShareExpiry" type="datetime-local" aria-label="Masa berlaku akses"><button type="submit">Simpan akses</button></form><div class="vault-table-wrap"><table class="vault-table"><thead><tr><th>Folder</th><th>Penerima</th><th>Hak akses</th><th>Berlaku sampai</th><th>Aksi</th></tr></thead><tbody id="adminStorageShareRows"></tbody></table></div></section><form id="adminStorageForm" class="vault-form"><h3>Simpan File Baru</h3><label>Pilih file (maksimal 50 MB)</label><input id="adminStorageFile" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.mp4,.webm,.zip"><div class="vault-fields"><label>Folder tujuan<select id="adminStorageFolder" required><option value="">Pilih folder...</option></select></label><label>Jenis arsip<select id="adminStorageCategory"><option value="dokumen">Dokumen</option><option value="foto">Foto</option><option value="video">Video</option><option value="arsip">Arsip</option><option value="backup">Backup</option><option value="lainnya">Lainnya</option></select></label><label>Desa / wilayah<input id="adminStorageVillage" maxlength="100" placeholder="Contoh: Wawongkolono"></label><label>Instansi / jabatan<input id="adminStorageDepartment" maxlength="120" placeholder="Contoh: Pemerintah Desa / BPD"></label></div><label>Keterangan<input id="adminStorageDescription" maxlength="500" placeholder="Keterangan singkat file"></label><button id="adminStorageUpload" type="submit">Unggah ke Penyimpanan</button></form><div class="vault-list-head"><h3>Daftar Arsip</h3><input id="adminStorageSearch" type="search" placeholder="Cari nama file, folder, desa..."><select id="adminStorageFolderFilter"><option value="">Semua folder</option></select><select id="adminStorageFilter"><option value="">Semua jenis</option><option value="dokumen">Dokumen</option><option value="foto">Foto</option><option value="video">Video</option><option value="arsip">Arsip</option><option value="backup">Backup</option><option value="lainnya">Lainnya</option></select></div><div class="vault-table-wrap"><table class="vault-table"><thead><tr><th>No.</th><th>Nama file</th><th>Jenis</th><th>Folder</th><th>Wilayah</th><th>Waktu simpan</th><th>Aksi</th></tr></thead><tbody id="adminStorageRows"><tr><td colspan="7">Memuat...</td></tr></tbody></table></div><p id="adminStorageMessage" class="msg" aria-live="polite"></p><p class="small">Batas saat ini 50 MB per file. Target 1 PB belum tersedia; kapasitas nyata mengikuti kuota penyedia cloud.</p>';
+bound=true;bindEvents();await refreshAll();}catch(e){root.innerHTML='<p class="msg error">'+esc(e.message)+'</p>';}};
 })();
