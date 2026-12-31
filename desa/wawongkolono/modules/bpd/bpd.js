@@ -600,6 +600,82 @@
     } catch(error){status.textContent="Data belum dapat dimuat: "+(error.message||"Periksa koneksi, sesi, dan kebijakan akses.");}
   }
 
+
+  const CARD_DRAFTS = new Map();
+
+  function openCardWorkspace(shell, item, profile) {
+    shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = true);
+    let panel = shell.querySelector(".md-bpd__card-workspace");
+    if (panel) panel.remove();
+    panel = el("section", {className:"md-bpd__card-workspace"});
+    const back = el("button", {type:"button",className:"md-bpd__open",text:"← Kembali ke kartu BPD"});
+    back.addEventListener("click", () => {
+      panel.remove();
+      shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = false);
+    });
+    panel.append(back, el("h3", {text:item.name}), el("p", {text:item.detail || "Ruang kerja khusus BPD Desa Wawongkolono."}));
+    const form = el("form", {className:"md-bpd__eval-form"});
+    const controls = {};
+    const fields = (item.dataFields || []).slice(0, 12);
+    fields.forEach((label, index) => {
+      const wrap = el("label", {className:"md-bpd__eval-field"});
+      wrap.append(el("span", {text:label}));
+      const input = el("textarea", {rows:"2",placeholder:"Isi " + label.toLowerCase()});
+      input.name = "field_" + index;
+      controls[label] = input;
+      wrap.append(input);
+      form.append(wrap);
+    });
+    const status = el("select", {});
+    (item.statuses || ["Draf","Dalam Pemeriksaan","Selesai"]).forEach(value => status.append(el("option",{value,text:value})));
+    const statusWrap = el("label",{className:"md-bpd__eval-field"});
+    statusWrap.append(el("span",{text:"Status pekerjaan"}),status);
+    form.append(statusWrap);
+    const memo = el("p",{className:"md-bpd__eval-status",text:"Catatan kerja sementara pada sesi ini. Penyimpanan ke server belum diaktifkan untuk kartu ini."});
+    const save = el("button",{type:"submit",className:"md-bpd__open",text:"Tambahkan catatan kerja"});
+    form.append(save);
+    const output = el("div",{className:"md-bpd__eval-list"});
+    const records = CARD_DRAFTS.get(item.name) || [];
+    CARD_DRAFTS.set(item.name, records);
+    function renderRecords() {
+      output.replaceChildren();
+      if (!records.length) output.append(el("p",{text:"Belum ada catatan kerja pada sesi ini."}));
+      records.forEach((record,index) => {
+        const article=el("article",{className:"md-bpd__eval-record"});
+        article.append(el("h4",{text:"Catatan "+(index+1)+" · "+record.status}));
+        Object.entries(record.values).forEach(([label,value])=>{
+          if(value) article.append(el("strong",{text:label}),el("p",{text:value}));
+        });
+        output.append(article);
+      });
+    }
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const values={};
+      Object.entries(controls).forEach(([label,input])=>values[label]=input.value.trim());
+      if (!Object.values(values).some(Boolean)) { memo.textContent="Isi setidaknya satu data sebelum menambahkan catatan."; return; }
+      records.push({created_at:new Date().toISOString(),status:status.value,values});
+      form.reset();
+      memo.textContent="Catatan ditambahkan untuk sesi browser ini. Unduh/cetak sebelum menutup halaman.";
+      renderRecords();
+    });
+    const tools=el("div",{className:"md-bpd__actions"});
+    const exportButton=el("button",{type:"button",className:"md-bpd__open",text:"Unduh data JSON"});
+    exportButton.addEventListener("click",()=>{
+      const blob=new Blob([JSON.stringify({village:"Wawongkolono",card:item.name,records},null,2)],{type:"application/json"});
+      const url=URL.createObjectURL(blob),a=el("a",{});
+      a.href=url;a.download="bpd-wawongkolono-"+item.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".json";
+      document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+    });
+    const printButton=el("button",{type:"button",className:"md-bpd__open",text:"Cetak / PDF"});
+    printButton.addEventListener("click",()=>window.print());
+    tools.append(exportButton,printButton);
+    panel.append(form,memo,tools,el("h4",{text:"Catatan kerja"}),output);
+    shell.append(panel);
+    renderRecords();
+    panel.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
   function mount(options) {
     const o = options || {}, root = o.root, profile = o.profile || {};
     if (!root || !root.replaceChildren) throw new Error("Root BPD tidak tersedia.");
@@ -650,26 +726,15 @@
         card.append(top, createFlow(cardData));
         const actions = document.createElement("div");
         actions.className = "md-bpd__actions";
-        if (cardData.workspace === "evaluation") {
-          const button = document.createElement("button");
-          button.type = "button"; button.className = "md-bpd__open"; button.textContent = "Buka ruang evaluasi";
-          button.addEventListener("click", () => openEvaluationWorkspace(shell, profile));
-          actions.append(button);
-        } else if (cardData.route) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "md-bpd__open";
-          button.textContent = "Buka ruang kerja";
-          button.addEventListener("click", () => {
-            if (typeof o.onNavigate === "function") o.onNavigate(cardData.route);
-          });
-          actions.append(button);
-        } else {
-          const status = document.createElement("span");
-          status.className = "md-bpd__planned";
-          status.textContent = "Panduan lengkap tersedia; ruang simpan digital khusus kartu ini belum diaktifkan.";
-          actions.append(status);
-        }
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "md-bpd__open";
+        button.textContent = cardData.workspace === "evaluation" ? "Buka ruang evaluasi" : "Buka ruang kerja";
+        button.addEventListener("click", () => {
+          if (cardData.workspace === "evaluation") openEvaluationWorkspace(shell, profile);
+          else openCardWorkspace(shell, cardData, profile);
+        });
+        actions.append(button);
         card.append(actions);
         grid.append(card);
       });
@@ -679,7 +744,7 @@
 
     const note = document.createElement("p");
     note.className = "md-bpd__notice";
-    note.textContent = "BPD mengawasi dan menjalankan fungsi permusyawaratan. BPD bukan pelaksana pembukuan Bendahara, bukan pengelola data induk penduduk, dan bukan pelaksana teknis pembangunan. Flowchart pada kartu merupakan panduan alur kerja; menu yang berstatus belum aktif belum menyimpan data digital. Absensi BPD tetap disediakan.";
+    note.textContent = "BPD menjalankan fungsi permusyawaratan dan pengawasan. Ruang kerja kartu selain Evaluasi saat ini menyediakan pencatatan sementara pada sesi browser serta unduh JSON/cetak; penyimpanan terpusat ke server belum diaktifkan. BPD tidak mengelola pembukuan Bendahara, data induk penduduk, atau pelaksanaan teknis pembangunan.";
     shell.append(note);
     root.replaceChildren(shell);
     return { destroy() { root.replaceChildren(); } };
