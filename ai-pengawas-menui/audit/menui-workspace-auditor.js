@@ -85,6 +85,7 @@
  Object.defineProperty(window,'MenuiWorkspaceAuditor',{value:api,writable:false,configurable:false});
  const boot=()=>{
   try{
+   if(!getRole(document))return;
    const result=audit(document);
    window.dispatchEvent(new CustomEvent('menui-workspace:audit-completed',{detail:result}));
   }catch(error){
