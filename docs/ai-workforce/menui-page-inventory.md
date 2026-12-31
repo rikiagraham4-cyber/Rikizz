@@ -347,23 +347,3 @@ Belum dilakukan:
 - Verifikasi seluruh migration pada project Supabase produksi.
 
 Dokumen ini merupakan inventaris dan rancangan pengembangan. Keberadaan halaman, tab, tabel, RPC, Edge Function, atau draft PR bukan bukti fitur lulus operasional.
-
-Pemeriksaan yang dilakukan:
-- Git tree recursive pada main@41597c2fe371024f45b2c3004becaf0aa11df9fb: 497 entri, 295 file, 202 direktori.
-- Perbandingan main terbaru dengan baseline inventaris sebelumnya: 30 commit baru; perubahan mencakup modul AI Kesehatan, integrasi Gemini, dan ruang kerja Kepala Desa Torukuno/akses absensi Kecamatan.
-- Daftar halaman HTML root dan halaman jabatan desa/kelurahan.
-- Pemeriksaan title, heading, form, input, tombol, script, dan tautan pada seluruh 31 halaman root.
-- Ekstraksi pemanggilan Supabase .from() dan .rpc() dari halaman root serta modul bersama yang dipilih.
-- Pemeriksaan README, flowchart, spesifikasi Kepala Desa Torukuno, konfigurasi Wawongkolono, dan workflow AI worker.
-- Pemeriksaan baca-saja Supabase: Edge Function menui-gemini-health aktif versi 8, verify_jwt=false; source diperiksa untuk alur Gemini, CORS, dan pembatasan request.
-- Perbandingan status PR dan branch terhadap main.
-- Pemeriksaan workflow AI worker Run #9: secret ada, tetapi langkah pemanggilan OpenAI gagal HTTP 401.
-
-Belum dilakukan:
-- Browser end-to-end HP/laptop.
-- Login akun nyata untuk setiap role.
-- JWT/RLS negative tests lintas desa/dusun/kelurahan/kecamatan.
-- Uji kamera/GPS, upload/download, cetak/ekspor, pembayaran, tiket, dan live streaming.
-- Verifikasi langsung seluruh migration pada project Supabase produksi.
-
-Dokumen ini adalah baseline inventaris dan rancangan kerja, bukan sertifikasi bahwa fitur sudah aktif atau aman operasional.
