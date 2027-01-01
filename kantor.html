@@ -1178,10 +1178,10 @@ function renderVillageHome(){
    }
    return;
   }
- if(villageSlug==='wawongkolono'&&roleModules[role]?.mount){
+ if(profile.scope_type==='desa'&&roleModules[role]?.mount){
   home.replaceChildren();
   const mounted=roleModules[role].mount({
-   root:home,profile,villageSlug,villageId:profile.village_id||currentVillage,
+   root:home,profile,villageSlug,villageName:assignedVillage?.name||'Desa Penugasan',villages,villageId:profile.village_id||currentVillage,
    onNavigate(tab){openWawongkolonoRoleTab(home,tab,role);}
   });
   if(mounted){
