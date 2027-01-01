@@ -1,20 +1,18 @@
-/* Menui AI Health: Gemini-backed conversational assistant, voice I/O, and local symptom guidance. */
+/* Menui Health: local symptom guidance; external AI chat paused pending policy and safety review. */
 (()=> {
  'use strict';
  const main=document.querySelector('main'); if(!main||document.getElementById('menuiAiHub'))return;
  const hub=document.createElement('section');hub.id='menuiAiHub';hub.setAttribute('aria-label','Asisten AI Kesehatan Menui');
  hub.innerHTML=`
- <div class="mai-head"><div class="mai-avatar" aria-hidden="true">🎙️</div><div><h2>Asisten AI Kesehatan Menui</h2><p>Didukung Google Gemini. Tanyakan berbagai hal tentang kesehatan dengan suara atau tulisan, dan lanjutkan percakapan.</p></div></div>
+ <div class="mai-head"><div class="mai-avatar" aria-hidden="true">🎙️</div><div><h2>Asisten AI Kesehatan Menui</h2><p>Layanan percakapan AI eksternal sementara ditangguhkan. Gunakan pemeriksaan awal sebagai panduan umum dan hubungi tenaga kesehatan untuk konsultasi.</p></div></div>
  <div class="mai-grid">
-  <div class="mai-card mai-chat-card"><h3>💬 Tanya Gemini</h3>
-   <div class="mai-chat-log" id="maiChatLog" role="log" aria-live="polite"><div class="mai-welcome">Halo! Saya Asisten Kesehatan Menui. Silakan tanyakan keluhan, penyakit, pencegahan, pemeriksaan, atau pengobatan secara umum.</div></div>
-   <form id="maiChatForm" class="mai-chat-form"><textarea id="maiQuestion" rows="2" maxlength="2500" placeholder="Contoh: Apa tanda awal penyakit ginjal?" aria-label="Tulis pertanyaan kesehatan"></textarea><button type="submit" id="maiSend">Kirim pertanyaan</button></form>
-   <div class="mai-chat-tools"><button type="button" id="maiTalk">🎙️ Mulai berbicara</button><button type="button" class="secondary" id="maiStop" disabled>Berhenti</button><label><input type="checkbox" id="maiSpeakToggle" checked> Bacakan jawaban</label><button type="button" class="secondary" id="maiNewChat">Percakapan baru</button></div>
-   <div class="mai-status" id="maiVoiceStatus" role="status">Siap membantu. Izinkan mikrofon saat mulai berbicara.</div>
+  <div class="mai-card mai-chat-card"><h3>💬 Percakapan AI kesehatan</h3>
+   <div class="mai-chat-log" id="maiChatLog" role="status" aria-live="polite"><div class="mai-welcome">Layanan percakapan AI eksternal sementara ditangguhkan untuk peninjauan ketentuan penyedia, privasi, keamanan, dan biaya. Tidak ada pertanyaan yang dikirim ke layanan AI dari halaman ini.</div></div>
+   <div class="mai-status" id="maiVoiceStatus" role="status">Untuk pertanyaan medis, hubungi Puskesmas atau tenaga kesehatan. Jika ada tanda gawat darurat, segera ke IGD.</div>
   </div>
   <div class="mai-card"><h3>🩺 Pemeriksaan awal</h3><p>Catat gejala yang dialami untuk mendapat saran awal yang aman.</p><button type="button" id="maiHealth">Buka pemeriksaan awal</button><div class="mai-status">Bukan diagnosis. Kamera hanya pratinjau lokal, bukan pendeteksi penyakit.</div></div>
  </div>
- <div class="mai-disclaimer"><b>Perhatian:</b> Gemini membantu edukasi, bukan menggantikan dokter. Jangan mengirim NIK, nomor KTP, alamat lengkap, kata sandi, atau identitas pribadi. Pertanyaan dikirim ke layanan Gemini untuk diproses; riwayat chat hanya berada sementara di halaman ini.</div>
+ <div class="mai-disclaimer"><b>Perhatian:</b> Fitur percakapan AI eksternal sedang ditangguhkan. Pemeriksaan awal di halaman ini hanya panduan edukasi umum, bukan diagnosis atau pengganti pemeriksaan tenaga kesehatan. Jangan mengirim data pribadi atau informasi medis sensitif ke layanan AI eksternal.</div>
  <div class="mai-modal" id="maiHealthModal" role="dialog" aria-modal="true" aria-labelledby="maiHealthTitle"><div class="mai-dialog">
   <h3 id="maiHealthTitle">Pemeriksaan awal kesehatan</h3>
   <p>Centang keluhan yang sedang dialami. Hasil ini hanya panduan umum dan tidak memastikan penyakit.</p>
@@ -38,56 +36,8 @@
   <p><button type="button" class="secondary" id="maiHealthClose">Tutup</button></p>
  </div></div>`;
  const note=document.querySelector('.free-public-note');if(note)note.insertAdjacentElement('afterend',hub);else main.prepend(hub);
- const $=id=>document.getElementById(id);let recognition=null,stream=null,busy=false;
- let history=[];
- const endpoint='https://vunoxzeeigqlokdjmglb.supabase.co/functions/v1/menui-gemini-health';
- const publicKey='sb_publishable_zIEWr1-Muy3XJEB8eP1FeQ_Srb3sXqO';
- function addMessage(role,text,sources=[]){
-  const wrap=document.createElement('div');wrap.className='mai-message '+(role==='user'?'mai-user':'mai-assistant');
-  const who=document.createElement('b');who.textContent=role==='user'?'Anda':'Gemini';wrap.appendChild(who);
-  const body=document.createElement('p');body.textContent=text;wrap.appendChild(body);
-  if(sources.length){const list=document.createElement('div');list.className='mai-sources';const heading=document.createElement('b');heading.textContent='Sumber rujukan';list.appendChild(heading);sources.forEach(s=>{try{const u=new URL(s.url);if(!['https:'].includes(u.protocol))return;const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title||u.hostname;list.appendChild(a);}catch(_){}});wrap.appendChild(list);}
-  $('maiChatLog').appendChild(wrap);$('maiChatLog').scrollTop=$('maiChatLog').scrollHeight;
- }
- function speak(text){
-  if(!$('maiSpeakToggle').checked||!('speechSynthesis'in window))return;
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';u.rate=0.96;
-  u.onstart=()=>{$('maiVoiceStatus').textContent='Gemini sedang membacakan jawaban…';};
-  u.onend=()=>{$('maiVoiceStatus').textContent='Jawaban selesai. Silakan bertanya lagi.';};
-  speechSynthesis.speak(u);
- }
- async function askGemini(question){
-  const q=String(question||'').trim();if(!q||busy)return;
-  if(/\b\d{16}\b/.test(q)||/(nomor\s*(ktp|kartu tanda penduduk)|alamat lengkap|kata sandi|password)/i.test(q)){
-   addMessage('assistant','Demi privasi, jangan kirim NIK, nomor KTP, alamat lengkap, kata sandi, atau identitas pribadi. Silakan kirim ulang pertanyaan tanpa data tersebut.');return;
-  }
-  history.push({role:'user',content:q});history=history.slice(-10);
-  addMessage('user',q);$('maiQuestion').value='';busy=true;$('maiSend').disabled=true;$('maiVoiceStatus').textContent='Menghubungi Google Gemini dan mencari referensi bila diperlukan…';
-  const pending=document.createElement('div');pending.className='mai-pending';pending.textContent='Gemini sedang menyusun jawaban…';$('maiChatLog').appendChild(pending);
-  try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':publicKey},body:JSON.stringify({messages:history})});
-   const data=await response.json();pending.remove();
-   if(!response.ok)throw new Error(data.error||'Layanan Gemini belum tersedia.');
-   const reply=String(data.reply||'Maaf, belum ada jawaban.').slice(0,9000);
-   history.push({role:'assistant',content:reply});history=history.slice(-10);
-   addMessage('assistant',reply,Array.isArray(data.sources)?data.sources:[]);speak(reply);
-   $('maiVoiceStatus').textContent='Gemini sudah menjawab. Anda bisa melanjutkan dengan pertanyaan berikutnya.';
-  }catch(e){pending.remove();history.pop();addMessage('assistant',e.message||'Koneksi ke Gemini bermasalah. Coba lagi.');$('maiVoiceStatus').textContent='Belum berhasil menghubungi Gemini.';}
-  finally{busy=false;$('maiSend').disabled=false;}
- }
- $('maiChatForm').addEventListener('submit',e=>{e.preventDefault();askGemini($('maiQuestion').value);});
- $('maiNewChat').addEventListener('click',()=>{history=[];$('maiChatLog').innerHTML='';const w=document.createElement('div');w.className='mai-welcome';w.textContent='Percakapan baru dimulai. Silakan ajukan pertanyaan kesehatan.';$('maiChatLog').appendChild(w);if('speechSynthesis'in window)speechSynthesis.cancel();});
- $('maiTalk').addEventListener('click',()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){$('maiVoiceStatus').textContent='Pengenalan suara belum didukung browser ini. Gunakan Chrome terbaru dan izinkan mikrofon.';return;}
-  try{recognition=new SR();recognition.lang='id-ID';recognition.continuous=false;recognition.interimResults=false;
-   recognition.onstart=()=>{$('maiVoiceStatus').textContent='Mendengarkan… silakan bicara.';$('maiTalk').disabled=true;$('maiStop').disabled=false;};
-   recognition.onresult=e=>{const q=e.results?.[0]?.[0]?.transcript||'';if(q)askGemini(q);};
-   recognition.onerror=e=>{$('maiVoiceStatus').textContent='Mikrofon/pengenalan suara bermasalah: '+e.error;};
-   recognition.onend=()=>{$('maiTalk').disabled=false;$('maiStop').disabled=true;};recognition.start();
-  }catch(_){$('maiVoiceStatus').textContent='Tidak dapat memulai mikrofon. Periksa izin browser.';}
- });
- $('maiStop').addEventListener('click',()=>{if(recognition)recognition.stop();if('speechSynthesis'in window)speechSynthesis.cancel();});
+ const $=id=>document.getElementById(id);let stream=null;
+
  $('maiHealth').addEventListener('click',()=>{$('maiHealthModal').classList.add('open');});
  $('maiHealthClose').addEventListener('click',()=>{$('maiHealthModal').classList.remove('open');stopCamera();});
  $('maiHealthModal').addEventListener('click',e=>{if(e.target===$('maiHealthModal')){$('maiHealthModal').classList.remove('open');stopCamera();}});
@@ -95,5 +45,5 @@
  async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}const v=$('maiCamera');v.srcObject=null;v.hidden=true;$('maiCameraStop').disabled=true;$('maiCameraStatus').textContent='Kamera dimatikan.';}
  $('maiCameraStart').addEventListener('click',async()=>{if(!navigator.mediaDevices?.getUserMedia){$('maiCameraStatus').textContent='Kamera tidak didukung atau halaman bukan HTTPS.';return;}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});const v=$('maiCamera');v.srcObject=stream;v.hidden=false;$('maiCameraStop').disabled=false;$('maiCameraStatus').textContent='Kamera aktif. Gambar hanya tampil di perangkat ini; tidak ada pengenalan penyakit.';}catch(_){$('maiCameraStatus').textContent='Izin kamera ditolak atau kamera sedang digunakan aplikasi lain.';}});
  $('maiCameraStop').addEventListener('click',stopCamera);
- window.addEventListener('pagehide',()=>{stopCamera();if('speechSynthesis'in window)speechSynthesis.cancel();});
+ window.addEventListener('pagehide',()=>{stopCamera();});
 })();
