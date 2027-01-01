@@ -1084,7 +1084,7 @@ function exportOperatorTable(moduleId,title,format){
   message('appMsg',window.XLSX?'File Excel '+title+' (.xlsx) berhasil disiapkan.':'Pustaka Excel belum tersedia. Data '+title+' diunduh sebagai CSV yang dapat dibuka dengan Excel.');
   return;
  }
- const html='<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title><style>body{font:12pt Calibri,Arial;margin:28px}h1{font-size:18pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #777;padding:6px;text-align:left}th{background:#eaf1f5}</style></head><body><h1>'+title+' · Desa Wawongkolono</h1><p>Tanggal ekspor: '+new Date().toLocaleDateString('id-ID')+'</p><table>'+clean.map((row,index)=>'<tr>'+row.map(cell=>index===0?'<th>'+escapeOperatorExport(cell)+'</th>':'<td>'+escapeOperatorExport(cell)+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
+ const html='<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title><style>body{font:12pt Calibri,Arial;margin:28px}h1{font-size:18pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #777;padding:6px;text-align:left}th{background:#eaf1f5}</style></head><body><h1>'+title+' · '+getAssignedVillageOfficeLabel()+'</h1><p>Tanggal ekspor: '+new Date().toLocaleDateString('id-ID')+'</p><table>'+clean.map((row,index)=>'<tr>'+row.map(cell=>index===0?'<th>'+escapeOperatorExport(cell)+'</th>':'<td>'+escapeOperatorExport(cell)+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
  const blob=new Blob([html],{type:'application/msword;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=safe+'-'+stamp+'.doc';a.click();URL.revokeObjectURL(url);
@@ -1357,7 +1357,7 @@ function renderVillageHome(){
    {title:'5. Kehadiran Operator',ids:['officeAttendance']}
   ];
   const content=groups.map(g=>{const ids=g.ids.filter(id=>visible.includes(id));if(!ids.length)return '';return '<section class="leadership-group"><h3>'+g.title+'</h3><div class="leadership-shortcuts">'+ids.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small><span class="muted">Buka ruang kerja →</span></button>').join('')+'</div></section>';}).join('');
-  home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🗂️</div><div><span class="pill">RUANG KERJA OPERATOR DESA WAWONGKOLONO</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Operator mengelola pencatatan administrasi dan menyiapkan berkas. Pemeriksaan/pengesahan tetap dilakukan Sekretaris Desa dan Kepala Desa sesuai kewenangannya. Absensi memakai kamera depan, cap waktu WITA, dan GPS; pengiriman hanya aktif setelah titik kantor diverifikasi.</div>';
+  home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🗂️</div><div><span class="pill">RUANG KERJA OPERATOR '+getAssignedVillageOfficeLabel().toUpperCase()+'</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div>'+content+'<div class="leadership-note">Operator mengelola pencatatan administrasi dan menyiapkan berkas. Pemeriksaan/pengesahan tetap dilakukan Sekretaris Desa dan Kepala Desa sesuai kewenangannya. Absensi memakai kamera depan, cap waktu WITA, dan GPS; pengiriman hanya aktif setelah titik kantor diverifikasi.</div>';
  }else{
   home.innerHTML='<div class="leadership-head"><div class="leadership-mark">🏘️</div><div><span class="pill">RUANG KERJA KHUSUS</span><h2>'+c.title+'</h2><p class="muted">'+c.desc+'</p></div></div><div class="leadership-shortcuts">'+visible.map(id=>'<button type="button" class="leadership-shortcut" data-village-tab="'+id+'"><strong>'+names[id]+'</strong><small>'+descriptions[id]+'</small></button>').join('')+'</div><div class="leadership-note">Menu mengikuti jabatan dan hak akses. Data dibatasi pada desa serta wilayah penugasan akun.</div>';
  }
@@ -1777,7 +1777,7 @@ function setupOfficeAttendance(){
  const refreshSiteName=()=>{
   const officeType=$('attendanceOfficeType')?.value||(profile.role==='camat'?'kecamatan':'desa');
   const villageName=profile.role==='admin_sistem'?villages.find(v=>v.id===$('attendanceVillage')?.value)?.name:villages.find(v=>v.id===profile.village_id)?.name;
-  $('attendanceOfficeName').value=officeType==='kecamatan'?'Kantor Camat Menui Kepulauan':(villageName==='Ulunambo'?'Kantor Kelurahan Ulunambo':'Kantor Desa '+(villageName||''));
+  $('attendanceOfficeName').value=officeType==='kecamatan'?'Kantor Camat Menui Kepulauan':(/^Kelurahan\\s/i.test(villageName||'')?'Kantor '+villageName:'Kantor Desa '+(villageName||''));
   if($('attendanceVillage'))$('attendanceVillage').disabled=officeType!=='desa';
  };
  $('attendanceOfficeType')?.addEventListener('change',refreshSiteName);
@@ -1785,7 +1785,7 @@ function setupOfficeAttendance(){
  refreshSiteName();
  const type=profile.scope_type==='kecamatan'?'kecamatan':'desa';
  const siteAssignedVillageName=villages.find(v=>v.id===profile.village_id)?.name||'';
- const siteName=type==='kecamatan'?'Kantor Camat Menui Kepulauan':(siteAssignedVillageName==='Ulunambo'?'Kantor Kelurahan Ulunambo':'Kantor Desa '+siteAssignedVillageName);
+ const siteName=type==='kecamatan'?'Kantor Camat Menui Kepulauan':(/^Kelurahan\\s/i.test(siteAssignedVillageName)?'Kantor '+siteAssignedVillageName:'Kantor Desa '+siteAssignedVillageName);
  if(profile.role!=='admin_sistem')$('attendanceOfficeName').value=siteName;
  if($('villageAttendanceMonth'))$('villageAttendanceMonth').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'}).slice(0,7);
  $('attendanceAssignedOffice').textContent=isVillageSekdes?'Penugasan: '+officeLabel+' • Jabatan: Sekretaris Desa.':(isVillageBendahara?'Penugasan: '+officeLabel+' • Jabatan: Bendahara Desa.':'Penugasan: '+(type==='kecamatan'?'Kantor Camat Menui Kepulauan':siteName)+'.');
