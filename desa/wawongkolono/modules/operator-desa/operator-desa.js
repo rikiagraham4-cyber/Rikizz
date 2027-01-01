@@ -6,12 +6,18 @@
     title: "Operator Desa",
     description: "Ruang kerja administrasi desa dan pelaksanaan arahan Kepala Desa.",
     menu: [
-      {label:"Data Penduduk",route:"residents"},{label:"Data Keluarga",route:"households"},
-      {label:"Mutasi Penduduk",route:"mutations"},{label:"Input Pengajuan Surat",route:"letters"},
-      {label:"Surat Masuk dan Keluar",route:"correspondence"},{label:"Arsip Dokumen",route:"archive"},
-      {label:"Laporan Dusun & Wilayah",route:"fieldReports"},{label:"Layanan Administrasi",route:"serviceMonitor"},
-      {label:"Kegiatan Desa",route:"activities"},{label:"Absensi Operator",route:"officeAttendance"},
-      {label:"Tugas dari Sekdes",route:"tasks"},{label:"Rekap dan Laporan",route:"reports"}
+      {label:"Data Penduduk",route:"residents",icon:"👥",description:"Tambah, cari, periksa, dan perbarui data warga sesuai kewenangan Operator."},
+      {label:"Data Keluarga",route:"households",icon:"🏠",description:"Kelola data KK dan anggota keluarga, serta periksa kecocokan data warga."},
+      {label:"Mutasi Penduduk",route:"mutations",icon:"↔️",description:"Catat dan telusuri penduduk masuk, pindah keluar, kelahiran, dan kematian."},
+      {label:"Input Pengajuan Surat",route:"letters",icon:"✉️",description:"Catat permohonan surat warga dan siapkan berkas untuk pemeriksaan Sekdes."},
+      {label:"Surat Masuk dan Keluar",route:"correspondence",icon:"📨",description:"Catat surat resmi yang diterima atau diterbitkan serta tindak lanjutnya."},
+      {label:"Arsip Dokumen",route:"archive",icon:"🗂️",description:"Cari, unggah, dan unduh dokumen desa sesuai hak akses akun."},
+      {label:"Laporan Dusun & Wilayah",route:"fieldReports",icon:"📍",description:"Catat kebutuhan, kondisi lingkungan, dan laporan dari wilayah desa."},
+      {label:"Layanan Administrasi",route:"serviceMonitor",icon:"📋",description:"Perbarui rekap pelayanan bulanan dan pantau permohonan yang tertunda."},
+      {label:"Kegiatan Desa",route:"activities",icon:"🗓️",description:"Catat kegiatan pemerintahan dan dokumentasikan pelaksanaannya."},
+      {label:"Absensi Operator",route:"officeAttendance",icon:"🕘",description:"Catat kehadiran pribadi dan periksa riwayat absensi akun Operator."},
+      {label:"Tugas dari Sekdes",route:"tasks",icon:"📝",description:"Baca arahan Sekdes, kirim perkembangan, dan ajukan hasil pekerjaan."},
+      {label:"Rekap dan Laporan",route:"reports",icon:"📊",description:"Susun rekap administrasi desa untuk diperiksa Sekdes dan Kepala Desa."}
     ]
   });
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -31,7 +37,13 @@
     const grid=document.createElement("div");grid.className="md-operator-desa__grid";
     MODULE.menu.forEach(item=>{
       const button=document.createElement("button");button.type="button";button.className="md-operator-desa__item";
-      button.textContent=item.label;button.addEventListener("click",()=>{if(typeof opts.onNavigate==="function")opts.onNavigate(item.route);});
+      const icon=document.createElement("span");icon.className="md-operator-desa__icon";icon.setAttribute("aria-hidden","true");icon.textContent=item.icon;
+      const title=document.createElement("strong");title.className="md-operator-desa__item-title";title.textContent=item.label;
+      const detail=document.createElement("span");detail.className="md-operator-desa__item-description";detail.textContent=item.description;
+      const action=document.createElement("span");action.className="md-operator-desa__item-action";action.textContent="Buka ruang kerja →";
+      button.append(icon,title,detail,action);
+      button.setAttribute("aria-label",item.label+". "+item.description);
+      button.addEventListener("click",()=>{if(typeof opts.onNavigate==="function")opts.onNavigate(item.route);});
       grid.append(button);
     });
     const taskPanel=document.createElement("section");taskPanel.className="md-operator-desa__tasks";
