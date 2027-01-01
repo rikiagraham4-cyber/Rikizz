@@ -1286,7 +1286,8 @@ function renderVillageHome(){
   const villageSlug=String(assignedVillage?.name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^desa-/,'');
   if(window.MenuiWawongkolonooperatorDesa?.mount){
    const nav=$('nav');
-   if(nav?.closest('.card'))nav.closest('.card').classList.add('hidden');
+   // Sembunyikan bilah navigasi saja. Panel .module berada dalam kartu induk yang sama.
+   if(nav)nav.classList.add('hidden');
    home.replaceChildren();
    const mounted=window.MenuiWawongkolonooperatorDesa.mount({
     root:home,profile,villageSlug,villageId:currentVillage,villageName:assignedVillage?.name||'Desa',db,user,
