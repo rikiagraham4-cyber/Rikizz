@@ -3174,7 +3174,7 @@ async function loadApbdesWorkflow(){
    let action='';
    if(profile.role==='kepala_desa'&&x.status==='menunggu_persetujuan')action='<button type="button" data-apbdes-review="'+x.id+'" data-decision="disetujui">Setujui</button> <button type="button" class="secondary" data-apbdes-review="'+x.id+'" data-decision="ditolak">Tidak Setuju</button>';
    if(profile.role==='bendahara_desa'&&x.status==='disetujui')action='<button type="button" data-apbdes-pay="'+x.id+'">Catat Pembayaran</button> <button type="button" class="secondary" data-apbdes-archive="'+x.id+'">Batalkan & Arsipkan</button>';
-   if(profile.role==='bendahara_desa'&&(x.status==='menunggu_persetujuan'||x.status==='ditolak'))action='<button type="button" class="secondary" data-apbdes-archive="'+x.id+'">Hapus & Arsipkan</button>';
+   if(profile.role==='bendahara_desa'&&(x.status==='menunggu_persetujuan'||x.status==='ditolak'))action='<button type="button" class="secondary" data-apbdes-archive="'+x.id+'">Arsipkan Permanen</button>';
    if(x.status==='dibayar'){
     action='<button type="button" class="secondary" data-apbdes-print="'+x.id+'">Cetak Kuitansi</button>';
     if(x.proof_path)action+=' <button type="button" class="secondary" data-apbdes-proof="'+x.id+'">Lihat Bukti</button>';
