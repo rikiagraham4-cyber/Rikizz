@@ -2309,7 +2309,7 @@ async function loadAgendas(){
 function initAgendaCenter(){
  $('agendaCreateWrap').classList.toggle('hidden',!agendaIsDistrict());
  const type=$('agendaTargetType'),wrap=$('agendaTargetNameWrap'),name=$('agendaTargetName');
- const updateTarget=()=>{const needs=type.value!=='kecamatan';wrap.classList.toggle('hidden',!needs);name.required=needs;name.placeholder=type.value==='desa'?'Contoh: Wawongkolono':'Dinas Perhubungan / Dinas Pendidikan / Dinas Kelautan dan Perikanan / Dinas Pariwisata'};
+ const updateTarget=()=>{const needs=type.value!=='kecamatan';wrap.classList.toggle('hidden',!needs);name.required=needs;name.placeholder=type.value==='desa'?'Contoh: nama desa/kelurahan':'Dinas Perhubungan / Dinas Pendidikan / Dinas Kelautan dan Perikanan / Dinas Pariwisata'};
  type.addEventListener('change',updateTarget);updateTarget();
  $('agendaCreateForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{
   const start=new Date($('agendaStartAt').value),end=$('agendaEndAt').value?new Date($('agendaEndAt').value):null;
