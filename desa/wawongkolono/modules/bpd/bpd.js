@@ -463,7 +463,7 @@
     return node;
   }
 
-  async function openEvaluationWorkspace(shell, profile) {
+  async function openEvaluationWorkspace(shell, profile, villageLabel) {
     shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = true);
     let panel = shell.querySelector(".md-bpd__evaluation");
     if (panel) { panel.hidden = false; await loadEvaluations(panel, profile); return; }
@@ -471,7 +471,7 @@
     const head = el("div", {className:"md-bpd__evaluation-head"});
     const back = el("button", {type:"button",className:"md-bpd__open",text:"← Kembali ke kartu BPD"});
     back.addEventListener("click", () => { panel.hidden = true; shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = false); });
-    head.append(back, el("h3", {text:"Evaluasi Laporan Penyelenggaraan Pemerintahan"}), el("p", {text:"Ruang kerja privat BPD Desa Wawongkolono. Catatan evaluasi dan rekomendasi disimpan sebagai riwayat."}));
+    head.append(back, el("h3", {text:"Evaluasi Laporan Penyelenggaraan Pemerintahan"}), el("p", {text:"Ruang kerja privat BPD "+villageLabel+". Catatan evaluasi dan rekomendasi disimpan sebagai riwayat."}));
     const toolbar = el("div", {className:"md-bpd__eval-toolbar"});
     [["Cetak / PDF","print"],["Word (.doc)","doc"],["Excel (.xls)","xls"]].forEach(([label,kind])=>{
       const button=el("button",{type:"button",className:"md-bpd__open",text:label});
@@ -609,8 +609,8 @@
       return { destroy() { root.replaceChildren(); } };
     }
     const rawVillageName=String(o.villageName||(o.villages||[]).find(v=>String(v.id)===String(profile.village_id))?.name||"Desa Penugasan").trim();
-    const villageLabel=/^(Desa|Kelurahan)\\s/i.test(rawVillageName)?rawVillageName:"Desa "+rawVillageName;
-    const replaceVillageText=value=>typeof value==="string"?value.replace(/Desa Wawongkolono/g,villageLabel).replace(/Wawongkolono/g,villageLabel.replace(/^Desa\\s/i,"")):Array.isArray(value)?value.map(replaceVillageText):value&&typeof value==="object"?Object.fromEntries(Object.entries(value).map(([k,v])=>[k,replaceVillageText(v)])):value;
+    const villageLabel=/^(Desa|Kelurahan)\s/i.test(rawVillageName)?rawVillageName:"Desa "+rawVillageName;
+    const replaceVillageText=value=>typeof value==="string"?value.replace(/Desa Wawongkolono/g,villageLabel).replace(/Wawongkolono/g,villageLabel.replace(/^Desa\s/i,"")):Array.isArray(value)?value.map(replaceVillageText):value&&typeof value==="object"?Object.fromEntries(Object.entries(value).map(([k,v])=>[k,replaceVillageText(v)])):value;
     const shell = document.createElement("section");
     shell.className = "md-bpd__shell";
     const header = document.createElement("header");
@@ -656,7 +656,7 @@
         if (cardData.workspace === "evaluation") {
           const button = document.createElement("button");
           button.type = "button"; button.className = "md-bpd__open"; button.textContent = "Buka ruang evaluasi";
-          button.addEventListener("click", () => openEvaluationWorkspace(shell, profile));
+          button.addEventListener("click", () => openEvaluationWorkspace(shell, profile, villageLabel));
           actions.append(button);
         } else if (cardData.route) {
           const button = document.createElement("button");
