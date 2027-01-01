@@ -3248,13 +3248,50 @@ async function payApbdesRequest(id){
   finally{save.disabled=false;save.textContent='Simpan Pembayaran';}
  };
 }
+function ensureApbdesArchiveModal(){
+ if($('apbdesArchiveModal'))return;
+ document.body.insertAdjacentHTML('beforeend',`
+ <div id="apbdesArchiveModal" style="display:none;position:fixed;inset:0;z-index:100000;background:#10202dcc;padding:14px;overflow:auto">
+  <div style="max-width:560px;margin:6vh auto;background:#fff;color:#172033;border-radius:16px;padding:18px;box-shadow:0 12px 40px #0005">
+   <h3 style="margin:0 0 8px">Batalkan & Arsipkan Pengajuan</h3>
+   <p class="muted">Pilih alasan. Pengajuan akan dipindahkan ke arsip permanen; riwayat tetap tersimpan dan tidak ada penghapusan data keuangan.</p>
+   <label for="apArchiveReason">Alasan pengarsipan</label>
+   <select id="apArchiveReason" style="width:100%;margin:6px 0 12px">
+    <option value="Salah input data pengajuan">Salah input data pengajuan</option>
+    <option value="Pengajuan ganda">Pengajuan ganda</option>
+    <option value="Pengajuan tidak jadi dilaksanakan">Pengajuan tidak jadi dilaksanakan</option>
+    <option value="Uraian atau nominal perlu diperbaiki">Uraian atau nominal perlu diperbaiki</option>
+    <option value="Sumber dana tidak sesuai">Sumber dana tidak sesuai</option>
+    <option value="Ada instruksi pembatalan dari Kepala Desa">Ada instruksi pembatalan dari Kepala Desa</option>
+    <option value="Alasan lainnya">Alasan lainnya</option>
+   </select>
+   <label for="apArchiveDetail">Keterangan tambahan (wajib jika memilih alasan lainnya)</label>
+   <textarea id="apArchiveDetail" rows="3" style="width:100%;margin:6px 0 14px" placeholder="Tambahkan penjelasan bila diperlukan..."></textarea>
+   <p id="apbdesArchiveError" style="color:#b42318"></p>
+   <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+    <button type="button" class="secondary" id="apbdesArchiveCancel">Batal</button>
+    <button type="button" id="apbdesArchiveConfirm">Arsipkan Permanen</button>
+   </div>
+  </div>
+ </div>`);
+ $('apbdesArchiveCancel').addEventListener('click',()=>$('apbdesArchiveModal').style.display='none');
+ $('apbdesArchiveConfirm').addEventListener('click',async()=>{
+  const reason=$('apArchiveReason').value,detail=$('apArchiveDetail').value.trim();
+  if(reason==='Alasan lainnya'&&detail.length<3){$('apbdesArchiveError').textContent='Keterangan alasan lainnya wajib diisi minimal 3 karakter.';return;}
+  const fullReason=reason+(detail?' — '+detail:'');
+  if(!window.confirm('Arsipkan pengajuan ini secara permanen dari daftar aktif? Riwayat, alasan, tanggal, dan akun Bendahara tetap tersimpan. Data tidak dihapus.'))return;
+  const btn=$('apbdesArchiveConfirm');btn.disabled=true;
+  try{
+   const {error}=await db.rpc('office_archive_finance_request',{p_request_id:window.apbdesArchiveRequestId,p_reason:fullReason});
+   if(error)throw error;
+   $('apbdesArchiveModal').style.display='none';$('apArchiveDetail').value='';apbdesMessage('Pengajuan berhasil dibatalkan dan diarsipkan permanen. Riwayat tetap tersimpan.');await loadApbdesWorkflow();
+  }catch(e){$('apbdesArchiveError').textContent='Gagal mengarsipkan: '+(e.message||'kesalahan tidak diketahui.');}
+  finally{btn.disabled=false;}
+ });
+}
 async function archiveApbdesRequest(id){
  if(!apbdesReady||profile.role!=='bendahara_desa')return;
- const reason=window.prompt('Alasan membatalkan dan mengarsipkan pengajuan ini (wajib):','');
- if(reason===null)return;if(reason.trim().length<3)return apbdesMessage('Alasan minimal 3 karakter.',true);
- if(!window.confirm('Batalkan dan arsipkan pengajuan ini dari daftar aktif? Tindakan hanya berlaku jika belum dibayar. Riwayat tetap tersimpan dan tidak ada transaksi keuangan yang dihapus.'))return;
- try{const {error}=await db.rpc('office_archive_finance_request',{p_request_id:id,p_reason:reason.trim()});if(error)throw error;apbdesMessage('Pengajuan berhasil dibatalkan dan diarsipkan. Riwayat dan alasan tetap tersimpan.');await loadApbdesWorkflow();}
- catch(e){apbdesMessage('Pengajuan gagal diarsipkan: '+e.message,true);}
+ ensureApbdesArchiveModal();window.apbdesArchiveRequestId=id;$('apbdesArchiveError').textContent='';$('apArchiveReason').value='Salah input data pengajuan';$('apArchiveDetail').value='';$('apbdesArchiveModal').style.display='block';
 }
 async function openApbdesProof(x){
  if(!x?.proof_path)return apbdesMessage('Bukti pembayaran belum tersedia.',true);
