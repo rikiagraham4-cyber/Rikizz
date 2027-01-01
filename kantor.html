@@ -3173,8 +3173,8 @@ async function loadApbdesWorkflow(){
   $('apbdesRequestRows').innerHTML=activeRequests.map(x=>{
    let action='';
    if(profile.role==='kepala_desa'&&x.status==='menunggu_persetujuan')action='<button type="button" data-apbdes-review="'+x.id+'" data-decision="disetujui">Setujui</button> <button type="button" class="secondary" data-apbdes-review="'+x.id+'" data-decision="ditolak">Tidak Setuju</button>';
-   if(profile.role==='bendahara_desa'&&x.status==='disetujui')action='<button type="button" data-apbdes-pay="'+x.id+'">Catat Pembayaran</button>';
-   if(profile.role==='bendahara_desa'&&(x.status==='menunggu_persetujuan'||x.status==='ditolak'))action='<button type="button" class="secondary" data-apbdes-archive="'+x.id+'">Hapus</button>';
+   if(profile.role==='bendahara_desa'&&x.status==='disetujui')action='<button type="button" data-apbdes-pay="'+x.id+'">Catat Pembayaran</button> <button type="button" class="secondary" data-apbdes-archive="'+x.id+'">Batalkan & Arsipkan</button>';
+   if(profile.role==='bendahara_desa'&&(x.status==='menunggu_persetujuan'||x.status==='ditolak'))action='<button type="button" class="secondary" data-apbdes-archive="'+x.id+'">Hapus & Arsipkan</button>';
    if(x.status==='dibayar'){
     action='<button type="button" class="secondary" data-apbdes-print="'+x.id+'">Cetak Kuitansi</button>';
     if(x.proof_path)action+=' <button type="button" class="secondary" data-apbdes-proof="'+x.id+'">Lihat Bukti</button>';
@@ -3250,10 +3250,10 @@ async function payApbdesRequest(id){
 }
 async function archiveApbdesRequest(id){
  if(!apbdesReady||profile.role!=='bendahara_desa')return;
- const reason=window.prompt('Alasan mengarsipkan pengajuan ini (wajib):','');
+ const reason=window.prompt('Alasan membatalkan dan mengarsipkan pengajuan ini (wajib):','');
  if(reason===null)return;if(reason.trim().length<3)return apbdesMessage('Alasan minimal 3 karakter.',true);
- if(!window.confirm('Arsipkan pengajuan ini dari daftar aktif? Riwayat tetap tersimpan dan transaksi tidak dihapus.'))return;
- try{const {error}=await db.rpc('office_archive_finance_request',{p_request_id:id,p_reason:reason.trim()});if(error)throw error;apbdesMessage('Pengajuan diarsipkan. Riwayat dan alasan tetap tersimpan.');await loadApbdesWorkflow();}
+ if(!window.confirm('Batalkan dan arsipkan pengajuan ini dari daftar aktif? Tindakan hanya berlaku jika belum dibayar. Riwayat tetap tersimpan dan tidak ada transaksi keuangan yang dihapus.'))return;
+ try{const {error}=await db.rpc('office_archive_finance_request',{p_request_id:id,p_reason:reason.trim()});if(error)throw error;apbdesMessage('Pengajuan berhasil dibatalkan dan diarsipkan. Riwayat dan alasan tetap tersimpan.');await loadApbdesWorkflow();}
  catch(e){apbdesMessage('Pengajuan gagal diarsipkan: '+e.message,true);}
 }
 async function openApbdesProof(x){
