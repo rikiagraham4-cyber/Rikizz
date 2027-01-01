@@ -771,8 +771,57 @@
       '<section class="md-kades-hero"><div class="md-kades-brand"><span class="md-kades-brand-mark">🏛️</span><div><strong>MENUI DIGITAL</strong><small>Pemerintah Desa '+esc(activeVillageName)+'</small></div></div><div class="md-kades-hero-copy"><span class="md-kades-eyebrow">RUANG KERJA RESMI · AKSES TERBATAS</span><h2>Memimpin Desa, Membangun Masa Depan</h2><p>Pusat kendali Kepala Desa untuk pemerintahan, pelayanan, pembangunan, dan pertanggungjawaban.</p><div class="md-kades-profile"><span class="md-kades-avatar">👤</span><span><b>'+esc(options.profile?.full_name||options.profile?.username||'Kepala Desa')+'</b><small>Kepala Desa · '+esc(activeVillageName)+'</small></span><span class="md-kades-active">● Aktif</span></div></div><div class="md-kades-hero-actions"><span class="md-kades-village-tag">DESA '+esc(activeVillageName).toUpperCase()+'</span><span class="md-kades-logout-slot"><button type="button" class="md-kades-logout-proxy">Keluar</button></span></div></section>'+
       '<section class="md-kades-intro"><div><span class="md-kades-eyebrow">DASHBOARD PIMPINAN DESA</span><h2>Selamat bekerja</h2><p>Pilih bidang tugas untuk membuka ruang kerja dan memeriksa laporan terbaru.</p></div><div class="md-kades-date">🗓️ <span>Ruang kerja internal</span></div></section>'+
       '<section class="md-kades-flow" aria-label="Alur kerja Kepala Desa"><div class="md-kades-section-heading"><div><span class="md-kades-eyebrow">TATA KELOLA</span><h3>Alur kerja dan pengambilan keputusan</h3></div><span class="md-kades-section-note">7 tahap pengawasan</span></div><div class="md-kades-flow-list">'+flow.map((step,index)=>'<article class="md-kades-flow-step"><span class="md-kades-step-no">'+step[0]+'</span><div><strong>'+step[1]+'</strong><p>'+step[2]+'</p></div></article>').join('')+'</div></section>'+
-      groups.map((group,index)=>'<section class="md-kades-group md-kades-group-'+index+'"><div class="md-kades-group-head"><div class="md-kades-group-letter">'+String.fromCharCode(65+index)+'</div><div><h3>'+group.title.replace(/^[A-D]\.\s*/,'')+'</h3><p>'+group.description+'</p></div></div><div class="md-kades-grid">'+group.items.map(item=>'<button type="button" class="md-kades-item" data-kades-tab="'+item[0]+'"><span class="md-kades-item-photo md-kades-photo-'+item[0]+'" aria-hidden="true"></span><span class="md-kades-item-content"><span class="md-kades-item-icon" aria-hidden="true">'+item[3]+'</span><strong>'+item[1]+'</strong><small>'+item[2]+'</small><span class="md-kades-open">Buka ruang kerja <b>→</b></span></span></button>').join('')+'</div></section>').join('')+
+      groups.map((group,index)=>'<section class="md-kades-group md-kades-group-'+index+'"><div class="md-kades-group-head"><div class="md-kades-group-letter">'+String.fromCharCode(65+index)+'</div><div><h3>'+group.title.replace(/^[A-D]\.\s*/,'')+'</h3><p>'+group.description+'</p></div></div><div class="md-kades-grid">'+group.items.map(item=>'<button type="button" class="md-kades-item" data-kades-tab="'+item[0]+'"><span class="md-kades-item-photo md-kades-photo-'+item[0]+'" aria-hidden="true"></span><span class="md-kades-item-content"><span class="md-kades-item-icon" aria-hidden="true">'+item[3]+'</span><strong>'+item[1]+' <span class="md-kades-badge hidden" data-kades-badge="'+item[0]+'">0</span></strong><small>'+item[2]+'</small><span class="md-kades-open">Buka ruang kerja <b>→</b></span></span></button>').join('')+'</div></section>').join('')+
       '<section class="md-kades-docs"><div><span class="md-kades-eyebrow">STANDAR PENGELOLAAN</span><h3>Dokumen, laporan, dan akuntabilitas</h3><p>Gunakan fitur cetak, PDF, Excel, dan Word sesuai jenis dokumen yang tersedia pada setiap ruang kerja.</p></div><div class="md-kades-warning"><strong>Prinsip kewenangan:</strong> Kepala Desa mengarahkan, memeriksa, menyetujui, dan mengawasi. Sekretaris Desa mengoordinasikan administrasi; Operator mengelola input teknis; Bendahara mencatat transaksi; perangkat wilayah menyampaikan laporan.</div></section>';
+    async function refreshKadesBadges(){
+      const villageId=options.profile?.village_id;
+      const userId=options.user?.id;
+      if(!villageId)return;
+      const setBadge=(tab,total,label)=>{
+        const badge=root.querySelector('[data-kades-badge="'+tab+'"]');
+        if(!badge)return;
+        const value=Math.max(0,Number(total)||0);
+        badge.textContent=value.toLocaleString('id-ID');
+        badge.classList.toggle('hidden',value===0);
+        badge.setAttribute('aria-label',label+': '+value);
+        badge.title=label+': '+value;
+      };
+      const countVillage=async(table,filters)=>{
+        let query=options.db.from(table).select('id',{count:'exact',head:true}).eq('village_id',villageId);
+        if(filters)query=filters(query);
+        const {count,error}=await query;
+        if(error)throw error;
+        return Number(count||0);
+      };
+      const run=async(tab,label,fn)=>{
+        try{setBadge(tab,await fn(),label);}
+        catch(error){const badge=root.querySelector('[data-kades-badge="'+tab+'"]');if(badge)badge.classList.add('hidden');console.warn('Hitungan kartu '+tab+' tidak tersedia:',error?.message||error);}
+      };
+      const jobs=[
+        run('tasks','Tugas menunggu pemeriksaan',()=>options.db.from('office_tasks').select('id',{count:'exact',head:true}).eq('created_by',userId).eq('status','Menunggu Pemeriksaan').then(({count,error})=>{if(error)throw error;return count||0;})),
+        run('agendas','Agenda desa mendatang',()=>options.db.from('office_agendas').select('id',{count:'exact',head:true}).eq('target_type','desa').eq('target_name',activeVillageName).in('status',['Dijadwalkan','Dikonfirmasi']).gte('start_at',new Date().toISOString()).then(({count,error})=>{if(error)throw error;return count||0;})),
+        run('officeAttendance','Permohonan izin/cuti menunggu persetujuan',()=>countVillage('office_staff_leave_requests',q=>q.eq('status','pending'))),
+        run('activities','Kegiatan belum selesai',()=>countVillage('office_activities',q=>q.neq('status','Selesai'))),
+        run('residents','Jumlah penduduk aktif/tercatat',()=>countVillage('office_residents',q=>q.is('archived_at',null))),
+        run('households','Jumlah keluarga terdata',()=>countVillage('office_households')),
+        run('mutations','Mutasi menunggu keputusan Kepala Desa',()=>countVillage('office_resident_mutations',q=>q.eq('status','Diperiksa'))),
+        run('letters','Surat menunggu persetujuan Kepala Desa',()=>countVillage('office_letters',q=>q.eq('status','Persetujuan'))),
+        run('correspondence','Surat masuk belum didisposisi',()=>countVillage('office_correspondence',q=>q.eq('direction','Masuk').is('disposition',null))),
+        run('serviceMonitor','Permohonan layanan masih tertunda',async()=>{const {data,error}=await options.db.from('office_village_service_reports').select('requests_pending').eq('village_id',villageId);if(error)throw error;return (data||[]).reduce((n,x)=>n+Math.max(0,Number(x.requests_pending)||0),0);}),
+        run('fieldReports','Laporan dusun baru',()=>countVillage('office_village_field_reports',q=>q.eq('status','Baru'))),
+        run('programMonitor','Program menunggu pemeriksaan',()=>countVillage('office_village_programs',q=>q.eq('status','Diajukan'))),
+        run('programFinance','Catatan realisasi keuangan program',()=>countVillage('office_village_program_finance')),
+        run('programEvidence','Bukti pembangunan belum diperiksa',()=>countVillage('office_village_program_evidence',q=>q.is('inspection_id',null))),
+        run('finance','Pengajuan APBDes menunggu persetujuan',()=>countVillage('office_finance_requests',q=>q.eq('status','menunggu_persetujuan'))),
+        run('reports','Laporan pelayanan tersimpan',()=>countVillage('office_village_service_reports')),
+        run('archive','Dokumen desa tersimpan',()=>options.db.from('office_documents').select('id',{count:'exact',head:true}).eq('target_type','desa').eq('target_name',activeVillageName).then(({count,error})=>{if(error)throw error;return count||0;})),
+        run('circulars','Instruksi Kecamatan belum ditindaklanjuti',()=>options.db.from('office_circular_receipts').select('id',{count:'exact',head:true}).eq('unit_type','desa').eq('unit_name',activeVillageName).in('followup_status',['Belum Ditindaklanjuti','Dalam Proses']).then(({count,error})=>{if(error)throw error;return count||0;}))
+      ];
+      await Promise.all(jobs);
+    }
+    refreshKadesBadges();
+    if(window.__menuiKadesBadgeTimer)clearInterval(window.__menuiKadesBadgeTimer);
+    window.__menuiKadesBadgeTimer=setInterval(()=>{if(!root.classList.contains('hidden'))refreshKadesBadges();},45000);
     const logout=document.getElementById('logout');
     const logoutProxy=root.querySelector('.md-kades-logout-proxy');
     if(logoutProxy&&logout)logoutProxy.addEventListener('click',()=>logout.click());
