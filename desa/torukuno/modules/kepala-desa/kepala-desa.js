@@ -215,14 +215,16 @@
   if(!root||profile?.role!=='kepala_desa')return false;
   const nav=document.getElementById('nav');
   const available=id=>{
-   // Modul finance yang tertanam di portal pusat masih khusus Wawongkolono.
-   // Jangan pernah membuka modul itu dari akun Kepala Desa Torukuno.
-   if(id==='finance')return false;
    const button=nav?.querySelector('[data-tab="'+id+'"]');
    const module=document.getElementById(id);
+   if(id==='finance'){
+    // Ruang APBDes pusat difilter oleh currentVillage dan RLS akun aktif.
+    // Boleh dibuka Kepala Desa pada desa penugasannya; tidak memakai data desa lain.
+    return profile?.role==='kepala_desa'&&profile?.scope_type==='desa'&&!!profile?.village_id&&!!module&&module.classList.contains('module');
+   }
    return !!button&&!button.classList.contains('hidden')&&!!module&&module.classList.contains('module');
   };
-  const cardAvailable=id=>available(id)||(id==='finance'&&profile?.role==='kepala_desa'&&profile?.scope_type==='desa');
+  const cardAvailable=id=>available(id);
   const rendered=groups.map(group=>{
    const items=group.items.filter(item=>cardAvailable(item[0]));
    if(!items.length)return '';
@@ -248,7 +250,7 @@
    const id=button.dataset.detailTab;
    const data=detail[id];
    if(!data||!modal||!modalBody)return;
-   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Flowchart pekerjaan kartu ini</h4><ol class="torukuno-card-flow">'+(cardFlows[id]||[]).map((step,index)=>'<li><span>'+esc(step)+'</span></li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>'+(available(id)?'<div class="torukuno-card-actions">'+(id==='evaluations'&&profile?.role==='kepala_desa'&&profile?.scope_type==='desa'&&document.getElementById('tasks')?.classList.contains('module')?'<button type="button" class="torukuno-open-workspace" data-open-workspace="tasks">+ Ajukan Arahan / Tugaskan Perangkat</button><p>Formulir ini membuka Pusat Tugas Perangkat Desa. Isi pekerjaan, uraian, penerima tugas, dan tenggat; perangkat melaporkan hasil untuk diperiksa Kepala Desa.</p>':'')+'<button type="button" class="torukuno-open-workspace" data-open-workspace="'+esc(id)+'">Buka ruang kerja operasional →</button><p>Masuk ke modul kerja terkait. Hak akses akun tetap berlaku.</p></div>':'<p class="torukuno-workspace-unavailable">'+(id==='finance'?'Akses modul pembukuan dinonaktifkan untuk Torukuno karena modul yang tersedia masih terikat pada Desa Wawongkolono. Kartu pengawasan tetap ditampilkan, tetapi data keuangan lintas desa tidak akan dibuka.':'Modul operasional untuk kartu ini belum tersedia pada akun ini.')+'</p>');
+   modalBody.innerHTML='<h4>Ruang lingkup pekerjaan</h4><p>'+esc(data.purpose)+'</p><h4>Langkah kerja</h4><ol>'+data.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><h4>Flowchart pekerjaan kartu ini</h4><ol class="torukuno-card-flow">'+(cardFlows[id]||[]).map((step,index)=>'<li><span>'+esc(step)+'</span></li>').join('')+'</ol><h4>Daftar pemeriksaan hasil kerja</h4><ul>'+(data.review||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h4>Hasil yang harus tersedia</h4><p>'+esc(data.output)+'</p><h4>Batas kewenangan</h4><p>'+esc(data.authority)+'</p>'+(available(id)?'<div class="torukuno-card-actions">'+(id==='evaluations'&&profile?.role==='kepala_desa'&&profile?.scope_type==='desa'&&document.getElementById('tasks')?.classList.contains('module')?'<button type="button" class="torukuno-open-workspace" data-open-workspace="tasks">+ Ajukan Arahan / Tugaskan Perangkat</button><p>Formulir ini membuka Pusat Tugas Perangkat Desa. Isi pekerjaan, uraian, penerima tugas, dan tenggat; perangkat melaporkan hasil untuk diperiksa Kepala Desa.</p>':'')+'<button type="button" class="torukuno-open-workspace" data-open-workspace="'+esc(id)+'">Buka ruang kerja operasional →</button><p>Masuk ke modul kerja terkait. Hak akses akun tetap berlaku.</p></div>':'<p class="torukuno-workspace-unavailable">'+(id==='finance'?'Ruang APBDes akan dibuka melalui portal pusat. Data dibatasi ke desa penugasan akun dan keputusan hanya dapat dilakukan oleh Kepala Desa yang berwenang.':'Modul operasional untuk kartu ini belum tersedia pada akun ini.')+'</p>');
    const title=modal.querySelector('#torukuno-modal-title');
    if(title)title.textContent=button.querySelector('strong')?.textContent?.trim()||'Rincian Tugas Kepala Desa';
    modal.hidden=false;
