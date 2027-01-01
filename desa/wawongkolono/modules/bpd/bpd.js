@@ -475,7 +475,7 @@
     const toolbar = el("div", {className:"md-bpd__eval-toolbar"});
     [["Cetak / PDF","print"],["Word (.doc)","doc"],["Excel (.xls)","xls"]].forEach(([label,kind])=>{
       const button=el("button",{type:"button",className:"md-bpd__open",text:label});
-      button.addEventListener("click",()=>exportEvaluations(profile,kind));
+      button.addEventListener("click",()=>exportEvaluations(profile,kind,villageLabel));
       toolbar.append(button);
     });
     const status = el("p", {className:"md-bpd__eval-status",text:"Menghubungkan ke penyimpanan aman…"});
@@ -543,7 +543,7 @@
   }
 
 
-  async function exportEvaluations(profile, kind) {
+  async function exportEvaluations(profile, kind, villageLabel) {
     const status=document.querySelector(".md-bpd__eval-status");
     try {
       const db=await window.ensureOfficeSupabaseClient();
@@ -554,11 +554,11 @@
       const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
       const cols=["report_title","report_period","report_date","completeness_status","status","report_summary","comparison_notes","forum_summary","evaluation_conclusion","recommendations"];
       const labels=["Judul Laporan","Periode","Tanggal","Kelengkapan","Status","Ringkasan","Perbandingan Aspirasi/Temuan","Pembahasan Forum","Kesimpulan","Rekomendasi"];
-      const html="<html><head><meta charset='utf-8'></head><body><h2>Evaluasi Laporan Penyelenggaraan Pemerintahan — BPD Wawongkolono</h2><table border='1'><thead><tr>"+labels.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr>"+cols.map(key=>"<td>"+esc(row[key])+"</td>").join("")+"</tr>").join("")+"</tbody></table></body></html>";
+      const html="<html><head><meta charset='utf-8'></head><body><h2>Evaluasi Laporan Penyelenggaraan Pemerintahan — BPD "+esc(villageLabel)+"</h2><table border='1'><thead><tr>"+labels.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr>"+cols.map(key=>"<td>"+esc(row[key])+"</td>").join("")+"</tr>").join("")+"</tbody></table></body></html>";
       const blob=new Blob(["\ufeff",html],{type:"application/msword;charset=utf-8"});
       const finalBlob=kind==="xls"?new Blob(["\ufeff",html],{type:"application/vnd.ms-excel;charset=utf-8"}):blob;
       const url=URL.createObjectURL(finalBlob),a=document.createElement("a");
-      a.href=url;a.download="evaluasi-laporan-bpd-wawongkolono."+(kind==="xls"?"xls":"doc");
+      a.href=url;a.download="evaluasi-laporan-bpd-"+String(villageLabel).toLowerCase().replace(/[^a-z0-9]+/g,"-")+"."+(kind==="xls"?"xls":"doc");
       document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
     } catch(error) { if(status) status.textContent="Ekspor gagal: "+error.message; }
   }
@@ -603,11 +603,14 @@
   function mount(options) {
     const o = options || {}, root = o.root, profile = o.profile || {};
     if (!root || !root.replaceChildren) throw new Error("Root BPD tidak tersedia.");
-    if (o.villageSlug !== MODULE.village || profile.scope_type !== "desa" ||
-        profile.role !== MODULE.role || profile.village_id !== o.villageId) {
+    if (!o.villageSlug || profile.scope_type !== "desa" ||
+        profile.role !== MODULE.role || String(profile.village_id) !== String(o.villageId)) {
       root.textContent = "Akses ruang BPD tidak sesuai dengan profil desa yang terverifikasi.";
       return { destroy() { root.replaceChildren(); } };
     }
+    const rawVillageName=String(o.villageName||(o.villages||[]).find(v=>String(v.id)===String(profile.village_id))?.name||"Desa Penugasan").trim();
+    const villageLabel=/^(Desa|Kelurahan)\\s/i.test(rawVillageName)?rawVillageName:"Desa "+rawVillageName;
+    const replaceVillageText=value=>typeof value==="string"?value.replace(/Desa Wawongkolono/g,villageLabel).replace(/Wawongkolono/g,villageLabel.replace(/^Desa\\s/i,"")):Array.isArray(value)?value.map(replaceVillageText):value&&typeof value==="object"?Object.fromEntries(Object.entries(value).map(([k,v])=>[k,replaceVillageText(v)])):value;
     const shell = document.createElement("section");
     shell.className = "md-bpd__shell";
     const header = document.createElement("header");
@@ -615,10 +618,10 @@
     const title = document.createElement("h2");
     title.textContent = MODULE.title;
     const description = document.createElement("p");
-    description.textContent = MODULE.description;
+    description.textContent = replaceVillageText(MODULE.description);
     const scope = document.createElement("span");
     scope.className = "md-bpd__scope";
-    scope.textContent = "Cakupan: Desa Wawongkolono";
+    scope.textContent = "Cakupan: "+villageLabel;
     header.append(title, description, scope);
     shell.append(header);
 
@@ -630,7 +633,7 @@
       const grid = document.createElement("div");
       grid.className = "md-bpd__grid";
       group.items.forEach(item => {
-        const cardData = Object.assign({}, item, CARD_CONTENT[item.name] || {});
+        const cardData = replaceVillageText(Object.assign({}, item, CARD_CONTENT[item.name] || {}));
         const card = document.createElement("article");
         card.className = "md-bpd__card";
         const top = document.createElement("div");
