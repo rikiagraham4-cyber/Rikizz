@@ -393,18 +393,19 @@ img,svg,video{max-width:100%}
  const params=new URLSearchParams(window.location.search);
  const desa=(params.get('desa')||'').trim();
  if(!desa)return;
+ const officeLabel=desa.toLowerCase()==='ulunambo'?'Kelurahan':'Pemerintah Desa';
  const district=document.getElementById('districtRooms');
  const village=document.getElementById('villageRooms');
  if(district)district.classList.add('hidden');
  if(village){
   village.classList.remove('hidden');
   const title=document.getElementById('villageRoomsTitle');
-  if(title)title.textContent='Daftar Akun & Ruang Kerja Pemerintah Desa '+desa;
+  if(title)title.textContent='Daftar Akun & Ruang Kerja '+officeLabel+' '+desa;
  }
  const login=document.getElementById('loginCard');
  if(login)login.classList.add('hidden');
  const scope=document.getElementById('loginScope');
- if(scope)scope.textContent='Akses Pemerintah Desa '+desa+'. Pilih jabatan desa untuk masuk.';
+ if(scope)scope.textContent='Akses '+officeLabel+' '+desa+'. Pilih jabatan yang sesuai untuk masuk.';
 })();
  /* Handler awal pemilihan jabatan: aktif untuk portal Kecamatan maupun Desa,
    sehingga tombol tetap membuka form login walau skrip aplikasi utama terlambat/gagal. */
@@ -538,17 +539,21 @@ function applyHouseIdentity(villageName,roleName){
  document.documentElement.style.setProperty('--house-accent',chosen[0]);
  document.documentElement.style.setProperty('--house-soft',chosen[1]);
  document.documentElement.style.setProperty('--house-gradient',chosen[2]);
- document.body.dataset.house=villageName?'desa':'kecamatan';
+ const isKelurahan=String(villageName||'').trim().toLowerCase()==='ulunambo';
+ document.body.dataset.house=villageName?(isKelurahan?'kelurahan':'desa'):'kecamatan';
  const heading=document.querySelector('header h1');
  const sub=document.querySelector('header p');
- if(heading)heading.innerHTML=villageName?'Rumah Pemerintahan<br>Desa '+String(villageName).replace(/[&<>"]/g,''):'Rumah Pemerintahan<br>Kecamatan Menui Kepulauan';
- if(sub)sub.textContent=villageName?'Ruang kerja resmi Pemerintah Desa '+villageName+' · Akses dan data mengikuti penugasan akun.':'Ruang kerja koordinasi Kecamatan Menui Kepulauan · Pemantauan 14 Pemerintah Desa.';
+ if(heading)heading.innerHTML=villageName?'Rumah Pemerintahan<br>'+(isKelurahan?'Kelurahan ':'Desa ')+String(villageName).replace(/[&<>"]/g,''):'Rumah Pemerintahan<br>Kecamatan Menui Kepulauan';
+ if(sub)sub.textContent=villageName?'Ruang kerja resmi '+(isKelurahan?'Kelurahan':'Pemerintah Desa')+' '+villageName+' · Akses dan data mengikuti penugasan akun.':'Ruang kerja koordinasi Kecamatan Menui Kepulauan · Pemantauan 13 Pemerintah Desa dan 1 Kelurahan.';
  let identity=document.getElementById('houseIdentity');
  if(!identity){identity=document.createElement('div');identity.id='houseIdentity';identity.className='house-identity';document.querySelector('header .wrap')?.appendChild(identity);}
- identity.textContent=(villageName?'🏡 Rumah Desa '+villageName:'🏛️ Rumah Kecamatan Menui')+(roleName?' · '+roleName:'');
+ identity.textContent=(villageName?'🏡 Rumah '+(isKelurahan?'Kelurahan ':'Desa ')+villageName:'🏛️ Rumah Kecamatan Menui')+(roleName?' · '+roleName:'');
 }
 
-const requestedVillage=(pageParams.get('desa')||'').trim().replace(/^desa\s+/i,'').trim();
+const requestedVillage=(pageParams.get('desa')||'').trim().replace(/^(?:desa|kelurahan)\s+/i,'').trim();
+const requestedIsKelurahan=String(requestedVillage||'').trim().toLowerCase()==='ulunambo';
+const requestedOfficeLabel=requestedIsKelurahan?'Kelurahan':'Pemerintah Desa';
+const requestedAreaLabel=requestedIsKelurahan?'Kelurahan':'Desa';
 let selectedOfficeRole=pageParams.get('jabatan')||'';
 window.addEventListener('district-room-selected',function(event){selectedOfficeRole=event.detail.role;});
 const districtFlow=!requestedVillage&&!!$('districtRooms');
@@ -557,7 +562,7 @@ const activeRoomSection=villageFlow?$('villageRooms'):$('districtRooms');
 if(requestedVillage){
  $('districtRooms')?.classList.add('hidden');
  $('villageRooms')?.classList.remove('hidden');
- $('villageRoomsTitle').textContent='Daftar Akun & Ruang Kerja Pemerintah Desa '+requestedVillage;
+ $('villageRoomsTitle').textContent='Daftar Akun & Ruang Kerja '+requestedOfficeLabel+' '+requestedVillage;
 }
 if((districtFlow||villageFlow)&&!selectedOfficeRole)$('loginCard')?.classList.add('hidden');
 if((districtFlow||villageFlow)&&selectedOfficeRole){
@@ -588,7 +593,7 @@ activeRoomSection?.querySelectorAll('[data-room-role]').forEach(btn=>btn.addEven
  const title=roleNames[selectedOfficeRole]||btn.innerText.trim();
  const hint=$(villageFlow?'villageRoomHint':'districtRoomHint');
  if(hint)hint.textContent='Kamar dipilih: '+title+'. Silakan masukkan username dan kata sandi akun jabatan ini.';
- $('loginScope').textContent='Login khusus '+title+(requestedVillage?' di Desa '+requestedVillage:' Kecamatan Menui')+'. Gunakan akun resmi yang sudah didaftarkan Admin.';
+ $('loginScope').textContent='Login khusus '+title+(requestedVillage?' di '+requestedAreaLabel+' '+requestedVillage:' Kecamatan Menui')+'. Gunakan akun resmi yang sudah didaftarkan Admin.';
  $('loginMsg').innerHTML='';
  $('loginCard').classList.add('district-login-selected');
  $('loginCard').classList.remove('hidden');
@@ -598,7 +603,7 @@ activeRoomSection?.querySelectorAll('[data-room-role]').forEach(btn=>btn.addEven
 }));
 
 if(requestedVillage){
- $('loginScope').textContent='Akses yang dipilih: Pemerintah Desa '+requestedVillage+'. Masuk menggunakan akun petugas yang terdaftar. Hak akses tetap mengikuti penugasan akun.';
+ $('loginScope').textContent='Akses yang dipilih: '+requestedOfficeLabel+' '+requestedVillage+'. Masuk menggunakan akun petugas yang terdaftar. Hak akses tetap mengikuti penugasan akun.';
 }else if(pageParams.get('portal')==='kecamatan'){
  $('loginScope').textContent='Akses yang dipilih: Kantor Camat Menui Kepulauan. Masuk menggunakan akun petugas kecamatan yang terdaftar.';
 }
@@ -930,7 +935,7 @@ async function loadApp(u){
  villages=v||[];
  const norm=x=>String(x||'').trim().toLocaleLowerCase('id-ID');
  const selectedVillage=requestedVillage?villages.find(x=>norm(x.name)===norm(requestedVillage)):null;
- if(requestedVillage&&!selectedVillage){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Nama desa pada tautan tidak ditemukan. Silakan pilih portal desa yang benar.',true);return}
+ if(requestedVillage&&!selectedVillage){await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Nama wilayah pada tautan tidak ditemukan. Silakan pilih portal wilayah yang benar.',true);return}
  const districtRoles=['camat','sekretaris_kecamatan','operator_kecamatan','staf_kecamatan','kepala_seksi_kecamatan'];
  const villageRoles=['kepala_desa','sekretaris_desa','operator_desa','bendahara_desa','bpd','kepala_dusun','kaur_desa','kasi_desa','staf_desa','rt_rw'];
  if(pageParams.get('portal')==='kecamatan'&&p.role==='admin_sistem'){void trackSecurity('access_denied','','Administrator mencoba membuka ruang kerja kecamatan.');await db.auth.signOut();$('loginCard').classList.remove('hidden');message('loginMsg','Administrator hanya mengelola akun. Akses ruang kerja kecamatan tidak diberikan.',true);return}
