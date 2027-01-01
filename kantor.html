@@ -303,7 +303,7 @@ img,svg,video{max-width:100%}
 <div id="activities" class="module"><h2>Program dan Kegiatan</h2><div id="activityFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Desa</th><th>Tanggal</th><th>Progres</th></tr></thead><tbody id="activityRows"></tbody></table></div></div>
 <div id="finance" class="module"><h2>Ruang Keuangan Desa Wawongkolono</h2><div id="apbdesWorkspace" class="card" style="border:1px solid #e4d39a;background:#fffdf5;margin:14px 0">
 <h3>APBDes Wawongkolono · Dana Desa (DD) dan ADD</h3>
-<p class="muted">Alur pengeluaran: Bendahara mengajukan → Kepala Desa menyetujui/menolak → Bendahara mencatat pembayaran. Pengeluaran hanya masuk ke buku transaksi setelah pembayaran dicatat.</p>
+<p class="muted">Alur pengeluaran: Bendahara mengajukan → Kepala Desa menyetujui/menolak → Bendahara mencatat tanggal, metode, penerima, kode rekening, nomor bukti, referensi, dan lampiran pembayaran. Transaksi masuk ke buku keuangan setelah bukti pembayaran tersimpan.</p>
 <div id="apbdesStatus" class="msg" role="status">Memeriksa kesiapan database APBDes…</div>
 <div id="apbdesBudgetArea" class="hidden" style="margin-top:14px"><h3>Anggaran Tahunan</h3><div id="apbdesBudgetRows" class="grid"></div>
 <form id="apbdesBudgetForm" class="card hidden"><h3>Catat/Pembaruan Pagu Anggaran</h3><div class="grid"><div><label for="apbdesBudgetYear">Tahun Anggaran</label><input id="apbdesBudgetYear" type="number" min="2020" max="2100" required></div><div><label for="apbdesBudgetSource">Sumber Dana</label><select id="apbdesBudgetSource"><option value="DD">Dana Desa (DD)</option><option value="ADD">Alokasi Dana Desa (ADD)</option></select></div><div><label for="apbdesBudgetAmount">Pagu Anggaran (Rp)</label><input id="apbdesBudgetAmount" type="number" min="0" step="0.01" required></div></div><label for="apbdesBudgetNotes">Catatan (opsional)</label><textarea id="apbdesBudgetNotes" rows="2" maxlength="1000"></textarea><button type="submit">Simpan Pagu Anggaran</button></form></div>
@@ -3159,22 +3159,110 @@ async function loadApbdesWorkflow(){
  try{
   const [b,r]=await Promise.all([
    db.from('office_village_budgets').select('id,village_id,fiscal_year,funding_source,budget_amount,notes').eq('village_id',currentVillage).order('fiscal_year',{ascending:false}),
-   db.from('office_finance_requests').select('id,village_id,fiscal_year,funding_source,request_date,description,category,amount,status,review_note').eq('village_id',currentVillage).order('created_at',{ascending:false}).limit(100)
+   db.from('office_finance_requests').select('id,village_id,fiscal_year,funding_source,request_date,description,category,amount,status,review_note,payment_date,payment_method,recipient_name,payment_proof_number,payment_reference_number,payment_account_code,payment_note,proof_path,archived_at').eq('village_id',currentVillage).is('archived_at',null).order('created_at',{ascending:false}).limit(100)
   ]);
   if(b.error)throw b.error;if(r.error)throw r.error;apbdesReady=true;
-  apbdesMessage('Database APBDes siap. Alur pengajuan, persetujuan, dan pembayaran aktif.');
+  apbdesMessage('Database APBDes siap. Alur pengajuan, persetujuan, pembayaran, bukti, dan arsip aktif.');
   $('apbdesBudgetRows').innerHTML=(b.data||[]).map(x=>'<div class="stat"><b>Rp '+Number(x.budget_amount).toLocaleString('id-ID')+'</b><span>'+esc(x.funding_source)+' · Tahun '+x.fiscal_year+'</span></div>').join('')||'<p class="muted">Pagu DD dan ADD belum dicatat.</p>';
-  const labels={menunggu_persetujuan:'Menunggu persetujuan',disetujui:'Disetujui · menunggu pembayaran',ditolak:'Ditolak',dibayar:'Sudah dibayar'};
+  const labels={menunggu_persetujuan:'Menunggu persetujuan',disetujui:'Disetujui · menunggu pembayaran',ditolak:'Tidak disetujui',dibayar:'Sudah dibayar',dibatalkan:'Dibatalkan'};
   $('apbdesRequestRows').innerHTML=(r.data||[]).map(x=>{
    let action='';
    if(profile.role==='kepala_desa'&&x.status==='menunggu_persetujuan')action='<button type="button" data-apbdes-review="'+x.id+'" data-decision="disetujui">Setujui</button> <button type="button" class="secondary" data-apbdes-review="'+x.id+'" data-decision="ditolak">Tidak Setuju</button>';
    if(profile.role==='bendahara_desa'&&x.status==='disetujui')action='<button type="button" data-apbdes-pay="'+x.id+'">Catat Pembayaran</button>';
-   return '<tr><td>'+esc(x.request_date)+'</td><td>'+esc(x.funding_source)+' · '+x.fiscal_year+'</td><td><b>'+esc(x.category)+'</b><br>'+esc(x.description)+'</td><td>Rp '+Number(x.amount).toLocaleString('id-ID')+'</td><td><span class="pill">'+esc(labels[x.status]||x.status)+'</span></td><td>'+esc(x.review_note||'-')+(action?'<div style="margin-top:7px">'+action+'</div>':'')+'</td></tr>';
-  }).join('')||'<tr><td colspan="6">Belum ada pengajuan pengeluaran.</td></tr>';
+   if(profile.role==='bendahara_desa'&&(x.status==='menunggu_persetujuan'||x.status==='ditolak'))action='<button type="button" class="secondary" data-apbdes-archive="'+x.id+'">Hapus</button>';
+   if(x.status==='dibayar'){
+    action='<button type="button" class="secondary" data-apbdes-print="'+x.id+'">Cetak Kuitansi</button>';
+    if(x.proof_path)action+=' <button type="button" class="secondary" data-apbdes-proof="'+x.id+'">Lihat Bukti</button>';
+   }
+   const paymentInfo=x.status==='dibayar'?'<div class="muted" style="font-size:12px;margin-top:5px">Dibayar: '+esc(x.payment_date||'-')+' · '+esc(x.payment_method||'-')+'<br>Penerima: '+esc(x.recipient_name||'-')+' · Bukti: '+esc(x.payment_proof_number||'-')+'<br>Kode rekening: '+esc(x.payment_account_code||'-')+(x.payment_note?'<br>Catatan: '+esc(x.payment_note):'')+'</div>':'';
+   return '<tr><td>'+esc(x.request_date)+'</td><td>'+esc(x.funding_source)+' · '+x.fiscal_year+'</td><td><b>'+esc(x.category)+'</b><br>'+esc(x.description)+paymentInfo+'</td><td>Rp '+Number(x.amount).toLocaleString('id-ID')+'</td><td><span class="pill">'+esc(labels[x.status]||x.status)+'</span></td><td>'+esc(x.review_note||'-')+(action?'<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">'+action+'</div>':'')+'</td></tr>';
+  }).join('')||'<tr><td colspan="6">Belum ada pengajuan aktif.</td></tr>';
   document.querySelectorAll('[data-apbdes-review]').forEach(btn=>btn.addEventListener('click',()=>reviewApbdesRequest(btn.dataset.apbdesReview,btn.dataset.decision)));
   document.querySelectorAll('[data-apbdes-pay]').forEach(btn=>btn.addEventListener('click',()=>payApbdesRequest(btn.dataset.apbdesPay)));
- }catch(e){apbdesReady=false;apbdesMessage('Fitur APBDes belum aktif: tabel database belum tersedia atau akses belum siap. SQL migrasi APBDes harus diterapkan dan diuji di Supabase terlebih dahulu. Tidak ada transaksi yang disimpan.',true);$('apbdesBudgetRows').innerHTML='<p class="muted">Menunggu aktivasi database.</p>';$('apbdesRequestRows').innerHTML='<tr><td colspan="6">Alur belum dapat digunakan. Hubungi administrator untuk aktivasi database.</td></tr>';console.warn('APBDes belum siap:',e);}
+  document.querySelectorAll('[data-apbdes-archive]').forEach(btn=>btn.addEventListener('click',()=>archiveApbdesRequest(btn.dataset.apbdesArchive)));
+  document.querySelectorAll('[data-apbdes-print]').forEach(btn=>btn.addEventListener('click',()=>printApbdesReceipt((r.data||[]).find(x=>x.id===btn.dataset.apbdesPrint))));
+  document.querySelectorAll('[data-apbdes-proof]').forEach(btn=>btn.addEventListener('click',()=>openApbdesProof((r.data||[]).find(x=>x.id===btn.dataset.apbdesProof))));
+ }catch(e){apbdesReady=false;apbdesMessage('Fitur APBDes gagal dimuat: '+(e.message||'Periksa akses database.'),true);$('apbdesBudgetRows').innerHTML='<p class="muted">Data pagu belum dapat dimuat.</p>';$('apbdesRequestRows').innerHTML='<tr><td colspan="6">Daftar pengajuan belum dapat dimuat. Hubungi administrator untuk pemeriksaan akses.</td></tr>';console.warn('APBDes gagal dimuat:',e);}
 }
+function ensureApbdesPaymentModal(){
+ let modal=$('apbdesPaymentModal');if(modal)return modal;
+ document.body.insertAdjacentHTML('beforeend',`
+ <div id="apbdesPaymentModal" style="display:none;position:fixed;inset:0;z-index:99999;background:#10202dcc;padding:14px;overflow:auto">
+  <div style="max-width:620px;margin:3vh auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 12px 40px #0005">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Catat Pembayaran APBDes</h3><button type="button" class="secondary" id="apbdesPaymentClose">Tutup</button></div>
+   <p id="apbdesPaymentContext" class="muted"></p>
+   <form id="apbdesPaymentForm">
+    <div class="grid">
+     <div><label for="apPayDate">Tanggal pembayaran</label><input id="apPayDate" type="date" required></div>
+     <div><label for="apPayMethod">Metode pembayaran</label><select id="apPayMethod" required><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option></select></div>
+     <div><label for="apPayRecipient">Nama penerima</label><input id="apPayRecipient" maxlength="160" required placeholder="Nama orang/toko penerima"></div>
+     <div><label for="apPayProofNumber">Nomor kuitansi/bukti</label><input id="apPayProofNumber" maxlength="100" required placeholder="Contoh: KWT-001/2027"></div>
+     <div><label for="apPayReference">Nomor referensi bank</label><input id="apPayReference" maxlength="160" placeholder="Wajib jika transfer"></div>
+     <div><label for="apPayAccount">Kode rekening</label><input id="apPayAccount" maxlength="80" required placeholder="Kode rekening belanja"></div>
+    </div>
+    <label for="apPayNote">Catatan Bendahara</label><textarea id="apPayNote" rows="2" maxlength="1000" placeholder="Keterangan tambahan (opsional)"></textarea>
+    <label for="apPayFile">Bukti pembayaran (foto/JPG/PNG/WEBP/PDF, maksimal 10 MB)</label><input id="apPayFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+    <p class="muted" style="font-size:12px">Bukti disimpan pada penyimpanan privat. Hanya petugas desa berwenang yang dapat membukanya.</p>
+    <div id="apbdesPaymentError" class="msg" role="status"></div>
+    <button type="submit" id="apbdesPaymentSave">Simpan Pembayaran</button>
+   </form>
+  </div>
+ </div>`);
+ modal=$('apbdesPaymentModal');
+ $('apbdesPaymentClose').addEventListener('click',()=>modal.style.display='none');
+ $('apPayMethod').addEventListener('change',()=>{$('apPayReference').required=$('apPayMethod').value==='Transfer';});
+ return modal;
+}
+async function payApbdesRequest(id){
+ if(!apbdesReady||profile.role!=='bendahara_desa')return;
+ const modal=ensureApbdesPaymentModal(),form=$('apbdesPaymentForm');
+ const {data,error}=await db.from('office_finance_requests').select('id,category,description,amount,funding_source,village_id').eq('id',id).eq('village_id',currentVillage).single();
+ if(error||!data)return apbdesMessage('Pengajuan tidak dapat dibuka: '+(error?.message||'data tidak ditemukan.'),true);
+ $('apbdesPaymentContext').textContent=data.category+' · '+data.description+' · Rp '+Number(data.amount).toLocaleString('id-ID')+' · '+data.funding_source;
+ $('apPayDate').value=new Date().toISOString().slice(0,10);form.reset();$('apPayDate').value=new Date().toISOString().slice(0,10);$('apPayMethod').value='Tunai';$('apPayReference').required=false;$('apbdesPaymentError').textContent='';modal.style.display='block';
+ form.onsubmit=async ev=>{
+  ev.preventDefault();const file=$('apPayFile').files?.[0];const method=$('apPayMethod').value;
+  if(!file)return $('apbdesPaymentError').textContent='Lampirkan bukti pembayaran terlebih dahulu.';
+  const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
+  if(!allowed.includes(file.type)||file.size>10*1024*1024)return $('apbdesPaymentError').textContent='Jenis file tidak didukung atau ukuran melebihi 10 MB.';
+  if(method==='Transfer'&&!$('apPayReference').value.trim())return $('apbdesPaymentError').textContent='Nomor referensi bank wajib untuk transfer.';
+  const save=$('apbdesPaymentSave');save.disabled=true;save.textContent='Menyimpan…';
+  let uploadedPath=null;
+  try{
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
+   uploadedPath=data.village_id+'/'+data.id+'/'+Date.now()+'-'+safeName;
+   const up=await db.storage.from('menui-finance-proofs').upload(uploadedPath,file,{contentType:file.type,upsert:false});
+   if(up.error)throw up.error;
+   const args={p_request_id:id,p_payment_date:$('apPayDate').value,p_payment_method:method,p_recipient_name:$('apPayRecipient').value.trim(),p_proof_number:$('apPayProofNumber').value.trim(),p_reference_number:$('apPayReference').value.trim()||null,p_account_code:$('apPayAccount').value.trim(),p_note:$('apPayNote').value.trim()||null,p_proof_path:uploadedPath};
+   const paid=await db.rpc('office_pay_finance_request',args);
+   if(paid.error)throw paid.error;
+   modal.style.display='none';apbdesMessage('Pembayaran berhasil dicatat. Bukti tersimpan privat dan pengeluaran masuk ke buku transaksi.');await refreshAll();await loadApbdesWorkflow();
+  }catch(e){if(uploadedPath)await db.storage.from('menui-finance-proofs').remove([uploadedPath]);$('apbdesPaymentError').textContent='Gagal menyimpan pembayaran: '+(e.message||'kesalahan tidak diketahui');}
+  finally{save.disabled=false;save.textContent='Simpan Pembayaran';}
+ };
+}
+async function archiveApbdesRequest(id){
+ if(!apbdesReady||profile.role!=='bendahara_desa')return;
+ const reason=window.prompt('Alasan mengarsipkan pengajuan ini (wajib):','');
+ if(reason===null)return;if(reason.trim().length<3)return apbdesMessage('Alasan minimal 3 karakter.',true);
+ if(!window.confirm('Arsipkan pengajuan ini dari daftar aktif? Riwayat tetap tersimpan dan transaksi tidak dihapus.'))return;
+ try{const {error}=await db.rpc('office_archive_finance_request',{p_request_id:id,p_reason:reason.trim()});if(error)throw error;apbdesMessage('Pengajuan diarsipkan. Riwayat dan alasan tetap tersimpan.');await loadApbdesWorkflow();}
+ catch(e){apbdesMessage('Pengajuan gagal diarsipkan: '+e.message,true);}
+}
+async function openApbdesProof(x){
+ if(!x?.proof_path)return apbdesMessage('Bukti pembayaran belum tersedia.',true);
+ const {data,error}=await db.storage.from('menui-finance-proofs').createSignedUrl(x.proof_path,300);
+ if(error) return apbdesMessage('Bukti tidak dapat dibuka: '+error.message,true);
+ window.open(data.signedUrl,'_blank','noopener');
+}
+function printApbdesReceipt(x){
+ if(!x||x.status!=='dibayar')return;
+ const w=window.open('','_blank','width=850,height=900');if(!w)return apbdesMessage('Izinkan pop-up untuk mencetak kuitansi.',true);
+ const money='Rp '+Number(x.amount).toLocaleString('id-ID');
+ w.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Kuitansi APBDes</title><style>body{font:14px Arial;margin:35px;color:#111}h2{text-align:center;margin:0 0 5px}.sub{text-align:center;margin:0 0 24px}.line{border-top:3px double #111;margin:12px 0 24px}table{width:100%;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #ddd;vertical-align:top}td:first-child{width:34%;font-weight:bold}.amount{font-size:22px;font-weight:bold;margin:20px 0}.sign{display:flex;justify-content:space-between;margin-top:65px;text-align:center}.sign div{width:40%}@media print{body{margin:18mm}}</style></head><body><h2>PEMERINTAH DESA</h2><h2>KUITANSI PEMBAYARAN APBDes</h2><p class="sub">Dana Desa / Alokasi Dana Desa</p><div class="line"></div><table><tr><td>Nomor Bukti</td><td>'+esc(x.payment_proof_number||'-')+'</td></tr><tr><td>Tanggal Pembayaran</td><td>'+esc(x.payment_date||'-')+'</td></tr><tr><td>Sumber Dana</td><td>'+esc(x.funding_source)+' · '+x.fiscal_year+'</td></tr><tr><td>Kategori</td><td>'+esc(x.category)+'</td></tr><tr><td>Uraian</td><td>'+esc(x.description)+'</td></tr><tr><td>Sudah dibayarkan kepada</td><td>'+esc(x.recipient_name||'-')+'</td></tr><tr><td>Metode</td><td>'+esc(x.payment_method||'-')+'</td></tr><tr><td>Nomor Referensi</td><td>'+esc(x.payment_reference_number||'-')+'</td></tr><tr><td>Kode Rekening</td><td>'+esc(x.payment_account_code||'-')+'</td></tr></table><p class="amount">'+money+'</p><p>Catatan: '+esc(x.payment_note||'-')+'</p><div class="sign"><div>Bendahara Desa<br><br><br><u>_____________________</u></div><div>Penerima<br><br><br><u>'+esc(x.recipient_name||'_____________________')+'</u></div></div><script>window.onload=()=>window.print()<\/script></body></html>');
+ w.document.close();
+}
+
 async function saveApbdesBudget(e){e.preventDefault();if(!apbdesReady)return apbdesMessage('Database APBDes belum siap.',true);try{
  const amount=Number($('apbdesBudgetAmount').value),year=Number($('apbdesBudgetYear').value);
  if(!Number.isInteger(year)||year<2020||year>2100||!Number.isFinite(amount)||amount<0)throw new Error('Tahun atau nilai anggaran tidak valid.');
