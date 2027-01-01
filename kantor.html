@@ -1094,10 +1094,15 @@ function escapeOperatorExport(value){
  return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function getFinanceVillageName(){
+function getAssignedVillageName(){
  const assigned=(villages||[]).find(v=>String(v.id)===String(profile?.village_id||currentVillage));
  return String(assigned?.name||'Desa Penugasan').replace(/^Desa\s+/i,'');
 }
+function getAssignedVillageOfficeLabel(){
+ const name=getAssignedVillageName();
+ return /^Kelurahan\s/i.test(name)?'Kantor '+name:'Kantor Desa '+name;
+}
+function getFinanceVillageName(){return getAssignedVillageName();}
 function applyFinanceVillageBranding(){
  const village=getFinanceVillageName();
  ['#finance h2','#finance h3','#finance p','#bukuKasUmum h2','#bukuKasUmum h3','#bukuKasUmum p','#bukuPembantuBank h2','#bukuPembantuBank h3','#bukuPembantuBank p'].forEach(selector=>{
@@ -1713,20 +1718,22 @@ function attendanceCanManageSite(){
  return ['admin_sistem','camat','kepala_desa'].includes(profile?.role);
 }
 function attendanceOfficeChoice(){
- if(profile.role==='admin_sistem')return '<label>Jenis kantor</label><select id="attendanceOfficeType"><option value="desa">Desa / Kelurahan</option><option value="kecamatan">Kantor Camat Menui Kepulauan</option></select><label>Desa / Kelurahan</label><select id="attendanceVillage">'+villages.map(v=>'<option value="'+v.id+'" '+(v.name==='Wawongkolono'?'selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select>';
+ if(profile.role==='admin_sistem')return '<label>Jenis kantor</label><select id="attendanceOfficeType"><option value="desa">Desa / Kelurahan</option><option value="kecamatan">Kantor Camat Menui Kepulauan</option></select><label>Desa / Kelurahan</label><select id="attendanceVillage">'+villages.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'</option>').join('')+'</select>';
  if(profile.role==='camat')return '<p class="muted">Titik yang diatur: Kantor Camat Menui Kepulauan.</p>';
  return '<p class="muted">Titik yang diatur: '+esc(villages.find(v=>v.id===profile.village_id)?.name==='Ulunambo'?'Kantor Kelurahan Ulunambo':'Kantor Desa '+(villages.find(v=>v.id===profile.village_id)?.name||'penugasan'))+'.</p>';
 }
 function setupOfficeAttendance(){
  const assignedVillageName=villages.find(v=>v.id===profile?.village_id)?.name||'';
  const assignedVillageKey=String(assignedVillageName).trim().toLowerCase().replace(/^desa\s+/,'');
- const isWawongkolonoBendahara=profile?.role==='bendahara_desa'&&assignedVillageKey==='wawongkolono'&&profile?.scope_type==='desa';
- const isWawongkolonoSekdes=profile?.role==='sekretaris_desa'&&assignedVillageKey==='wawongkolono'&&profile?.scope_type==='desa';
- if(isWawongkolonoSekdes){
+ const isVillageBendahara=profile?.role==='bendahara_desa'&&profile?.scope_type==='desa';
+ const isVillageSekdes=profile?.role==='sekretaris_desa'&&profile?.scope_type==='desa';
+ const villageName=getAssignedVillageName();
+ const officeLabel=getAssignedVillageOfficeLabel();
+ if(isVillageSekdes){
   const heading=$('officeAttendance')?.querySelector('h2');
   const intro=$('officeAttendance')?.querySelector(':scope > p.muted');
-  if(heading)heading.textContent='Absensi Khusus Sekretaris Desa Wawongkolono';
-  if(intro)intro.textContent='Absensi pribadi Sekretaris Desa Wawongkolono. Gunakan kamera depan untuk mengambil foto bukti, ambil GPS, lalu kirim absen masuk atau pulang. Catatan kehadiran terikat pada akun Sekretaris Desa dan titik Kantor Desa Wawongkolono.';
+  if(heading)heading.textContent='Absensi Khusus Sekretaris Desa '+villageName;
+  if(intro)intro.textContent='Absensi pribadi Sekretaris Desa '+villageName+'. Gunakan kamera depan untuk mengambil foto bukti, ambil GPS, lalu kirim absen masuk atau pulang. Catatan kehadiran terikat pada akun Sekretaris Desa dan titik '+officeLabel+'.';
   const cameraStart=$('attendanceCameraStart');if(cameraStart)cameraStart.textContent='Aktifkan Kamera Depan Sekretaris Desa';
   const cameraCapture=$('attendanceCameraCapture');if(cameraCapture)cameraCapture.textContent='Ambil Foto Sekretaris Desa + GPS';
   const checkIn=$('attendanceCheckIn');if(checkIn)checkIn.textContent='Kirim Hadir Masuk';
@@ -1746,13 +1753,13 @@ function setupOfficeAttendance(){
    const reasonLabel=sekdesRequestForm.querySelector('label[for="attendanceRequestReason"]');if(reasonLabel)reasonLabel.textContent='Alasan / komentar (wajib diisi)';
   }
  }
- if(isWawongkolonoBendahara){
+ if(isVillageBendahara){
   const heading=$('officeAttendance')?.querySelector('h2');
   const intro=$('officeAttendance')?.querySelector(':scope > p.muted');
-  if(heading)heading.textContent='Absensi Khusus Bendahara Desa Wawongkolono';
-  if(intro)intro.textContent='Absensi pribadi Bendahara Desa Wawongkolono. Gunakan kamera depan untuk foto bukti, ambil GPS, lalu kirim absen masuk atau pulang. Catatan terikat pada akun Bendahara dan titik Kantor Desa Wawongkolono.';
+  if(heading)heading.textContent='Absensi Khusus Bendahara Desa '+villageName;
+  if(intro)intro.textContent='Absensi pribadi Bendahara Desa '+villageName+'. Gunakan kamera depan untuk foto bukti, ambil GPS, lalu kirim absen masuk atau pulang. Catatan terikat pada akun Bendahara dan titik '+officeLabel+'.';
   const assigned=$('attendanceAssignedOffice');
-  if(assigned)assigned.textContent='Penugasan: Kantor Desa Wawongkolono • Jabatan: Bendahara Desa.';
+  if(assigned)assigned.textContent='Penugasan: '+officeLabel+' • Jabatan: Bendahara Desa.';
   const cameraStart=$('attendanceCameraStart');
   if(cameraStart)cameraStart.textContent='Aktifkan Kamera Depan Bendahara';
   const capture=$('attendanceCameraCapture');
@@ -1781,7 +1788,7 @@ function setupOfficeAttendance(){
  const siteName=type==='kecamatan'?'Kantor Camat Menui Kepulauan':(siteAssignedVillageName==='Ulunambo'?'Kantor Kelurahan Ulunambo':'Kantor Desa '+siteAssignedVillageName);
  if(profile.role!=='admin_sistem')$('attendanceOfficeName').value=siteName;
  if($('villageAttendanceMonth'))$('villageAttendanceMonth').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'}).slice(0,7);
- $('attendanceAssignedOffice').textContent=isWawongkolonoSekdes?'Penugasan: Kantor Desa Wawongkolono • Jabatan: Sekretaris Desa.':(isWawongkolonoBendahara?'Penugasan: Kantor Desa Wawongkolono • Jabatan: Bendahara Desa.':'Penugasan: '+(type==='kecamatan'?'Kantor Camat Menui Kepulauan':siteName)+'.');
+ $('attendanceAssignedOffice').textContent=isVillageSekdes?'Penugasan: '+officeLabel+' • Jabatan: Sekretaris Desa.':(isVillageBendahara?'Penugasan: '+officeLabel+' • Jabatan: Bendahara Desa.':'Penugasan: '+(type==='kecamatan'?'Kantor Camat Menui Kepulauan':siteName)+'.');
  loadAttendanceSiteOverview();
  const capture=()=>new Promise((resolve,reject)=>{
   if(!navigator.geolocation)return reject(new Error('Browser tidak mendukung GPS.'));
@@ -2365,7 +2372,7 @@ function initFieldReportCenter(){
  const reportForm=$('fieldReportForm');
  if(isBpd){
   const heading=$('fieldReports')?.querySelector('h2');if(heading)heading.textContent='Penerimaan Aspirasi dan Pengaduan Masyarakat — BPD';
-  const intro=$('fieldReports')?.querySelector('p.muted');if(intro)intro.textContent='Catat aspirasi, pengaduan, dan temuan warga Desa Wawongkolono. BPD memeriksa informasi, mengelompokkan isu, membahas atau menyalurkan kepada Pemerintah Desa, lalu memantau tindak lanjut. Status penyelesaian ditetapkan oleh petugas Pemerintah Desa yang berwenang.';
+  const intro=$('fieldReports')?.querySelector('p.muted');if(intro)intro.textContent='Catat aspirasi, pengaduan, dan temuan warga '+getAssignedVillageOfficeLabel()+'. BPD memeriksa informasi, mengelompokkan isu, membahas atau menyalurkan kepada Pemerintah Desa, lalu memantau tindak lanjut. Status penyelesaian ditetapkan oleh petugas Pemerintah Desa yang berwenang.';
   const submit=$('fieldReportSubmit');if(submit)submit.textContent='Catat Aspirasi BPD';
   const type=$('fieldReportType');
   if(type&&!type.dataset.bpdOptions){
@@ -2890,7 +2897,7 @@ function downloadResidentExcelTemplate(){
  const wb=XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Nama Lengkap','NIK','Nomor KK','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Dusun','Alamat','Nama Kepala Keluarga']]),'Data Penduduk');
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['PETUNJUK'],['Satu penduduk per baris. Nama Lengkap wajib.'],['NIK dan Nomor KK opsional, tetapi jika diisi harus 16 angka. NIK tidak boleh ganda.'],['Tanggal Lahir: format tanggal Excel atau YYYY-MM-DD.'],['Jenis Kelamin: L atau P.'],['Nama Kepala Keluarga opsional dan harus cocok persis dengan satu KK yang sudah tercatat.'],['Jangan ubah nama kolom. Baris ganda/tidak valid akan dilewati.']]),'Petunjuk');
- XLSX.writeFile(wb,'template-impor-penduduk-wawongkolono.xlsx');
+ XLSX.writeFile(wb,'template-impor-penduduk-'+getAssignedVillageName().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.xlsx');
 }
 function residentImportDate(v){
  if(v===null||v===undefined||v==='')return {value:null,error:null};
@@ -2965,7 +2972,7 @@ async function confirmResidentExcelImport(){
  const button=$('residentExcelConfirm'),status=$('residentImportStatus');
  if(profile?.role!=='operator_desa'||!currentVillage||!pendingResidentImport.length)return;
  const rows=pendingResidentImport.slice();
- if(!window.confirm('Tambahkan '+rows.length+' data penduduk baru ke Desa Wawongkolono? Data lama tidak diubah atau dihapus.'))return;
+ if(!window.confirm('Tambahkan '+rows.length+' data penduduk baru ke '+getAssignedVillageOfficeLabel()+'? Data lama tidak diubah atau dihapus.'))return;
  button.disabled=true;button.textContent='Menyimpan...';let saved=0;
  try{
   for(let i=0;i<rows.length;i+=100){
@@ -3050,13 +3057,13 @@ async function loadHouseholdDocuments(){
 function exportHouseholdExcel(){
  if(!window.XLSX){message('appMsg','Pustaka Excel belum siap. Muat ulang halaman.',true);return;}
  const rows=residentDirectoryHouseholds.map(x=>({Nomor_KK:x.kk_number||'',Kepala_Keluarga:x.head_name||'',Desa:villages.find(v=>v.id===x.village_id)?.name||'',Dusun:x.dusun||'',Alamat:x.address||''}));
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Data KK');XLSX.writeFile(wb,'data-kartu-keluarga-wawongkolono.xlsx');
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Data KK');XLSX.writeFile(wb,'data-kartu-keluarga-'+getAssignedVillageName().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.xlsx');
 }
 function printHouseholdSummary(id){
  const h=residentDirectoryHouseholds.find(x=>x.id===id);if(!h)return;
  const members=residentDirectoryResidents.filter(x=>x.family_id===id);
  const ids=new Map(residentIdentityCache.map(x=>[x.resident_id,x]));
- const village=villages.find(v=>v.id===h.village_id)?.name||'Desa Wawongkolono';
+ const village=villages.find(v=>v.id===h.village_id)?.name||getAssignedVillageName();
  const safe=s=>escapeOperatorExport(s||'—');
  const rows=members.map((x,i)=>{const ident=ids.get(x.id)||{};return '<tr><td>'+(i+1)+'</td><td>'+safe(x.full_name)+'</td><td>'+safe(ident.nik)+'</td><td>'+safe(x.birth_date)+'</td><td>'+safe(x.status)+'</td><td>'+safe(x.employment_status)+'</td><td>'+safe(x.education_status)+'</td></tr>';}).join('');
  const html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Data KK '+safe(h.kk_number)+'</title><style>body{font:12px Arial;margin:24px;color:#111}h1{font-size:18px}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #555;padding:7px;text-align:left}th{background:#eee}.note{margin-top:18px;font-size:10px;color:#555}@media print{button{display:none}}</style></head><body><h1>RINGKASAN DATA KARTU KELUARGA</h1><p><b>Desa:</b> '+safe(village)+'</p><p><b>Nomor KK:</b> '+safe(h.kk_number)+'</p><p><b>Kepala Keluarga:</b> '+safe(h.head_name)+'</p><p><b>Dusun:</b> '+safe(h.dusun)+'</p><p><b>Alamat:</b> '+safe(h.address)+'</p><h3>Daftar Anggota Keluarga ('+members.length+')</h3><table><thead><tr><th>No.</th><th>Nama</th><th>NIK</th><th>Tanggal Lahir</th><th>Status</th><th>Pekerjaan</th><th>Pendidikan</th></tr></thead><tbody>'+rows+'</tbody></table><p class="note">Dokumen ini merupakan ringkasan administrasi internal Desa, bukan Kartu Keluarga resmi yang diterbitkan Dukcapil. Tanggal cetak: '+new Date().toLocaleDateString('id-ID')+'.</p><button onclick="window.print()">Cetak / Simpan PDF</button></body></html>';
@@ -3064,8 +3071,8 @@ function printHouseholdSummary(id){
 }
 function downloadHouseholdBlankForm(){
  const rows=Array.from({length:12},(_,i)=>'<tr><td>'+(i+1)+'</td><td style="height:32px"></td><td></td><td></td><td></td><td></td><td></td></tr>').join('');
- const html='<!doctype html><html><head><meta charset="utf-8"><style>body{font:11pt Arial}h1{text-align:center;font-size:16pt}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #333;padding:6px}th{background:#eee}.line{display:inline-block;border-bottom:1px solid #333;min-width:220px;height:18px}</style></head><body><h1>FORMULIR PENDATAAN KARTU KELUARGA<br>DESA WAWONGKOLONO</h1><p>Petunjuk: Isi berdasarkan keterangan warga dan cocokkan dengan dokumen KK/KTP. Jangan mengarang data; tulis “Belum tersedia” jika dokumen belum ada.</p><p>Nomor KK: <span class="line"></span> Tanggal pendataan: <span class="line"></span></p><p>Nama kepala keluarga: <span class="line"></span></p><p>Dusun: <span class="line"></span> RT/RW: <span class="line"></span></p><p>Alamat lengkap: <span class="line" style="min-width:400px"></span></p><p>Nomor kontak (opsional): <span class="line"></span></p><table><thead><tr><th>No</th><th>Nama lengkap</th><th>NIK</th><th>Hubungan keluarga</th><th>Tanggal lahir</th><th>Status domisili</th><th>Pekerjaan</th></tr></thead><tbody>'+rows+'</tbody></table><p>Status pendidikan/sekolah/kampus setiap anggota dapat dicatat di kolom catatan atau lembar tambahan.</p><p>Dokumen diperiksa: ☐ KK ☐ KTP kepala keluarga ☐ KTP anggota ☐ Dokumen pendukung</p><p>Catatan perubahan (lahir/meninggal/pindah/kerja/kuliah):</p><p style="height:55px;border:1px solid #333"></p><p>Nama petugas: <span class="line"></span> Tanda tangan petugas: <span class="line"></span></p><p>Konfirmasi kepala keluarga: <span class="line"></span> Tanggal: <span class="line"></span></p></body></html>';
- const blob=new Blob([html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Formulir-Pendataan-KK-Desa-Wawongkolono.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const html='<!doctype html><html><head><meta charset="utf-8"><style>body{font:11pt Arial}h1{text-align:center;font-size:16pt}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #333;padding:6px}th{background:#eee}.line{display:inline-block;border-bottom:1px solid #333;min-width:220px;height:18px}</style></head><body><h1>FORMULIR PENDATAAN KARTU KELUARGA<br>'+safe(getAssignedVillageOfficeLabel().toUpperCase())+'</h1><p>Petunjuk: Isi berdasarkan keterangan warga dan cocokkan dengan dokumen KK/KTP. Jangan mengarang data; tulis “Belum tersedia” jika dokumen belum ada.</p><p>Nomor KK: <span class="line"></span> Tanggal pendataan: <span class="line"></span></p><p>Nama kepala keluarga: <span class="line"></span></p><p>Dusun: <span class="line"></span> RT/RW: <span class="line"></span></p><p>Alamat lengkap: <span class="line" style="min-width:400px"></span></p><p>Nomor kontak (opsional): <span class="line"></span></p><table><thead><tr><th>No</th><th>Nama lengkap</th><th>NIK</th><th>Hubungan keluarga</th><th>Tanggal lahir</th><th>Status domisili</th><th>Pekerjaan</th></tr></thead><tbody>'+rows+'</tbody></table><p>Status pendidikan/sekolah/kampus setiap anggota dapat dicatat di kolom catatan atau lembar tambahan.</p><p>Dokumen diperiksa: ☐ KK ☐ KTP kepala keluarga ☐ KTP anggota ☐ Dokumen pendukung</p><p>Catatan perubahan (lahir/meninggal/pindah/kerja/kuliah):</p><p style="height:55px;border:1px solid #333"></p><p>Nama petugas: <span class="line"></span> Tanda tangan petugas: <span class="line"></span></p><p>Konfirmasi kepala keluarga: <span class="line"></span> Tanggal: <span class="line"></span></p></body></html>';
+ const blob=new Blob([html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Formulir-Pendataan-KK-'+getAssignedVillageName().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  message('appMsg','Formulir pendataan KK berhasil diunduh. Bisa dibuka di Word atau dicetak.');
 }
 
@@ -3563,7 +3570,7 @@ function renderFirstKtpAge17(residents){
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  $('firstKtpAge17Csv').onclick=()=>{
   const blob=new Blob(['\ufeff'+csv.map(row=>row.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='daftar-calon-ktp-pertama-wawongkolono.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='daftar-calon-ktp-pertama-'+getAssignedVillageName().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  $('firstKtpAge17Print').onclick=()=>{
   const w=window.open('','_blank','width=900,height=750');if(!w){$('firstKtpAge17Message').textContent='Izinkan pop-up untuk mencetak daftar.';return;}
