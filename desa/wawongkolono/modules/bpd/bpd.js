@@ -535,11 +535,11 @@
         await db.from("office_bpd_evaluation_events").insert({evaluation_id:data.id,village_id:profile.village_id,event_type:"Laporan diterima dan didaftarkan",event_note:payload.report_title,actor_id:user.id});
         form.reset(); completeness.value="Belum Diperiksa";state.value="Draf";
         status.textContent="Laporan berhasil disimpan.";
-        await loadEvaluations(panel,profile);
+        await loadEvaluations(panel,profile,villageLabel);
       } catch(error){status.textContent="Gagal menyimpan: "+(error.message||"Periksa koneksi dan hak akses.");}
       finally{save.disabled=false;}
     });
-    await loadEvaluations(panel,profile);
+    await loadEvaluations(panel,profile,villageLabel);
   }
 
 
@@ -587,7 +587,7 @@
         const noteText=el("textarea",{rows:"2",placeholder:"Tulis catatan faktual, pertanyaan, atau rekomendasi…"});
         const add=el("button",{type:"submit",className:"md-bpd__open",text:"Tambah catatan"});
         noteForm.append(kind,noteText,add);
-        noteForm.addEventListener("submit",async e=>{e.preventDefault();add.disabled=true;try{const {data:{user}}=await db.auth.getUser();const {error}=await db.from("office_bpd_evaluation_notes").insert({evaluation_id:record.id,village_id:profile.village_id,note_type:kind.value,note_text:noteText.value.trim(),created_by:user.id});if(error)throw error;await db.from("office_bpd_evaluation_events").insert({evaluation_id:record.id,village_id:profile.village_id,event_type:"Catatan "+kind.value,event_note:noteText.value.trim(),actor_id:user.id});noteText.value="";status.textContent="Catatan ditambahkan ke riwayat.";await loadEvaluations(panel,profile);}catch(err){status.textContent="Gagal menambah catatan: "+err.message;}finally{add.disabled=false;}});
+        noteForm.addEventListener("submit",async e=>{e.preventDefault();add.disabled=true;try{const {data:{user}}=await db.auth.getUser();const {error}=await db.from("office_bpd_evaluation_notes").insert({evaluation_id:record.id,village_id:profile.village_id,note_type:kind.value,note_text:noteText.value.trim(),created_by:user.id});if(error)throw error;await db.from("office_bpd_evaluation_events").insert({evaluation_id:record.id,village_id:profile.village_id,event_type:"Catatan "+kind.value,event_note:noteText.value.trim(),actor_id:user.id});noteText.value="";status.textContent="Catatan ditambahkan ke riwayat.";await loadEvaluations(panel,profile,villageLabel);}catch(err){status.textContent="Gagal menambah catatan: "+err.message;}finally{add.disabled=false;}});
         const history=el("div",{className:"md-bpd__eval-history"});
         history.append(el("strong",{text:"Riwayat catatan BPD"}));
         const savedNotes=notesById.get(record.id)||[];
@@ -596,7 +596,7 @@
         card.append(detail,noteForm,history);list.append(card);
       });
       notes.replaceChildren();
-      status.textContent="Terhubung · "+(data?.length||0)+" laporan tersimpan. Data dibatasi untuk akun BPD '+villageLabel+'.";
+      status.textContent="Terhubung · "+(data?.length||0)+" laporan tersimpan. Data dibatasi untuk akun BPD "+villageLabel+".";
     } catch(error){status.textContent="Data belum dapat dimuat: "+(error.message||"Periksa koneksi, sesi, dan kebijakan akses.");}
   }
 
