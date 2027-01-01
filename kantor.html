@@ -1098,9 +1098,20 @@ function getAssignedVillageOfficeLabel(){
 function getFinanceVillageName(){return getAssignedVillageName();}
 function applyFinanceVillageBranding(){
  const village=getFinanceVillageName();
- ['#finance h2','#finance h3','#finance p','#bukuKasUmum h2','#bukuKasUmum h3','#bukuKasUmum p','#bukuPembantuBank h2','#bukuPembantuBank h3','#bukuPembantuBank p'].forEach(selector=>{
-  document.querySelectorAll(selector).forEach(el=>{el.textContent=el.textContent.replace(/Wawongkolono/gi,village);});
+ const roots=['finance','bukuKasUmum','bukuPembantuBank'].map(id=>document.getElementById(id)).filter(Boolean);
+ roots.forEach(root=>{
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())) node.data=node.data.replace(/Wawongkolono/gi,village);
  });
+ const financeTitle=document.querySelector('#finance > h2');
+ const apbdesTitle=document.querySelector('#apbdesWorkspace > h3');
+ const bkuTitle=document.querySelector('#bukuKasUmum > h2');
+ const bankTitle=document.querySelector('#bukuPembantuBank > h2');
+ if(financeTitle)financeTitle.textContent='Ruang Keuangan Desa '+village;
+ if(apbdesTitle)apbdesTitle.textContent='APBDes '+village+' · Dana Desa (DD) dan ADD';
+ if(bkuTitle)bkuTitle.textContent='Buku Kas Umum Desa '+village;
+ if(bankTitle)bankTitle.textContent='Buku Pembantu Bank Desa '+village;
 }
 function openWawongkolonoRoleTab(home,tab,role){
  const target=document.getElementById(tab);
@@ -1155,6 +1166,7 @@ function renderVillageHome(){
   kepala_dusun:window.MenuiWawongkolonokepalaDusun
  };
   if(role==='bendahara_desa'&&window.MenuiWawongkolonobendaharaDesa?.mount){
+   applyFinanceVillageBranding();
    home.replaceChildren();
    const mounted=window.MenuiWawongkolonobendaharaDesa.mount({
     root:home,profile,villageSlug,villageId:profile.village_id||currentVillage,
