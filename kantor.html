@@ -539,7 +539,7 @@ function applyHouseIdentity(villageName,roleName){
  document.documentElement.style.setProperty('--house-accent',chosen[0]);
  document.documentElement.style.setProperty('--house-soft',chosen[1]);
  document.documentElement.style.setProperty('--house-gradient',chosen[2]);
- const isKelurahan=villageName==='Ulunambo';
+ const isKelurahan=String(villageName||'').trim().toLowerCase()==='ulunambo';
  document.body.dataset.house=villageName?(isKelurahan?'kelurahan':'desa'):'kecamatan';
  const heading=document.querySelector('header h1');
  const sub=document.querySelector('header p');
@@ -550,9 +550,10 @@ function applyHouseIdentity(villageName,roleName){
  identity.textContent=(villageName?'🏡 Rumah '+(isKelurahan?'Kelurahan ':'Desa ')+villageName:'🏛️ Rumah Kecamatan Menui')+(roleName?' · '+roleName:'');
 }
 
-const requestedVillage=(pageParams.get('desa')||'').trim().replace(/^desa\s+/i,'').trim();
-const requestedOfficeLabel=requestedVillage==='Ulunambo'?'Kelurahan':'Pemerintah Desa';
-const requestedAreaLabel=requestedVillage==='Ulunambo'?'Kelurahan':'Desa';
+const requestedVillage=(pageParams.get('desa')||'').trim().replace(/^(?:desa|kelurahan)\s+/i,'').trim();
+const requestedIsKelurahan=String(requestedVillage||'').trim().toLowerCase()==='ulunambo';
+const requestedOfficeLabel=requestedIsKelurahan?'Kelurahan':'Pemerintah Desa';
+const requestedAreaLabel=requestedIsKelurahan?'Kelurahan':'Desa';
 let selectedOfficeRole=pageParams.get('jabatan')||'';
 window.addEventListener('district-room-selected',function(event){selectedOfficeRole=event.detail.role;});
 const districtFlow=!requestedVillage&&!!$('districtRooms');
