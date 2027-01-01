@@ -466,7 +466,7 @@
   async function openEvaluationWorkspace(shell, profile, villageLabel) {
     shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = true);
     let panel = shell.querySelector(".md-bpd__evaluation");
-    if (panel) { panel.hidden = false; await loadEvaluations(panel, profile); return; }
+    if (panel) { panel.hidden = false; await loadEvaluations(panel, profile, villageLabel); return; }
     panel = el("section", {className:"md-bpd__evaluation"});
     const head = el("div", {className:"md-bpd__evaluation-head"});
     const back = el("button", {type:"button",className:"md-bpd__open",text:"← Kembali ke kartu BPD"});
@@ -563,7 +563,7 @@
     } catch(error) { if(status) status.textContent="Ekspor gagal: "+error.message; }
   }
 
-  async function loadEvaluations(panel, profile) {
+  async function loadEvaluations(panel, profile, villageLabel) {
     const status=panel.querySelector(".md-bpd__eval-status"), list=panel.querySelector(".md-bpd__eval-list"), notes=panel.querySelector(".md-bpd__eval-notes");
     try {
       const db=await window.ensureOfficeSupabaseClient();
@@ -596,7 +596,7 @@
         card.append(detail,noteForm,history);list.append(card);
       });
       notes.replaceChildren();
-      status.textContent="Terhubung · "+(data?.length||0)+" laporan tersimpan. Data dibatasi untuk akun BPD Desa Wawongkolono.";
+      status.textContent="Terhubung · "+(data?.length||0)+" laporan tersimpan. Data dibatasi untuk akun BPD '+villageLabel+'.";
     } catch(error){status.textContent="Data belum dapat dimuat: "+(error.message||"Periksa koneksi, sesi, dan kebijakan akses.");}
   }
 
