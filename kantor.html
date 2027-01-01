@@ -1096,7 +1096,7 @@ function escapeOperatorExport(value){
 
 function getFinanceVillageName(){
  const assigned=(villages||[]).find(v=>String(v.id)===String(profile?.village_id||currentVillage));
- return String(assigned?.name||'Desa Penugasan').replace(/^Desa\\s+/i,'');
+ return String(assigned?.name||'Desa Penugasan').replace(/^Desa\s+/i,'');
 }
 function applyFinanceVillageBranding(){
  const village=getFinanceVillageName();
