@@ -463,19 +463,19 @@
     return node;
   }
 
-  async function openEvaluationWorkspace(shell, profile) {
+  async function openEvaluationWorkspace(shell, profile, villageLabel) {
     shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = true);
     let panel = shell.querySelector(".md-bpd__evaluation");
-    if (panel) { panel.hidden = false; await loadEvaluations(panel, profile); return; }
+    if (panel) { panel.hidden = false; await loadEvaluations(panel, profile, villageLabel); return; }
     panel = el("section", {className:"md-bpd__evaluation"});
     const head = el("div", {className:"md-bpd__evaluation-head"});
     const back = el("button", {type:"button",className:"md-bpd__open",text:"← Kembali ke kartu BPD"});
     back.addEventListener("click", () => { panel.hidden = true; shell.querySelectorAll(".md-bpd__group").forEach(node => node.hidden = false); });
-    head.append(back, el("h3", {text:"Evaluasi Laporan Penyelenggaraan Pemerintahan"}), el("p", {text:"Ruang kerja privat BPD Desa Wawongkolono. Catatan evaluasi dan rekomendasi disimpan sebagai riwayat."}));
+    head.append(back, el("h3", {text:"Evaluasi Laporan Penyelenggaraan Pemerintahan"}), el("p", {text:"Ruang kerja privat BPD "+villageLabel+". Catatan evaluasi dan rekomendasi disimpan sebagai riwayat."}));
     const toolbar = el("div", {className:"md-bpd__eval-toolbar"});
     [["Cetak / PDF","print"],["Word (.doc)","doc"],["Excel (.xls)","xls"]].forEach(([label,kind])=>{
       const button=el("button",{type:"button",className:"md-bpd__open",text:label});
-      button.addEventListener("click",()=>exportEvaluations(profile,kind));
+      button.addEventListener("click",()=>exportEvaluations(profile,kind,villageLabel));
       toolbar.append(button);
     });
     const status = el("p", {className:"md-bpd__eval-status",text:"Menghubungkan ke penyimpanan aman…"});
@@ -535,15 +535,15 @@
         await db.from("office_bpd_evaluation_events").insert({evaluation_id:data.id,village_id:profile.village_id,event_type:"Laporan diterima dan didaftarkan",event_note:payload.report_title,actor_id:user.id});
         form.reset(); completeness.value="Belum Diperiksa";state.value="Draf";
         status.textContent="Laporan berhasil disimpan.";
-        await loadEvaluations(panel,profile);
+        await loadEvaluations(panel,profile,villageLabel);
       } catch(error){status.textContent="Gagal menyimpan: "+(error.message||"Periksa koneksi dan hak akses.");}
       finally{save.disabled=false;}
     });
-    await loadEvaluations(panel,profile);
+    await loadEvaluations(panel,profile,villageLabel);
   }
 
 
-  async function exportEvaluations(profile, kind) {
+  async function exportEvaluations(profile, kind, villageLabel) {
     const status=document.querySelector(".md-bpd__eval-status");
     try {
       const db=await window.ensureOfficeSupabaseClient();
@@ -554,16 +554,16 @@
       const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
       const cols=["report_title","report_period","report_date","completeness_status","status","report_summary","comparison_notes","forum_summary","evaluation_conclusion","recommendations"];
       const labels=["Judul Laporan","Periode","Tanggal","Kelengkapan","Status","Ringkasan","Perbandingan Aspirasi/Temuan","Pembahasan Forum","Kesimpulan","Rekomendasi"];
-      const html="<html><head><meta charset='utf-8'></head><body><h2>Evaluasi Laporan Penyelenggaraan Pemerintahan — BPD Wawongkolono</h2><table border='1'><thead><tr>"+labels.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr>"+cols.map(key=>"<td>"+esc(row[key])+"</td>").join("")+"</tr>").join("")+"</tbody></table></body></html>";
+      const html="<html><head><meta charset='utf-8'></head><body><h2>Evaluasi Laporan Penyelenggaraan Pemerintahan — BPD "+esc(villageLabel)+"</h2><table border='1'><thead><tr>"+labels.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr>"+cols.map(key=>"<td>"+esc(row[key])+"</td>").join("")+"</tr>").join("")+"</tbody></table></body></html>";
       const blob=new Blob(["\ufeff",html],{type:"application/msword;charset=utf-8"});
       const finalBlob=kind==="xls"?new Blob(["\ufeff",html],{type:"application/vnd.ms-excel;charset=utf-8"}):blob;
       const url=URL.createObjectURL(finalBlob),a=document.createElement("a");
-      a.href=url;a.download="evaluasi-laporan-bpd-wawongkolono."+(kind==="xls"?"xls":"doc");
+      a.href=url;a.download="evaluasi-laporan-bpd-"+String(villageLabel).toLowerCase().replace(/[^a-z0-9]+/g,"-")+"."+(kind==="xls"?"xls":"doc");
       document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
     } catch(error) { if(status) status.textContent="Ekspor gagal: "+error.message; }
   }
 
-  async function loadEvaluations(panel, profile) {
+  async function loadEvaluations(panel, profile, villageLabel) {
     const status=panel.querySelector(".md-bpd__eval-status"), list=panel.querySelector(".md-bpd__eval-list"), notes=panel.querySelector(".md-bpd__eval-notes");
     try {
       const db=await window.ensureOfficeSupabaseClient();
@@ -587,7 +587,7 @@
         const noteText=el("textarea",{rows:"2",placeholder:"Tulis catatan faktual, pertanyaan, atau rekomendasi…"});
         const add=el("button",{type:"submit",className:"md-bpd__open",text:"Tambah catatan"});
         noteForm.append(kind,noteText,add);
-        noteForm.addEventListener("submit",async e=>{e.preventDefault();add.disabled=true;try{const {data:{user}}=await db.auth.getUser();const {error}=await db.from("office_bpd_evaluation_notes").insert({evaluation_id:record.id,village_id:profile.village_id,note_type:kind.value,note_text:noteText.value.trim(),created_by:user.id});if(error)throw error;await db.from("office_bpd_evaluation_events").insert({evaluation_id:record.id,village_id:profile.village_id,event_type:"Catatan "+kind.value,event_note:noteText.value.trim(),actor_id:user.id});noteText.value="";status.textContent="Catatan ditambahkan ke riwayat.";await loadEvaluations(panel,profile);}catch(err){status.textContent="Gagal menambah catatan: "+err.message;}finally{add.disabled=false;}});
+        noteForm.addEventListener("submit",async e=>{e.preventDefault();add.disabled=true;try{const {data:{user}}=await db.auth.getUser();const {error}=await db.from("office_bpd_evaluation_notes").insert({evaluation_id:record.id,village_id:profile.village_id,note_type:kind.value,note_text:noteText.value.trim(),created_by:user.id});if(error)throw error;await db.from("office_bpd_evaluation_events").insert({evaluation_id:record.id,village_id:profile.village_id,event_type:"Catatan "+kind.value,event_note:noteText.value.trim(),actor_id:user.id});noteText.value="";status.textContent="Catatan ditambahkan ke riwayat.";await loadEvaluations(panel,profile,villageLabel);}catch(err){status.textContent="Gagal menambah catatan: "+err.message;}finally{add.disabled=false;}});
         const history=el("div",{className:"md-bpd__eval-history"});
         history.append(el("strong",{text:"Riwayat catatan BPD"}));
         const savedNotes=notesById.get(record.id)||[];
@@ -596,18 +596,21 @@
         card.append(detail,noteForm,history);list.append(card);
       });
       notes.replaceChildren();
-      status.textContent="Terhubung · "+(data?.length||0)+" laporan tersimpan. Data dibatasi untuk akun BPD Desa Wawongkolono.";
+      status.textContent="Terhubung · "+(data?.length||0)+" laporan tersimpan. Data dibatasi untuk akun BPD "+villageLabel+".";
     } catch(error){status.textContent="Data belum dapat dimuat: "+(error.message||"Periksa koneksi, sesi, dan kebijakan akses.");}
   }
 
   function mount(options) {
     const o = options || {}, root = o.root, profile = o.profile || {};
     if (!root || !root.replaceChildren) throw new Error("Root BPD tidak tersedia.");
-    if (o.villageSlug !== MODULE.village || profile.scope_type !== "desa" ||
-        profile.role !== MODULE.role || profile.village_id !== o.villageId) {
+    if (!o.villageSlug || profile.scope_type !== "desa" ||
+        profile.role !== MODULE.role || String(profile.village_id) !== String(o.villageId)) {
       root.textContent = "Akses ruang BPD tidak sesuai dengan profil desa yang terverifikasi.";
       return { destroy() { root.replaceChildren(); } };
     }
+    const rawVillageName=String(o.villageName||(o.villages||[]).find(v=>String(v.id)===String(profile.village_id))?.name||"Desa Penugasan").trim();
+    const villageLabel=/^(Desa|Kelurahan)\s/i.test(rawVillageName)?rawVillageName:"Desa "+rawVillageName;
+    const replaceVillageText=value=>typeof value==="string"?value.replace(/Desa Wawongkolono/g,villageLabel).replace(/Wawongkolono/g,villageLabel.replace(/^Desa\s/i,"")):Array.isArray(value)?value.map(replaceVillageText):value&&typeof value==="object"?Object.fromEntries(Object.entries(value).map(([k,v])=>[k,replaceVillageText(v)])):value;
     const shell = document.createElement("section");
     shell.className = "md-bpd__shell";
     const header = document.createElement("header");
@@ -615,10 +618,10 @@
     const title = document.createElement("h2");
     title.textContent = MODULE.title;
     const description = document.createElement("p");
-    description.textContent = MODULE.description;
+    description.textContent = replaceVillageText(MODULE.description);
     const scope = document.createElement("span");
     scope.className = "md-bpd__scope";
-    scope.textContent = "Cakupan: Desa Wawongkolono";
+    scope.textContent = "Cakupan: "+villageLabel;
     header.append(title, description, scope);
     shell.append(header);
 
@@ -630,7 +633,7 @@
       const grid = document.createElement("div");
       grid.className = "md-bpd__grid";
       group.items.forEach(item => {
-        const cardData = Object.assign({}, item, CARD_CONTENT[item.name] || {});
+        const cardData = replaceVillageText(Object.assign({}, item, CARD_CONTENT[item.name] || {}));
         const card = document.createElement("article");
         card.className = "md-bpd__card";
         const top = document.createElement("div");
@@ -653,7 +656,7 @@
         if (cardData.workspace === "evaluation") {
           const button = document.createElement("button");
           button.type = "button"; button.className = "md-bpd__open"; button.textContent = "Buka ruang evaluasi";
-          button.addEventListener("click", () => openEvaluationWorkspace(shell, profile));
+          button.addEventListener("click", () => openEvaluationWorkspace(shell, profile, villageLabel));
           actions.append(button);
         } else if (cardData.route) {
           const button = document.createElement("button");

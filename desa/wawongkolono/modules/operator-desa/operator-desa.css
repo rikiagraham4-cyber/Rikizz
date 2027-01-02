@@ -30,3 +30,14 @@
 .md-operator-desa__completed{font-weight:650;color:#166534}
 .md-operator-desa__message{margin:0;color:#075985;font-weight:650}
 @media(max-width:600px){.md-operator-desa__tasks{padding:.8rem}.md-operator-desa__task{padding:.8rem}}
+
+
+/* Kartu Operator berisi tujuan dan tindakan yang jelas, bukan tombol polos. */
+.md-operator-desa__item{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-areas:"icon title" "icon description" "icon action";column-gap:.7rem;row-gap:.28rem;align-content:center;min-height:132px;padding:1rem;background:linear-gradient(145deg,#fff,#f1f7fa);border-color:#d5e3e9;box-shadow:0 5px 16px #17384b0a}
+.md-operator-desa__icon{grid-area:icon;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e3f1f4;font-size:19px}
+.md-operator-desa__item-title{grid-area:title;font-size:.98rem;line-height:1.35;color:#153e52}
+.md-operator-desa__item-description{grid-area:description;font-size:.8rem;line-height:1.45;font-weight:450;color:#5b7180}
+.md-operator-desa__item-action{grid-area:action;margin-top:.3rem;font-size:.76rem;font-weight:800;color:#087e87}
+.md-operator-desa__item:hover{border-color:#6aaeb4;background:#f3fbfa;transform:translateY(-1px)}
+@media(max-width:600px){.md-operator-desa__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.md-operator-desa__item{min-height:154px;padding:.8rem;grid-template-columns:1fr;grid-template-areas:"icon" "title" "description" "action";row-gap:.35rem}.md-operator-desa__item-title{font-size:.88rem}.md-operator-desa__item-description{font-size:.74rem}}
+@media(max-width:360px){.md-operator-desa__grid{grid-template-columns:1fr}.md-operator-desa__item{min-height:120px;grid-template-columns:34px minmax(0,1fr);grid-template-areas:"icon title" "icon description" "icon action"}}

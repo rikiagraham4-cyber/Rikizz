@@ -285,3 +285,8 @@ body:has(#app.md-kades-app) main{width:min(1440px,100%);max-width:1440px;margin:
 .md-program-update-form{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border,#e2e8f0)}
 .md-program-update-form button{justify-self:start}
 @media(max-width:700px){.md-program-form-grid{grid-template-columns:1fr}.md-program-form{padding:12px}.md-program-record{padding:12px}}
+
+/* Angka pemberitahuan dan jumlah pekerjaan pada seluruh kartu Kepala Desa */
+.md-kades-badge{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;min-width:23px;height:23px;padding:0 6px;border-radius:999px;background:#c62828;color:#fff!important;font-size:12px!important;font-weight:850;line-height:1;box-shadow:0 2px 5px rgba(120,20,20,.18)}
+.md-kades-badge.hidden{display:none!important}
+.md-kades-item strong{flex-wrap:wrap}

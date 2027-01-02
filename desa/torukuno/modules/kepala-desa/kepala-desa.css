@@ -10,12 +10,49 @@
 .torukuno-job-flow li small{margin-top:3px;color:#627985;font-size:12px;line-height:1.5}
 .torukuno-job-group>p{margin:0;padding:10px 15px;color:#627985;font-size:12px;line-height:1.55}
 .torukuno-job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
-.torukuno-job-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:125px;padding:13px;border:1px solid #dce8ed;border-radius:12px;background:#f8fbfc;color:#173f53;text-align:left;box-shadow:none}
+.torukuno-job-item{min-width:0;border:1px solid #dce8ed;border-radius:12px;background:#f8fbfc;overflow:hidden}
+.torukuno-job-card{display:flex;width:100%;height:100%;min-height:125px;flex-direction:column;align-items:flex-start;gap:7px;padding:13px;border:0;border-radius:0;background:transparent;color:#173f53;text-align:left;box-shadow:none;cursor:pointer;touch-action:manipulation}
 .torukuno-job-card strong{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4}
 .torukuno-job-card strong span{font-size:18px;color:#087e86}
 .torukuno-job-card small{font-size:11px;line-height:1.5;color:#617783;font-weight:500}
 .torukuno-job-card em{margin-top:auto;color:#087e86;font-size:11px;font-style:normal;font-weight:800}
-.torukuno-job-card:hover{border-color:#83b8c4;background:#eff8fa}
+.torukuno-job-card:hover,.torukuno-job-card[aria-expanded=true]{background:#eff8fa}
+.torukuno-job-detail{padding:13px;border-top:1px solid #dce8ed;background:#fff;color:#365665;font-size:12px;line-height:1.6}
+.torukuno-job-detail[hidden]{display:none}
+.torukuno-job-detail h4{margin:9px 0 3px;color:#164d60;font-size:12px}
+.torukuno-job-detail p{margin:3px 0}
+.torukuno-job-detail ol{margin:4px 0;padding-left:20px}
+.torukuno-job-detail li{margin:3px 0}
+.torukuno-open-workspace,.torukuno-back-home{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:10px;padding:9px 13px;border:1px solid #087e86;border-radius:9px;background:#087e86;color:#fff;font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.torukuno-back-home{margin:0 0 12px;background:#eef8f8;color:#075e66}
 .torukuno-job-boundary{padding:15px;background:#f5f9fa;color:#35596a;font-size:12px;line-height:1.6}
 .torukuno-job-boundary p{margin:7px 0 0}
 @media(max-width:560px){.torukuno-job-flow ol,.torukuno-job-grid{grid-template-columns:1fr}.torukuno-job-card{min-height:100px}.torukuno-job-header{padding:16px}}
+/* Detail kartu dibuka sebagai modal agar halaman tidak memanjang ke bawah. */
+.torukuno-detail-modal[hidden]{display:none!important}
+.torukuno-detail-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px}
+.torukuno-modal-backdrop{position:absolute;inset:0;background:rgba(8,25,35,.62);backdrop-filter:blur(3px)}
+.torukuno-modal-dialog{position:relative;z-index:1;width:min(620px,100%);max-height:min(84vh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #d5e4e9;border-radius:18px;background:#fff;box-shadow:0 22px 70px rgba(0,0,0,.28)}
+.torukuno-modal-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;background:#eff7f8;border-bottom:1px solid #dce8ed}
+.torukuno-modal-dialog>header h3{margin:0;color:#164d60;font-size:15px}
+.torukuno-modal-close{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:10px;background:#dcebed;color:#164d60;font-size:25px;line-height:1;cursor:pointer}
+.torukuno-modal-body{overflow:auto;padding:16px;color:#365665;font-size:13px;line-height:1.65;overscroll-behavior:contain}
+.torukuno-modal-body h4{margin:9px 0 3px;color:#164d60;font-size:13px}
+.torukuno-modal-body p{margin:3px 0}
+.torukuno-modal-body ol{margin:5px 0;padding-left:21px}
+.torukuno-modal-body li{margin:4px 0}
+.torukuno-modal-body .torukuno-open-workspace{margin-top:14px}
+@media(max-width:560px){.torukuno-detail-modal{padding:10px}.torukuno-modal-dialog{max-height:88vh;border-radius:15px}.torukuno-modal-body{padding:13px}}
+
+
+/* Flowchart khusus tiap kartu Kepala Desa Torukuno */
+.torukuno-card-flow{list-style:none;counter-reset:cardflow;margin:8px 0 14px;padding:0;display:grid;gap:8px}
+.torukuno-card-flow li{counter-increment:cardflow;position:relative;display:flex;align-items:center;gap:10px;min-height:42px;padding:9px 12px;border:1px solid #cfe3e8;border-radius:10px;background:#f3f9fa;color:#234d5d;font-size:12px;line-height:1.45}
+.torukuno-card-flow li:before{content:counter(cardflow);display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#087e86;color:#fff;font-size:11px;font-weight:850}
+.torukuno-card-flow li:not(:last-child):after{content:"↓";position:absolute;left:20px;bottom:-12px;z-index:1;color:#087e86;font-size:12px;font-weight:900}
+
+/* Tautan dari panduan kartu ke modul kerja operasional */
+.torukuno-card-actions{margin:18px 0 4px;padding:14px;border:1px solid #b9dce2;border-radius:12px;background:#f1fafb}
+.torukuno-open-workspace{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:12px 16px;background:#087e86;color:#fff;font:700 14px/1.3 system-ui,Arial,sans-serif;cursor:pointer}
+.torukuno-open-workspace:focus-visible{outline:3px solid #f0b429;outline-offset:3px}
+.torukuno-card-actions p,.torukuno-workspace-unavailable{margin:8px 0 0;color:#58717a;font-size:12px}

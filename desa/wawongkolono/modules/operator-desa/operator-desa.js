@@ -2,14 +2,22 @@
 (function (window) {
   "use strict";
   const MODULE = Object.freeze({
-    id: "operator-desa", village: "wawongkolono", role: "operator_desa",
+    id: "operator-desa", role: "operator_desa",
     title: "Operator Desa",
     description: "Ruang kerja administrasi desa dan pelaksanaan arahan Kepala Desa.",
     menu: [
-      {label:"Data Penduduk",route:"residents"},{label:"Data Keluarga",route:"households"},
-      {label:"Input Pengajuan Surat",route:"letters"},{label:"Arsip Dokumen",route:"archive"},
-      {label:"Laporan Dusun & Wilayah",route:"fieldReports"},{label:"Layanan Administrasi",route:"serviceMonitor"},
-      {label:"Rekap dan Laporan",route:"reports"}
+      {label:"Data Penduduk",route:"residents",icon:"👥",description:"Tambah, cari, periksa, dan perbarui data warga sesuai kewenangan Operator."},
+      {label:"Data Keluarga",route:"households",icon:"🏠",description:"Kelola data KK dan anggota keluarga, serta periksa kecocokan data warga."},
+      {label:"Mutasi Penduduk",route:"mutations",icon:"↔️",description:"Catat dan telusuri penduduk masuk, pindah keluar, kelahiran, dan kematian."},
+      {label:"Input Pengajuan Surat",route:"letters",icon:"✉️",description:"Catat permohonan surat warga dan siapkan berkas untuk pemeriksaan Sekdes."},
+      {label:"Surat Masuk dan Keluar",route:"correspondence",icon:"📨",description:"Catat surat resmi yang diterima atau diterbitkan serta tindak lanjutnya."},
+      {label:"Arsip Dokumen",route:"archive",icon:"🗂️",description:"Cari, unggah, dan unduh dokumen desa sesuai hak akses akun."},
+      {label:"Laporan Dusun & Wilayah",route:"fieldReports",icon:"📍",description:"Catat kebutuhan, kondisi lingkungan, dan laporan dari wilayah desa."},
+      {label:"Layanan Administrasi",route:"serviceMonitor",icon:"📋",description:"Perbarui rekap pelayanan bulanan dan pantau permohonan yang tertunda."},
+      {label:"Kegiatan Desa",route:"activities",icon:"🗓️",description:"Catat kegiatan pemerintahan dan dokumentasikan pelaksanaannya."},
+      {label:"Absensi Operator",route:"officeAttendance",icon:"🕘",description:"Catat kehadiran pribadi dan periksa riwayat absensi akun Operator."},
+      {label:"Tugas dari Sekdes",route:"tasks",icon:"📝",description:"Baca arahan Sekdes, kirim perkembangan, dan ajukan hasil pekerjaan."},
+      {label:"Rekap dan Laporan",route:"reports",icon:"📊",description:"Susun rekap administrasi desa untuk diperiksa Sekdes dan Kepala Desa."}
     ]
   });
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -17,7 +25,7 @@
   function mount(options) {
     const opts=options||{},root=opts.root,profile=opts.profile||{},db=opts.db,user=opts.user;
     if(!root||!root.replaceChildren)throw new Error("Root modul operator-desa tidak tersedia.");
-    if(opts.villageSlug!==MODULE.village||profile.scope_type!=="desa"||profile.role!==MODULE.role||String(profile.village_id)!==String(opts.villageId)){
+    if(profile.scope_type!=="desa"||profile.role!==MODULE.role||String(profile.village_id)!==String(opts.villageId)){
       root.textContent="Akses ruang Operator Desa tidak sesuai dengan profil desa yang terverifikasi.";
       return {destroy(){root.replaceChildren();}};
     }
@@ -29,11 +37,17 @@
     const grid=document.createElement("div");grid.className="md-operator-desa__grid";
     MODULE.menu.forEach(item=>{
       const button=document.createElement("button");button.type="button";button.className="md-operator-desa__item";
-      button.textContent=item.label;button.addEventListener("click",()=>{if(typeof opts.onNavigate==="function")opts.onNavigate(item.route);});
+      const icon=document.createElement("span");icon.className="md-operator-desa__icon";icon.setAttribute("aria-hidden","true");icon.textContent=item.icon;
+      const title=document.createElement("strong");title.className="md-operator-desa__item-title";title.textContent=item.label;
+      const detail=document.createElement("span");detail.className="md-operator-desa__item-description";detail.textContent=item.description;
+      const action=document.createElement("span");action.className="md-operator-desa__item-action";action.textContent="Buka ruang kerja →";
+      button.append(icon,title,detail,action);
+      button.setAttribute("aria-label",item.label+". "+item.description);
+      button.addEventListener("click",()=>{if(typeof opts.onNavigate==="function")opts.onNavigate(item.route);});
       grid.append(button);
     });
     const taskPanel=document.createElement("section");taskPanel.className="md-operator-desa__tasks";
-    taskPanel.innerHTML='<div class="md-operator-desa__tasks-head"><div><span class="md-operator-desa__eyebrow">ARAHAN KEPALA DESA</span><h3>Tugas dan Tindak Lanjut</h3><p>Semua arahan Kepala Desa untuk akun ini tampil di sini. Kirim progres atau ajukan hasil untuk diperiksa.</p></div><button type="button" class="md-operator-desa__refresh">Muat ulang</button></div><div class="md-operator-desa__task-list" aria-live="polite">Memuat penugasan...</div><p class="md-operator-desa__message" role="status"></p>';
+    taskPanel.innerHTML='<div class="md-operator-desa__tasks-head"><div><span class="md-operator-desa__eyebrow">ARAHAN PENUGASAN</span><h3>Tugas dan Tindak Lanjut</h3><p>Semua tugas dari pejabat yang berwenang untuk akun ini tampil di sini. Operator melaporkan progres dan menyerahkan hasil untuk diperiksa oleh pemberi tugas.</p></div><button type="button" class="md-operator-desa__refresh">Muat ulang</button></div><div class="md-operator-desa__task-list" aria-live="polite">Memuat penugasan...</div><p class="md-operator-desa__message" role="status"></p>';
     shell.append(heading,grid,taskPanel);root.replaceChildren(shell);
     const list=taskPanel.querySelector(".md-operator-desa__task-list"),message=taskPanel.querySelector(".md-operator-desa__message");
     let destroyed=false,loading=false;
@@ -55,7 +69,7 @@
           const status=document.createElement("span");status.className="md-operator-desa__status";status.textContent=task.status;
           head.append(strong,status);
           const instruction=document.createElement("p");instruction.textContent=task.description||"";
-          const meta=document.createElement("small");meta.textContent="Dari: Kepala Desa · Tenggat: "+date(task.due_date);
+          const meta=document.createElement("small");meta.textContent="Dari: "+(task.assigned_name||task.assigned_role||"Pejabat pemberi tugas")+" · Tenggat: "+date(task.due_date);
           card.append(head,instruction,meta);
           if(task.progress_note){const note=document.createElement("p");note.className="md-operator-desa__last-update";note.textContent="Laporan terakhir: "+task.progress_note;card.append(note);}
           if(task.review_note){const review=document.createElement("p");review.className="md-operator-desa__last-update";review.textContent="Catatan pemeriksaan: "+task.review_note;card.append(review);}

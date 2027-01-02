@@ -108,3 +108,39 @@ Tidak boleh ada akses lintas desa. Tidak ada fitur hapus permanen pada UI. Janga
 - Tombol tindakan dibatasi role dan status di UI.
 - Tidak dilakukan pengujian browser, akun nyata, JWT, RLS, Storage, atau migration produksi pada audit ini.
 - Tidak ada perubahan kode, data, skema, RLS, akun, secret, atau deployment dalam spesifikasi ini.
+
+
+## Pembaruan audit baca-saja — 2 Januari 2027
+
+### Integrasi portal dan scope sesi yang diperiksa
+
+- `kantor.html` memeriksa pilihan desa terhadap `profile.village_id` untuk role desa; ketidaksesuaian membuat sesi ditolak. Setelah pemeriksaan, `currentVillage` diisi dari desa pilihan yang diizinkan untuk role Kecamatan atau dari `profile.village_id` untuk role desa.
+- Setelah proses `start()` selesai, `kantor.html` memanggil `window.MenuiActivities.mount({ root, db, user, profile, villages, currentVillage, ... })`. Jadi nilai `ctx.currentVillage` pada jalur pemanggilan yang diperiksa berasal dari konteks portal setelah validasi sesi, bukan dibaca langsung oleh modul dari query string.
+- Renderer tetap harus menganggap RLS sebagai pengaman utama; validasi konteks frontend bukan pengganti policy database.
+
+### Hasil pemeriksaan metadata Supabase live (baca-saja)
+
+- `office_activities` dan `office_activity_evidence` tersedia dan RLS aktif.
+- `office_activities_read` membatasi SELECT dengan `office_can_access_village` dan daftar role desa/Kecamatan yang tercatat pada policy.
+- `office_activity_evidence` mempunyai policy SELECT dan INSERT. INSERT mengikat `uploaded_by` ke `auth.uid()`, memeriksa role/scope desa, serta memastikan pasangan `activity_id` dan `village_id` cocok dengan kegiatan.
+- Bucket `office-activity-evidence` tersedia dan privat (`public=false`), batas live 10 MB, dengan MIME `image/jpeg`, `image/png`, `image/webp`, dan `application/pdf`.
+- Storage policy INSERT memeriksa format path `village_id/activity_id/user_id/...`, akun staf aktif, scope desa, dan role yang diizinkan. Storage policy SELECT membatasi akses melalui metadata bukti dan penugasan staf.
+- Trigger `office_activities_workflow_guard` berjalan BEFORE UPDATE. Trigger audit `office_audit_activities` juga memiliki event AFTER DELETE; audit log tidak sama dengan pencegahan delete.
+
+### Temuan keamanan yang memblokir kesiapan produksi
+
+**Risiko tinggi — DELETE pada kegiatan.** Policy live `office_activities_write` adalah `FOR ALL`, bukan hanya INSERT/UPDATE, dan `has_table_privilege('authenticated','public.office_activities','DELETE')` menghasilkan `true`. Policy tersebut membatasi role ke Kepala Desa, Sekretaris Desa, Operator, Kaur, dan Kasi pada desa yang dapat diakses, tetapi kombinasi policy dan privilege memberi jalur DELETE langsung melalui API kepada role yang lolos policy. UI modul tidak menampilkan tombol hapus; itu tidak menutup jalur API. Trigger audit AFTER DELETE hanya mencatat peristiwa, bukan membatalkan operasi. Jangan menyatakan data kegiatan terlindungi dari penghapusan sampai policy dipisah/diperketat melalui migration yang disetujui, lalu diuji dengan JWT role sah dan tidak sah. Tidak ada perubahan policy atau data pada audit ini.
+
+### Batas implementasi yang terkonfirmasi
+
+- Query daftar kegiatan memakai `.limit(300)` tanpa pagination; statistik dan ekspor hanya mencakup record yang berhasil dimuat oleh query tersebut.
+- Upload memeriksa ukuran maksimal 10 MB dan MIME yang diizinkan di browser; validasi database/Storage juga harus tetap menjadi kontrol utama.
+- Signed URL bukti dibuat dengan masa berlaku 3.600 detik.
+- Cetak, PDF, Word, dan Excel tersedia dalam source, tetapi dependensi runtime, hasil file, dan tampilan HP/laptop belum diuji pada audit ini.
+
+### Status pengujian 2 Januari 2027
+
+- Pemeriksaan dilakukan pada source `main` dan metadata Supabase secara SELECT/read-only.
+- Tidak menjalankan DELETE, INSERT, UPDATE, upload, RPC transaksi, migration, atau perubahan policy.
+- Belum dilakukan browser test, login akun nyata, JWT lintas desa/role, percobaan DELETE terkontrol, uji upload, atau verifikasi hasil ekspor.
+- Modul memiliki kode dan integrasi nyata, tetapi belum boleh dinyatakan lulus operasional atau aman dari penghapusan sampai temuan policy DELETE diselesaikan.

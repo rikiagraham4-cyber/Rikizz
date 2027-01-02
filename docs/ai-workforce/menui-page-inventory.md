@@ -1,23 +1,24 @@
 # Inventaris Aplikasi, Halaman, Menu, Tupoksi, dan Akses — Menui Digital
 
-Tanggal audit: 29 Desember 2026  
+Tanggal audit awal: 29 Desember 2026  
+Pembaruan audit: 2 Januari 2027  
 Repository: rikiagraham4-cyber/Rikizz  
-Baseline: main @ c527c30ff02d8559782ec0d23dd4a56d96496597  
+Baseline terbaru: main @ 18a6ef8f0036490109ee3cad45b682aa0c9ffcc8  
 Cakupan: 13 desa, Kelurahan Ulunambo, Kecamatan Menui Kepulauan, Dinas Perhubungan, layanan publik, Admin, dan aplikasi Android.
 
 ## 1. Ringkasan struktur yang terverifikasi
 
 Pemeriksaan Git tree recursive selesai tanpa hasil terpotong:
 
-- 495 entri Git tree: 293 file dan 202 direktori.
-- 31 halaman HTML di root.
-- Satu file legacy bernama index. html (ada spasi) di root; file ini bukan bagian dari 31 halaman HTML normal.
+- 501 entri Git tree: 297 file dan 204 direktori.
+- 32 halaman HTML di root.
+- Satu file legacy bernama index. html (ada spasi) di root; file ini bukan bagian dari 32 halaman HTML normal.
 - 13 folder desa.
 - 12 desa selain Wawongkolono masing-masing memiliki 1 halaman beranda, 10 halaman jabatan, dan 1 dokumen FLOWCHART-TUPOKSI.md.
 - Desa Wawongkolono memiliki halaman beranda dan 8 folder modul khusus.
 - Kelurahan Ulunambo memiliki halaman beranda, 6 halaman jabatan, dan flowchart kelurahan.
 - Belum ditemukan folder kecamatan/ atau dinas-perhubungan/ khusus.
-- 17 file migration SQL berada di supabase/migrations/.
+- 15 file migration SQL berada di supabase/migrations/.
 - Modul bersama berada di modules/; aplikasi Android berada di app/; auditor AI berada di ai-pengawas-menui/; workflow GitHub berada di .github/workflows/.
 
 Root README.md tidak ditemukan pada baseline ini. Peta arsitektur umum saat ini berada di modules/README.md.
@@ -52,7 +53,7 @@ Root README.md tidak ditemukan pada baseline ini. Peta arsitektur umum saat ini 
 - Draft PR: perubahan berada di branch dan belum menjadi bagian main.
 - Belum diuji: browser, akun nyata, JWT/RLS, atau integrasi data belum dibuktikan dalam audit ini.
 
-## 2. Inventaris 31 halaman HTML root
+## 2. Inventaris 32 halaman HTML root
 
 Kolom status membedakan kode yang ditemukan dari fitur yang telah diuji. Navigasi dan komponen UI di bawah diambil dari judul, heading, elemen form, tombol, tautan, dan skrip yang ditemukan pada sumber main.
 
@@ -61,6 +62,7 @@ Kolom status membedakan kode yang ditemukan dari fitur yang telah diuji. Navigas
 | index.html | Beranda Menui; navigasi ke Pemerintah, berita, jual-beli, LIVE, video, polling, hiburan, status, messenger, Admin; pencarian, profil, edit profil, kartu menu, pengumuman. | menui_social_status_views, messenger_profiles, menui_social_statuses. | Publik untuk konten umum; profil hanya milik akun sendiri. Feed dan edit profil perlu uji RLS. modules/public-home adalah shell terpisah dan belum menjadi entry point utama menurut README modul. |
 | masuk.html | Pintu login/registrasi; tab masuk/daftar, form identitas, kata sandi, status autentikasi. | Supabase Auth client; tidak ditemukan query tabel langsung pada file. | Pengguna publik membuat/mengakses akun sendiri. Role internal tidak boleh ditetapkan dari input pendaftaran. Uji email/OTP dan pemulihan akun belum dilakukan. |
 | admin.html | Konsol Admin; dashboard, pengguna aktif, pengelolaan akun, kantor kecamatan, 14 wilayah, polling, pengaduan, arsip, dan menu Admin. | office_staff, office_villages, menui_posts, menui_aspirations, menui_ticket_fares, menui_payment_accounts; RPC admin_get_poll_visitor_stats, admin_get_district_office_overview, admin_get_complaints, admin_get_agency_complaint_report, admin_assign_complaint, admin_update_complaint, admin_get_menui_votes, dan RPC admin lain. | Hanya Admin terverifikasi. Akun Admin harus tetap terlindungi. Akses arsip privat perlu RLS dan Storage. Uji browser Admin belum dilakukan dalam audit ini. |
+| ai-pelayanan.html | Asisten informasi publik tanpa login; form chat, riwayat percakapan sementara di halaman, tombol percakapan baru, dan tautan cepat ke pengajuan/pelacakan surat, pengaduan, jadwal kapal, pemerintahan, serta Dukcapil. | Edge Function menui-gemini-public-service (Gemini); tidak ditemukan query tabel langsung pada halaman. | Publik tanpa login. UI mengingatkan agar tidak mengirim NIK/KK, kontak, alamat lengkap, kata sandi, atau dokumen. Filter di browser bukan kontrol privasi server; endpoint, kuota, dan biaya tetap perlu diuji. AI tidak menerbitkan keputusan resmi. |
 | kantor.html | Portal internal pusat untuk akun desa dan kecamatan; login petugas, pemilih ruang jabatan, dashboard, tab penduduk/KK/mutasi/surat/tugas/agenda/arsip/keuangan/absensi/program/laporan. File monolitik sekitar 468 KB dengan banyak form dan kontrol. | office_staff, office_villages, office_residents, office_households, office_resident_identity, office_resident_mutations, office_letters, office_correspondence, office_tasks, office_activities, office_village_programs, office_village_program_finance, office_village_budgets, office_finance_entries, office_finance_requests, office_attendance_records, office_payroll_slips, office_village_field_reports, office_village_service_reports, office_agency_records, dan tabel terkait; puluhan RPC office_* dan district_*. | Internal. Akun aktif, role, scope, user_id, village_id, serta RLS harus cocok. village_id berasal dari profil sesi terverifikasi, bukan query URL. Risiko utama: coupling tinggi karena banyak modul berbagi satu file. |
 | pemerintah.html | Pusat informasi pemerintahan; tautan Kantor Camat, desa, Dukcapil, pengaduan, surat, polling, dan jadwal kapal; kartu layanan dan daftar wilayah. | Tidak ada query Supabase langsung yang ditemukan; konten/tautan statis. | Publik; hanya informasi yang boleh diumumkan. Tidak menerbitkan keputusan resmi atau data pribadi. |
 | kecamatan.html | Entry point Kecamatan; halaman singkat lalu redirect ke kantor.html?portal=kecamatan. | Tidak ada query langsung. Fitur internal ditangani kantor.html. | Redirect saja, bukan dashboard mandiri. Validasi scope_type=kecamatan wajib di portal pusat. |
@@ -310,3 +312,14 @@ Belum dilakukan:
 - Verifikasi langsung seluruh migration pada project Supabase produksi.
 
 Dokumen ini adalah baseline inventaris dan rancangan kerja, bukan sertifikasi bahwa fitur sudah aktif atau aman operasional.
+
+
+## Pembaruan audit baca-saja — 2 Januari 2027
+
+- Baseline `main`: `18a6ef8f0036490109ee3cad45b682aa0c9ffcc8`; Git tree tidak terpotong: 501 entri, 297 file, 204 direktori.
+- Terdapat 32 halaman HTML normal di root dan satu file legacy `index. html` yang namanya mengandung spasi.
+- Terdapat 13 folder desa, 1 folder Kelurahan Ulunambo, 15 migration SQL, 22 file di `modules/`, dan 3 workflow GitHub.
+- Baris `ai-pelayanan.html` ditambahkan ke inventaris; halaman mengirim pertanyaan ke Edge Function `menui-gemini-public-service` dan tidak menjalankan query tabel langsung.
+- Pemeriksaan Supabase baca-saja mengonfirmasi tabel dan kolom inti APBDes termasuk `archived_at`, `archive_reason`, `payment_proof_number`, dan `proof_path`, serta RPC `office_archive_finance_request` tersedia. Ini mengoreksi dugaan sebelumnya yang hanya didasarkan pada migration yang terlacak; keberadaan objek tidak menggantikan uji eksekusi.
+- Pemeriksaan RLS modul Kegiatan Desa menemukan risiko penting: policy `office_activities_write` memakai `FOR ALL` untuk Kepala Desa, Sekretaris Desa, Operator, Kaur, dan Kasi; role `authenticated` memiliki privilege `DELETE` pada tabel. Trigger audit setelah DELETE mencatat kejadian tetapi tidak memblokir penghapusan. Tidak ada tombol hapus di UI, tetapi API-level DELETE tetap perlu ditutup melalui perubahan policy terpisah yang ditinjau dan diuji. Tidak ada perubahan RLS pada audit ini.
+- Detail alur, scope sesi, tabel, Storage, dan risiko Kegiatan Desa dijelaskan pada `desa/wawongkolono/modules/kegiatan-desa/README.md`.

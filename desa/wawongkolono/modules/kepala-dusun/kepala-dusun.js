@@ -18,7 +18,7 @@
  function mount(options){
   const o=options||{},root=o.root,p=o.profile||{};
   if(!root||!root.replaceChildren)throw new Error("Root Kepala Dusun tidak tersedia.");
-  if(o.villageSlug!==MODULE.village||p.scope_type!=="desa"||p.role!==MODULE.role||p.village_id!==o.villageId){
+  if(!o.villageSlug||p.scope_type!=="desa"||p.role!==MODULE.role||String(p.village_id)!==String(o.villageId)){
    root.textContent="Akses ruang Kepala Dusun tidak sesuai dengan profil desa yang terverifikasi.";
    return{destroy(){root.replaceChildren();}};
   }

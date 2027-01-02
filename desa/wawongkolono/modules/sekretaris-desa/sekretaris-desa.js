@@ -5,7 +5,6 @@
 (function (global) {
   'use strict';
 
-  const EXPECTED_VILLAGE = 'wawongkolono';
   const ROLE = 'sekretaris_desa';
   const ITEMS = [
     { group: 'Administrasi Kependudukan', icon: '👥', items: [
@@ -43,11 +42,6 @@
       root.hidden = true;
       return false;
     }
-    if (opts.villageSlug !== EXPECTED_VILLAGE) {
-      root.replaceChildren();
-      root.hidden = true;
-      return false;
-    }
     if (typeof opts.onNavigate !== 'function') {
       throw new TypeError('Callback navigasi portal pusat belum tersedia.');
     }
@@ -57,7 +51,7 @@
     header.className = 'md-sekdes__header';
     const eyebrow = document.createElement('span');
     eyebrow.className = 'md-sekdes__eyebrow';
-    eyebrow.textContent = 'RUANG KERJA DESA WAWONGKOLONO';
+    eyebrow.textContent = 'RUANG KERJA DESA ' + String(opts.villageName || 'MENUI').replace(/^Desa\s+/i, '').toUpperCase();
     const title = document.createElement('h2');
     title.textContent = 'Sekretaris Desa';
     const description = document.createElement('p');

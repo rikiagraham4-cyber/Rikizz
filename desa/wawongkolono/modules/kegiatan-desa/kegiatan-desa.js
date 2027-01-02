@@ -23,7 +23,7 @@
     root.dataset.activitiesMounted='1';
     const db=ctx.db, user=ctx.user, profile=ctx.profile, role=profile.role;
     const villageId=ctx.currentVillage||profile.village_id||null;
-    const villageName=(ctx.villages||[]).find(v=>String(v.id)===String(villageId))?.name||'Desa Wawongkolono';
+    const villageName=(ctx.villages||[]).find(v=>String(v.id)===String(villageId))?.name||'Desa Penugasan';
     let records=[], evidenceByActivity={}, busy=false;
     const canCreate=CREATE_ROLES.includes(role);
     const canReview=role==='sekretaris_desa';
@@ -198,7 +198,7 @@
       if(!records.length){say('Belum ada data kegiatan untuk PDF.',true);return;}
       const JsPdf=window.jspdf?.jsPDF;if(!JsPdf){say('Pustaka PDF belum tersedia. Gunakan Cetak lalu pilih Simpan sebagai PDF.',true);return;}
       const doc=new JsPdf({orientation:'landscape',unit:'mm',format:'a4'});let y=15;
-      doc.setFontSize(14);doc.text('PEMERINTAH DESA WAWONGKOLONO',14,y);y+=7;doc.setFontSize(12);doc.text('LAPORAN PROGRAM DAN KEGIATAN - '+villageName,14,y);y+=6;doc.setFontSize(8);doc.text('Dicetak '+moneyDate(),14,y);y+=8;
+      doc.setFontSize(14);doc.text('PEMERINTAH '+(villageName.toUpperCase().startsWith('KELURAHAN')?'KELURAHAN':'DESA')+' '+villageName.replace(/^(Desa|Kelurahan)\\s+/i,''),14,y);y+=7;doc.setFontSize(12);doc.text('LAPORAN PROGRAM DAN KEGIATAN - '+villageName,14,y);y+=6;doc.setFontSize(8);doc.text('Dicetak '+moneyDate(),14,y);y+=8;
       const headers=['No','Kegiatan','PIC','Lokasi','Tanggal','Target','Status','Progres'];
       const widths=[9,58,32,35,23,23,44,16];let x=14;
       headers.forEach((h,i)=>{doc.rect(x,y,widths[i],8);doc.text(h,x+1,y+5);x+=widths[i];});y+=8;
@@ -209,18 +209,18 @@
         if(y+height>190){doc.addPage();y=15;}
         x=14;lines.forEach((ls,j)=>{doc.rect(x,y,widths[j],height);doc.text(ls,x+1,y+4);x+=widths[j];});y+=height;
       });
-      doc.save('laporan-kegiatan-wawongkolono-'+new Date().toISOString().slice(0,10)+'.pdf');
+      doc.save('laporan-kegiatan-'+villageName.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+new Date().toISOString().slice(0,10)+'.pdf');
     }
     function wordReport(){
       if(!records.length){say('Belum ada data kegiatan untuk Word.',true);return;}
       const blob=new Blob(['\ufeff',reportHtml()],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download='laporan-kegiatan-wawongkolono-'+new Date().toISOString().slice(0,10)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      a.href=url;a.download='laporan-kegiatan-'+villageName.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+new Date().toISOString().slice(0,10)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
     function excelReport(){
       if(!records.length){say('Belum ada data kegiatan untuk Excel.',true);return;}
       if(!window.XLSX){say('Pustaka Excel belum tersedia.',true);return;}
       const wb=XLSX.utils.book_new(),sheet=XLSX.utils.aoa_to_sheet(reportRows());sheet['!cols']=[{wch:6},{wch:32},{wch:24},{wch:22},{wch:14},{wch:14},{wch:28},{wch:12},{wch:40},{wch:45},{wch:40},{wch:40}];
-      XLSX.utils.book_append_sheet(wb,sheet,'Kegiatan Desa');XLSX.writeFile(wb,'laporan-kegiatan-wawongkolono-'+new Date().toISOString().slice(0,10)+'.xlsx');
+      XLSX.utils.book_append_sheet(wb,sheet,'Kegiatan Desa');XLSX.writeFile(wb,'laporan-kegiatan-'+villageName.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
     }
     load();
   }
